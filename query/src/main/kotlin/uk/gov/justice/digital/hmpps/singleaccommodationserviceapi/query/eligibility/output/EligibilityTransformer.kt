@@ -526,7 +526,6 @@ object EligibilityTransformer {
   private fun toCas1RequestForPlacementStatus(
     cas1RequestForPlacementStatus: Cas1RequestForPlacementStatusInfra?,
   ) = when (cas1RequestForPlacementStatus) {
-    Cas1RequestForPlacementStatusInfra.REQUEST_UNSUBMITTED -> Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED
     Cas1RequestForPlacementStatusInfra.REQUEST_REJECTED -> Cas1RequestForPlacementStatus.REQUEST_REJECTED
     Cas1RequestForPlacementStatusInfra.REQUEST_SUBMITTED -> Cas1RequestForPlacementStatus.REQUEST_SUBMITTED
     Cas1RequestForPlacementStatusInfra.AWAITING_MATCH -> Cas1RequestForPlacementStatus.AWAITING_MATCH
