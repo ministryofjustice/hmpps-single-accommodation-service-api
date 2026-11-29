@@ -1,7 +1,10 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service
 
 import jakarta.persistence.EntityManager
-import org.slf4j.LoggerFactory
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
@@ -12,15 +15,13 @@ import java.time.LocalDate
 
 @Service
 class CaseCreationService(
-  private val caseOrchestrationService: CaseMutationOrchestrationService,
-  private val caseSnapshotAssembler: CaseSnapshotAssembler,
+  private val caseCreationOrchestrationPersistenceService: CaseCreationOrchestrationPersistenceService,
   private val caseRepository: CaseRepository,
   private val caseMapper: CaseMapper,
   private val entityManager: EntityManager,
   private val caseRefreshRequestService: CaseRefreshRequestService,
+  @param:Value($$"${case-creation.save-parallelism:8}") private val saveParallelism: Int,
 ) {
-  private val log = LoggerFactory.getLogger(javaClass)
-
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   fun saveUnpersistedCasesAsBlankRows(casesToCreate: List<CaseToCreate>, requestRefresh: Boolean) {
     val createdCaseIds = findCasesToCreate(casesToCreate).map {
@@ -41,18 +42,21 @@ class CaseCreationService(
     if (requestRefresh) caseRefreshRequestService.requestBulkRefresh(createdCaseIds)
   }
 
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
   fun saveUnpersistedCases(casesToCheck: List<CaseToCreate>) {
-    findCasesToCreate(casesToCheck).forEach {
-      // this is sequential orchestration. Should really be concurrent.
-      val result = caseOrchestrationService.getCurrentCaseResult(crn = it.crn, prisonNumber = it.prisonNumber)
-      val aggregate = CaseAggregate.hydrateNew()
-      caseSnapshotAssembler.upsertCase(aggregate, result.data)
-      val entity = caseMapper.create(snapshot = aggregate.snapshot(), crn = it.crn, prisonNumber = it.prisonNumber)
-      caseRepository.save(entity)
-      if (result.upstreamFailures.isNotEmpty()) {
-        log.warn("Upstream failures for CRN: [{}] {}", it.crn, result.upstreamFailures)
-        caseRefreshRequestService.requestLiveRefresh(entity.id)
+    val casesToCreate = findCasesToCreate(casesToCheck)
+    if (casesToCreate.isEmpty()) return
+
+    val saveConcurrency = saveParallelism.coerceAtLeast(1)
+    runBlocking {
+      val saveSemaphore = Semaphore(saveConcurrency)
+      coroutineScope {
+        casesToCreate.map { caseToCreate ->
+          async(Dispatchers.IO) {
+            saveSemaphore.withPermit {
+              caseCreationOrchestrationPersistenceService.saveOrchestratedCase(caseToCreate)
+            }
+          }
+        }.awaitAll()
       }
     }
   }
