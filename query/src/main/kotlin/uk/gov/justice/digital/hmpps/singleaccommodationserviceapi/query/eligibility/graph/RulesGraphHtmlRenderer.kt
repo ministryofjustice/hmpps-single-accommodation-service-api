@@ -214,6 +214,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
 </div>
 <div id="main">
   <div id="toolbar">
+    <button id="return-home">Return to all trees</button>
     <label>Tree <select id="tree"></select></label>
     <button id="fit">Fit</button>
     <button id="reset">Clear highlight</button>
@@ -300,9 +301,7 @@ __STATUS_CARD_PREVIEW__
   }
 
   function showTreeOverview() {
-    panelContent.innerHTML = '<p class="muted">' + currentTree.nodes.length + ' nodes, ' +
-      currentTree.edges.length + ' edges. Click a node to see its rules, context updaters and outcomes, ' +
-      'and to highlight every path from the root to it.</p>';
+    panelContent.innerHTML = '';
   }
 
   const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome' };
@@ -720,11 +719,12 @@ __STATUS_CARD_PREVIEW__
     statusById.forEach((status, nodeId) => cy.getElementById(nodeId).addClass(status === 'PASS' ? 'sim-pass' : 'sim-fail'));
 
     let html = (message ? '<p role="status">' + esc(message) + '</p>' : '') +
-      '<div class="simulation-actions"><button data-sim="all-pass">All PASS</button>' +
-      '<button data-sim="all-fail">All FAIL</button><button data-sim="copy">Copy link</button></div>' +
-      '<h2>Trace</h2><ol class="trace">' +
+      '<div class="simulation-actions"><button data-sim="all-pass">Show all PASS</button>' +
+      '<button data-sim="all-fail">Show all FAIL</button><button data-sim="copy">Copy link to path</button></div>' +
+      '<h2>Selected path</h2><ol class="trace">' +
       res.steps.map(s => traceStepHtml(s, res)).join('') + '</ol>' +
-      '<h2>Rules</h2>';
+      '<h3>Rules</h3>' +
+      '<p>You can change the selected path by clicking on the &#39;Pass&#39; and &#39;Fail&#39; buttons to the left of the rules.</p>';
 
     currentTree.nodes.filter(n => n.kind === 'RULE_SET').forEach(n => {
       const status = statusById.get(n.id);
@@ -838,6 +838,7 @@ __STATUS_CARD_PREVIEW__
   });
 
   document.getElementById('fit').addEventListener('click', () => cy.fit(undefined, 30));
+  document.getElementById('return-home').addEventListener('click', goHome);
   document.getElementById('reset').addEventListener('click', () => {
     resetSearch();
     if (simMode) setSimMode(false); else clearHighlight();
@@ -857,8 +858,18 @@ __STATUS_CARD_PREVIEW__
     clearHighlight();
     showTree(name);
     const tree = data.trees.find(t => t.name === name);
-    treeHeading.innerHTML = '<h1>' + esc(name) + (tree.fullName ? ' – ' + esc(tree.fullName) : '') + '</h1>' +
-      (tree.description ? '<p class="muted">' + esc(tree.description) + '</p>' : '');
+    const heading = name === 'CAS2' ? 'Short-term accommodation (CAS2)' :
+      (name === 'CAS1' || name === 'CAS3') && tree.fullName ? tree.fullName + ' (' + name + ')' :
+        name + (tree.fullName ? ' – ' + tree.fullName : '');
+    const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER');
+    treeHeading.innerHTML = '<h1>' + esc(heading) + '</h1>' +
+      (tree.description ? '<p class="muted">' + esc(tree.description) + '</p>' : '') +
+      '<h3>How to read this graph</h3>' +
+      '<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>' +
+      '<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as well as the previous and next rule sets.</li>' +
+      '<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>' +
+      (hasContextUpdaters ? '<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>' : '') + '</ul>' +
+      '<p>When a node is selected, the panel below shows a link to the corresponding rules in GitHub.</p>';
     treeExplanation.innerHTML = tree.explanation ?
       (tree.explanation.scenarioChangeDate ? '<p class="explanation-warning"><strong>This Explanation may be out of date.</strong> ' +
         'The scenario CSVs were last changed on ' + esc(tree.explanation.scenarioChangeDate) +
@@ -867,7 +878,7 @@ __STATUS_CARD_PREVIEW__
         tree.explanation.html + '</div></details>' :
       '<p class="muted">No architecture decision record is available for this tree.</p>';
     treeSelect.value = name;
-    document.title = name + (tree.fullName ? ' – ' + tree.fullName : '') + ' – Eligibility rules graph';
+    document.title = heading + ' – Eligibility rules graph';
     updateUrl();
   }
 
@@ -876,7 +887,6 @@ __STATUS_CARD_PREVIEW__
     updateSimMode(false);
     failing.clear();
     document.body.classList.add('home');
-    treeSelect.value = '';
     document.title = 'Eligibility rules graphs';
     history.replaceState(null, '', location.pathname);
   }
@@ -892,11 +902,8 @@ __STATUS_CARD_PREVIEW__
     const card = evt.target.closest('[data-tree]');
     if (card) openTree(card.getAttribute('data-tree'));
   });
-  treeSelect.add(new Option('← All trees (home page)', ''));
   orderedTrees.forEach(t => treeSelect.add(new Option(t.name + (t.fullName ? ' – ' + t.fullName : ''), t.name)));
-  treeSelect.addEventListener('change', evt => {
-    if (evt.target.value) openTree(evt.target.value); else goHome();
-  });
+  treeSelect.addEventListener('change', evt => openTree(evt.target.value));
 
   const params = new URLSearchParams(location.hash ? location.hash.substring(1) : location.search);
   const initial = params.get('tree');

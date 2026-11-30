@@ -1,7 +1,9 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets
 
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotMoreInformationRequestedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.statusLabel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
 
@@ -13,7 +15,7 @@ class Cas2MoreInformationRequestedRuleSet(
     notMoreInformationRequested,
   )
 
-  override val name: String = "PASS if the CAS2 assessment status is 'More Information Requested'"
+  override val name: String = "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.MORE_INFO_REQUESTED.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

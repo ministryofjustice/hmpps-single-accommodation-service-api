@@ -13,7 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 
 class Cas1MoreInfoRequestedRuleTest {
-  private val description = "FAIL if the CAS1 application status is 'Requested Further Information'"
+  private val description = "FAIL if the CAS1 application status is 'Requested further information'"
 
   @Test
   fun `referral with further information requested fails`() {

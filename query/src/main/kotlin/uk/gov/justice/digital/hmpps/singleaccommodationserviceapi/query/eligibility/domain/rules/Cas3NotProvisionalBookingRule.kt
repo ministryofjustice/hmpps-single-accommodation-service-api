@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.statusLabel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
@@ -9,7 +10,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas3NotProvisionalBookingRule : Rule {
-  override val description = "FAIL if the CAS3 booking status is not 'Provisional'"
+  override val description = "FAIL if the CAS3 booking status is not '${Cas3BookingStatus.PROVISIONAL.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
     val isFail = data.cas3Application?.submittedApplication?.latestBooking?.status != Cas3BookingStatus.PROVISIONAL

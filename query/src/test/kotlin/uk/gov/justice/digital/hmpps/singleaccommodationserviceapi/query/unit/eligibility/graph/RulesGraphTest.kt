@@ -249,7 +249,7 @@ class RulesGraphTest {
       assertThat(graph.nodes.map { it.title }).containsExactlyInAnyOrder(
         "ExampleEligibility",
         "Terminal updater",
-        "current status",
+        "Current status",
       )
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge("ExampleEligibility", updaterNode.id, if (onPass) "PASS" else "FAIL"),
@@ -272,8 +272,8 @@ class RulesGraphTest {
       assertThat(graph.treeName).isEqualTo("EXAMPLE")
       assertThat(graph.nodes.map { it.title }).containsExactlyInAnyOrder(
         "ExampleEligibility",
-        "current status",
-        "Not Eligible",
+        "Current status",
+        "Not eligible",
       )
       assertThat(graph.edges.map { "${it.from}->${it.label}->${it.to}" }).containsExactlyInAnyOrder(
         "ExampleEligibility->PASS->confirmed",
@@ -322,8 +322,8 @@ class RulesGraphTest {
 
       val graph = RulesGraphWalker().walk("SHARED", upcoming)
 
-      assertThat(graph.nodes.filter { it.title == "current status" }).hasSize(1)
-      val confirmedId = graph.nodes.single { it.title == "current status" }.id
+      assertThat(graph.nodes.filter { it.title == "Current status" }).hasSize(1)
+      val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges.filter { it.to == confirmedId && it.label == "PASS" }).hasSize(2)
     }
 
@@ -338,7 +338,7 @@ class RulesGraphTest {
       val graph = RulesGraphWalker().walk("DTR", upcoming)
 
       val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
-      val confirmedId = graph.nodes.single { it.title == "current status" }.id
+      val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge(
           upcomingId,
@@ -371,9 +371,9 @@ class RulesGraphTest {
       val graph = RulesGraphWalker().walk("DTR", upcoming)
 
       val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
-      val contextUpdaterId = graph.nodes.single { it.title == "Set current status to Not Started" }.id
+      val contextUpdaterId = graph.nodes.single { it.title == "Set current status to 'Not started'" }.id
       assertThat(graph.nodes.single { it.id == contextUpdaterId }.kind).isEqualTo(GraphNodeKind.CONTEXT_UPDATER)
-      val confirmedId = graph.nodes.single { it.title == "current status" }.id
+      val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge(
           upcomingId,
@@ -405,9 +405,9 @@ class RulesGraphTest {
       val graph = RulesGraphWalker().walk("DTR", upcoming)
 
       val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
-      val contextUpdaterId = graph.nodes.single { it.title == "Set current status to Not Started" }.id
+      val contextUpdaterId = graph.nodes.single { it.title == "Set current status to 'Not started'" }.id
       assertThat(graph.nodes.single { it.id == contextUpdaterId }.kind).isEqualTo(GraphNodeKind.CONTEXT_UPDATER)
-      val confirmedId = graph.nodes.single { it.title == "current status" }.id
+      val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge(
           upcomingId,
