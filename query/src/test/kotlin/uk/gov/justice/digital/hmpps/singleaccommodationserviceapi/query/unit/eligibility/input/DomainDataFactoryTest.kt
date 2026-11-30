@@ -13,6 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Dt
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationTypeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildDutyToReferDto
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.accommodation.AccommodationSummaryCalculator
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.OrchestrationResultDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
@@ -41,7 +42,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildSexualOffenceRegistrations
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.AccommodationTypeRepository
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.PublicProtectionCheckerRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.security.UserService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytorefer.DutyToReferQueryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.currentOutcome
@@ -50,6 +50,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -71,7 +72,7 @@ class DomainDataFactoryTest {
   lateinit var userService: UserService
 
   @MockK
-  lateinit var publicProtectionCheckerRepository: PublicProtectionCheckerRepository
+  lateinit var publicProtectionCheckerQueryService: PublicProtectionCheckerQueryService
 
   @InjectMockKs
   lateinit var factory: DomainDataFactory
@@ -143,7 +144,12 @@ class DomainDataFactoryTest {
       every { dutyToReferQueryService.getDutyToRefer(caseEntity, crn) } returns dutyToRefer
       every { accommodationSummaryCalculator.calculateCurrentAccommodation(crn, cpr.addresses, prisoner, cas1Residence, cas3CurrentPremises) } returns currentAccommodation
       val publicProtectionChecker = buildPublicProtectionCheckerEntity(sasCaseId = caseId)
-      every { publicProtectionCheckerRepository.findFirstBySasCaseIdOrderByCreatedAtDesc(caseId) } returns publicProtectionChecker
+      val publicProtectionCheckerAnswers = buildPublicProtectionCheckerAnswersDto(
+        supervisionRequired = publicProtectionChecker.supervisionRequired,
+        controlMeasuresSuitable = publicProtectionChecker.controlMeasuresSuitable,
+        practicalSupportSufficient = publicProtectionChecker.practicalSupportSufficient,
+      )
+      every { publicProtectionCheckerQueryService.getAnswers(caseEntity) } returns publicProtectionCheckerAnswers
       val result = factory.buildDomainData(crn, orchestrationDto.data, caseEntity)
 
       val expected = buildDomainData(
@@ -161,11 +167,12 @@ class DomainDataFactoryTest {
         dutyToRefer = dutyToRefer,
         roshLevel = roshLevel,
         sexualOffenceRegistrations = registrations,
-        publicProtectionChecker = publicProtectionChecker,
+        publicProtectionChecker = publicProtectionCheckerAnswers,
       )
 
       assertThat(result).isEqualTo(expected)
       verify(exactly = 0) { userService.getStaffNameFromUsername(any()) }
+      verify(exactly = 1) { publicProtectionCheckerQueryService.getAnswers(caseEntity) }
     }
 
     @Test
@@ -209,6 +216,7 @@ class DomainDataFactoryTest {
         buildCas2ApplicationDomainData(cas2Application, staffNameMarkedAsArrived = "Arrived By"),
       )
       verify(exactly = 1) { userService.getStaffNameFromUsername(markedAsArrived.arrivedByUsername) }
+      verify(exactly = 0) { publicProtectionCheckerQueryService.getAnswers(any()) }
     }
 
     @Test
