@@ -27,7 +27,8 @@ fun main(args: Array<String>) {
           path = outputFolder.resolve("eligibility-rules-graph.html"),
           renderer = RulesGraphRenderer { graphs ->
             val explanations = loadTreeExplanations(treeExplanationFolder)
-            RulesGraphHtmlRenderer.render(graphs, explanations, loadScenarioChangeDates(repository, explanations.keys))
+            val masterAdr = Files.readString(repository.resolve("docs/architecture/decisions/0000-Master-ADR-26112026.md"))
+            RulesGraphHtmlRenderer.render(graphs, explanations, loadScenarioChangeDates(repository, explanations.keys), masterAdr)
           },
         ),
       ),
