@@ -8,6 +8,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
@@ -26,7 +27,27 @@ class CaseCreationService(
   private val entityManager: EntityManager,
   private val caseRefreshRequestService: CaseRefreshRequestService,
   @param:Value($$"${case-creation.save-parallelism:8}") private val saveParallelism: Int,
+  @param:Value($$"${spring.datasource.hikari.maximumPoolSize:20}") private val maximumPoolSize: Int = 20,
+  @param:Value($$"${case-creation.reserved-db-connections:4}") private val reservedDbConnections: Int = 4,
 ) {
+  private val log = LoggerFactory.getLogger(javaClass)
+  private val maxSafeSaveParallelism = (maximumPoolSize - reservedDbConnections).coerceAtLeast(1)
+  private val saveConcurrency = saveParallelism.coerceIn(1, maxSafeSaveParallelism)
+  private val saveSemaphore = Semaphore(saveConcurrency)
+
+  init {
+    if (saveConcurrency != saveParallelism) {
+      log.warn(
+        "Case save parallelism [{}] exceeds safe DB concurrency limit [{}] (poolSize={}, reserved={}); capping to [{}]",
+        saveParallelism,
+        maxSafeSaveParallelism,
+        maximumPoolSize,
+        reservedDbConnections,
+        saveConcurrency,
+      )
+    }
+  }
+
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   fun saveUnpersistedCasesAndRequestRefresh(casesToCreate: List<CaseToCreate>, refreshPriority: CaseRefreshPriority) {
     val createdCaseIds = findCasesToCreate(casesToCreate).map {
@@ -54,9 +75,7 @@ class CaseCreationService(
     val casesToCreate = findCasesToCreate(casesToCheck)
     if (casesToCreate.isEmpty()) return
 
-    val saveConcurrency = saveParallelism.coerceAtLeast(1)
     runBlocking {
-      val saveSemaphore = Semaphore(saveConcurrency)
       coroutineScope {
         casesToCreate.map { caseToCreate ->
           async(Dispatchers.IO) {

@@ -9,28 +9,26 @@ import io.mockk.verify
 import io.mockk.verifyOrder
 import jakarta.persistence.EntityManager
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.http.HttpStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.ErrorDetail
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.FailureType
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.OrchestrationResultDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.UpstreamFailure
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_TIER_V3
+import org.springframework.dao.DataIntegrityViolationException
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshPriority
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.mapper.CaseMapper
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseCreationOrchestrationPersistenceService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseCreationService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseMutationOrchestrationDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseMutationOrchestrationService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseSnapshotAssembler
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseToCreate
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 @ExtendWith(MockKExtension::class)
 class CaseCreationServiceTest {
@@ -45,52 +43,25 @@ class CaseCreationServiceTest {
     lateinit var entityManager: EntityManager
 
     @MockK
-    lateinit var caseOrchestrationService: CaseMutationOrchestrationService
-
-    @MockK(relaxed = true)
-    lateinit var caseSnapshotAssembler: CaseSnapshotAssembler
+    lateinit var caseCreationOrchestrationPersistenceService: CaseCreationOrchestrationPersistenceService
 
     @MockK(relaxed = true)
     lateinit var caseRefreshRequestService: CaseRefreshRequestService
 
     private val caseMapper = CaseMapper()
 
-    private val tierFailure = UpstreamFailure(
-      callKey = GET_TIER_V3,
-      type = FailureType.UPSTREAM_HTTP_ERROR,
-      errorDetail = ErrorDetail(httpStatus = HttpStatus.INTERNAL_SERVER_ERROR, message = "Internal Server Error"),
-    )
-
     private lateinit var caseCreationService: CaseCreationService
 
     @BeforeEach
     fun setUp() {
       caseCreationService = CaseCreationService(
-        caseOrchestrationService = caseOrchestrationService,
-        caseSnapshotAssembler = caseSnapshotAssembler,
+        caseCreationOrchestrationPersistenceService = caseCreationOrchestrationPersistenceService,
         caseRepository = caseRepository,
         caseMapper = caseMapper,
         entityManager = entityManager,
         caseRefreshRequestService = caseRefreshRequestService,
+        saveParallelism = 8,
       )
-    }
-
-    private fun stubOrchestrationResult(crn: String, upstreamFailures: List<UpstreamFailure> = emptyList()) {
-      every { caseOrchestrationService.getCurrentCaseResult(crn = crn, prisonNumber = any()) } returns
-        OrchestrationResultDto(
-          data = CaseMutationOrchestrationDto(
-            crn = crn,
-            cpr = null,
-            tier = null,
-            prisoner = null,
-            cas1Residence = null,
-            cas3CurrentPremises = null,
-            cas1Application = null,
-            cas3Application = null,
-            case = null,
-          ),
-          upstreamFailures = upstreamFailures,
-        )
     }
 
     @Nested
@@ -219,15 +190,6 @@ class CaseCreationServiceTest {
 
     @Nested
     inner class SaveUnpersistedCases {
-
-      private val saved = mutableListOf<CaseEntity>()
-
-      @BeforeEach
-      fun stubSave() {
-        saved.clear()
-        every { caseRepository.save(capture(saved)) } answers { firstArg() }
-      }
-
       @Test
       fun `persists only unpersisted Crns and populates all data on the record`() {
         val first = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
@@ -235,16 +197,13 @@ class CaseCreationServiceTest {
         val third = CaseToCreate(crn = "C333333", prisonNumber = "C1234BC")
 
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(first.crn, third.crn)
-        stubOrchestrationResult(first.crn)
-        stubOrchestrationResult(third.crn)
+        every { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(any()) } just runs
 
         caseCreationService.saveUnpersistedCases(listOf(first, second, third))
 
-        val entities = saved.toList()
-        assertThat(entities.map { it.latestCrn() }).containsExactly(first.crn, third.crn)
-        assertThat(entities.map { it.latestPrisonNumber() }).containsExactly(first.prisonNumber, third.prisonNumber)
-        verify(exactly = 2) { caseRepository.save(any()) }
-        verify(exactly = 0) { caseOrchestrationService.getCurrentCaseResult(crn = second.crn, prisonNumber = any()) }
+        verify(exactly = 1) { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(match { it.crn == first.crn }) }
+        verify(exactly = 1) { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(match { it.crn == third.crn }) }
+        verify(exactly = 0) { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(match { it.crn == second.crn }) }
       }
 
       @Test
@@ -261,56 +220,72 @@ class CaseCreationServiceTest {
         caseCreationService.saveUnpersistedCases(casesToCreate)
 
         verify(exactly = 1) { caseRepository.findUnpersistedCrns(any()) }
-        verify(exactly = 0) { caseOrchestrationService.getCurrentCaseResult(any(), any()) }
-        verify(exactly = 0) { caseRepository.save(any()) }
-        verify(exactly = 0) { caseSnapshotAssembler.upsertCase(any(), any()) }
-        verify(exactly = 0) { caseRefreshRequestService.requestLiveRefresh(any()) }
+        verify(exactly = 0) { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(any()) }
       }
 
       @Test
-      fun `saves the partial data and requests a refresh only for cases with upstream failures`() {
-        val failing = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
-        val healthy = CaseToCreate(crn = "B222222", prisonNumber = "B1234BC")
+      fun `shares save concurrency limit across concurrent invocations`() {
+        caseCreationService = CaseCreationService(
+          caseCreationOrchestrationPersistenceService = caseCreationOrchestrationPersistenceService,
+          caseRepository = caseRepository,
+          caseMapper = caseMapper,
+          entityManager = entityManager,
+          caseRefreshRequestService = caseRefreshRequestService,
+          saveParallelism = 2,
+        )
 
-        every { caseRepository.findUnpersistedCrns(any()) } returns listOf(failing.crn, healthy.crn)
-        stubOrchestrationResult(failing.crn, upstreamFailures = listOf(tierFailure))
-        stubOrchestrationResult(healthy.crn)
+        val firstInvocationCases = listOf(
+          CaseToCreate(crn = "A111111", prisonNumber = "A1234BC"),
+          CaseToCreate(crn = "B222222", prisonNumber = "B1234BC"),
+        )
+        val secondInvocationCases = listOf(
+          CaseToCreate(crn = "C333333", prisonNumber = "C1234BC"),
+          CaseToCreate(crn = "D444444", prisonNumber = "D1234BC"),
+        )
+        val twoSavesStarted = CountDownLatch(2)
+        val releaseSaves = CountDownLatch(1)
+        val activeSaves = AtomicInteger(0)
+        val maxActiveSaves = AtomicInteger(0)
 
-        caseCreationService.saveUnpersistedCases(listOf(failing, healthy))
-
-        val entities = saved.toList()
-        assertThat(entities).hasSize(2)
-        val failingEntity = entities.single { it.latestCrn() == failing.crn }
-        verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(failingEntity.id) }
-        verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(any()) }
-      }
-
-      @Test
-      fun `does not request a refresh when there are no upstream failures`() {
-        val caseToCreate = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
-
-        every { caseRepository.findUnpersistedCrns(any()) } returns listOf(caseToCreate.crn)
-        stubOrchestrationResult(caseToCreate.crn)
-
-        caseCreationService.saveUnpersistedCases(listOf(caseToCreate))
-
-        verify(exactly = 1) { caseRepository.save(any()) }
-        verify(exactly = 0) { caseRefreshRequestService.requestLiveRefresh(any()) }
-      }
-
-      @Test
-      fun `requests refreshes after the cases have been saved`() {
-        val caseToCreate = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
-
-        every { caseRepository.findUnpersistedCrns(any()) } returns listOf(caseToCreate.crn)
-        stubOrchestrationResult(caseToCreate.crn, upstreamFailures = listOf(tierFailure))
-
-        caseCreationService.saveUnpersistedCases(listOf(caseToCreate))
-
-        verifyOrder {
-          caseRepository.save(any())
-          caseRefreshRequestService.requestLiveRefresh(any())
+        every { caseRepository.findUnpersistedCrns(any()) } answers { firstArg<Array<String>>().toList() }
+        every { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(any()) } answers {
+          val active = activeSaves.incrementAndGet()
+          maxActiveSaves.updateAndGet { current -> maxOf(current, active) }
+          twoSavesStarted.countDown()
+          releaseSaves.await(2, TimeUnit.SECONDS)
+          activeSaves.decrementAndGet()
         }
+
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+          val firstRun = executor.submit<Unit> { caseCreationService.saveUnpersistedCases(firstInvocationCases) }
+          val secondRun = executor.submit<Unit> { caseCreationService.saveUnpersistedCases(secondInvocationCases) }
+
+          assertThat(twoSavesStarted.await(1, TimeUnit.SECONDS)).isTrue()
+          Thread.sleep(100)
+          assertThat(maxActiveSaves.get()).isEqualTo(2)
+
+          releaseSaves.countDown()
+          firstRun.get(2, TimeUnit.SECONDS)
+          secondRun.get(2, TimeUnit.SECONDS)
+        } finally {
+          executor.shutdownNow()
+        }
+
+        verify(exactly = 4) { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(any()) }
+      }
+
+      @Test
+      fun `propagates save failures so caller retry logic can handle them`() {
+        val caseToCreate = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
+        val exception = DataIntegrityViolationException("duplicate")
+
+        every { caseRepository.findUnpersistedCrns(any()) } returns listOf(caseToCreate.crn)
+        every { caseCreationOrchestrationPersistenceService.saveOrchestratedCase(caseToCreate) } throws exception
+
+        assertThatThrownBy { caseCreationService.saveUnpersistedCases(listOf(caseToCreate)) }
+          .isInstanceOf(DataIntegrityViolationException::class.java)
+          .hasMessageContaining("duplicate")
       }
     }
   }
