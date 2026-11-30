@@ -1,0 +1,592 @@
+{
+  "consumer": {
+    "name": "hmpps-single-accommodation-service-api"
+  },
+  "interactions": [
+    {
+      "comments": {
+        "testname": "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.messaging.listener.CorePersonRecordEventPactTest.consume probation address created event(V4Pact)"
+      },
+      "contents": {
+        "content": {
+          "additionalInformation": {
+            "cprAddressId": "123e4567-e89b-12d3-a456-426614174001"
+          },
+          "description": "A probation address has been created for a person",
+          "detailUrl": "https://hmpps-person-record.hmpps.service.justice.gov.uk/person/probation/X123456/address/123e4567-e89b-12d3-a456-426614174001",
+          "eventType": "core-person-record.probation.address.created",
+          "occurredAt": "2026-07-24T13:58:28.076572456+01:00",
+          "personReference": {
+            "identifiers": [
+              {
+                "type": "CRN",
+                "value": "X123456"
+              }
+            ]
+          },
+          "version": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "core-person-record.probation.address.created",
+      "key": "2549b545",
+      "matchingRules": {
+        "body": {
+          "$.additionalInformation.cprAddressId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.description": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.detailUrl": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^https?://[^/\\s]+/person/probation/[A-Z]\\d{6}/address/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            ]
+          },
+          "$.personReference.identifiers": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "arrayContains",
+                "variants": [
+                  {
+                    "generators": {
+
+                    },
+                    "index": 0,
+                    "rules": {
+                      "$.value": {
+                        "combine": "AND",
+                        "matchers": [
+                          {
+                            "match": "regex",
+                            "regex": "^[A-Z]\\d{6}$"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "CPR publishes a core-person-record.probation.address.created event"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.messaging.listener.CorePersonRecordEventPactTest.consume probation address deleted event without a detail URL(V4Pact)"
+      },
+      "contents": {
+        "content": {
+          "additionalInformation": {
+            "cprAddressId": "123e4567-e89b-12d3-a456-426614174001"
+          },
+          "description": "A probation address has been deleted for a person",
+          "eventType": "core-person-record.probation.address.deleted",
+          "occurredAt": "2026-07-24T13:58:28.076572456+01:00",
+          "personReference": {
+            "identifiers": [
+              {
+                "type": "CRN",
+                "value": "X123456"
+              }
+            ]
+          },
+          "version": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "core-person-record.probation.address.deleted",
+      "key": "6cefd60d",
+      "matchingRules": {
+        "body": {
+          "$.additionalInformation.cprAddressId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.description": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            ]
+          },
+          "$.personReference.identifiers": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "arrayContains",
+                "variants": [
+                  {
+                    "generators": {
+
+                    },
+                    "index": 0,
+                    "rules": {
+                      "$.value": {
+                        "combine": "AND",
+                        "matchers": [
+                          {
+                            "match": "regex",
+                            "regex": "^[A-Z]\\d{6}$"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "CPR publishes a core-person-record.probation.address.deleted event"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.messaging.listener.CorePersonRecordEventPactTest.consume probation address updated event(V4Pact)"
+      },
+      "contents": {
+        "content": {
+          "additionalInformation": {
+            "cprAddressId": "123e4567-e89b-12d3-a456-426614174001"
+          },
+          "description": "A probation address has been updated for a person",
+          "detailUrl": "https://hmpps-person-record.hmpps.service.justice.gov.uk/person/probation/X123456/address/123e4567-e89b-12d3-a456-426614174001",
+          "eventType": "core-person-record.probation.address.updated",
+          "occurredAt": "2026-07-24T13:58:28.076572456+01:00",
+          "personReference": {
+            "identifiers": [
+              {
+                "type": "CRN",
+                "value": "X123456"
+              }
+            ]
+          },
+          "version": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "core-person-record.probation.address.updated",
+      "key": "3742d99d",
+      "matchingRules": {
+        "body": {
+          "$.additionalInformation.cprAddressId": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+              }
+            ]
+          },
+          "$.description": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.detailUrl": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^https?://[^/\\s]+/person/probation/[A-Z]\\d{6}/address/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            ]
+          },
+          "$.personReference.identifiers": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "arrayContains",
+                "variants": [
+                  {
+                    "generators": {
+
+                    },
+                    "index": 0,
+                    "rules": {
+                      "$.value": {
+                        "combine": "AND",
+                        "matchers": [
+                          {
+                            "match": "regex",
+                            "regex": "^[A-Z]\\d{6}$"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "CPR publishes a core-person-record.probation.address.updated event"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.messaging.listener.CorePersonRecordEventPactTest.consume probation record deleted event(V4Pact)"
+      },
+      "contents": {
+        "content": {
+          "description": "A probation record has been deleted",
+          "eventType": "core-person-record.probation.record.deleted",
+          "occurredAt": "2026-07-24T13:58:28.076572456+01:00",
+          "personReference": {
+            "identifiers": [
+              {
+                "type": "CRN",
+                "value": "X123456"
+              }
+            ]
+          },
+          "version": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "core-person-record.probation.record.deleted",
+      "key": "84208e6b",
+      "matchingRules": {
+        "body": {
+          "$.description": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            ]
+          },
+          "$.personReference.identifiers": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "arrayContains",
+                "variants": [
+                  {
+                    "generators": {
+
+                    },
+                    "index": 0,
+                    "rules": {
+                      "$.value": {
+                        "combine": "AND",
+                        "matchers": [
+                          {
+                            "match": "regex",
+                            "regex": "^[A-Z]\\d{6}$"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "CPR publishes a core-person-record.probation.record.deleted event"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.messaging.listener.CorePersonRecordEventPactTest.consume probation record merged event with the fromCRN required by SAS(V4Pact)"
+      },
+      "contents": {
+        "content": {
+          "description": "A probation person record has been merged",
+          "detailUrl": "https://hmpps-person-record.hmpps.service.justice.gov.uk/person/probation/X123456",
+          "eventType": "core-person-record.probation.record.merged",
+          "occurredAt": "2026-07-24T13:58:28.076572456+01:00",
+          "personReference": {
+            "identifiers": [
+              {
+                "type": "fromCRN",
+                "value": "X123456"
+              }
+            ]
+          },
+          "version": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "core-person-record.probation.record.merged",
+      "key": "bb02321d",
+      "matchingRules": {
+        "body": {
+          "$.description": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.detailUrl": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^https?://[^/\\s]+/person/probation/[A-Z]\\d{6}$"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            ]
+          },
+          "$.personReference.identifiers": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "arrayContains",
+                "variants": [
+                  {
+                    "generators": {
+
+                    },
+                    "index": 0,
+                    "rules": {
+                      "$.value": {
+                        "combine": "AND",
+                        "matchers": [
+                          {
+                            "match": "regex",
+                            "regex": "^[A-Z]\\d{6}$"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "CPR publishes a core-person-record.probation.record.merged event"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    },
+    {
+      "comments": {
+        "testname": "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.messaging.listener.CorePersonRecordEventPactTest.consume probation record updated event(V4Pact)"
+      },
+      "contents": {
+        "content": {
+          "description": "A probation person record has been updated",
+          "detailUrl": "https://hmpps-person-record.hmpps.service.justice.gov.uk/person/probation/X123456",
+          "eventType": "core-person-record.probation.record.updated",
+          "occurredAt": "2026-07-24T13:58:28.076572456+01:00",
+          "personReference": {
+            "identifiers": [
+              {
+                "type": "CRN",
+                "value": "X123456"
+              }
+            ]
+          },
+          "version": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "core-person-record.probation.record.updated",
+      "key": "4e7391fb",
+      "matchingRules": {
+        "body": {
+          "$.description": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "type"
+              }
+            ]
+          },
+          "$.detailUrl": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^https?://[^/\\s]+/person/probation/[A-Z]\\d{6}$"
+              }
+            ]
+          },
+          "$.occurredAt": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "regex",
+                "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            ]
+          },
+          "$.personReference.identifiers": {
+            "combine": "AND",
+            "matchers": [
+              {
+                "match": "arrayContains",
+                "variants": [
+                  {
+                    "generators": {
+
+                    },
+                    "index": 0,
+                    "rules": {
+                      "$.value": {
+                        "combine": "AND",
+                        "matchers": [
+                          {
+                            "match": "regex",
+                            "regex": "^[A-Z]\\d{6}$"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "metadata": {
+        "contentType": "application/json"
+      },
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "CPR publishes a core-person-record.probation.record.updated event"
+        }
+      ],
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "hmpps-person-record-events"
+  }
+}
