@@ -16,7 +16,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 
 class Cas3NotNotArrivedBookingRuleTest {
   private val rule = Cas3NotNotArrivedBookingRule()
-  private val description = "FAIL if the CAS3 booking status is anything other than 'Not Arrived'"
+  private val description = "FAIL if the CAS3 booking status is anything other than 'Not arrived'"
 
   @Test
   fun `not arrived booking passes`() {

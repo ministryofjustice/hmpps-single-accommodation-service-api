@@ -5,11 +5,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.AccommodationTypeRepository
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.PublicProtectionCheckerRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.security.UserService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytorefer.DutyToReferQueryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.currentOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.historyExcludingCurrentOutcome
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
 
 @Service
 class DomainDataFactory(
@@ -17,7 +17,7 @@ class DomainDataFactory(
   private val accommodationTypeRepository: AccommodationTypeRepository,
   private val dutyToReferQueryService: DutyToReferQueryService,
   private val userService: UserService,
-  private val publicProtectionCheckerRepository: PublicProtectionCheckerRepository,
+  private val publicProtectionCheckerQueryService: PublicProtectionCheckerQueryService,
 ) {
 
   fun buildDomainData(
@@ -26,7 +26,7 @@ class DomainDataFactory(
     caseEntity: CaseEntity?,
   ): DomainData {
     val dutyToRefer = caseEntity?.let { dutyToReferQueryService.getDutyToRefer(caseEntity, crn) }
-
+    val ppcAnswers = caseEntity?.let { publicProtectionCheckerQueryService.getAnswers(caseEntity) }
     val currentAccommodation = accommodationSummaryCalculator.calculateCurrentAccommodation(
       crn = crn,
       addresses = eligibilityOrchestrationDto.cpr?.addresses,
@@ -82,7 +82,7 @@ class DomainDataFactory(
       dutyToRefer = dutyToRefer,
       commissionedRehabilitativeServices = suitableCrsReferral,
       sexualOffenceRegistrations = eligibilityOrchestrationDto.sexualOffenceRegistrations,
-      publicProtectionChecker = caseEntity?.let { publicProtectionCheckerRepository.findFirstBySasCaseIdOrderByCreatedAtDesc(it.id) },
+      publicProtectionChecker = ppcAnswers,
     )
   }
 }

@@ -15,7 +15,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 
 class Cas2NotMoreInformationRequestedRuleTest {
   private val rule = Cas2NotMoreInformationRequestedRule()
-  private val description = "FAIL if the CAS2 assessment status is not 'More Information Requested'"
+  private val description = "FAIL if the CAS2 assessment status is not 'More information needed'"
 
   @Test
   fun `more information requested assessment passes`() {

@@ -1,6 +1,6 @@
 # How the PPC rules graph determines a status
 
-Date: 2026-11-25
+Date: 2026-11-30
 
 ## Purpose
 
@@ -24,8 +24,8 @@ The tree has two stages. Stage 2 takes one of two branches depending on the resu
 
 | Check | Data read | Result |
 |---|---|---|
-| PPC answers are present (not null) | `ppcAnswers` | go to Stage 2a |
-| No PPC answers | `ppcAnswers` | go to Stage 2b |
+| PPC answers are present (not null) | `publicProtectionChecker` | go to Stage 2a |
+| No PPC answers | `publicProtectionChecker` | go to Stage 2b |
 
 **Why first:** the answers are the only input the tree uses. Until they exist, there is nothing to say about whether public protection is needed; the only question is whether the checker still has to be completed. Once they exist, the result is always a "completed" status.
 
@@ -35,14 +35,14 @@ Reached only when answers are present. All three rules in `PpcPublicProtectionNo
 
 | Check | Data read | Result |
 |---|---|---|
-| All three answers are `false` | `ppcAnswers.controlMeasureSuitable`, `ppcAnswers.supervisionRequired`, `ppcAnswers.practicalSupportSufficient` | `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` |
+| All three answers are `false` | `publicProtectionChecker.controlMeasuresSuitable`, `publicProtectionChecker.supervisionRequired`, `publicProtectionChecker.practicalSupportSufficient` | `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` |
 | Any one or more answers is `true` | as above | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
 
 **Why:**
 
 - **Any `true` answer is enough.** The ruleset passes only when none of the three answers is `true`. The order of the three rules does not affect the result, because the outcome depends only on whether any of them fails and no failure reasons are recorded.
 - **Not required is the narrow case.** Public protection is reported as not required only when every answer is `false`. Every other combination of answers reports it as required.
-- **No null cases within the answers.** `PublicProtectionCheckerAnswers` holds three non-nullable booleans, so once answers are present each question has a definite answer.
+- **No null cases within the answers.** `PublicProtectionCheckerEntity` holds three non-nullable booleans, so once answers are present each question has a definite answer.
 
 ### Stage 2b: must the checker be completed?
 
@@ -73,10 +73,10 @@ The PPC scenarios have no dates and no reference date, so there are no date boun
 | Scenario | Inputs | Path | Status |
 |---|---|---|---|
 | ppc #1 | No answers | Stage 1 fails → Stage 2b passes (placeholder ruleset) | `PPC_NOT_STARTED` |
-| ppc #3 | `supervisionRequired` false, `controlMeasureSuitable` false, `practicalSupportSufficient` false | Stage 1 passes → no answer is `true` | `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` |
-| ppc #4 | `supervisionRequired` false, `controlMeasureSuitable` false, `practicalSupportSufficient` true | Stage 1 passes → practical support rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
-| ppc #5 | `supervisionRequired` false, `controlMeasureSuitable` true, `practicalSupportSufficient` false | Stage 1 passes → control measure rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
-| ppc #6 | `supervisionRequired` true, `controlMeasureSuitable` false, `practicalSupportSufficient` false | Stage 1 passes → supervision rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
+| ppc #3 | `supervisionRequired` false, `controlMeasuresSuitable` false, `practicalSupportSufficient` false | Stage 1 passes → no answer is `true` | `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` |
+| ppc #4 | `supervisionRequired` false, `controlMeasuresSuitable` false, `practicalSupportSufficient` true | Stage 1 passes → practical support rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
+| ppc #5 | `supervisionRequired` false, `controlMeasuresSuitable` true, `practicalSupportSufficient` false | Stage 1 passes → control measure rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
+| ppc #6 | `supervisionRequired` true, `controlMeasuresSuitable` false, `practicalSupportSufficient` false | Stage 1 passes → supervision rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
 | ppc #9 | All three answers true | Stage 1 passes → all three rules fail | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
 
 ## Inputs that determine the outcome
@@ -85,14 +85,14 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 
 | Scenario column | `DomainData` field |
 |---|---|
-| `supervisionRequired` | `ppcAnswers.supervisionRequired` (all three blank means `ppcAnswers` is null) |
-| `controlMeasureSuitable` | `ppcAnswers.controlMeasureSuitable` (all three blank means `ppcAnswers` is null) |
-| `practicalSupportSufficient` | `ppcAnswers.practicalSupportSufficient` (all three blank means `ppcAnswers` is null) |
+| `supervisionRequired` | `publicProtectionChecker.supervisionRequired` (all three blank means `publicProtectionChecker` is null) |
+| `controlMeasuresSuitable` | `publicProtectionChecker.controlMeasuresSuitable` (all three blank means `publicProtectionChecker` is null) |
+| `practicalSupportSufficient` | `publicProtectionChecker.practicalSupportSufficient` (all three blank means `publicProtectionChecker` is null) |
 
 The table below lists every value the scenarios in `ppc-eligibility-scenarios.csv` exercise. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
 
 | Input field | Scenario file(s) | Values exercised by scenarios |
 |---|---|---|
 | `supervisionRequired` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
-| `controlMeasureSuitable` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
+| `controlMeasuresSuitable` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
 | `practicalSupportSufficient` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |

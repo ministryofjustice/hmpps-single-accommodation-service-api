@@ -14,7 +14,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 
 class Cas1UnsubmittedRequestRuleTest {
-  private val description = "FAIL if the CAS1 request for placement status is 'Unsubmitted'"
+  private val description = "FAIL if the CAS1 request for placement status is 'Request unsubmitted'"
 
   @Test
   fun `unsubmitted request for placement fails`() {

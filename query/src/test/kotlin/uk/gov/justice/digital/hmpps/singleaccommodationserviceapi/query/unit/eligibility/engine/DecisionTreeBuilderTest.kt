@@ -36,10 +36,10 @@ class DecisionTreeBuilderTest {
     val builder = DecisionTreeBuilder(engine)
     val expectedResult = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
 
-    assertThat(builder.confirmed().name).isEqualTo("current status")
-    assertThat(builder.notEligible(ServiceType.CAS1).name).isEqualTo("Not Eligible")
-    assertThat(builder.notRequired(ServiceType.DTR).name).isEqualTo("Not Required")
-    assertThat(builder.outcome(expectedResult).name).isEqualTo("Placement Booked")
+    assertThat(builder.confirmed().name).isEqualTo("Current status")
+    assertThat(builder.notEligible(ServiceType.CAS1).name).isEqualTo("Not eligible")
+    assertThat(builder.notRequired(ServiceType.DTR).name).isEqualTo("Not required")
+    assertThat(builder.outcome(expectedResult).name).isEqualTo("Placement booked")
   }
 
   @Test

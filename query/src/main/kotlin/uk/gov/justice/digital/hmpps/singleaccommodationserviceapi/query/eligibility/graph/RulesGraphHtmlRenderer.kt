@@ -53,8 +53,13 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
 
   override fun render(graphs: List<RulesGraph>): String = render(graphs, emptyMap())
 
-  fun render(graphs: List<RulesGraph>, explanations: Map<String, TreeExplanation>, scenarioChangeDates: Map<String, LocalDate> = emptyMap()): String {
-    val json = jsonMapper.writeValueAsString(toJson(graphs, explanations, scenarioChangeDates)).replace("</", "<\\/")
+  fun render(
+    graphs: List<RulesGraph>,
+    explanations: Map<String, TreeExplanation>,
+    scenarioChangeDates: Map<String, LocalDate> = emptyMap(),
+    masterAdr: String? = null,
+  ): String {
+    val json = jsonMapper.writeValueAsString(toJson(graphs, explanations, scenarioChangeDates, masterAdr)).replace("</", "<\\/")
     return TEMPLATE.replace("__STATUS_CARD_PREVIEW__", cardPreview).replace(DATA_PLACEHOLDER, json)
   }
 
@@ -62,7 +67,9 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     graphs: List<RulesGraph>,
     explanations: Map<String, TreeExplanation> = emptyMap(),
     scenarioChangeDates: Map<String, LocalDate> = emptyMap(),
+    masterAdr: String? = null,
   ): Map<String, Any?> = mapOf(
+    "masterAdr" to masterAdr?.let { markdownRenderer.render(markdownParser.parse(it)) },
     "statuses" to ServiceStatusV2.entries.associate { status ->
       status.name to mapOf(
         "service" to status.service.name,
@@ -159,9 +166,9 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #panel h3 { font-size: 15px; margin-bottom: 4px; }
   #panel h4 { font-size: 14px; margin: 8px 0 4px; }
   #tree-explanation { border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 12px; }
-  #tree-explanation summary { cursor: pointer; font-weight: bold; }
-  #tree-explanation .explanation-content { overflow-wrap: anywhere; }
-  #tree-explanation pre { overflow-x: auto; }
+  .explanation summary { cursor: pointer; font-weight: bold; }
+  .explanation .explanation-content { overflow-wrap: anywhere; }
+  .explanation pre { overflow-x: auto; }
   .explanation-warning { border-left: 4px solid #d4351c; padding: 8px; background: #fdf2f2; }
   #panel .kind { margin: 0 0 2px; }
   #panel .route { border-top: 1px solid #ddd; margin-top: 12px; padding-top: 4px; }
@@ -197,6 +204,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #home h1 { margin-top: 0; }
   #home .intro { max-width: 760px; color: #444; }
   #tree-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  #master-explanation { margin-top: 24px; }
   .tree-card { text-align: left; font: inherit; background: #fff; border: 1px solid #b1b4b6; border-left: 4px solid #1d70b8; padding: 16px; cursor: pointer; }
   .tree-card:hover, .tree-card:focus { border-color: #3b73c4; border-left-color: #1d70b8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
   .tree-card h2 { margin: 0 0 4px; font-size: 20px; }
@@ -211,9 +219,11 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   <p class="intro">Each service has a decision tree that works out a person's status from their case data.
   Choose a service to see its tree and explore its rule sets, context updaters and outcomes, or to simulate how a case moves through it.</p>
   <div id="tree-cards"></div>
+  <div id="master-explanation" class="explanation"></div>
 </div>
 <div id="main">
   <div id="toolbar">
+    <button id="return-home">Return to all trees</button>
     <label>Tree <select id="tree"></select></label>
     <button id="fit">Fit</button>
     <button id="reset">Clear highlight</button>
@@ -226,12 +236,16 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   </div>
   <div id="cy"></div>
 </div>
-<div id="panel"><div id="tree-heading"></div><div id="tree-explanation"></div><div id="panel-content"></div></div>
+<div id="panel"><div id="tree-heading"></div><div id="tree-explanation" class="explanation"></div><div id="panel-content"></div></div>
 
 <script type="application/json" id="graph-data">$DATA_PLACEHOLDER</script>
 __STATUS_CARD_PREVIEW__
 <script>
   const data = JSON.parse(document.getElementById('graph-data').textContent);
+  if (data.masterAdr) {
+    document.getElementById('master-explanation').innerHTML =
+      '<details><summary>Architecture decision record</summary><div class="explanation-content">' + data.masterAdr + '</div></details>';
+  }
   const panel = document.getElementById('panel');
   const togglePanelButton = document.getElementById('toggle-panel');
   const treeHeading = document.getElementById('tree-heading');
@@ -300,9 +314,7 @@ __STATUS_CARD_PREVIEW__
   }
 
   function showTreeOverview() {
-    panelContent.innerHTML = '<p class="muted">' + currentTree.nodes.length + ' nodes, ' +
-      currentTree.edges.length + ' edges. Click a node to see its rules, context updaters and outcomes, ' +
-      'and to highlight every path from the root to it.</p>';
+    panelContent.innerHTML = '';
   }
 
   const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome' };
@@ -720,11 +732,12 @@ __STATUS_CARD_PREVIEW__
     statusById.forEach((status, nodeId) => cy.getElementById(nodeId).addClass(status === 'PASS' ? 'sim-pass' : 'sim-fail'));
 
     let html = (message ? '<p role="status">' + esc(message) + '</p>' : '') +
-      '<div class="simulation-actions"><button data-sim="all-pass">All PASS</button>' +
-      '<button data-sim="all-fail">All FAIL</button><button data-sim="copy">Copy link</button></div>' +
-      '<h2>Trace</h2><ol class="trace">' +
+      '<div class="simulation-actions"><button data-sim="all-pass">Show all PASS</button>' +
+      '<button data-sim="all-fail">Show all FAIL</button><button data-sim="copy">Copy link to path</button></div>' +
+      '<h2>Selected path</h2><ol class="trace">' +
       res.steps.map(s => traceStepHtml(s, res)).join('') + '</ol>' +
-      '<h2>Rules</h2>';
+      '<h3>Rules</h3>' +
+      '<p>You can change the selected path by clicking on the &#39;Pass&#39; and &#39;Fail&#39; buttons to the left of the rules.</p>';
 
     currentTree.nodes.filter(n => n.kind === 'RULE_SET').forEach(n => {
       const status = statusById.get(n.id);
@@ -838,6 +851,7 @@ __STATUS_CARD_PREVIEW__
   });
 
   document.getElementById('fit').addEventListener('click', () => cy.fit(undefined, 30));
+  document.getElementById('return-home').addEventListener('click', goHome);
   document.getElementById('reset').addEventListener('click', () => {
     resetSearch();
     if (simMode) setSimMode(false); else clearHighlight();
@@ -857,8 +871,18 @@ __STATUS_CARD_PREVIEW__
     clearHighlight();
     showTree(name);
     const tree = data.trees.find(t => t.name === name);
-    treeHeading.innerHTML = '<h1>' + esc(name) + (tree.fullName ? ' – ' + esc(tree.fullName) : '') + '</h1>' +
-      (tree.description ? '<p class="muted">' + esc(tree.description) + '</p>' : '');
+    const heading = name === 'CAS2' ? 'Short-term accommodation (CAS2)' :
+      (name === 'CAS1' || name === 'CAS3') && tree.fullName ? tree.fullName + ' (' + name + ')' :
+        name + (tree.fullName ? ' – ' + tree.fullName : '');
+    const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER');
+    treeHeading.innerHTML = '<h1>' + esc(heading) + '</h1>' +
+      (tree.description ? '<p class="muted">' + esc(tree.description) + '</p>' : '') +
+      '<h3>How to read this graph</h3>' +
+      '<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>' +
+      '<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as well as the previous and next rule sets.</li>' +
+      '<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>' +
+      (hasContextUpdaters ? '<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>' : '') + '</ul>' +
+      '<p>When a node is selected, the panel below shows a link to the corresponding rules in GitHub.</p>';
     treeExplanation.innerHTML = tree.explanation ?
       (tree.explanation.scenarioChangeDate ? '<p class="explanation-warning"><strong>This Explanation may be out of date.</strong> ' +
         'The scenario CSVs were last changed on ' + esc(tree.explanation.scenarioChangeDate) +
@@ -867,7 +891,7 @@ __STATUS_CARD_PREVIEW__
         tree.explanation.html + '</div></details>' :
       '<p class="muted">No architecture decision record is available for this tree.</p>';
     treeSelect.value = name;
-    document.title = name + (tree.fullName ? ' – ' + tree.fullName : '') + ' – Eligibility rules graph';
+    document.title = heading + ' – Eligibility rules graph';
     updateUrl();
   }
 
@@ -876,7 +900,6 @@ __STATUS_CARD_PREVIEW__
     updateSimMode(false);
     failing.clear();
     document.body.classList.add('home');
-    treeSelect.value = '';
     document.title = 'Eligibility rules graphs';
     history.replaceState(null, '', location.pathname);
   }
@@ -892,11 +915,8 @@ __STATUS_CARD_PREVIEW__
     const card = evt.target.closest('[data-tree]');
     if (card) openTree(card.getAttribute('data-tree'));
   });
-  treeSelect.add(new Option('← All trees (home page)', ''));
   orderedTrees.forEach(t => treeSelect.add(new Option(t.name + (t.fullName ? ' – ' + t.fullName : ''), t.name)));
-  treeSelect.addEventListener('change', evt => {
-    if (evt.target.value) openTree(evt.target.value); else goHome();
-  });
+  treeSelect.addEventListener('change', evt => openTree(evt.target.value));
 
   const params = new URLSearchParams(location.hash ? location.hash.substring(1) : location.search);
   const initial = params.get('tree');

@@ -185,6 +185,8 @@ generated files.
 
 View
 the [interactive eligibility rules graph](https://ministryofjustice.github.io/hmpps-single-accommodation-service-api/eligibility-rules-graph.html).
+The home page includes the expandable [master architecture decision record](./docs/architecture/decisions/0000-Master-ADR-26112026.md);
+regenerate the graph when it changes.
 Each tree's sidebar contains an explanation and justification of that tree, or a message if none exists. Put tree
 explanations in `docs/architecture/decisions/treeexplanations` using the filename `<tree>-tree-explanation.md` (for
 example, `cas1-tree-explanation.md`), with one explanation per tree. Each must contain a `Date: YYYY-MM-DD` line; update

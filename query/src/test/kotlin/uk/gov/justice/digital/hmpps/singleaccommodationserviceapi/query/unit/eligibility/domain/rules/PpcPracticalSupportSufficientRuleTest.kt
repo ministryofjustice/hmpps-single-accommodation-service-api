@@ -3,7 +3,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.el
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildPublicProtectionCheckerEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcPracticalSupportSufficientRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
@@ -17,7 +17,7 @@ class PpcPracticalSupportSufficientRuleTest {
   @CsvSource("true, FAIL", "false, PASS", ", PASS")
   fun `rule fails only when practical support is sufficient`(answer: Boolean?, expectedStatus: RuleStatus) {
     val answers = answer?.let {
-      buildPublicProtectionCheckerEntity(
+      buildPublicProtectionCheckerAnswersDto(
         supervisionRequired = false,
         controlMeasuresSuitable = false,
         practicalSupportSufficient = it,

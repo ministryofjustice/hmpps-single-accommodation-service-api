@@ -27,9 +27,9 @@ abstract class ContextUpdater {
     } else {
       val statuses = outcomes.values.map { it.serviceStatus.uiStatusName }.distinct().sorted()
       if (statuses.size == 1) {
-        "Set current status to ${statuses.first()}"
+        "Set current status to '${statuses.first()}'"
       } else {
-        "Set current status to one of:\n" + statuses.joinToString(separator = ",\n ")
+        "Set current status to one of:\n" + statuses.joinToString(separator = ",\n ") { "'$it'" }
       }
     }
 
@@ -64,7 +64,7 @@ abstract class ContextUpdater {
 
     /** Always set the value of [EvaluationContext.currentResult] to the same given value */
     fun constant(result: ServiceResultV2): ContextUpdater = object : ContextUpdater() {
-      override val description = "Set current status to ${result.serviceStatus.uiStatusName}"
+      override val description = "Set current status to '${result.serviceStatus.uiStatusName}'"
 
       override val outcomes = mapOf(
         "constant" to ServiceResultSpec(

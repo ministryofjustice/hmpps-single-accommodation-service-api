@@ -161,7 +161,7 @@ enum class ServiceStatusV2(
       text = EligibilityKeys.VIEW_APPLICATION,
       type = LinkType.CAS1_VIEW_APPLICATION,
     ),
-    uiStatusName = "Placement Booked",
+    uiStatusName = "Placement booked",
   ),
   CAS1_UPCOMING(
     service = ServiceType.CAS1,
@@ -173,19 +173,19 @@ enum class ServiceStatusV2(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.START_APPROVED_PREMISE_APPLICATION,
     link = Link(text = EligibilityKeys.START_APPLICATION, type = LinkType.CAS1_START_APPLICATION),
-    uiStatusName = "Not Started",
+    uiStatusName = "Not started",
   ),
   CAS1_NOT_SUBMITTED(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.CONTINUE_APPROVED_PREMISE_APPLICATION,
     link = Link(text = EligibilityKeys.CONTINUE_APPLICATION, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Not Submitted",
+    uiStatusName = "Not submitted",
   ),
   CAS1_INFO_REQUESTED(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.PROVIDE_INFORMATION,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Information Requested",
+    uiStatusName = "Information requested",
   ),
   CAS1_SUBMITTED(
     service = ServiceType.CAS1,
@@ -196,48 +196,48 @@ enum class ServiceStatusV2(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.CREATE_PLACEMENT,
     link = Link(text = EligibilityKeys.CREATE_NEW_PLACEMENT_REQUEST, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Not Arrived",
+    uiStatusName = "Not arrived",
   ),
   CAS1_PLACEMENT_CANCELLED(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.CREATE_PLACEMENT,
     link = Link(text = EligibilityKeys.CREATE_NEW_PLACEMENT_REQUEST, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Placement Cancelled",
+    uiStatusName = "Placement cancelled",
   ),
   CAS1_PLACEMENT_REQUEST_NOT_STARTED(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.CREATE_PLACEMENT,
     link = Link(text = EligibilityKeys.CREATE_NEW_PLACEMENT_REQUEST, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Placement Request Not Started",
+    uiStatusName = "Placement request not started",
   ),
   CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.CREATE_PLACEMENT,
     link = Link(text = EligibilityKeys.CREATE_PLACEMENT_REQUEST, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Placement Request Not Started",
+    uiStatusName = "Placement request not started",
   ),
   CAS1_PLACEMENT_REQUEST_WITHDRAWN(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.CREATE_PLACEMENT,
     link = Link(text = EligibilityKeys.CREATE_NEW_PLACEMENT_REQUEST, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Placement Request Withdrawn",
+    uiStatusName = "Placement request withdrawn",
   ),
   CAS1_PLACEMENT_REQUEST_SUBMITTED(
     service = ServiceType.CAS1,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Placement Request Submitted",
+    uiStatusName = "Placement request submitted",
   ),
   CAS1_PLACEMENT_REQUEST_REJECTED(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.CREATE_PLACEMENT,
     link = Link(text = EligibilityKeys.CREATE_NEW_PLACEMENT_REQUEST, type = LinkType.CAS1_VIEW_APPLICATION),
-    uiStatusName = "Placement Request Rejected",
+    uiStatusName = "Placement request rejected",
   ),
   CAS1_APPLICATION_REJECTED(
     service = ServiceType.CAS1,
     proposedAction = CaseActionType.START_APPROVED_PREMISE_APPLICATION,
     link = Link(text = EligibilityKeys.START_NEW_APPLICATION, type = LinkType.CAS1_START_APPLICATION),
-    uiStatusName = "Application Rejected",
+    uiStatusName = "Application rejected",
   ),
   CAS1_ARRIVED(
     service = ServiceType.CAS1,
@@ -246,7 +246,7 @@ enum class ServiceStatusV2(
   ),
   CAS1_NOT_ELIGIBLE(
     service = ServiceType.CAS1,
-    uiStatusName = "Not Eligible",
+    uiStatusName = "Not eligible",
   ),
   CAS1_UPSTREAM_ERROR(
     service = ServiceType.CAS1,
@@ -257,7 +257,7 @@ enum class ServiceStatusV2(
   CAS2_OFFER_DECLINED_OR_WITHDRAWN(
     service = ServiceType.CAS2,
     link = Link(text = EligibilityKeys.START_NEW_APPLICATION, type = LinkType.CAS2_START_APPLICATION),
-    uiStatusName = "Offer Declined or Withdrawn",
+    uiStatusName = "Offer declined or withdrawn",
   ),
   CAS2_SUBMITTED(
     service = ServiceType.CAS2,
@@ -268,13 +268,13 @@ enum class ServiceStatusV2(
     service = ServiceType.CAS2,
     proposedAction = CaseActionType.START_CAS2_REFERRAL,
     link = Link(text = EligibilityKeys.START_APPLICATION, type = LinkType.CAS2_START_APPLICATION),
-    uiStatusName = "Not Started",
+    uiStatusName = "Not started",
   ),
   CAS2_NOT_SUBMITTED(
     service = ServiceType.CAS2,
     proposedAction = CaseActionType.CONTINUE_A_CAS2_REFERRAL,
     link = Link(text = EligibilityKeys.CONTINUE_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "Not Submitted",
+    uiStatusName = "Not submitted",
   ),
   CAS2_UPCOMING(
     service = ServiceType.CAS2,
@@ -286,28 +286,28 @@ enum class ServiceStatusV2(
     service = ServiceType.CAS2,
     proposedAction = CaseActionType.PROVIDE_MORE_INFORMATION_FOR_CAS2_REFERRAL,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "More Information Needed",
+    uiStatusName = "More information needed",
   ),
   CAS2_AWAITING_DECISION(
     service = ServiceType.CAS2,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "Awaiting Decision",
+    uiStatusName = "Awaiting decision",
   ),
   CAS2_ON_WAITING_LIST(
     service = ServiceType.CAS2,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "On Waiting List",
+    uiStatusName = "On waiting list",
   ),
   CAS2_PLACE_OFFERED(
     service = ServiceType.CAS2,
     proposedAction = CaseActionType.REPLY_TO_CAS2_PLACE_OFFER,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "Place Offered",
+    uiStatusName = "Place offered",
   ),
   CAS2_OFFER_ACCEPTED(
     service = ServiceType.CAS2,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "Offer Accepted",
+    uiStatusName = "Offer accepted",
   ),
   CAS2_CANCELLED(
     service = ServiceType.CAS2,
@@ -317,7 +317,7 @@ enum class ServiceStatusV2(
   CAS2_AWAITING_ARRIVAL(
     service = ServiceType.CAS2,
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "Awaiting Arrival",
+    uiStatusName = "Awaiting arrival",
   ),
   CAS2_ARRIVED(
     service = ServiceType.CAS2,
@@ -331,7 +331,7 @@ enum class ServiceStatusV2(
   ),
   CAS2_NOT_ELIGIBLE(
     service = ServiceType.CAS2,
-    uiStatusName = "Not Eligible",
+    uiStatusName = "Not eligible",
   ),
   CAS2_UPSTREAM_ERROR(
     service = ServiceType.CAS2,
@@ -342,7 +342,7 @@ enum class ServiceStatusV2(
   CAS3_NOT_ARRIVED(
     service = ServiceType.CAS3,
     link = Link(text = EligibilityKeys.VIEW_REFERRAL, type = LinkType.CAS3_VIEW_REFERRAL),
-    uiStatusName = "Not Arrived",
+    uiStatusName = "Not arrived",
   ),
   CAS3_SUBMITTED(
     service = ServiceType.CAS3,
@@ -359,19 +359,19 @@ enum class ServiceStatusV2(
     service = ServiceType.CAS3,
     proposedAction = CaseActionType.START_CAS3_REFERRAL,
     link = Link(text = EligibilityKeys.START_REFERRAL, type = LinkType.CAS3_START_REFERRAL),
-    uiStatusName = "Not Started",
+    uiStatusName = "Not started",
   ),
   CAS3_NOT_STARTED_NEW(
     service = ServiceType.CAS3,
     proposedAction = CaseActionType.START_CAS3_REFERRAL,
     link = Link(text = EligibilityKeys.START_NEW_REFERRAL, type = LinkType.CAS3_START_REFERRAL),
-    uiStatusName = "Not Started",
+    uiStatusName = "Not started",
   ),
   CAS3_NOT_SUBMITTED(
     service = ServiceType.CAS3,
     proposedAction = CaseActionType.CONTINUE_CAS3_REFERRAL,
     link = Link(text = EligibilityKeys.CONTINUE_REFERRAL, type = LinkType.CAS3_VIEW_REFERRAL),
-    uiStatusName = "Not Submitted",
+    uiStatusName = "Not submitted",
   ),
   CAS3_REJECTED(
     service = ServiceType.CAS3,
@@ -383,12 +383,12 @@ enum class ServiceStatusV2(
     service = ServiceType.CAS3,
     proposedAction = CaseActionType.REPLY_TO_CAS3_BEDSPACE_OFFER,
     link = Link(text = EligibilityKeys.VIEW_REFERRAL, type = LinkType.CAS3_VIEW_REFERRAL),
-    uiStatusName = "Bedspace Offered",
+    uiStatusName = "Bedspace offered",
   ),
   CAS3_BOOKING_CONFIRMED(
     service = ServiceType.CAS3,
     link = Link(text = EligibilityKeys.VIEW_REFERRAL, type = LinkType.CAS3_VIEW_REFERRAL),
-    uiStatusName = "Booking Confirmed",
+    uiStatusName = "Booking confirmed",
   ),
   CAS3_ARRIVED(
     service = ServiceType.CAS3,
@@ -398,36 +398,36 @@ enum class ServiceStatusV2(
   CAS3_BOOKING_CANCELLED(
     service = ServiceType.CAS3,
     link = Link(text = EligibilityKeys.VIEW_REFERRAL, type = LinkType.CAS3_VIEW_REFERRAL),
-    uiStatusName = "Booking Cancelled",
+    uiStatusName = "Booking cancelled",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_DTR_AND_CRS_ACCOMMODATION_BEFORE_CAS3,
-    uiStatusName = "Cannot Start Yet",
+    uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_DTR_AND_CRS_BEFORE_CAS3,
-    uiStatusName = "Cannot Start Yet",
+    uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_CRS_ACCOMMODATION_BEFORE_CAS3,
-    uiStatusName = "Cannot Start Yet",
+    uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_CRS(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_CRS_BEFORE_CAS3,
-    uiStatusName = "Cannot Start Yet",
+    uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_DTR(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_DTR_BEFORE_CAS3,
-    uiStatusName = "Cannot Start Yet",
+    uiStatusName = "Cannot start yet",
   ),
   CAS3_NOT_ELIGIBLE(
     service = ServiceType.CAS3,
-    uiStatusName = "Not Eligible",
+    uiStatusName = "Not eligible",
   ),
   CAS3_UPSTREAM_ERROR(
     service = ServiceType.CAS3,
@@ -439,13 +439,13 @@ enum class ServiceStatusV2(
     service = ServiceType.CRS,
     proposedAction = CaseActionType.SUBMIT_CRS_REFERRAL,
     link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Not Started",
+    uiStatusName = "Not started",
   ),
   CRS_NOT_STARTED_ACCOMMODATION_REFERRAL(
     service = ServiceType.CRS,
     proposedAction = CaseActionType.SUBMIT_CRS_ACCOMMODATION_REFERRAL,
     link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Not Started",
+    uiStatusName = "Not started",
   ),
   CRS_UPCOMING_ACCOMMODATION_REFERRAL(
     service = ServiceType.CRS,
@@ -466,7 +466,7 @@ enum class ServiceStatusV2(
   ),
   CRS_NOT_REQUIRED(
     service = ServiceType.CRS,
-    uiStatusName = "Not Required",
+    uiStatusName = "Not required",
   ),
   CRS_UPSTREAM_ERROR(
     service = ServiceType.CRS,
@@ -490,7 +490,7 @@ enum class ServiceStatusV2(
     service = ServiceType.DTR,
     proposedAction = CaseActionType.ADD_DTR_REFERRAL_DETAILS,
     link = Link(text = EligibilityKeys.ADD_REFERRAL_DETAILS),
-    uiStatusName = "Not Started",
+    uiStatusName = "Not started",
   ),
   DTR_ACCEPTED(
     service = ServiceType.DTR,
@@ -498,11 +498,11 @@ enum class ServiceStatusV2(
   ),
   DTR_NOT_ACCEPTED(
     service = ServiceType.DTR,
-    uiStatusName = "Not Accepted",
+    uiStatusName = "Not accepted",
   ),
   DTR_NOT_REQUIRED(
     service = ServiceType.DTR,
-    uiStatusName = "Not Required",
+    uiStatusName = "Not required",
   ),
   DTR_UPSTREAM_ERROR(
     service = ServiceType.DTR,
