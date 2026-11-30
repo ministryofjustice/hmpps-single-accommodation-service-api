@@ -44,7 +44,8 @@ class OffenderManagementAllocationChangedHandler(
    *  a) update - if the prisonNumber from the event is in the database, we will refresh the case.
    * -OR-
    *  b) create - if the prisonNumber is unknown but allocated user exists in the sas_users table, or if the team has
-   *  been onboarded. we create a blank row in the SAS_CASE table and request a live refresh to populate it
+   *  been onboarded. we create a blank row in the SAS_CASE table and request a live refresh to populate it. If a case
+   *  already exists for the CRN from cpr, we refresh that case instead
    * -OR-
    *  c) ignore - if neither are known, we ignore the event.
    */
@@ -69,6 +70,13 @@ class OffenderManagementAllocationChangedHandler(
       require(identifiers?.crns?.size == 1) { "This requires a single CRN in cpr identifiers for prisonNumber: [$prisonNumber]." }
 
       val crn = identifiers.crns.single()
+
+      // if case already exists refresh it and return PROCESSED
+      caseRepository.findByCrn(crn)?.let {
+        caseRefreshRequestService.requestLiveRefresh(it.id)
+        return InboxEventHandler.Result.PROCESSED
+      }
+
       caseApplicationService.createBlankCases(
         listOf(CrnToPrisonNumber(crn, prisonNumber)),
         refreshPriority = CaseRefreshPriority.LIVE,

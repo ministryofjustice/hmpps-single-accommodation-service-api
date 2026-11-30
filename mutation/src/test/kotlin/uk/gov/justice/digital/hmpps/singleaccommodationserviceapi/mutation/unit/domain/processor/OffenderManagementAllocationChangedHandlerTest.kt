@@ -124,6 +124,7 @@ class OffenderManagementAllocationChangedHandlerTest {
     every { corePersonRecordClient.getByPrisonNumber(prisonNumber) } returns CorePersonRecord(
       identifiers = Identifiers(crns = listOf(crn)),
     )
+    every { caseRepository.findByCrn(crn) } returns null
 
     assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
     verify(exactly = 1) { caseApplicationService.createBlankCases(listOf(CrnToPrisonNumber(crn, prisonNumber)), CaseRefreshPriority.LIVE) }
@@ -140,10 +141,30 @@ class OffenderManagementAllocationChangedHandlerTest {
     every { corePersonRecordClient.getByPrisonNumber(prisonNumber) } returns CorePersonRecord(
       identifiers = Identifiers(crns = listOf(crn)),
     )
+    every { caseRepository.findByCrn(crn) } returns null
 
     assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
     verify(exactly = 0) { userRepository.findByNomisStaffId(any()) }
     verify(exactly = 1) { caseApplicationService.createBlankCases(listOf(CrnToPrisonNumber(crn, prisonNumber)), CaseRefreshPriority.LIVE) }
+  }
+
+  @Test
+  fun `should refresh case by CRN and process OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when prison number is unknown but CRN is known`() {
+    val caseId = UUID.randomUUID()
+    val caseEntity = mockk<CaseEntity>()
+
+    every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
+    every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
+    every { userRepository.findByNomisStaffId(staffCode) } returns mockk<UserEntity>()
+    every { corePersonRecordClient.getByPrisonNumber(prisonNumber) } returns CorePersonRecord(
+      identifiers = Identifiers(crns = listOf(crn)),
+    )
+    every { caseRepository.findByCrn(crn) } returns caseEntity
+    every { caseEntity.id } returns caseId
+
+    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(caseId) }
+    verify(exactly = 0) { caseApplicationService.createBlankCases(any(), any()) }
   }
 
   @Test
