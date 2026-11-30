@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshPriority
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.mapper.CaseMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.aggregate.CaseAggregate
@@ -22,7 +23,7 @@ class CaseCreationService(
   private val log = LoggerFactory.getLogger(javaClass)
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
-  fun saveUnpersistedCasesAsBlankRows(casesToCreate: List<CaseToCreate>, requestRefresh: Boolean) {
+  fun saveUnpersistedCasesAndRequestRefresh(casesToCreate: List<CaseToCreate>, refreshPriority: CaseRefreshPriority) {
     val createdCaseIds = findCasesToCreate(casesToCreate).map {
       val entity = caseMapper.create(
         snapshot = CaseAggregate.hydrateNew(
@@ -37,8 +38,11 @@ class CaseCreationService(
       entity.id
     }
 
-    // requests in the same transaction so any committed blank row always has a refresh request
-    if (requestRefresh) caseRefreshRequestService.requestBulkRefresh(createdCaseIds)
+    // requests in the same transaction so any committed row always has a refresh request
+    when (refreshPriority) {
+      CaseRefreshPriority.LIVE -> createdCaseIds.forEach { caseRefreshRequestService.requestLiveRefresh(it) }
+      CaseRefreshPriority.BULK -> caseRefreshRequestService.requestBulkRefresh(createdCaseIds)
+    }
   }
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)

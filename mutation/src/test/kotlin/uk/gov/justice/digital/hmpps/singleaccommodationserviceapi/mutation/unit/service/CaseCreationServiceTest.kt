@@ -20,6 +20,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.UpstreamFailure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_TIER_V3
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshPriority
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.mapper.CaseMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseCreationService
@@ -93,7 +94,7 @@ class CaseCreationServiceTest {
     }
 
     @Nested
-    inner class SaveUnpersistedCasesAsBlankRows {
+    inner class SaveUnpersistedCasesAndRequestRefresh {
       @Test
       fun `persists only unpersisted Crns`() {
         val first = CaseToCreate(crn = UUID.randomUUID().toString(), prisonNumber = UUID.randomUUID().toString())
@@ -105,7 +106,7 @@ class CaseCreationServiceTest {
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(first.crn, third.crn)
         every { entityManager.persist(capture(entities)) } just runs
 
-        caseCreationService.saveUnpersistedCasesAsBlankRows(casesToCreate, requestRefresh = false)
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(casesToCreate, refreshPriority = CaseRefreshPriority.BULK)
 
         assertThat(entities).hasSize(2)
         assertThat(entities.map { it.latestCrn() }).containsExactly(first.crn, third.crn)
@@ -122,7 +123,7 @@ class CaseCreationServiceTest {
 
         every { caseRepository.findUnpersistedCrns(any()) } returns emptyList()
 
-        caseCreationService.saveUnpersistedCasesAsBlankRows(casesToCreate, requestRefresh = false)
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(casesToCreate, refreshPriority = CaseRefreshPriority.BULK)
 
         verify(exactly = 1) { caseRepository.findUnpersistedCrns(any()) }
         verify(exactly = 0) { entityManager.persist(any()) }
@@ -142,7 +143,7 @@ class CaseCreationServiceTest {
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(caseToCreate.crn)
         every { entityManager.persist(capture(entities)) } just runs
 
-        caseCreationService.saveUnpersistedCasesAsBlankRows(listOf(caseToCreate), requestRefresh = false)
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(listOf(caseToCreate), refreshPriority = CaseRefreshPriority.BULK)
 
         val entity = entities.single()
         assertThat(entity.firstName).isEqualTo("Joe")
@@ -160,7 +161,7 @@ class CaseCreationServiceTest {
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(caseToCreate.crn)
         every { entityManager.persist(capture(entities)) } just runs
 
-        caseCreationService.saveUnpersistedCasesAsBlankRows(listOf(caseToCreate), requestRefresh = false)
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(listOf(caseToCreate), refreshPriority = CaseRefreshPriority.BULK)
 
         val entity = entities.single()
         assertThat(entity.firstName).isNull()
@@ -168,11 +169,10 @@ class CaseCreationServiceTest {
         assertThat(entity.dateOfBirth).isNull()
         assertThat(entity.latestCrn()).isEqualTo("A111111")
         assertThat(entity.latestPrisonNumber()).isEqualTo("A1234BC")
-        verify(exactly = 0) { caseRefreshRequestService.requestBulkRefresh(any()) }
       }
 
       @Test
-      fun `requests a bulk refresh for only the rows it creates when requestRefresh is true`() {
+      fun `requests a bulk refresh for only the rows it creates when the priority is bulk`() {
         val first = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
         val second = CaseToCreate(crn = "B222222", prisonNumber = "B1234BC")
         val entities = mutableListOf<CaseEntity>()
@@ -180,7 +180,7 @@ class CaseCreationServiceTest {
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(second.crn)
         every { entityManager.persist(capture(entities)) } just runs
 
-        caseCreationService.saveUnpersistedCasesAsBlankRows(listOf(first, second), requestRefresh = true)
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(listOf(first, second), refreshPriority = CaseRefreshPriority.BULK)
 
         verifyOrder {
           entityManager.persist(any())
@@ -189,12 +189,28 @@ class CaseCreationServiceTest {
       }
 
       @Test
-      fun `requests a refresh for no cases when requestRefresh is true but every case is already persisted`() {
+      fun `requests a live refresh for each row it creates when the priority is live`() {
+        val first = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
+        val second = CaseToCreate(crn = "B222222", prisonNumber = "B1234BC")
+        val entities = mutableListOf<CaseEntity>()
+
+        every { caseRepository.findUnpersistedCrns(any()) } returns listOf(first.crn, second.crn)
+        every { entityManager.persist(capture(entities)) } just runs
+
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(listOf(first, second), refreshPriority = CaseRefreshPriority.LIVE)
+
+        entities.forEach { verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(it.id) } }
+        verify(exactly = 2) { caseRefreshRequestService.requestLiveRefresh(any()) }
+        verify(exactly = 0) { caseRefreshRequestService.requestBulkRefresh(any()) }
+      }
+
+      @Test
+      fun `requests a refresh for no cases when every case is already persisted`() {
         val caseToCreate = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
 
         every { caseRepository.findUnpersistedCrns(any()) } returns emptyList()
 
-        caseCreationService.saveUnpersistedCasesAsBlankRows(listOf(caseToCreate), requestRefresh = true)
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(listOf(caseToCreate), refreshPriority = CaseRefreshPriority.BULK)
 
         verify(exactly = 0) { entityManager.persist(any()) }
         verify(exactly = 1) { caseRefreshRequestService.requestBulkRefresh(emptyList()) }

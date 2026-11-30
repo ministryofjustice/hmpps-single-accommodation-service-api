@@ -114,9 +114,8 @@ class AdminBulkLoadCasesService(
       refreshPriority = CaseRefreshPriority.BULK,
     )
     log.info(
-      "Team {}: requested refresh for {} case(s) ({} created) in {}ms",
+      "Team {}: created {} case(s) and requested a refresh for each in {}ms",
       teamCode,
-      teamCases.size,
       unpersistedCrns.size,
       millisSince(writeStartedAt),
     )
@@ -125,7 +124,7 @@ class AdminBulkLoadCasesService(
       crnsFound = teamCases.size,
       casesAlreadyPresent = casesAlreadyPresent,
       casesCreated = unpersistedCrns.size,
-      refreshesRequested = teamCases.size,
+      refreshesRequested = unpersistedCrns.size,
     )
   }
 

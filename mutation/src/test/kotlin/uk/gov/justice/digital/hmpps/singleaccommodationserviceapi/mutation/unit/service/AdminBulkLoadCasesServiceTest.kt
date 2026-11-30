@@ -22,7 +22,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.OnboardedTeamRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.AdminBulkLoadCasesService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseApplicationService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CrnToPrisonNumber
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.TeamCaseOrchestrationService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.exceptions.TeamCodesRequiredException
@@ -41,9 +40,6 @@ class AdminBulkLoadCasesServiceTest {
 
   @RelaxedMockK
   private lateinit var onboardedTeamRepository: OnboardedTeamRepository
-
-  @RelaxedMockK
-  private lateinit var caseRefreshRequestService: CaseRefreshRequestService
 
   @InjectMockKs
   private lateinit var adminBulkLoadCasesService: AdminBulkLoadCasesService
@@ -73,7 +69,7 @@ class AdminBulkLoadCasesServiceTest {
     assertThat(result.crnsFound).isEqualTo(2)
     assertThat(result.casesAlreadyPresent).isEqualTo(1)
     assertThat(result.casesCreated).isEqualTo(1)
-    assertThat(result.refreshesRequested).isEqualTo(2)
+    assertThat(result.refreshesRequested).isEqualTo(1)
   }
 
   @Test
@@ -130,7 +126,8 @@ class AdminBulkLoadCasesServiceTest {
   fun `records a failing team as an error and carries on with the rest`() {
     stubTeamCases(CaseIdentifiers(crn = "CRN1", prisonerNumber = null), teamCode = "BROKENTEAM")
     stubTeamCases(CaseIdentifiers(crn = "CRN2", prisonerNumber = null), teamCode = "OKTEAM")
-    every { caseRepository.findUnpersistedCrns(any()) } returns emptyList()
+    every { caseRepository.findUnpersistedCrns(arrayOf("CRN1")) } returns listOf("CRN1")
+    every { caseRepository.findUnpersistedCrns(arrayOf("CRN2")) } returns listOf("CRN2")
     every { caseApplicationService.createBlankCases(listOf(CrnToPrisonNumber("CRN1", null)), any()) } throws
       RuntimeException("error inserting case for this team")
 
@@ -145,7 +142,8 @@ class AdminBulkLoadCasesServiceTest {
   fun `aggregates the counts across every team`() {
     stubTeamCases(CaseIdentifiers(crn = "CRN1", prisonerNumber = null), teamCode = "TEAM1")
     stubTeamCases(CaseIdentifiers(crn = "CRN2", prisonerNumber = null), CaseIdentifiers(crn = "CRN3", prisonerNumber = null), teamCode = "TEAM2")
-    every { caseRepository.findUnpersistedCrns(any()) } returns emptyList()
+    every { caseRepository.findUnpersistedCrns(arrayOf("CRN1")) } returns listOf("CRN1")
+    every { caseRepository.findUnpersistedCrns(arrayOf("CRN2", "CRN3")) } returns listOf("CRN2", "CRN3")
 
     val result = adminBulkLoadCasesService.bulkLoadCases(listOf("TEAM1", "TEAM2"), dryRun = false).data
 

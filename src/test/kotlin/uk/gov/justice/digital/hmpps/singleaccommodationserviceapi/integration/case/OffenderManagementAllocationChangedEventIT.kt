@@ -68,6 +68,32 @@ class OffenderManagementAllocationChangedEventIT : DomainEventIntegrationTestBas
   }
 
   @Test
+  fun `case should be refreshed rather than created when prison number is not known but crn is`() {
+    val responses = WiremockStubber().setupCaseOrchestrationStubs(crn = crn, prisonNumber = prisonNumber)
+    caseRepository.save(
+      buildCaseEntity(firstName = "Before", lastName = "Refresh", tierScore = null, roshLevelCode = null) {
+        withCrn(crn)
+      },
+    )
+
+    publishOffenderManagementAllocationChangedEvent(
+      prisonNumber = prisonNumber,
+      staffCode = staffCode,
+      prisonId = onboardedPrisonId,
+    )
+
+    testInboxEventHelper.assertExpectedInboxEvents(ProcessedStatus.PROCESSED, 1)
+    waitFor {
+      val refreshedCase = caseRepository.findByCrn(crn)
+      assertThat(refreshedCase).isNotNull()
+      assertThat(refreshedCase!!.firstName).isEqualTo(responses.cpr!!.firstName)
+      assertThat(refreshedCase.lastName).isEqualTo(responses.cpr!!.lastName)
+    }
+    assertThat(caseRepository.findByCrns(listOf(crn))).hasSize(1)
+    assertThat(testSentryService.exceptions).isEmpty()
+  }
+
+  @Test
   fun `blank case should be created and refreshed when case is not known but user is`() {
     userRepository.save(
       buildUserEntity(

@@ -126,6 +126,7 @@ class AdminJobControllerIT : IntegrationTestBase() {
     assertThat(result.crnsFound).isEqualTo(2)
     assertThat(result.casesAlreadyPresent).isEqualTo(2)
     assertThat(result.casesCreated).isZero()
+    assertThat(result.refreshesRequested).isZero()
     assertThat(caseRepository.findByCrns(crns)).hasSize(2)
     assertThat(onboardedTeamRepository.findAll().map { it.teamCode }).containsExactly(teamCode)
   }
