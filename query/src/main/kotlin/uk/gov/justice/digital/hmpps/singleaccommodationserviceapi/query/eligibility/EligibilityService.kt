@@ -29,6 +29,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toFailedEligibilityDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityV2ToOldTransformer.toEligibilityDtoOld
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerTransformer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.shared.ApiResponseTransformer.toApiResponseDto
 
 @Service
@@ -44,6 +45,7 @@ class EligibilityService(
   private val crsTree: CrsEligibilityTreeProvider,
   private val paTree: PaEligibilityTreeProvider,
   private val ppcTree: PpcEligibilityTreeProvider,
+  private val publicProtectionCheckerTransformer: PublicProtectionCheckerTransformer,
 ) {
   private val log = LoggerFactory.getLogger(this::class.java)
 
@@ -133,7 +135,7 @@ class EligibilityService(
       dutyToRefer = null,
       commissionedRehabilitativeServices = null,
       sexualOffenceRegistrations = null,
-      publicProtectionChecker = publicProtectionChecker,
+      publicProtectionChecker = publicProtectionCheckerTransformer.toPublicProtectionCheckerAnswersDto(publicProtectionChecker),
     )
     return evaluate("PPC", data, ppcTree)
   }

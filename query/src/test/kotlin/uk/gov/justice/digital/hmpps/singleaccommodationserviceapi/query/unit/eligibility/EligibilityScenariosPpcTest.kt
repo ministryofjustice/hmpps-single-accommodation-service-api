@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildPublicProtectionCheckerEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
@@ -54,7 +54,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
 
     runScenarios(scenarios) { scenario ->
       val publicProtectionChecker = scenario.answers?.let { (supervisionRequired, controlMeasuresSuitable, practicalSupportSufficient) ->
-        buildPublicProtectionCheckerEntity(
+        buildPublicProtectionCheckerAnswersDto(
           supervisionRequired = supervisionRequired,
           controlMeasuresSuitable = controlMeasuresSuitable,
           practicalSupportSufficient = practicalSupportSufficient,

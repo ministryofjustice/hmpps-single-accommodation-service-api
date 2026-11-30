@@ -30,6 +30,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationService
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerTransformer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.MutableClock
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -75,6 +77,12 @@ abstract class EligibilityScenarioTestBase {
 
     @Bean
     fun publicProtectionCheckerRepository(): PublicProtectionCheckerRepository = mockk()
+
+    @Bean
+    fun publicProtectionCheckerQueryService(): PublicProtectionCheckerQueryService = mockk()
+
+    @Bean
+    fun publicProtectionCheckerTransformer(): PublicProtectionCheckerTransformer = PublicProtectionCheckerTransformer()
 
     @Bean
     fun userService(): UserService = mockk(relaxed = true)

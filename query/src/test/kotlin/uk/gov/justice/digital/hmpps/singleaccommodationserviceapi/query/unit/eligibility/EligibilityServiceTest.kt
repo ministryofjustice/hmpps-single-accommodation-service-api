@@ -36,6 +36,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildPpcServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildUpstreamFailure
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerTransformer
 
 @ExtendWith(MockKExtension::class)
 class EligibilityServiceTest {
@@ -72,6 +73,9 @@ class EligibilityServiceTest {
 
   @MockK
   private lateinit var ppcTree: PpcEligibilityTreeProvider
+
+  @MockK
+  private lateinit var publicProtectionCheckerTransformer: PublicProtectionCheckerTransformer
 
   @InjectMockKs
   private lateinit var eligibilityService: EligibilityService
