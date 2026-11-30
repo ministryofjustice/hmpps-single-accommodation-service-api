@@ -141,6 +141,30 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  fun `sends a run event for a run that claimed work`() {
+    val case = caseRepository.save(buildCaseEntity(tierScore = "B") { withCrn(crn) })
+    caseRefreshRequestService.requestLiveRefresh(case.id)
+    TierStubs.getTierOKResponse(crn, buildTier(tierScore = "A"))
+
+    clock.freezeAt(now.plus(Duration.ofSeconds(30)))
+    caseRefreshWorker.process()
+
+    val event = testTelemetryService.events.single { it.name == "CaseRefreshRun" }
+    assertThat(event.measurements).containsAllEntriesOf(
+      mapOf(
+        "claimed" to 1.0,
+        "claimedLive" to 1.0,
+        "claimedBulk" to 0.0,
+        "refreshed" to 1.0,
+        "failed" to 0.0,
+        "fullRun" to 0.0,
+        "maxQueueWaitSeconds" to 30.0,
+        "maxEndToEndSeconds" to 30.0,
+      ),
+    )
+  }
+
+  @Test
   fun `retains the previous projection and refresh request when an upstream service fails`() {
     val case = caseRepository.save(
       buildCaseEntity(
@@ -410,6 +434,23 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  fun `claims carry the request timing and attempt count of the claimed work`() {
+    val case = caseRepository.save(buildCaseEntity(tierScore = "A") { withCrn(crn) })
+    caseRefreshRequestService.requestLiveRefresh(case.id)
+    TierStubs.getTierServerErrorResponse(crn)
+    caseRefreshWorker.process()
+
+    clock.freezeAt(now.plus(Duration.ofMinutes(3)))
+    val claim = caseRefreshRequestService.claimPending(1, Duration.ofMinutes(10)).single()
+
+    assertThat(claim.requestedAt).isEqualTo(now)
+    assertThat(claim.nextAttemptAt).isEqualTo(now.plus(Duration.ofMinutes(1)))
+    assertThat(claim.claimedAt).isEqualTo(now.plus(Duration.ofMinutes(3)))
+    assertThat(claim.attemptCount).isEqualTo(1)
+    assertThat(claim.reclaimedAbandoned).isFalse()
+  }
+
+  @Test
   fun `claims live work ahead of bulk work that has been waiting longer`() {
     val bulkCase = caseRepository.save(
       buildCaseEntity(tierScore = "A") { withCrn(UUID.randomUUID().toString()) },
@@ -473,6 +514,8 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
     val replacementClaim = caseRefreshRequestService.claimPending(1, Duration.ofMinutes(10)).single()
 
     assertThat(replacementClaim.claimId).isNotEqualTo(originalClaim.claimId)
+    assertThat(originalClaim.reclaimedAbandoned).isFalse()
+    assertThat(replacementClaim.reclaimedAbandoned).isTrue()
     assertThat(
       caseRefreshCompletionService.completeRefresh(
         originalClaim,

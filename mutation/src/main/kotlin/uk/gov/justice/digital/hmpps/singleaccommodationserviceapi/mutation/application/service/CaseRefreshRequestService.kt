@@ -66,8 +66,20 @@ class CaseRefreshRequestService(
       pageable = PageRequest.of(0, maxRequests),
     ).map { request ->
       val claimId = UUID.randomUUID()
+      // if status is PROCESSING then its a previously abandoned claim that we are reclaiming
+      val reclaimedAbandoned = request.status == CaseRefreshRequestStatus.PROCESSING
       lifecycleService.claim(request, claimId, claimedAt)
-      Claim(request.caseId, request.generation, claimId, request.priority)
+      Claim(
+        caseId = request.caseId,
+        generation = request.generation,
+        claimId = claimId,
+        priority = request.priority,
+        requestedAt = request.requestedAt,
+        nextAttemptAt = request.nextAttemptAt,
+        claimedAt = claimedAt,
+        attemptCount = request.attemptCount,
+        reclaimedAbandoned = reclaimedAbandoned,
+      )
     }
   }
 
@@ -129,6 +141,11 @@ class CaseRefreshRequestService(
     val generation: Long,
     val claimId: UUID,
     val priority: CaseRefreshPriority,
+    val requestedAt: Instant,
+    val nextAttemptAt: Instant?,
+    val claimedAt: Instant,
+    val attemptCount: Int,
+    val reclaimedAbandoned: Boolean,
   )
 
   enum class FailureDisposition {
