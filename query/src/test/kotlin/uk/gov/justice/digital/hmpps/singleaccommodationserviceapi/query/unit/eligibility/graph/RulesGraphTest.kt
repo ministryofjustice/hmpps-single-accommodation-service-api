@@ -64,9 +64,25 @@ class RulesGraphTest {
       assertThat(trees[1]["explanation"]["html"].asText()).contains("<h1>CAS2</h1>")
       assertThat(trees[2]["explanation"].isNull).isTrue()
       assertThat(html).contains(
-        "<div id=\"tree-explanation\"></div><div id=\"panel-content\"></div>",
+        "<div id=\"tree-explanation\" class=\"explanation\"></div><div id=\"panel-content\"></div>",
         "No architecture decision record is available for this tree.",
         "treeExplanation.innerHTML = tree.explanation ?",
+      )
+    }
+
+    @Test
+    fun `renders the master ADR safely in an expandable section beneath the tree cards`() {
+      val graphs = listOf(RulesGraphWalker().walk("CAS1", builder.confirmed()))
+      val markdown = "# Master ADR\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n<script>alert(1)</script>"
+      val html = RulesGraphHtmlRenderer.render(graphs, emptyMap(), masterAdr = markdown)
+      val json = html.substringAfter("<script type=\"application/json\" id=\"graph-data\">").substringBefore("</script>")
+      val adr = JsonMapper.builder().build().readTree(json)["masterAdr"].asText()
+
+      assertThat(adr).contains("<h1>Master ADR</h1>", "<table>", "&lt;script&gt;alert(1)&lt;/script&gt;")
+        .doesNotContain("<script>")
+      assertThat(html).contains(
+        "<div id=\"tree-cards\"></div>\n  <div id=\"master-explanation\" class=\"explanation\"></div>",
+        "<details><summary>Architecture decision record</summary><div class=\"explanation-content\">",
       )
     }
 

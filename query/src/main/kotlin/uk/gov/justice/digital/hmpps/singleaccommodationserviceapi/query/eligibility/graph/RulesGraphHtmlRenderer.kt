@@ -53,8 +53,13 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
 
   override fun render(graphs: List<RulesGraph>): String = render(graphs, emptyMap())
 
-  fun render(graphs: List<RulesGraph>, explanations: Map<String, TreeExplanation>, scenarioChangeDates: Map<String, LocalDate> = emptyMap()): String {
-    val json = jsonMapper.writeValueAsString(toJson(graphs, explanations, scenarioChangeDates)).replace("</", "<\\/")
+  fun render(
+    graphs: List<RulesGraph>,
+    explanations: Map<String, TreeExplanation>,
+    scenarioChangeDates: Map<String, LocalDate> = emptyMap(),
+    masterAdr: String? = null,
+  ): String {
+    val json = jsonMapper.writeValueAsString(toJson(graphs, explanations, scenarioChangeDates, masterAdr)).replace("</", "<\\/")
     return TEMPLATE.replace("__STATUS_CARD_PREVIEW__", cardPreview).replace(DATA_PLACEHOLDER, json)
   }
 
@@ -62,7 +67,9 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     graphs: List<RulesGraph>,
     explanations: Map<String, TreeExplanation> = emptyMap(),
     scenarioChangeDates: Map<String, LocalDate> = emptyMap(),
+    masterAdr: String? = null,
   ): Map<String, Any?> = mapOf(
+    "masterAdr" to masterAdr?.let { markdownRenderer.render(markdownParser.parse(it)) },
     "statuses" to ServiceStatusV2.entries.associate { status ->
       status.name to mapOf(
         "service" to status.service.name,
@@ -159,9 +166,9 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #panel h3 { font-size: 15px; margin-bottom: 4px; }
   #panel h4 { font-size: 14px; margin: 8px 0 4px; }
   #tree-explanation { border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 12px; }
-  #tree-explanation summary { cursor: pointer; font-weight: bold; }
-  #tree-explanation .explanation-content { overflow-wrap: anywhere; }
-  #tree-explanation pre { overflow-x: auto; }
+  .explanation summary { cursor: pointer; font-weight: bold; }
+  .explanation .explanation-content { overflow-wrap: anywhere; }
+  .explanation pre { overflow-x: auto; }
   .explanation-warning { border-left: 4px solid #d4351c; padding: 8px; background: #fdf2f2; }
   #panel .kind { margin: 0 0 2px; }
   #panel .route { border-top: 1px solid #ddd; margin-top: 12px; padding-top: 4px; }
@@ -197,6 +204,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #home h1 { margin-top: 0; }
   #home .intro { max-width: 760px; color: #444; }
   #tree-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  #master-explanation { margin-top: 24px; }
   .tree-card { text-align: left; font: inherit; background: #fff; border: 1px solid #b1b4b6; border-left: 4px solid #1d70b8; padding: 16px; cursor: pointer; }
   .tree-card:hover, .tree-card:focus { border-color: #3b73c4; border-left-color: #1d70b8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
   .tree-card h2 { margin: 0 0 4px; font-size: 20px; }
@@ -211,6 +219,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   <p class="intro">Each service has a decision tree that works out a person's status from their case data.
   Choose a service to see its tree and explore its rule sets, context updaters and outcomes, or to simulate how a case moves through it.</p>
   <div id="tree-cards"></div>
+  <div id="master-explanation" class="explanation"></div>
 </div>
 <div id="main">
   <div id="toolbar">
@@ -227,12 +236,16 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   </div>
   <div id="cy"></div>
 </div>
-<div id="panel"><div id="tree-heading"></div><div id="tree-explanation"></div><div id="panel-content"></div></div>
+<div id="panel"><div id="tree-heading"></div><div id="tree-explanation" class="explanation"></div><div id="panel-content"></div></div>
 
 <script type="application/json" id="graph-data">$DATA_PLACEHOLDER</script>
 __STATUS_CARD_PREVIEW__
 <script>
   const data = JSON.parse(document.getElementById('graph-data').textContent);
+  if (data.masterAdr) {
+    document.getElementById('master-explanation').innerHTML =
+      '<details><summary>Architecture decision record</summary><div class="explanation-content">' + data.masterAdr + '</div></details>';
+  }
   const panel = document.getElementById('panel');
   const togglePanelButton = document.getElementById('toggle-panel');
   const treeHeading = document.getElementById('tree-heading');
