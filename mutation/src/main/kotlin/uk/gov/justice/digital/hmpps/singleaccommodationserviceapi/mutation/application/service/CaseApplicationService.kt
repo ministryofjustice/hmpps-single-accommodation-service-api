@@ -14,20 +14,20 @@ class CaseApplicationService(
   private val caseCreationService: CaseCreationService,
   private val caseRepository: CaseRepository,
   private val approvedPremisesAndDeliusCachingService: ApprovedPremisesAndDeliusCachingService,
-  private val caseRefreshRequestService: CaseRefreshRequestService,
 ) {
   private val log = LoggerFactory.getLogger(CaseApplicationService::class.java)
   private val maxAttempts = 3
 
   fun createCases(crnsToPrisonNumbers: List<CrnToPrisonNumber>) {
-    val casesToCreate = crnsToPrisonNumbers.map { CaseToCreate(crn = it.crn, prisonNumber = it.prisonNumber) }
-    saveCases(casesToCreate, createAsBlankRecord = false, requestRefresh = false)
+    saveCases(crnsToPrisonNumbers.toCasesToCreate()) {
+      caseCreationService.saveUnpersistedCases(it)
+    }
   }
 
   fun createBlankCases(crnsToPrisonNumbers: List<CrnToPrisonNumber>, refreshPriority: CaseRefreshPriority) {
-    val casesToCreate = crnsToPrisonNumbers.map { CaseToCreate(crn = it.crn, prisonNumber = it.prisonNumber) }
-    saveCases(casesToCreate, createAsBlankRecord = true, requestRefresh = false)
-    refreshCases(casesToCreate, refreshPriority)
+    saveCases(crnsToPrisonNumbers.toCasesToCreate()) {
+      caseCreationService.saveUnpersistedCasesAndRequestRefresh(it, refreshPriority)
+    }
   }
 
   fun createValidatedCases(crns: List<String>) {
@@ -46,20 +46,14 @@ class CaseApplicationService(
       )
     }
 
-    saveCases(casesToCreate, createAsBlankRecord = true, requestRefresh = true)
-  }
-
-  private fun saveCases(casesToCreate: List<CaseToCreate>, createAsBlankRecord: Boolean, requestRefresh: Boolean) {
-    casesToCreate.chunked(25).forEach {
-      saveChunkWithRetry(chunk = it, createAsBlankRecord, requestRefresh)
+    saveCases(casesToCreate) {
+      caseCreationService.saveUnpersistedCasesAndRequestRefresh(it, CaseRefreshPriority.BULK)
     }
   }
 
-  private fun refreshCases(cases: List<CaseToCreate>, priority: CaseRefreshPriority) {
-    val caseIds = caseRepository.findByCrns(cases.map { it.crn }).map { it.id }
-    when (priority) {
-      CaseRefreshPriority.LIVE -> caseIds.forEach { caseRefreshRequestService.requestLiveRefresh(it) }
-      CaseRefreshPriority.BULK -> caseRefreshRequestService.requestBulkRefresh(caseIds)
+  private fun saveCases(casesToCreate: List<CaseToCreate>, saveChunk: (List<CaseToCreate>) -> Unit) {
+    casesToCreate.chunked(25).forEach {
+      saveChunkWithRetry(chunk = it, saveChunk)
     }
   }
 
@@ -75,14 +69,10 @@ class CaseApplicationService(
     return caseSummariesByCrn
   }
 
-  private fun saveChunkWithRetry(chunk: List<CaseToCreate>, createAsBlankRecord: Boolean, requestRefresh: Boolean) {
+  private fun saveChunkWithRetry(chunk: List<CaseToCreate>, saveChunk: (List<CaseToCreate>) -> Unit) {
     repeat(maxAttempts) { attempt ->
       try {
-        if (createAsBlankRecord) {
-          caseCreationService.saveUnpersistedCasesAsBlankRows(chunk, requestRefresh)
-        } else {
-          caseCreationService.saveUnpersistedCases(chunk)
-        }
+        saveChunk(chunk)
         return
       } catch (e: DataIntegrityViolationException) {
         if (attempt == maxAttempts - 1) throw e
@@ -95,6 +85,8 @@ class CaseApplicationService(
       }
     }
   }
+
+  private fun List<CrnToPrisonNumber>.toCasesToCreate() = map { CaseToCreate(crn = it.crn, prisonNumber = it.prisonNumber) }
 }
 
 data class CrnToPrisonNumber(val crn: String, val prisonNumber: String?)

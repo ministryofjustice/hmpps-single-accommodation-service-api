@@ -9,29 +9,24 @@ import io.mockk.junit5.MockKExtension
 import io.mockk.runs
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.web.client.HttpServerErrorException
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremisesanddelius.ApprovedPremisesAndDeliusCachingService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremisesanddelius.CaseSummaries
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCaseEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCaseSummaryName
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshPriority
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.mapper.CaseMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseApplicationService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseCreationService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseMutationOrchestrationService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseSnapshotAssembler
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseToCreate
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CrnToPrisonNumber
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.exceptions.InvalidCrnsException
@@ -46,26 +41,14 @@ class CaseApplicationServiceTest {
     @MockK
     lateinit var caseRepository: CaseRepository
 
-    @RelaxedMockK
-    lateinit var caseOrchestrationService: CaseMutationOrchestrationService
-
     @InjectMockKs
     lateinit var caseApplicationService: CaseApplicationService
 
     @MockK
     lateinit var caseCreationService: CaseCreationService
 
-    @RelaxedMockK
-    lateinit var caseSnapshotAssembler: CaseSnapshotAssembler
-
-    @MockK
-    lateinit var caseMapper: CaseMapper
-
     @MockK
     lateinit var approvedPremisesAndDeliusCachingService: ApprovedPremisesAndDeliusCachingService
-
-    @RelaxedMockK
-    lateinit var caseRefreshRequestService: CaseRefreshRequestService
 
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
@@ -74,19 +57,17 @@ class CaseApplicationServiceTest {
         CrnToPrisonNumber(crn = UUID.randomUUID().toString(), prisonNumber = UUID.randomUUID().toString())
       }
 
-      every { caseCreationService.saveUnpersistedCasesAsBlankRows(any(), false) } throws
+      every { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK) } throws
         DataIntegrityViolationException("duplicate-1") andThenThrows
         DataIntegrityViolationException("duplicate-2") andThenJust runs
       every { caseCreationService.saveUnpersistedCases(any()) } throws
         DataIntegrityViolationException("duplicate-1") andThenThrows
         DataIntegrityViolationException("duplicate-2") andThenJust runs
-      every { caseRepository.findByCrns(any()) } returns emptyList()
-
       createCases(crnToPrisonNumbers, createAsBlankRecord)
 
       // First and second call throws error, so retry, then 100 crns / 25 batch size = 4 calls == 6 calls in total
       if (createAsBlankRecord) {
-        verify(exactly = 6) { caseCreationService.saveUnpersistedCasesAsBlankRows(any(), false) }
+        verify(exactly = 6) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK) }
       } else {
         verify(exactly = 6) { caseCreationService.saveUnpersistedCases(any()) }
       }
@@ -99,10 +80,7 @@ class CaseApplicationServiceTest {
         CrnToPrisonNumber(crn = UUID.randomUUID().toString(), prisonNumber = UUID.randomUUID().toString())
       }
 
-      val result = crnToPrisonNumbers.map { it.crn }
-
-      every { caseRepository.findUnpersistedCrns(any()) } answers { result }
-      every { caseCreationService.saveUnpersistedCasesAsBlankRows(any(), false) } throws
+      every { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK) } throws
         DataIntegrityViolationException("duplicate-1") andThenThrows
         DataIntegrityViolationException("duplicate-2") andThenThrows
         DataIntegrityViolationException("duplicate-3")
@@ -116,7 +94,7 @@ class CaseApplicationServiceTest {
       }
 
       if (createAsBlankRecord) {
-        verify(exactly = 3) { caseCreationService.saveUnpersistedCasesAsBlankRows(any(), false) }
+        verify(exactly = 3) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK) }
       } else {
         verify(exactly = 3) { caseCreationService.saveUnpersistedCases(any()) }
       }
@@ -140,19 +118,11 @@ class CaseApplicationServiceTest {
     @MockK
     lateinit var approvedPremisesAndDeliusCachingService: ApprovedPremisesAndDeliusCachingService
 
-    @RelaxedMockK
-    lateinit var caseRefreshRequestService: CaseRefreshRequestService
-
     @InjectMockKs
     lateinit var caseApplicationService: CaseApplicationService
 
     private val crns = listOf("A111111", "B222222", "C333333")
     private val dateOfBirth = LocalDate.of(1990, 1, 2)
-
-    @BeforeEach
-    fun setup() {
-      every { caseRepository.findByCrns(any()) } returns emptyList()
-    }
 
     @Test
     fun `does not query for unpersisted crns or call delius when createBlankCases is used`() {
@@ -161,13 +131,13 @@ class CaseApplicationServiceTest {
       verify(exactly = 0) { caseRepository.findUnpersistedCrns(any()) }
       verify(exactly = 0) { approvedPremisesAndDeliusCachingService.postCaseSummaries(any()) }
       verify(exactly = 1) {
-        caseCreationService.saveUnpersistedCasesAsBlankRows(
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(
           listOf(
             CaseToCreate(crn = "A111111", prisonNumber = null),
             CaseToCreate(crn = "B222222", prisonNumber = null),
             CaseToCreate(crn = "C333333", prisonNumber = null),
           ),
-          requestRefresh = false,
+          refreshPriority = CaseRefreshPriority.BULK,
         )
       }
     }
@@ -180,13 +150,13 @@ class CaseApplicationServiceTest {
 
       verify(exactly = 0) { approvedPremisesAndDeliusCachingService.postCaseSummaries(any()) }
       verify(exactly = 1) {
-        caseCreationService.saveUnpersistedCasesAsBlankRows(
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(
           listOf(
             CaseToCreate(crn = "A111111", prisonNumber = null),
             CaseToCreate(crn = "B222222", prisonNumber = null),
             CaseToCreate(crn = "C333333", prisonNumber = null),
           ),
-          requestRefresh = true,
+          refreshPriority = CaseRefreshPriority.BULK,
         )
       }
     }
@@ -216,7 +186,7 @@ class CaseApplicationServiceTest {
       verify(exactly = 1) { caseRepository.findUnpersistedCrns(arrayOf("A111111", "B222222", "C333333")) }
       verify(exactly = 1) { approvedPremisesAndDeliusCachingService.postCaseSummaries(listOf("B222222", "C333333")) }
       verify(exactly = 1) {
-        caseCreationService.saveUnpersistedCasesAsBlankRows(
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(
           listOf(
             CaseToCreate(crn = "A111111", prisonNumber = null),
             CaseToCreate(
@@ -234,7 +204,7 @@ class CaseApplicationServiceTest {
               dateOfBirth = dateOfBirth,
             ),
           ),
-          requestRefresh = true,
+          refreshPriority = CaseRefreshPriority.BULK,
         )
       }
     }
@@ -257,7 +227,7 @@ class CaseApplicationServiceTest {
       caseApplicationService.createValidatedCases(crns)
 
       verify(exactly = 1) {
-        caseCreationService.saveUnpersistedCasesAsBlankRows(
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(
           listOf(
             CaseToCreate(crn = "A111111", prisonNumber = null),
             CaseToCreate(crn = "B222222", prisonNumber = null),
@@ -269,7 +239,7 @@ class CaseApplicationServiceTest {
               dateOfBirth = dateOfBirth,
             ),
           ),
-          requestRefresh = true,
+          refreshPriority = CaseRefreshPriority.BULK,
         )
       }
     }
@@ -293,7 +263,7 @@ class CaseApplicationServiceTest {
 
       verify(exactly = 1) { approvedPremisesAndDeliusCachingService.postCaseSummaries(listOf("A111111")) }
       verify(exactly = 1) {
-        caseCreationService.saveUnpersistedCasesAsBlankRows(
+        caseCreationService.saveUnpersistedCasesAndRequestRefresh(
           listOf(
             CaseToCreate(
               crn = "A111111",
@@ -303,7 +273,7 @@ class CaseApplicationServiceTest {
               dateOfBirth = dateOfBirth,
             ),
           ),
-          requestRefresh = true,
+          refreshPriority = CaseRefreshPriority.BULK,
         )
       }
     }
@@ -320,7 +290,7 @@ class CaseApplicationServiceTest {
 
       assertThat(exception.message).isEqualTo("invalidCrns")
       assertThat(exception.userMessage).isEqualTo("C333333")
-      verify(exactly = 0) { caseCreationService.saveUnpersistedCasesAsBlankRows(any(), any()) }
+      verify(exactly = 0) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), any()) }
       verify(exactly = 0) { caseCreationService.saveUnpersistedCases(any()) }
     }
 
@@ -334,7 +304,7 @@ class CaseApplicationServiceTest {
         caseApplicationService.createValidatedCases(crns)
       }
 
-      verify(exactly = 0) { caseCreationService.saveUnpersistedCasesAsBlankRows(any(), any()) }
+      verify(exactly = 0) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), any()) }
       verify(exactly = 0) { caseCreationService.saveUnpersistedCases(any()) }
     }
 
@@ -363,54 +333,36 @@ class CaseApplicationServiceTest {
     @MockK
     lateinit var approvedPremisesAndDeliusCachingService: ApprovedPremisesAndDeliusCachingService
 
-    @RelaxedMockK
-    lateinit var caseRefreshRequestService: CaseRefreshRequestService
-
     @InjectMockKs
     lateinit var caseApplicationService: CaseApplicationService
 
     private val crns = listOf("A111111", "B222222")
-    private val caseIds = listOf(UUID.randomUUID(), UUID.randomUUID())
 
-    @BeforeEach
-    fun setup() {
-      every { caseRepository.findByCrns(crns) } returns caseIds.map { buildCaseEntity(id = it) }
+    @ParameterizedTest
+    @EnumSource(CaseRefreshPriority::class)
+    fun `createBlankCases() saves the cases and requests a refresh at the given priority`(priority: CaseRefreshPriority) {
+      caseApplicationService.createBlankCases(crns.map { CrnToPrisonNumber(it, null) }, priority)
+
+      verify(exactly = 1) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), priority) }
     }
 
     @Test
-    fun `createBlankCases() with bulk priority requests a bulk refresh for every given case`() {
-      caseApplicationService.createBlankCases(crns.map { CrnToPrisonNumber(it, null) }, CaseRefreshPriority.BULK)
-
-      verify(exactly = 1) { caseRefreshRequestService.requestBulkRefresh(caseIds) }
-    }
-
-    @Test
-    fun `createBlankCases() with live priority requests a live refresh for every given case`() {
-      caseApplicationService.createBlankCases(crns.map { CrnToPrisonNumber(it, null) }, CaseRefreshPriority.LIVE)
-
-      caseIds.forEach { verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(it) } }
-      verify(exactly = 0) { caseRefreshRequestService.requestBulkRefresh(any()) }
-    }
-
-    @Test
-    fun `createCases() does not request a refresh`() {
+    fun `createCases() populates the rows instead of saving them and requesting a refresh`() {
       caseApplicationService.createCases(crns.map { CrnToPrisonNumber(it, null) })
 
-      verify(exactly = 0) { caseRepository.findByCrns(any()) }
-      verify(exactly = 0) { caseRefreshRequestService.requestBulkRefresh(any()) }
+      verify(exactly = 1) { caseCreationService.saveUnpersistedCases(any()) }
+      verify(exactly = 0) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), any()) }
     }
 
     @Test
-    fun `createValidatedCases() requests the refresh when creating the blank rows rather than afterwards`() {
+    fun `createValidatedCases() saves the cases and requests a bulk refresh`() {
       every { caseRepository.findUnpersistedCrns(any()) } returns listOf("B222222")
       every { approvedPremisesAndDeliusCachingService.postCaseSummaries(any()) } returns
         CaseSummaries(listOf(buildCaseSummary(crn = "B222222")))
 
       caseApplicationService.createValidatedCases(crns)
 
-      verify(exactly = 1) { caseCreationService.saveUnpersistedCasesAsBlankRows(any(), requestRefresh = true) }
-      verify(exactly = 0) { caseRepository.findByCrns(any()) }
-      verify(exactly = 0) { caseRefreshRequestService.requestBulkRefresh(any()) }
+      verify(exactly = 1) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK) }
     }
   }
 }
