@@ -30,7 +30,7 @@ class DecisionTreeBuilder(
   fun outcome(result: ServiceResultV2) = OutcomeNode(name = result.serviceStatus.uiStatusName, key = result.serviceStatus.name) { _ -> result }
 
   /** Creates a terminal outcome node that returns the current context's ServiceResult. */
-  fun confirmed() = OutcomeNode(name = "current status", key = "confirmed") { ctx ->
+  fun confirmed() = OutcomeNode(name = "Current status", key = "confirmed") { ctx ->
     val result = requireNotNull(ctx.currentResult) {
       "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
     }
