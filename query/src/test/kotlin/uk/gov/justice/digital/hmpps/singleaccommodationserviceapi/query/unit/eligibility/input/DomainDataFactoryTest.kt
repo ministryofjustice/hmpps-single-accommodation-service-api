@@ -1,11 +1,11 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.input
 
 import io.mockk.every
-import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -27,6 +27,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCanonicalAddress
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2MarkedAsArrived
@@ -44,16 +45,19 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.AccommodationTypeRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.security.UserService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytorefer.DutyToReferQueryService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.currentOutcome
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -74,8 +78,30 @@ class DomainDataFactoryTest {
   @MockK
   lateinit var publicProtectionCheckerQueryService: PublicProtectionCheckerQueryService
 
-  @InjectMockKs
+  @MockK
+  lateinit var cas1DomainDataFactory: Cas1ApplicationDomainDataFactory
+
+  private val clock = Clock.fixed(Instant.parse("2026-01-10T12:00:00Z"), ZoneOffset.UTC)
+
   lateinit var factory: DomainDataFactory
+
+  @BeforeEach
+  fun setup() {
+    every { cas1DomainDataFactory.buildCas1ApplicationDomainData(null) } returns buildCas1ApplicationDomainData(
+      activeApplication = null,
+      currentOutcomeApplication = null,
+      currentOutcome = null,
+    )
+    factory = DomainDataFactory(
+      accommodationSummaryCalculator,
+      accommodationTypeRepository,
+      dutyToReferQueryService,
+      userService,
+      publicProtectionCheckerQueryService,
+      cas1DomainDataFactory,
+      clock,
+    )
+  }
 
   @Nested
   inner class BuildDomainData {
@@ -90,6 +116,10 @@ class DomainDataFactoryTest {
       val cas1Application = buildCas1ApplicationV2()
       val cas2Application = buildCas2Application()
       val cas1Residence = buildCas1PlacementV2()
+      val cas1CaseSummary = buildCas1CaseSummary(
+        applications = listOf(cas1Application),
+        residence = cas1Residence,
+      )
       val cas3CurrentPremises = buildCas3PremisesSummary()
       val cas3Application = buildCas3Application()
       val cpr = buildCorePersonRecord(
@@ -124,12 +154,11 @@ class DomainDataFactoryTest {
           crn = crn,
           cpr = cpr,
           tier = tier,
-          cas1Application = cas1Application,
+          cas1CaseSummary = cas1CaseSummary,
           cas2Application = cas2Application,
           cas3Application = cas3Application,
           commissionedRehabilitativeServices = listOf(crs),
           prisoner = prisoner,
-          cas1Residence = cas1Residence,
           cas3CurrentPremises = cas3CurrentPremises,
           sexualOffenceRegistrations = registrations,
           case = buildCase(crn = crn, roshLevel = roshLevel),
@@ -140,21 +169,36 @@ class DomainDataFactoryTest {
         buildAccommodationSummaryDto(endDate = endDate, type = buildAccommodationTypeDto(code = "A02"))
       val accommodationTypeEntity = buildAccommodationTypeEntity(isPrison = true, code = "A02")
       val otherAccommodationTypeEntity = buildAccommodationTypeEntity(isPrison = false, code = "A03")
+      val requestForPlacement = null
 
       every { accommodationTypeRepository.findAll() } returns listOf(
         otherAccommodationTypeEntity,
         accommodationTypeEntity,
       )
+
+      every { accommodationTypeRepository.findAll() } returns
+        listOf(otherAccommodationTypeEntity, accommodationTypeEntity)
       every {
         accommodationSummaryCalculator.calculateNextAccommodations(
           crn,
           cpr.addresses,
-          cas1Application,
+          requestForPlacement,
           cas3Application,
           currentAccommodation,
         )
       } returns emptyList()
       every { dutyToReferQueryService.getDutyToRefer(caseEntity, crn) } returns dutyToRefer
+      every {
+        accommodationSummaryCalculator.calculateCurrentAccommodation(
+          crn,
+          cpr.addresses,
+          prisoner,
+          cas1Residence,
+          cas3CurrentPremises,
+        )
+      } returns currentAccommodation
+      val cas1ApplicationDomainData = buildCas1ApplicationDomainData(cas1Application, currentOutcome = null)
+      every { cas1DomainDataFactory.buildCas1ApplicationDomainData(cas1CaseSummary) } returns cas1ApplicationDomainData
       every {
         accommodationSummaryCalculator.calculateCurrentAccommodation(
           crn,
@@ -181,10 +225,7 @@ class DomainDataFactoryTest {
         currentAccommodation = currentAccommodation,
         currentAccommodationTypeEntity = accommodationTypeEntity,
         nextAccommodations = emptyList(),
-        cas1Application = buildCas1ApplicationDomainData(
-          cas1Application,
-          currentOutcome = cas1Application.currentOutcome,
-        ),
+        cas1Application = cas1ApplicationDomainData,
         cas2Application = buildCas2ApplicationDomainData(cas2Application),
         cas3Application = cas3Application,
         commissionedRehabilitativeServices = crs,
@@ -215,11 +256,10 @@ class DomainDataFactoryTest {
         crn = crn,
         cpr = cpr,
         tier = null,
-        cas1Application = null,
+        cas1CaseSummary = null,
         cas2Application = cas2Application,
         cas3Application = null,
         commissionedRehabilitativeServices = null,
-        cas1Residence = null,
         cas3CurrentPremises = null,
         prisoner = null,
         sexualOffenceRegistrations = null,
@@ -255,7 +295,7 @@ class DomainDataFactoryTest {
         crn = crn,
         cpr = cpr,
         tier = null,
-        cas1Application = null,
+        cas1CaseSummary = null,
         cas2Application = null,
         cas3Application = null,
         commissionedRehabilitativeServices = listOf(
@@ -267,7 +307,6 @@ class DomainDataFactoryTest {
             sentAt = OffsetDateTime.now().minusDays(60),
           ),
         ),
-        cas1Residence = null,
         cas3CurrentPremises = null,
         prisoner = null,
         sexualOffenceRegistrations = null,

@@ -71,8 +71,9 @@ class TierCalculationChangedIT : DomainEventIntegrationTestBase() {
     testInboxEventHelper.assertAllInboxMessagesProcessed(3)
 
     waitFor {
-      val case = caseRefreshRequestRepository.findAll()
-      assertThat(case.single().generation).isEqualTo(3)
+      val refreshRequests = caseRefreshRequestRepository.findAll()
+      assertThat(refreshRequests).hasSize(1)
+      assertThat(refreshRequests.single().generation).isEqualTo(3)
     }
   }
 

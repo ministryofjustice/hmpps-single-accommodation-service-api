@@ -30,10 +30,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.Case
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.Name
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalPremisesV2Dto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCase
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCaseEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCaseTeam
@@ -222,7 +222,7 @@ class CaseControllerIT : IntegrationTestBase() {
 
     assertThat(caseRepository.findAll().size).isEqualTo(cases.size)
 
-    val result = webTestClient.get().uri { it.path("/case-list").build() }
+    webTestClient.get().uri { it.path("/case-list").build() }
       .withDeliusUserJwt()
       .exchangeSuccessfully()
       .expectBody()
@@ -1610,23 +1610,25 @@ class CaseControllerIT : IntegrationTestBase() {
         releaseDate = LocalDate.of(2027, 1, 1),
       ),
     )
-    ApprovedPremisesStubs.getCas1CurrentApplicationOKResponse(
-      crn = crn,
-      response = buildCas1ApplicationV2(
-        submittedApplication = buildCas1SubmittedApplication(
-          upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            placement = buildCas1PlacementV2(
-              status = Cas1PlacementStatus.UPCOMING,
-              canonicalArrivalDate = LocalDate.of(2026, 6, 1),
-              premises = buildCas1ExternalPremisesV2Dto(
-                postcode = "AP1 1AP",
-                addressLine1 = "AP House",
-                addressLine2 = "AP Area",
-                town = "AP Town",
-              ),
-            ),
-          ),
+    val cas1Application = buildCas1ApplicationV2()
+    val cas1UpcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+      applicationId = cas1Application.id,
+      placement = buildCas1PlacementV2(
+        status = Cas1PlacementStatus.UPCOMING,
+        canonicalArrivalDate = LocalDate.of(2026, 6, 1),
+        premises = buildCas1ExternalPremisesV2Dto(
+          postcode = "AP1 1AP",
+          addressLine1 = "AP House",
+          addressLine2 = "AP Area",
+          town = "AP Town",
         ),
+      ),
+    )
+    ApprovedPremisesStubs.getCas1CaseSummaryOKResponse(
+      crn = crn,
+      response = buildCas1CaseSummary(
+        applications = listOf(cas1Application),
+        requestForPlacements = listOf(cas1UpcomingRequestForPlacement),
       ),
     )
 

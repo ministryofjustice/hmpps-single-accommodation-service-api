@@ -10,6 +10,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Se
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationTypeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1RequestForPlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.SexCode
@@ -21,15 +22,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.CAS1_UPCOMING_WEEKS
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.currentOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
-import kotlin.text.isNotBlank
-import kotlin.text.lowercase
-import kotlin.text.split
 
 class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
@@ -78,7 +75,8 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
           referenceDate = row["referenceDate"]!!.toLocalDate(),
           currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
           isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
-          cas1ApplicationStatus = row["cas1ApplicationStatus"]?.let { Cas1ApplicationStatus.valueOf(it) },
+          cas1ActiveApplicationStatus = row["cas1ActiveApplicationStatus"]?.let { Cas1ApplicationStatus.valueOf(it) },
+          isCurrentOutcomeStatusExpired = row["isCurrentOutcomeStatusExpired"]!!.lowercase().toBooleanStrict(),
           cas1RequestForPlacementStatus = row["cas1RequestForPlacementStatus"]?.let {
             Cas1RequestForPlacementStatus.valueOf(it)
           },
@@ -120,7 +118,12 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         sex = s.sex,
         currentAccommodation = currentAccommodation,
         currentAccommodationTypeEntity = currentAccommodationTypeEntity,
-        cas1Application = null,
+        cas1Application = buildCas1ApplicationDomainData(
+          activeApplication = null,
+          currentOutcomeApplication = null,
+          currentOutcome = null,
+          historyExcludingCurrentOutcome = emptyList(),
+        ),
         roshLevel = s.riskLevel?.let { buildRoshLevel(code = it.code) },
       )
 
@@ -158,30 +161,40 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should calculate application for cas1 for all scenarios`() {
     val scenarios = loadCas1ApplicationScenarios()
 
     runScenarios(scenarios) { s ->
       clock.setNow(s.referenceDate)
 
-      val cas1Application = s.cas1ApplicationStatus?.let {
+      val activeApplication = s.cas1ActiveApplicationStatus?.let {
         buildCas1ApplicationV2(
           status = it,
-          submittedApplication = buildCas1SubmittedApplication(
-            upcomingRequestForPlacement =
-            if (s.cas1RequestForPlacementStatus != null || s.cas1PlacementStatus != null) {
-              buildCas1ExternalRequestForPlacementOutcomeDto(
-                requestForPlacement = buildCas1RequestForPlacementSummaryV2(
-                  status = s.cas1RequestForPlacementStatus!!,
-                ),
-                placement = s.cas1PlacementStatus?.let { status -> buildCas1PlacementV2(status = status) },
-              )
-            } else {
-              null
-            },
-          ),
+          submittedApplication = buildCas1SubmittedApplication(),
         )
       }
+
+      val currentOutcomeApplication = currentOutcomeApplication(s, activeApplication)
+
+      val requestForPlacement = if (s.cas1RequestForPlacementStatus != null || s.cas1PlacementStatus != null) {
+        buildCas1ExternalRequestForPlacementOutcomeDto(
+          applicationId = requireNotNull(currentOutcomeApplication).id,
+          requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+            status = s.cas1RequestForPlacementStatus!!,
+          ),
+          placement = s.cas1PlacementStatus?.let { status -> buildCas1PlacementV2(status = status) },
+        )
+      } else {
+        null
+      }
+
+      val cas1ApplicationDomainData = buildCas1ApplicationDomainData(
+        activeApplication = activeApplication,
+        currentOutcomeApplication = currentOutcomeApplication,
+        currentOutcome = requestForPlacement,
+        historyExcludingCurrentOutcome = emptyList(),
+      )
 
       val data = buildDomainData(
         crn = s.testCaseId,
@@ -192,8 +205,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
           endDate = s.currentAccommodationEndDate,
         ),
         currentAccommodationTypeEntity = buildAccommodationTypeEntity(code = "A02", isCas1 = true),
-        cas1Application =
-        cas1Application?.let { buildCas1ApplicationDomainData(it, currentOutcome = it.currentOutcome) },
+        cas1Application = cas1ApplicationDomainData,
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
       )
 
@@ -201,7 +213,8 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
       assertThat(result.serviceStatus)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+          "${s.testCaseId} - ${s.description} (outcome application expired: ${s.isCurrentOutcomeStatusExpired}), " +
+            "Actual Service Status: ${result.serviceStatus}, Expected Service " +
             "Status: ${s.expectedCas1Status}",
         )
         .isEqualTo(s.expectedCas1Status)
@@ -216,11 +229,25 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
       val expectedUrl = when (s.expectedCas1Url) {
         null -> null
         "/applications/start" -> CAS1_APPLICATION_START_URL
-        "/applications/{applicationId}" -> cas1Application?.uiUrl
+        "/applications/{applicationId}" -> (currentOutcomeApplication ?: activeApplication)?.uiUrl
         else -> error("Unexpected CAS1 application URL: ${s.expectedCas1Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
     }
+  }
+
+  private fun currentOutcomeApplication(
+    scenario: Cas1ApplicationScenario,
+    activeApplication: Cas1ApplicationV2?,
+  ): Cas1ApplicationV2? = when {
+    scenario.cas1RequestForPlacementStatus == null -> null
+    scenario.isCurrentOutcomeStatusExpired -> buildCas1ApplicationV2(
+      status = Cas1ApplicationStatus.EXPIRED,
+      submittedApplication = buildCas1SubmittedApplication(),
+    )
+
+    else -> activeApplication?.takeUnless { it.status == Cas1ApplicationStatus.EXPIRED }
+      ?: buildCas1ApplicationV2(submittedApplication = buildCas1SubmittedApplication())
   }
 
   data class Cas1EligibilityScenario(
@@ -243,7 +270,8 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val referenceDate: LocalDate,
     val currentAccommodationEndDate: LocalDate?,
     val isEligible: Boolean,
-    val cas1ApplicationStatus: Cas1ApplicationStatus?,
+    val cas1ActiveApplicationStatus: Cas1ApplicationStatus?,
+    val isCurrentOutcomeStatusExpired: Boolean,
     val cas1RequestForPlacementStatus: Cas1RequestForPlacementStatus?,
     val cas1PlacementStatus: Cas1PlacementStatus?,
     val expectedCas1Status: ServiceStatusV2?,

@@ -7,9 +7,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.AccommodationTypeRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.security.UserService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytorefer.DutyToReferQueryService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.currentOutcome
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.historyExcludingCurrentOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
+import java.time.Clock
+import java.time.LocalDate
 
 @Service
 class DomainDataFactory(
@@ -18,6 +18,8 @@ class DomainDataFactory(
   private val dutyToReferQueryService: DutyToReferQueryService,
   private val userService: UserService,
   private val publicProtectionCheckerQueryService: PublicProtectionCheckerQueryService,
+  private val cas1DomainDataFactory: Cas1ApplicationDomainDataFactory,
+  private val clock: Clock,
 ) {
 
   fun buildDomainData(
@@ -31,8 +33,12 @@ class DomainDataFactory(
       crn = crn,
       addresses = eligibilityOrchestrationDto.cpr?.addresses,
       prisoner = eligibilityOrchestrationDto.prisoner,
-      cas1Residence = eligibilityOrchestrationDto.cas1Residence,
+      cas1Residence = eligibilityOrchestrationDto.cas1CaseSummary?.residence,
       cas3CurrentPremises = eligibilityOrchestrationDto.cas3CurrentPremises,
+    )
+
+    val cas1domainData = cas1DomainDataFactory.buildCas1ApplicationDomainData(
+      eligibilityOrchestrationDto.cas1CaseSummary,
     )
 
     val staffNameMarkedAsArrived =
@@ -43,26 +49,23 @@ class DomainDataFactory(
     val currentAccommodationTypeEntity =
       accommodationTypeRepository.findAll().find { it.code == currentAccommodation?.type?.code }
 
+    val today = LocalDate.now(clock)
+
+    val cas1UpcomingRequestForPlacement =
+      eligibilityOrchestrationDto.cas1CaseSummary?.getUpcomingRequestForPlacement(today)
+
     val nextAccommodations = accommodationSummaryCalculator.calculateNextAccommodations(
       crn,
       addresses = eligibilityOrchestrationDto.cpr?.addresses,
-      cas1Application = eligibilityOrchestrationDto.cas1Application,
       cas3Application = eligibilityOrchestrationDto.cas3Application,
       currentAccommodation = currentAccommodation,
+      cas1UpcomingRequestForPlacement = cas1UpcomingRequestForPlacement,
     )
 
     val suitableCrsReferral = eligibilityOrchestrationDto.commissionedRehabilitativeServices
       ?.filter { it.status == CrsReferralStatus.LIVE }
       ?.filter { it.sentAt != null }
       ?.maxByOrNull { it.sentAt!! }
-
-    val cas1ApplicationDomainData = eligibilityOrchestrationDto.cas1Application?.let {
-      Cas1ApplicationDomainData(
-        application = it,
-        currentOutcome = it.currentOutcome,
-        historyExcludingCurrentOutcome = it.historyExcludingCurrentOutcome,
-      )
-    }
 
     val cas2ApplicationDomainData = eligibilityOrchestrationDto.cas2Application?.let {
       Cas2ApplicationDomainData(
@@ -77,7 +80,7 @@ class DomainDataFactory(
       sex = eligibilityOrchestrationDto.cpr?.sex?.code,
       dob = eligibilityOrchestrationDto.cpr?.dateOfBirth,
       roshLevel = eligibilityOrchestrationDto.case?.roshLevel,
-      cas1Application = cas1ApplicationDomainData,
+      cas1Application = cas1domainData,
       cas2Application = cas2ApplicationDomainData,
       cas3Application = eligibilityOrchestrationDto.cas3Application,
       currentAccommodation = currentAccommodation,

@@ -12,6 +12,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.RoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.SexualOffenceRegistrations
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.AccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
@@ -28,7 +29,7 @@ fun buildDomainData(
   currentAccommodation: AccommodationSummaryDto? = null,
   currentAccommodationTypeEntity: AccommodationTypeEntity? = null,
   nextAccommodations: List<AccommodationSummaryDto> = emptyList(),
-  cas1Application: Cas1ApplicationDomainData? = null,
+  cas1Application: Cas1ApplicationDomainData = buildCas1ApplicationDomainData(),
   cas2Application: Cas2ApplicationDomainData? = null,
   cas3Application: Cas3Application? = null,
   dutyToRefer: DutyToReferDto? = null,
@@ -54,13 +55,15 @@ fun buildDomainData(
 )
 
 fun buildCas1ApplicationDomainData(
-  application: Cas1ApplicationV2 = buildCas1ApplicationV2(),
-  currentOutcome: Cas1ExternalRequestForPlacementOutcome?,
+  activeApplication: Cas1ApplicationV2? = buildCas1ApplicationV2(),
+  currentOutcomeApplication: Cas1ApplicationV2? = buildCas1ApplicationV2(),
+  currentOutcome: Cas1ExternalRequestForPlacementOutcome? = buildCas1ExternalRequestForPlacementOutcomeDto(),
   historyExcludingCurrentOutcome: List<Cas1ExternalRequestForPlacementOutcome> = emptyList(),
 ) = Cas1ApplicationDomainData(
-  application = application,
   currentOutcome = currentOutcome,
   historyExcludingCurrentOutcome = historyExcludingCurrentOutcome,
+  activeApplication = activeApplication,
+  currentOutcomeApplication = currentOutcomeApplication,
 )
 
 fun buildCas2ApplicationDomainData(

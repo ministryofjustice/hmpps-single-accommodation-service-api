@@ -5,7 +5,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ac
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.CaseAccommodationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.accommodation.AccommodationTransformer.toAccommodationSummary
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ExternalRequestForPlacementOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Application
@@ -50,7 +50,7 @@ class AccommodationSummaryCalculator(
     prisoner: Prisoner?,
     cas1Residence: Cas1PlacementV2?,
     cas3CurrentPremises: Cas3BookingPremises?,
-    cas1Application: Cas1ApplicationV2?,
+    cas1UpcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome?,
     cas3Application: Cas3Application?,
   ): AccommodationSummariesDto {
     val currentAccommodation = calculateCurrentAccommodation(
@@ -64,7 +64,7 @@ class AccommodationSummaryCalculator(
     val nextAccommodation = calculateNextAccommodation(
       crn = crn,
       addresses = addresses,
-      cas1Application = cas1Application,
+      cas1UpcomingRequestForPlacement = cas1UpcomingRequestForPlacement,
       cas3Application = cas3Application,
       currentAccommodation = currentAccommodation,
     )
@@ -135,13 +135,13 @@ class AccommodationSummaryCalculator(
   fun calculateNextAccommodation(
     crn: String,
     addresses: List<CanonicalAddress>?,
-    cas1Application: Cas1ApplicationV2?,
+    cas1UpcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome?,
     cas3Application: Cas3Application?,
     currentAccommodation: AccommodationSummaryDto?,
   ) = calculateNextAccommodations(
     crn,
     addresses,
-    cas1Application,
+    cas1UpcomingRequestForPlacement,
     cas3Application,
     currentAccommodation,
   ).firstOrNull()
@@ -149,11 +149,11 @@ class AccommodationSummaryCalculator(
   fun calculateNextAccommodations(
     crn: String,
     addresses: List<CanonicalAddress>?,
-    cas1Application: Cas1ApplicationV2?,
+    cas1UpcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome?,
     cas3Application: Cas3Application?,
     currentAccommodation: AccommodationSummaryDto?,
   ): List<AccommodationSummaryDto> {
-    val cas1NextAccommodation = cas1Application?.submittedApplication?.upcomingRequestForPlacement?.placement
+    val cas1NextAccommodation = cas1UpcomingRequestForPlacement?.placement
       ?.takeIf { it.status == Cas1PlacementStatus.UPCOMING }
       ?.let { toAccommodationSummary(crn, placement = it, currentAccommodation) }
 
@@ -225,10 +225,13 @@ class AccommodationSummaryCalculator(
     CaseAccommodationStatus.SETTLED ->
       nextAccommodation?.startDate
         ?: if (isSettledType(currentAccommodation)) currentAccommodation?.startDate else null
+
     CaseAccommodationStatus.TRANSIENT if isTransientNotHomelessType(currentAccommodation) ->
       currentAccommodation?.startDate
+
     CaseAccommodationStatus.TRANSIENT if !isTransientNotHomelessType(currentAccommodation) ->
       nextAccommodation?.startDate
+
     CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE -> currentAccommodation?.endDate
     else -> null
   }
@@ -276,6 +279,7 @@ class AccommodationSummaryCalculator(
   private fun isMissingHomelessOrUnknown(dto: AccommodationSummaryDto?): Boolean = dto == null ||
     isHomelessType(dto) ||
     isUnknownType(dto)
+
   private fun isUnknownType(dto: AccommodationSummaryDto?): Boolean = dto != null &&
     !isHomelessType(dto) &&
     !isSettledType(dto) &&

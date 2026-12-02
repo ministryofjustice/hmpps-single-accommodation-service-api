@@ -19,7 +19,7 @@ class Cas1PendingPlacementRequestRuleTest {
   fun `referral pending placement request fails`() {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST),
         currentOutcome = null,
       ),
     )
@@ -38,7 +38,7 @@ class Cas1PendingPlacementRequestRuleTest {
   fun `referral not pending placement request passes`(status: Cas1ApplicationStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = status),
+        activeApplication = buildCas1ApplicationV2(status = status),
         currentOutcome = null,
       ),
     )
@@ -50,7 +50,9 @@ class Cas1PendingPlacementRequestRuleTest {
 
   @Test
   fun `missing referral passes`() {
-    val result = Cas1PendingPlacementRequestRule().evaluate(buildDomainData(cas1Application = null))
+    val result = Cas1PendingPlacementRequestRule().evaluate(
+      buildDomainData(cas1Application = buildCas1ApplicationDomainData(activeApplication = null)),
+    )
 
     assertThat(result).isEqualTo(RuleResult(description, RuleStatus.PASS))
   }

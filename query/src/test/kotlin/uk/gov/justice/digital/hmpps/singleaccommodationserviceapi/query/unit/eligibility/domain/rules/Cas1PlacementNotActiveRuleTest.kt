@@ -23,7 +23,7 @@ class Cas1PlacementNotActiveRuleTest {
   fun `active placement passes`(status: Cas1PlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = buildCas1PlacementV2(status = status),
         ),
@@ -40,7 +40,7 @@ class Cas1PlacementNotActiveRuleTest {
   fun `inactive placement fails`(status: Cas1PlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = buildCas1PlacementV2(status = status),
         ),
@@ -76,7 +76,9 @@ class Cas1PlacementNotActiveRuleTest {
 
   @Test
   fun `missing referral fails`() {
-    val result = Cas1PlacementNotActiveRule().evaluate(buildDomainData(cas1Application = null))
+    val result = Cas1PlacementNotActiveRule().evaluate(
+      buildDomainData(cas1Application = buildCas1ApplicationDomainData(activeApplication = null)),
+    )
 
     assertThat(result).isEqualTo(RuleResult(description, RuleStatus.FAIL))
   }

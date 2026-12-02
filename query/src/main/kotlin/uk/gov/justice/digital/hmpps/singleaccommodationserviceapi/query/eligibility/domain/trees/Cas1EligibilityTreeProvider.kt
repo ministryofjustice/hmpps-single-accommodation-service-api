@@ -8,10 +8,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1RejectedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1StartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1UpcomingContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ActiveApplicationPresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ActivePlacementRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationActiveRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationNotSubmittedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationPresentAndNotExpiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationRejectedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1MoreInfoNotRequestedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1NotArrivedPlacementRuleSet
@@ -21,6 +21,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1NotRejectedRequestRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1NotWithdrawnRequestRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1PlacementRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1RequestForPlacementNotExpiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1RequestForPlacementRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1SubmittedRequestRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.CurrentAccommodationPrisonOrCas1RuleSet
@@ -41,7 +42,7 @@ class Cas1EligibilityTreeProvider(
   private val builder: DecisionTreeBuilder,
   private val leavingWithin28WeeksRuleSet: LeavingWithin28WeeksRuleSet,
   private val cas1UpcomingContextUpdater: Cas1UpcomingContextUpdater,
-  private val cas1ApplicationPresentAndNotExpiredRuleSet: Cas1ApplicationPresentAndNotExpiredRuleSet,
+  private val cas1ActiveApplicationPresentRuleSet: Cas1ActiveApplicationPresentRuleSet,
   private val cas1ApplicationNotSubmittedRuleSet: Cas1ApplicationNotSubmittedRuleSet,
   private val cas1NotSubmittedContextUpdater: Cas1NotSubmittedContextUpdater,
   private val cas1ApplicationActiveRuleSet: Cas1ApplicationActiveRuleSet,
@@ -64,7 +65,7 @@ class Cas1EligibilityTreeProvider(
   private val cas1SubmittedRequestRuleSet: Cas1SubmittedRequestRuleSet,
   private val cas1MoreInfoNotRequestedRuleSet: Cas1MoreInfoNotRequestedRuleSet,
   private val cas1NotPendingPlacementRequestRuleSet: Cas1NotPendingPlacementRequestRuleSet,
-
+  private val cas1RequestForPlacementNotExpiredRuleSet: Cas1RequestForPlacementNotExpiredRuleSet,
 ) : EligibilityTreeProvider {
 
   private val tree: DecisionNode by lazy { build() }
@@ -229,9 +230,15 @@ class Cas1EligibilityTreeProvider(
       .onFail(cas1RequestForPlacementRuleSetNode)
       .build()
 
-    val cas1ApplicationPresentAndNotExpiredRuleSetNode = builder
-      .ruleSet(cas1ApplicationPresentAndNotExpiredRuleSet)
+    val cas1RequestForPlacementNotExpiredRuleSetNode = builder
+      .ruleSet(cas1RequestForPlacementNotExpiredRuleSet)
       .onPass(cas1PlacementRuleSetNode)
+      .onFail(cas1ApplicationActiveRuleSetNode)
+      .build()
+
+    val cas1ActiveApplicationPresentRuleSetNode = builder
+      .ruleSet(cas1ActiveApplicationPresentRuleSet)
+      .onPass(cas1RequestForPlacementNotExpiredRuleSetNode)
       .onFail(notMaleRuleSetNode).applyContextUpdaterOnFailure(cas1StartContextUpdater)
       .build()
 
@@ -244,7 +251,7 @@ class Cas1EligibilityTreeProvider(
     return builder
       .ruleSet(cas1ActivePlacementRuleSet)
       .onPass(cas1NotArrivedPlacementRuleSetNode)
-      .onFail(cas1ApplicationPresentAndNotExpiredRuleSetNode)
+      .onFail(cas1ActiveApplicationPresentRuleSetNode)
       .build()
   }
 }

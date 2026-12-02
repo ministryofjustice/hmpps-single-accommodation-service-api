@@ -21,13 +21,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3LatestBooking
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.currentOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
-import kotlin.text.isNotBlank
-import kotlin.text.split
 
 class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
 
@@ -65,17 +62,17 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
 
     runScenarios(scenarios) { s ->
 
+      val requestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+        requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+          status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED,
+        ),
+        placement = buildCas1PlacementV2(status = Cas1PlacementStatus.UPCOMING),
+      )
+
       val cas1Application = if (s.isSubmittedCas1.toBoolean()) {
         buildCas1ApplicationV2(
           status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED,
-          submittedApplication = buildCas1SubmittedApplication(
-            upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-              requestForPlacement = buildCas1RequestForPlacementSummaryV2(
-                status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED,
-              ),
-              placement = buildCas1PlacementV2(status = Cas1PlacementStatus.UPCOMING),
-            ),
-          ),
+          submittedApplication = buildCas1SubmittedApplication(),
         )
       } else {
         null
@@ -104,12 +101,11 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
       val data = buildDomainData(
         crn = s.testCaseId,
         nextAccommodations = nextAccommodations,
-        cas1Application = cas1Application?.let {
-          buildCas1ApplicationDomainData(
-            it,
-            currentOutcome = it.currentOutcome,
-          )
-        },
+        cas1Application = buildCas1ApplicationDomainData(
+          cas1Application,
+          currentOutcome = requestForPlacement,
+          currentOutcomeApplication = cas1Application,
+        ),
         cas3Application = cas3Application,
       )
 

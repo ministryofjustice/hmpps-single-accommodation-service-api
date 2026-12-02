@@ -72,7 +72,44 @@ class DeeplinkResolverTest {
         buildServiceResultV2(
           serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED,
         ),
-        buildDomainData(cas1Application = buildCas1ApplicationDomainData(cas1Application, currentOutcome = null)),
+        buildDomainData(
+          cas1Application = buildCas1ApplicationDomainData(
+            currentOutcomeApplication = cas1Application,
+            currentOutcome = null,
+          ),
+        ),
+      )
+
+      assertThat(result.url).isEqualTo(cas1ApplicationViewUrl)
+    }
+
+    @Test
+    fun `CAS1_VIEW_APPLICATION falls back to the active application when there is no current outcome application`() {
+      val result = resolver.resolve(
+        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED),
+        buildDomainData(
+          cas1Application = buildCas1ApplicationDomainData(
+            activeApplication = buildCas1ApplicationV2(uiUrl = cas1ApplicationViewUrl),
+            currentOutcomeApplication = null,
+            currentOutcome = null,
+          ),
+        ),
+      )
+
+      assertThat(result.url).isEqualTo(cas1ApplicationViewUrl)
+    }
+
+    @Test
+    fun `CAS1_VIEW_APPLICATION prefers the current outcome application over the active application`() {
+      val result = resolver.resolve(
+        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED),
+        buildDomainData(
+          cas1Application = buildCas1ApplicationDomainData(
+            activeApplication = buildCas1ApplicationV2(uiUrl = "/active"),
+            currentOutcomeApplication = buildCas1ApplicationV2(uiUrl = cas1ApplicationViewUrl),
+            currentOutcome = null,
+          ),
+        ),
       )
 
       assertThat(result.url).isEqualTo(cas1ApplicationViewUrl)
@@ -84,7 +121,12 @@ class DeeplinkResolverTest {
         buildServiceResultV2(
           serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED,
         ),
-        buildDomainData(cas1Application = null),
+        buildDomainData(
+          cas1Application = buildCas1ApplicationDomainData(
+            activeApplication = null,
+            currentOutcomeApplication = null,
+          ),
+        ),
       )
 
       assertThat(result.url).isNull()

@@ -8,16 +8,14 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.getFailures
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.getResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CASE_IF_EXISTS
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_RESIDENCE
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CASE_SUMMARY
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_APPLICATION
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_PREMISES
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_PRISONER
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_TIER_V3
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.ApprovedPremisesClient
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingPremises
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.CorePersonRecord
@@ -127,9 +125,8 @@ class CaseMutationOrchestrationService(
   ): Map<String, () -> Any?> = buildMap {
     put(GET_TIER_V3) { tierClient.getTierV3(crn) }
     put(GET_CORE_PERSON_RECORD_BY_CRN) { corePersonRecordClient.getByCrn(crn) }
-    put(GET_CAS_1_RESIDENCE) { approvedPremisesClient.getCas1Residence(crn) }
+    put(GET_CAS_1_CASE_SUMMARY) { approvedPremisesClient.getCas1CaseSummaryInternal(crn) }
     put(GET_CAS_3_CURRENT_PREMISES) { approvedPremisesClient.getCas3CurrentPremises(crn) }
-    put(GET_CAS_1_CURRENT_APPLICATION) { approvedPremisesClient.getCurrentCas1ApplicationInternal(crn) }
     put(GET_CAS_3_CURRENT_APPLICATION) { approvedPremisesClient.getCas3CurrentApplicationInternal(crn) }
     put(GET_CASE_IF_EXISTS) { sasAndDeliusClient.getCase(crn) }
     prisonNumber?.let { put(GET_PRISONER) { prisonerSearchClient.getPrisoner(it) } }
@@ -143,9 +140,8 @@ class CaseMutationOrchestrationService(
       crn = crn,
       cpr = results.getResult<CorePersonRecord>(GET_CORE_PERSON_RECORD_BY_CRN),
       tier = results.getResult<Tier>(GET_TIER_V3),
-      cas1Residence = results.getResult<Cas1PlacementV2>(GET_CAS_1_RESIDENCE),
+      cas1CaseSummary = results.getResult<Cas1CaseSummary>(GET_CAS_1_CASE_SUMMARY),
       cas3CurrentPremises = results.getResult<Cas3BookingPremises>(GET_CAS_3_CURRENT_PREMISES),
-      cas1Application = results.getResult<Cas1ApplicationV2>(GET_CAS_1_CURRENT_APPLICATION),
       cas3Application = results.getResult<Cas3Application>(GET_CAS_3_CURRENT_APPLICATION),
       prisoner = results.getResult<Prisoner>(GET_PRISONER),
       case = results.getResult<Case>(GET_CASE_IF_EXISTS),

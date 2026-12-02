@@ -79,7 +79,7 @@ class Cas1ApplicationActiveRuleTest {
   @Test
   fun `application is not present so rule passes`() {
     val data = buildDomainData(
-      cas1Application = null,
+      cas1Application = buildCas1ApplicationDomainData(activeApplication = null),
     )
 
     val result = Cas1ApplicationActiveRule().evaluate(data)
