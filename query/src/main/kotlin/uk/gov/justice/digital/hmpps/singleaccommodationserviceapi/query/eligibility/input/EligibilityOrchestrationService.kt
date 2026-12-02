@@ -6,8 +6,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.getFailures
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.getResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CASE_IF_EXISTS
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_RESIDENCE
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CASE_SUMMARY
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_2_CURRENT_APPLICATION
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_APPLICATION
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_PREMISES
@@ -17,8 +16,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_SEXUAL_OFFENCE_REGISTRATIONS
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_TIER_V3
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.ApprovedPremisesCachingService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingPremises
@@ -51,11 +49,10 @@ class EligibilityOrchestrationService(
       put(GET_TIER_V3) { tierCachingService.getTier(crn) }
       put(GET_CASE_IF_EXISTS) { sasAndDeliusCachingService.getCase(crn) }
       put(GET_SEXUAL_OFFENCE_REGISTRATIONS) { sasAndDeliusCachingService.getSexualOffenceRegistrations(crn) }
-      put(GET_CAS_1_CURRENT_APPLICATION) { approvedPremisesCachingService.getCurrentCas1Application(crn) }
+      put(GET_CAS_1_CASE_SUMMARY) { approvedPremisesCachingService.getCas1CaseSummary(crn) }
       put(GET_CAS_2_CURRENT_APPLICATION) { approvedPremisesCachingService.getCas2CurrentApplication(crn) }
       put(GET_CAS_3_CURRENT_APPLICATION) { approvedPremisesCachingService.getCas3CurrentApplication(crn) }
       put(GET_CRS) { commissionedRehabilitativeServicesCachingService.getCrs(crn) }
-      put(GET_CAS_1_RESIDENCE) { approvedPremisesCachingService.getCas1Residence(crn) }
       put(GET_CAS_3_CURRENT_PREMISES) { approvedPremisesCachingService.getCas3CurrentPremises(crn) }
       prisonNumber?.let { num -> put(GET_PRISONER) { prisonerSearchCachingService.getPrisoner(num) } }
     }
@@ -67,12 +64,11 @@ class EligibilityOrchestrationService(
     val tier = results.getResult<Tier>(GET_TIER_V3)
     val case = results.getResult<Case>(GET_CASE_IF_EXISTS)
     val sexualOffenceRegistrations = results.getResult<SexualOffenceRegistrations>(GET_SEXUAL_OFFENCE_REGISTRATIONS)
-    val cas1Application = results.getResult<Cas1ApplicationV2>(GET_CAS_1_CURRENT_APPLICATION)
+    val cas1CaseSummary = results.getResult<Cas1CaseSummary>(GET_CAS_1_CASE_SUMMARY)
     val cas2Application = results.getResult<Cas2Application>(GET_CAS_2_CURRENT_APPLICATION)
     val cas3Application = results.getResult<Cas3Application>(GET_CAS_3_CURRENT_APPLICATION)
     val crs = results.getResult<List<CommissionedRehabilitativeServices>>(GET_CRS)
     val prisoner = results.getResult<Prisoner>(GET_PRISONER)
-    val cas1Residence = results.getResult<Cas1PlacementV2>(GET_CAS_1_RESIDENCE)
     val cas3CurrentPremises = results.getResult<Cas3BookingPremises>(GET_CAS_3_CURRENT_PREMISES)
 
     return OrchestrationResultDto(
@@ -80,12 +76,11 @@ class EligibilityOrchestrationService(
         crn = crn,
         cpr = cpr,
         tier = tier,
-        cas1Application = cas1Application,
+        cas1CaseSummary = cas1CaseSummary,
         cas2Application = cas2Application,
         cas3Application = cas3Application,
         commissionedRehabilitativeServices = crs,
         prisoner = prisoner,
-        cas1Residence = cas1Residence,
         cas3CurrentPremises = cas3CurrentPremises,
         sexualOffenceRegistrations = sexualOffenceRegistrations,
         case = case,

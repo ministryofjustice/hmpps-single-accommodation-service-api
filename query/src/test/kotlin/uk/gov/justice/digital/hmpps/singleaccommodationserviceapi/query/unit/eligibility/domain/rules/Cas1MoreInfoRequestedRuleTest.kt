@@ -19,7 +19,7 @@ class Cas1MoreInfoRequestedRuleTest {
   fun `referral with further information requested fails`() {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION),
         currentOutcome = null,
       ),
     )
@@ -38,7 +38,7 @@ class Cas1MoreInfoRequestedRuleTest {
   fun `referral without further information requested passes`(status: Cas1ApplicationStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = status),
+        activeApplication = buildCas1ApplicationV2(status = status),
         currentOutcome = null,
       ),
     )

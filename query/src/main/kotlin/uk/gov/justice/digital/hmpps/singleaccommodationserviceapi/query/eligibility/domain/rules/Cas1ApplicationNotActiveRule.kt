@@ -22,7 +22,7 @@ class Cas1ApplicationNotActiveRule : Rule {
       Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST,
     )
 
-    val isPass = active.contains(data.cas1Application?.application?.status)
+    val isPass = active.contains(data.cas1Application?.activeApplication?.status)
 
     val ruleStatus = if (isPass) RuleStatus.PASS else RuleStatus.FAIL
 

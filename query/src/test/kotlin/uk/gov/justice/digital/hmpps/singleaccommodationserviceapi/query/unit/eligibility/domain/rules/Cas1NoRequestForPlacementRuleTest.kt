@@ -23,7 +23,7 @@ class Cas1NoRequestForPlacementRuleTest {
   fun `request for placement with status passes`(status: Cas1RequestForPlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           requestForPlacement = buildCas1RequestForPlacementSummaryV2(
             status = status,
@@ -41,7 +41,7 @@ class Cas1NoRequestForPlacementRuleTest {
   fun `missing request for placement fails`() {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = null,
       ),
     )

@@ -28,6 +28,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytore
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.EligibilityService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
@@ -48,7 +49,12 @@ abstract class EligibilityScenarioTestBase {
 
   @Configuration
   @ComponentScan(basePackageClasses = [DecisionTreeBuilder::class, DeeplinkResolver::class])
-  @Import(RulesConfig::class, EligibilityService::class, DomainDataFactory::class)
+  @Import(
+    RulesConfig::class,
+    EligibilityService::class,
+    DomainDataFactory::class,
+    Cas1ApplicationDomainDataFactory::class,
+  )
   class TestConfig {
     @Bean
     fun clock(): MutableClock = MutableClock()

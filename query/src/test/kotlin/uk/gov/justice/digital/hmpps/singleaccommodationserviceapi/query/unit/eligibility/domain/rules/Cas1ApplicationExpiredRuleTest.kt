@@ -31,7 +31,10 @@ class Cas1ApplicationExpiredRuleTest {
     val cas1Application = buildCas1ApplicationV2(status = status, id = UUID.randomUUID())
 
     val data = buildDomainData(
-      cas1Application = buildCas1ApplicationDomainData(cas1Application, currentOutcome = null),
+      cas1Application = buildCas1ApplicationDomainData(
+        currentOutcomeApplication = cas1Application,
+        currentOutcome = null,
+      ),
     )
 
     val result = Cas1ApplicationExpiredRule().evaluate(data)
@@ -51,7 +54,10 @@ class Cas1ApplicationExpiredRuleTest {
   fun `application is expired with any current outcome placement status so rule fails`(status: Cas1PlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.EXPIRED, id = UUID.randomUUID()),
+        currentOutcomeApplication = buildCas1ApplicationV2(
+          status = Cas1ApplicationStatus.EXPIRED,
+          id = UUID.randomUUID(),
+        ),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = buildCas1PlacementV2(status = status),
         ),
@@ -72,7 +78,7 @@ class Cas1ApplicationExpiredRuleTest {
   fun `application is expired and current outcome has no placement so rule fails`() {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.EXPIRED),
+        currentOutcomeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.EXPIRED),
         currentOutcome = null,
       ),
     )

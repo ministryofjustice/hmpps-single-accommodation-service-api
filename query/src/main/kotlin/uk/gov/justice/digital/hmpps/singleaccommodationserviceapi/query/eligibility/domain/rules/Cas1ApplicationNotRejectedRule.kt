@@ -14,7 +14,7 @@ class Cas1ApplicationNotRejectedRule : Rule {
     "FAIL if the CAS1 application status is not '${Cas1ApplicationStatus.REJECTED.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.cas1Application?.application?.status != Cas1ApplicationStatus.REJECTED
+    val isFail = data.cas1Application?.activeApplication?.status != Cas1ApplicationStatus.REJECTED
 
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 

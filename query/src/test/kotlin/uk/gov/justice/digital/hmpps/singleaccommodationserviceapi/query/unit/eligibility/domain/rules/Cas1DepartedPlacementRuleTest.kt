@@ -22,7 +22,7 @@ class Cas1DepartedPlacementRuleTest {
   fun `departed placement fails`() {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = buildCas1PlacementV2(status = Cas1PlacementStatus.DEPARTED),
         ),
@@ -39,7 +39,7 @@ class Cas1DepartedPlacementRuleTest {
   fun `placement that is not departed passes`(status: Cas1PlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = buildCas1PlacementV2(status = status),
         ),
@@ -55,7 +55,7 @@ class Cas1DepartedPlacementRuleTest {
   fun `missing placement passes`() {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = null,
         ),

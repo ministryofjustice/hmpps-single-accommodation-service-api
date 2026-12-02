@@ -14,7 +14,7 @@ class Cas1PendingPlacementRequestRule : Rule {
     "FAIL if the CAS1 application status is '${Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.cas1Application?.application?.status == Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST
+    val isFail = data.cas1Application?.activeApplication?.status == Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 
     return RuleResult(

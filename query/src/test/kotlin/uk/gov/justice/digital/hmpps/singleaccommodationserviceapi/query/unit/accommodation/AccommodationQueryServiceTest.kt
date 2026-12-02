@@ -1,12 +1,12 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.accommodation
 
 import io.mockk.every
-import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
 import io.mockk.junit5.MockKExtension
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -32,6 +32,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCanonicalAddress
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1SubmittedApplication
@@ -53,7 +54,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.accommod
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.accommodation.AccommodationQueryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildAccommodationOrchestrationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildUpstreamFailure
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -76,12 +80,27 @@ class AccommodationQueryServiceTest {
   @MockK
   lateinit var caseRepository: CaseRepository
 
-  @InjectMockKs
+  private val today = LocalDate.of(2026, 1, 10)
+  private val clock = Clock.fixed(Instant.parse("2026-01-10T12:00:00Z"), ZoneOffset.UTC)
+
   lateinit var accommodationQueryService: AccommodationQueryService
 
   private val crn = "X12345"
   private val prisonNumber = "12345"
   private val caseId = UUID.randomUUID()
+
+  @BeforeEach
+  fun setup() {
+    accommodationQueryService = AccommodationQueryService(
+      accommodationOrchestrationService,
+      accommodationSummaryCalculator,
+      proposedAccommodationRepository,
+      accommodationTypeRepository,
+      accommodationStatusRepository,
+      caseRepository,
+      clock,
+    )
+  }
 
   @Nested
   inner class GetAccommodationHistory {
@@ -629,12 +648,15 @@ class AccommodationQueryServiceTest {
         withPrisonNumber(prisonNumber)
       }
       val cpr = buildCorePersonRecord(addresses = emptyList())
+      val requestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+        placement = buildCas1PlacementV2(status = Cas1PlacementStatus.UPCOMING, expectedArrivalDate = today),
+      )
       val cas1Application = buildCas1ApplicationV2(
-        submittedApplication = buildCas1SubmittedApplication(
-          upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            placement = buildCas1PlacementV2(status = Cas1PlacementStatus.UPCOMING),
-          ),
-        ),
+        submittedApplication = buildCas1SubmittedApplication(),
+      )
+      val cas1CaseSummary = buildCas1CaseSummary(
+        applications = listOf(cas1Application),
+        requestForPlacements = listOf(requestForPlacement),
       )
       val cas3Application = buildCas3Application(
         applicationStatus = Cas3ApplicationStatus.SUBMITTED,
@@ -656,7 +678,7 @@ class AccommodationQueryServiceTest {
       } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           cpr = cpr,
-          cas1Application = cas1Application,
+          cas1CaseSummary = cas1CaseSummary,
           cas3Application = cas3Application,
           prisoner = prisoner,
         ),
@@ -669,8 +691,8 @@ class AccommodationQueryServiceTest {
           prisoner = prisoner,
           cas1Residence = null,
           cas3CurrentPremises = null,
-          cas1Application = cas1Application,
           cas3Application = cas3Application,
+          upcomingRequestForPlacement = requestForPlacement,
         )
       } returns AccommodationSummariesDto(
         currentAccommodation = null,
@@ -697,7 +719,7 @@ class AccommodationQueryServiceTest {
       } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           cpr = null,
-          cas1Application = null,
+          cas1CaseSummary = null,
           cas3Application = null,
           prisoner = null,
         ),
@@ -706,7 +728,7 @@ class AccommodationQueryServiceTest {
             callKey = ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN,
           ),
           buildUpstreamFailure(
-            callKey = ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION,
+            callKey = ApiCallKeys.GET_CAS_1_CASE_SUMMARY,
           ),
           buildUpstreamFailure(
             callKey = ApiCallKeys.GET_CAS_3_CURRENT_APPLICATION,
@@ -720,8 +742,8 @@ class AccommodationQueryServiceTest {
           prisoner = null,
           cas1Residence = null,
           cas3CurrentPremises = null,
-          cas1Application = null,
           cas3Application = null,
+          upcomingRequestForPlacement = null,
         )
       } returns AccommodationSummariesDto(currentAccommodation = null, nextAccommodation = null)
 
@@ -731,7 +753,7 @@ class AccommodationQueryServiceTest {
       // then
       assertThat(result.data).isNull()
       assertThat(result.upstreamFailures.first().endpoint).isEqualTo(ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN)
-      assertThat(result.upstreamFailures[1].endpoint).isEqualTo(ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION)
+      assertThat(result.upstreamFailures[1].endpoint).isEqualTo(ApiCallKeys.GET_CAS_1_CASE_SUMMARY)
       assertThat(result.upstreamFailures.last().endpoint).isEqualTo(ApiCallKeys.GET_CAS_3_CURRENT_APPLICATION)
     }
   }

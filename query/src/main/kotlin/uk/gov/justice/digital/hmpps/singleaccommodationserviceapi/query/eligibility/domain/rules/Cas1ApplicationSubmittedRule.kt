@@ -26,7 +26,7 @@ class Cas1ApplicationSubmittedRule : Rule {
       Cas1ApplicationStatus.EXPIRED,
     )
 
-    val isFail = submittedStatuses.contains(data.cas1Application?.application?.status)
+    val isFail = submittedStatuses.contains(data.cas1Application?.activeApplication?.status)
 
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 

@@ -33,7 +33,8 @@ data class DomainData(
 )
 
 data class Cas1ApplicationDomainData(
-  val application: Cas1ApplicationV2,
+  val activeApplication: Cas1ApplicationV2?,
+  val currentOutcomeApplication: Cas1ApplicationV2?,
   val currentOutcome: Cas1ExternalRequestForPlacementOutcome?,
   val historyExcludingCurrentOutcome: List<Cas1ExternalRequestForPlacementOutcome>,
 )

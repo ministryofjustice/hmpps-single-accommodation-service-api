@@ -5,15 +5,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.OrchestrationResultDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.getFailures
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.getResult
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_RESIDENCE
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CASE_SUMMARY
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_APPLICATION
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_PREMISES
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_PRISONER
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.ApprovedPremisesCachingService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingPremises
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.CorePersonRecord
@@ -46,11 +44,10 @@ class AccommodationOrchestrationService(
     return OrchestrationResultDto(
       data = AccommodationOrchestrationDto(
         cpr = cpr,
-        cas1Application = null,
         cas3Application = null,
         prisoner = prisoner,
-        cas1Residence = null,
         cas3CurrentPremises = null,
+        cas1CaseSummary = null,
       ),
       upstreamFailures = results.getFailures(),
     )
@@ -68,11 +65,10 @@ class AccommodationOrchestrationService(
     return OrchestrationResultDto(
       data = AccommodationOrchestrationDto(
         cpr = cpr,
-        cas1Application = null,
         cas3Application = null,
         prisoner = null,
-        cas1Residence = null,
         cas3CurrentPremises = null,
+        cas1CaseSummary = null,
       ),
       upstreamFailures = results.getFailures(),
     )
@@ -84,7 +80,7 @@ class AccommodationOrchestrationService(
   ): OrchestrationResultDto<AccommodationOrchestrationDto> {
     val calls = buildMap {
       put(GET_CORE_PERSON_RECORD_BY_CRN) { corePersonRecordCachingService.getCorePersonRecordByCrn(crn) }
-      put(GET_CAS_1_RESIDENCE) { approvedPremisesCachingService.getCas1Residence(crn) }
+      put(GET_CAS_1_CASE_SUMMARY) { approvedPremisesCachingService.getCas1CaseSummary(crn) }
       put(GET_CAS_3_CURRENT_PREMISES) { approvedPremisesCachingService.getCas3CurrentPremises(crn) }
       prisonNumber?.let { num -> put(GET_PRISONER) { prisonerSearchCachingService.getPrisoner(num) } }
     }
@@ -94,16 +90,15 @@ class AccommodationOrchestrationService(
 
     val prisoner = results.getResult<Prisoner>(GET_PRISONER)
     val cpr = results.getResult<CorePersonRecord>(GET_CORE_PERSON_RECORD_BY_CRN)
-    val cas1Residence = results.getResult<Cas1PlacementV2>(GET_CAS_1_RESIDENCE)
+    val cas1CaseSummary = results.getResult<Cas1CaseSummary>(GET_CAS_1_CASE_SUMMARY)
     val cas3CurrentPremises = results.getResult<Cas3BookingPremises>(GET_CAS_3_CURRENT_PREMISES)
 
     return OrchestrationResultDto(
       data = AccommodationOrchestrationDto(
         cpr = cpr,
-        cas1Application = null,
+        cas1CaseSummary = cas1CaseSummary,
         cas3Application = null,
         prisoner = prisoner,
-        cas1Residence = cas1Residence,
         cas3CurrentPremises = cas3CurrentPremises,
       ),
       upstreamFailures = results.getFailures(),
@@ -116,9 +111,8 @@ class AccommodationOrchestrationService(
   ): OrchestrationResultDto<AccommodationOrchestrationDto> {
     val calls = buildMap {
       put(GET_CORE_PERSON_RECORD_BY_CRN) { corePersonRecordCachingService.getCorePersonRecordByCrn(crn) }
-      put(GET_CAS_1_RESIDENCE) { approvedPremisesCachingService.getCas1Residence(crn) }
       put(GET_CAS_3_CURRENT_PREMISES) { approvedPremisesCachingService.getCas3CurrentPremises(crn) }
-      put(GET_CAS_1_CURRENT_APPLICATION) { approvedPremisesCachingService.getCurrentCas1Application(crn) }
+      put(GET_CAS_1_CASE_SUMMARY) { approvedPremisesCachingService.getCas1CaseSummary(crn) }
       put(GET_CAS_3_CURRENT_APPLICATION) { approvedPremisesCachingService.getCas3CurrentApplication(crn) }
       prisonNumber?.let { num -> put(GET_PRISONER) { prisonerSearchCachingService.getPrisoner(num) } }
     }
@@ -128,18 +122,16 @@ class AccommodationOrchestrationService(
 
     val prisoner = results.getResult<Prisoner>(GET_PRISONER)
     val cpr = results.getResult<CorePersonRecord>(GET_CORE_PERSON_RECORD_BY_CRN)
-    val cas1Application = results.getResult<Cas1ApplicationV2>(GET_CAS_1_CURRENT_APPLICATION)
+    val cas1CaseSummary = results.getResult<Cas1CaseSummary>(GET_CAS_1_CASE_SUMMARY)
     val cas3Application = results.getResult<Cas3Application>(GET_CAS_3_CURRENT_APPLICATION)
-    val cas1Residence = results.getResult<Cas1PlacementV2>(GET_CAS_1_RESIDENCE)
     val cas3CurrentPremises = results.getResult<Cas3BookingPremises>(GET_CAS_3_CURRENT_PREMISES)
 
     return OrchestrationResultDto(
       data = AccommodationOrchestrationDto(
         cpr = cpr,
-        cas1Application = cas1Application,
+        cas1CaseSummary = cas1CaseSummary,
         cas3Application = cas3Application,
         prisoner = prisoner,
-        cas1Residence = cas1Residence,
         cas3CurrentPremises = cas3CurrentPremises,
       ),
       upstreamFailures = results.getFailures(),

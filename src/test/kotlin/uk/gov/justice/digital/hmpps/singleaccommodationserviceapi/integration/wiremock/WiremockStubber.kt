@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.wiremock
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3PremisesSummary
@@ -25,9 +26,11 @@ class WiremockStubber {
       tier = buildTier(tierScore = UUID.randomUUID().toString()),
       case = buildCase(crn = crn, nomsNumber = prisonNumber, roshLevel = buildRoshLevel()),
       prisoner = buildPrisoner(prisonNumber = prisonNumber),
-      cas1Residence = buildCas1PlacementV2(),
+      cas1CaseSummary = buildCas1CaseSummary(
+        applications = listOf(buildCas1ApplicationV2()),
+        residence = buildCas1PlacementV2(),
+      ),
       cas3CurrentPremises = buildCas3PremisesSummary(),
-      cas1Application = buildCas1ApplicationV2(),
       cas3Application = buildCas3Application(),
     )
     CorePersonRecordStubs.getCorePersonRecordOKResponse(crn = crn, response = responses.cpr!!)
@@ -38,8 +41,7 @@ class WiremockStubber {
     PrisonerSearchStubs.getPrisonerOKResponse(prisonNumber = prisonNumber, response = responses.prisoner!!)
     ProbationIntegrationDeliusStubs.getCaseByCrn(crn = crn, response = responses.case!!)
     TierStubs.getTierOKResponse(crn = crn, response = responses.tier!!)
-    ApprovedPremisesStubs.getCas1ResidenceOKResponse(crn = crn, response = responses.cas1Residence!!)
-    ApprovedPremisesStubs.getCas1CurrentApplicationOKResponse(crn = crn, response = responses.cas1Application!!)
+    ApprovedPremisesStubs.getCas1CaseSummaryOKResponse(crn = crn, response = responses.cas1CaseSummary!!)
     ApprovedPremisesStubs.getCas3CurrentPremisesOKResponse(crn = crn, response = responses.cas3CurrentPremises!!)
     ApprovedPremisesStubs.getCas3CurrentApplicationOKResponse(crn = crn, response = responses.cas3Application!!)
     return responses

@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.output
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -62,6 +63,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.getServiceResultActionOrder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toEligibilityDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toFailedEligibilityDto
@@ -303,82 +305,85 @@ class EligibilityTransformerTest {
           decision = "accepted",
           rejectionRationale = "rejection rationale",
         ),
-        upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-          requestForPlacement = buildCas1RequestForPlacementSummaryV2(
-            status = InfraCas1RequestForPlacementStatus.PLACEMENT_BOOKED,
-            statusLastUpdated = today.plusDays(18).atStartOfDay(),
-            decision = "accepted",
-            rejectionReason = "rejection reason",
-            submittedBy = Cas1Staff(
-              name = "Anne",
-              username = "anne5678",
-              staffCode = "5678",
-            ),
-            submittedAt = today.plusDays(4),
-            withdrawal = Cas1RequestForPlacementWithdrawal(
-              withdrawalReason = "RelatedApplicationWithdrawn",
-              withdrawalDate = today.plusDays(5),
-            ),
-            expectedArrivalDate = today.plusDays(6),
-            durationDays = 12,
-          ),
-          placement = buildCas1PlacementV2(
-            status = InfraCas1PlacementStatus.DEPARTED,
-            statusLastUpdated = today.plusDays(19).atStartOfDay(),
-            canonicalArrivalDate = today.plusDays(9),
-            canonicalDepartureDate = today.plusDays(10),
-            actualArrivalDate = today.plusDays(7),
-            actualDepartureDate = today.plusDays(8),
-            expectedDepartureDate = today.plusDays(9),
-            cancellationReason = "cancellation reason",
-            premises = buildCas1ExternalPremisesV2Dto(
-              addressLine1 = "123 Main St",
-              addressLine2 = "Apt 1",
-              town = "London",
-              postcode = "SW1A 1AA",
-            ),
-          ),
+      ),
+    )
+
+    val upcoming = buildCas1ExternalRequestForPlacementOutcomeDto(
+      requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+        status = InfraCas1RequestForPlacementStatus.PLACEMENT_BOOKED,
+        statusLastUpdated = today.plusDays(18).atStartOfDay(),
+        decision = "accepted",
+        rejectionReason = "rejection reason",
+        submittedBy = Cas1Staff(
+          name = "Anne",
+          username = "anne5678",
+          staffCode = "5678",
         ),
-        requestForPlacementHistory = listOf(
-          buildCas1ExternalRequestForPlacementOutcomeDto(
-            requestForPlacement = buildCas1RequestForPlacementSummaryV2(
-              status = InfraCas1RequestForPlacementStatus.REQUEST_REJECTED,
-              statusLastUpdated = today.plusDays(18).atStartOfDay(),
-              decision = "rejected",
-              rejectionReason = "rejection reason 2",
-              submittedBy = Cas1Staff(
-                name = "Carl",
-                username = "carl9999",
-                staffCode = "9999",
-              ),
-              submittedAt = today.plusDays(11),
-              withdrawal = Cas1RequestForPlacementWithdrawal(
-                withdrawalReason = "WithdrawnByPP",
-                withdrawalDate = today.plusDays(12),
-              ),
-              expectedArrivalDate = today.plusDays(13),
-              durationDays = 14,
-            ),
-            placement = buildCas1PlacementV2(
-              status = InfraCas1PlacementStatus.UPCOMING,
-              statusLastUpdated = today.plusDays(17).atStartOfDay(),
-              canonicalArrivalDate = today.plusDays(16),
-              canonicalDepartureDate = today.plusDays(17),
-              actualArrivalDate = today.plusDays(14),
-              actualDepartureDate = today.plusDays(15),
-              cancellationReason = "cancellation reason 2",
-              expectedDepartureDate = today.plusDays(17),
-              premises = buildCas1ExternalPremisesV2Dto(
-                addressLine1 = "123 Main St 2",
-                addressLine2 = "Apt 2",
-                town = "London 2",
-                postcode = "SW1A 1AB",
-              ),
-            ),
+        submittedAt = today.plusDays(4),
+        withdrawal = Cas1RequestForPlacementWithdrawal(
+          withdrawalReason = "RelatedApplicationWithdrawn",
+          withdrawalDate = today.plusDays(5),
+        ),
+        expectedArrivalDate = today.plusDays(6),
+        durationDays = 12,
+      ),
+      placement = buildCas1PlacementV2(
+        status = InfraCas1PlacementStatus.DEPARTED,
+        statusLastUpdated = today.plusDays(19).atStartOfDay(),
+        canonicalArrivalDate = today.plusDays(9),
+        canonicalDepartureDate = today.plusDays(10),
+        actualArrivalDate = today.plusDays(7),
+        actualDepartureDate = today.plusDays(8),
+        expectedDepartureDate = today.plusDays(9),
+        cancellationReason = "cancellation reason",
+        premises = buildCas1ExternalPremisesV2Dto(
+          addressLine1 = "123 Main St",
+          addressLine2 = "Apt 1",
+          town = "London",
+          postcode = "SW1A 1AA",
+        ),
+      ),
+    )
+    val requestForPlacementHistory = listOf(
+      buildCas1ExternalRequestForPlacementOutcomeDto(
+        requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+          status = InfraCas1RequestForPlacementStatus.REQUEST_REJECTED,
+          statusLastUpdated = today.plusDays(18).atStartOfDay(),
+          decision = "rejected",
+          rejectionReason = "rejection reason 2",
+          submittedBy = Cas1Staff(
+            name = "Carl",
+            username = "carl9999",
+            staffCode = "9999",
+          ),
+          submittedAt = today.plusDays(11),
+          withdrawal = Cas1RequestForPlacementWithdrawal(
+            withdrawalReason = "WithdrawnByPP",
+            withdrawalDate = today.plusDays(12),
+          ),
+          expectedArrivalDate = today.plusDays(13),
+          durationDays = 14,
+        ),
+        statusLastUpdated = today.plusDays(18).atStartOfDay(),
+        placement = buildCas1PlacementV2(
+          status = InfraCas1PlacementStatus.UPCOMING,
+          statusLastUpdated = today.plusDays(17).atStartOfDay(),
+          canonicalArrivalDate = today.plusDays(16),
+          canonicalDepartureDate = today.plusDays(17),
+          actualArrivalDate = today.plusDays(14),
+          actualDepartureDate = today.plusDays(15),
+          cancellationReason = "cancellation reason 2",
+          expectedDepartureDate = today.plusDays(17),
+          premises = buildCas1ExternalPremisesV2Dto(
+            addressLine1 = "123 Main St 2",
+            addressLine2 = "Apt 2",
+            town = "London 2",
+            postcode = "SW1A 1AB",
           ),
         ),
       ),
     )
+
     val cas3Application = buildCas3Application(
       applicationStatus = InfraCas3ApplicationStatus.SUBMITTED,
       id = UUID.randomUUID(),
@@ -552,9 +557,9 @@ class EligibilityTransformerTest {
     val dutyToReferDto = buildDutyToReferDto()
     val domainData = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        cas1Application,
-        currentOutcome = cas1Application.submittedApplication!!.upcomingRequestForPlacement,
-        historyExcludingCurrentOutcome = cas1Application.submittedApplication!!.requestForPlacementHistory,
+        currentOutcomeApplication = cas1Application,
+        currentOutcome = upcoming,
+        historyExcludingCurrentOutcome = requestForPlacementHistory,
       ),
       cas2Application = buildCas2ApplicationDomainData(cas2Application),
       cas3Application = cas3Application,
@@ -685,6 +690,59 @@ class EligibilityTransformerTest {
     )
   }
 
+  private fun cas1ApplicationFor(data: DomainData) = toEligibilityDto(
+    crn = "FAKECRN1",
+    cas1 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_INFO_REQUESTED),
+    cas2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED),
+    cas3 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED),
+    dtr = buildServiceResultV2(serviceStatus = ServiceStatusV2.DTR_NOT_STARTED),
+    crs = buildServiceResultV2(serviceStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL),
+    pa = buildServiceResultV2(serviceStatus = ServiceStatusV2.PA_NOT_STARTED),
+    ppc = buildServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_REQUIRED),
+    data = data,
+  ).cas1.cas1Application
+
+  @Test
+  fun `cas1 application comes from the current outcome application when there is one`() {
+    val currentOutcomeApplication = buildCas1ApplicationV2()
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(
+        activeApplication = buildCas1ApplicationV2(),
+        currentOutcomeApplication = currentOutcomeApplication,
+        currentOutcome = null,
+      ),
+    )
+
+    assertThat(cas1ApplicationFor(data)!!.id).isEqualTo(currentOutcomeApplication.id)
+  }
+
+  @Test
+  fun `cas1 application falls back to the active application when there is no current outcome application`() {
+    val activeApplication = buildCas1ApplicationV2()
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(
+        activeApplication = activeApplication,
+        currentOutcomeApplication = null,
+        currentOutcome = null,
+      ),
+    )
+
+    assertThat(cas1ApplicationFor(data)!!.id).isEqualTo(activeApplication.id)
+  }
+
+  @Test
+  fun `cas1 application throws when there is no active or current outcome application`() {
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(
+        activeApplication = null,
+        currentOutcomeApplication = null,
+        currentOutcome = null,
+      ),
+    )
+
+    assertThatThrownBy { cas1ApplicationFor(data) }.isInstanceOf(IllegalStateException::class.java)
+  }
+
   @Test
   fun `cas1 request for placement and placement come from the current outcome`() {
     val placementStatuses =
@@ -692,7 +750,7 @@ class EligibilityTransformerTest {
     placementStatuses.forEach { placementStatus ->
       val data = buildDomainData(
         cas1Application = buildCas1ApplicationDomainData(
-          application = buildCas1ApplicationV2(),
+          currentOutcomeApplication = buildCas1ApplicationV2(),
           currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
             requestForPlacement = buildCas1RequestForPlacementSummaryV2(
               status = InfraCas1RequestForPlacementStatus.REQUEST_WITHDRAWN,

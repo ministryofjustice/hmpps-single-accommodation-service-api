@@ -13,7 +13,7 @@ class Cas1ApplicationExpiredRule : Rule {
   override val description = "FAIL if the CAS1 application status is '${Cas1ApplicationStatus.EXPIRED.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.cas1Application?.application?.status == Cas1ApplicationStatus.EXPIRED
+    val isFail = data.cas1Application?.currentOutcomeApplication?.status == Cas1ApplicationStatus.EXPIRED
 
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 
