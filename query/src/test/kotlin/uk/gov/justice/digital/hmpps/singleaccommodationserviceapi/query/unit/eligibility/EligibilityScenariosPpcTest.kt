@@ -53,13 +53,14 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
       .containsExactlyInAnyOrderElementsOf(allSubmittedAnswers + listOf(null))
 
     runScenarios(scenarios) { scenario ->
-      val publicProtectionChecker = scenario.answers?.let { (supervisionRequired, controlMeasuresSuitable, practicalSupportSufficient) ->
-        buildPublicProtectionCheckerAnswersDto(
-          supervisionRequired = supervisionRequired,
-          controlMeasuresSuitable = controlMeasuresSuitable,
-          practicalSupportSufficient = practicalSupportSufficient,
-        )
-      }
+      val publicProtectionChecker =
+        scenario.answers?.let { (supervisionRequired, controlMeasuresSuitable, practicalSupportSufficient) ->
+          buildPublicProtectionCheckerAnswersDto(
+            supervisionRequired = supervisionRequired,
+            controlMeasuresSuitable = controlMeasuresSuitable,
+            practicalSupportSufficient = practicalSupportSufficient,
+          )
+        }
       val data = buildDomainData(crn = scenario.testCaseId, publicProtectionChecker = publicProtectionChecker)
       val result = eligibilityService.evaluate(ppcTree, data)
 

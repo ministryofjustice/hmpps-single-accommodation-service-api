@@ -36,7 +36,7 @@ import java.util.UUID
 class SarTestReportGenerator {
 
   @Value($$"${test-data-setup.user-id}")
-  protected lateinit var userIdOfTestDataSetupUser: UUID
+  private lateinit var userIdOfTestDataSetupUser: UUID
 
   @Autowired
   lateinit var caseRepository: CaseRepository
@@ -94,6 +94,7 @@ class SarTestReportGenerator {
     localAuthorityAreaRepository.findAllByActiveIsTrueOrderByName().first()
   }
 
+  @Suppress("LongMethod")
   fun setupTestData(integrationTestBase: IntegrationTestBase) {
     transactionTemplate.execute {
       integrationTestBase.createTestDataSetupUserAndDeliusUser()
@@ -185,7 +186,7 @@ class SarTestReportGenerator {
       Nisl malesuada lacinia integer nunc posuere ut hendrerit.
     """.trimIndent()
 
-  protected fun createCase(crn: String, nomsNumber: String, id: UUID = UUID.randomUUID()): CaseEntity {
+  private fun createCase(crn: String, nomsNumber: String, id: UUID = UUID.randomUUID()): CaseEntity {
     val case = buildCaseEntity(id = id)
     case.caseIdentifiers.clear()
     case.withIdentifier(crn, IdentifierType.CRN)
@@ -193,7 +194,7 @@ class SarTestReportGenerator {
     return caseRepository.save(case)
   }
 
-  protected fun fixUpdatedAndCreatedTimestamps(table: DatabaseUtils.SasTables, id: UUID, timestamp: Timestamp) {
+  private fun fixUpdatedAndCreatedTimestamps(table: DatabaseUtils.SasTables, id: UUID, timestamp: Timestamp) {
     jdbcTemplate.update(
       "update ${table.tableName} set created_at = ?, last_updated_at = ? where id = ?",
       timestamp,

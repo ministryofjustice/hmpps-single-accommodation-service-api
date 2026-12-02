@@ -67,7 +67,9 @@ class CaseApplicationServiceTest {
 
       // First and second call throws error, so retry, then 100 crns / 25 batch size = 4 calls == 6 calls in total
       if (createAsBlankRecord) {
-        verify(exactly = 6) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK) }
+        verify(exactly = 6) {
+          caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK)
+        }
       } else {
         verify(exactly = 6) { caseCreationService.saveUnpersistedCases(any()) }
       }
@@ -94,13 +96,18 @@ class CaseApplicationServiceTest {
       }
 
       if (createAsBlankRecord) {
-        verify(exactly = 3) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK) }
+        verify(exactly = 3) {
+          caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), CaseRefreshPriority.BULK)
+        }
       } else {
         verify(exactly = 3) { caseCreationService.saveUnpersistedCases(any()) }
       }
     }
 
-    private fun createCases(crnToPrisonNumbers: List<CrnToPrisonNumber>, createAsBlankRecord: Boolean) = if (createAsBlankRecord) {
+    private fun createCases(
+      crnToPrisonNumbers: List<CrnToPrisonNumber>,
+      createAsBlankRecord: Boolean,
+    ) = if (createAsBlankRecord) {
       caseApplicationService.createBlankCases(crnToPrisonNumbers, CaseRefreshPriority.BULK)
     } else {
       caseApplicationService.createCases(crnToPrisonNumbers)
@@ -340,7 +347,7 @@ class CaseApplicationServiceTest {
 
     @ParameterizedTest
     @EnumSource(CaseRefreshPriority::class)
-    fun `createBlankCases() saves the cases and requests a refresh at the given priority`(priority: CaseRefreshPriority) {
+    fun `createBlankCases saves the cases and requests a refresh at the given priority`(priority: CaseRefreshPriority) {
       caseApplicationService.createBlankCases(crns.map { CrnToPrisonNumber(it, null) }, priority)
 
       verify(exactly = 1) { caseCreationService.saveUnpersistedCasesAndRequestRefresh(any(), priority) }

@@ -65,6 +65,7 @@ class SubjectAccessRequestService(
     return HmppsSubjectAccessRequestContent(content = sarResult)
   }
 
+  @Suppress("LongMethod", "CyclomaticComplexMethod", "ReturnCount")
   fun getSarResult(
     crn: String?,
     prisonNumber: String?,
@@ -73,7 +74,8 @@ class SubjectAccessRequestService(
   ): Map<String, Any>? {
     if (crn == null && prisonNumber == null) return null
 
-    val caseEntity = caseRepository.findCaseForSubjectAccessRequest(crn = crn, prisonNumber = prisonNumber) ?: return null
+    val caseEntity =
+      caseRepository.findCaseForSubjectAccessRequest(crn = crn, prisonNumber = prisonNumber) ?: return null
 
     val caseId = caseEntity.id
     val personCrn = caseEntity.latestCrn()

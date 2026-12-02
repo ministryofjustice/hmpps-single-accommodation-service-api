@@ -18,7 +18,9 @@ class ExtensionsTest {
 
   @ParameterizedTest
   @EnumSource(value = AddressStatusCode::class, names = ["PR", "PR1"], mode = EnumSource.Mode.EXCLUDE)
-  fun `isProposedAccommodationStatus returns false for all non-proposed status codes`(addressStatusCode: AddressStatusCode) {
+  fun `isProposedAccommodationStatus returns false for all non-proposed status codes`(
+    addressStatusCode: AddressStatusCode,
+  ) {
     assertThat(addressStatusCode.name.isProposedAccommodationStatus()).isFalse()
   }
 

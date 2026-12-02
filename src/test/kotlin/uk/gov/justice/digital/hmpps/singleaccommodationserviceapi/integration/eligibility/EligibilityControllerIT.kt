@@ -165,7 +165,10 @@ class EligibilityControllerIT : IntegrationTestBase() {
 
     CorePersonRecordStubs.getCorePersonRecordOKResponse(crn = crn, response = corePersonRecord)
     SasAndDeliusStubs.stubGetSexualOffenceRegistrations(crn, SexualOffenceRegistrations(crn, emptyList()))
-    PrisonerSearchStubs.getPrisonerOKResponse(prisonNumber = prisonNumber, response = buildPrisoner(prisonNumber = prisonNumber))
+    PrisonerSearchStubs.getPrisonerOKResponse(
+      prisonNumber = prisonNumber,
+      response = buildPrisoner(prisonNumber = prisonNumber),
+    )
     ApprovedPremisesStubs.getCas3CurrentApplicationOKResponse(crn = crn, response = cas3Application)
     ApprovedPremisesStubs.getCas1CurrentApplicationNoContentResponse(crn = crn)
     ApprovedPremisesStubs.getCas2CurrentApplicationNoContentResponse(crn = crn)
@@ -186,6 +189,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
   inner class EligibilityForCrn {
 
     @Test
+    @Suppress("LongMethod")
     fun `should get eligibility for crn`() {
       val tier = buildTier("A")
       ProbationIntegrationDeliusStubs.getCaseByCrn(crn, buildCase(crn = crn, nomsNumber = prisonNumber))
@@ -369,7 +373,10 @@ class EligibilityControllerIT : IntegrationTestBase() {
       }
       caseRepository.save(entity)
 
-      PrisonerSearchStubs.getPrisonerOKResponse(prisonNumber = prisonNumber, response = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN))
+      PrisonerSearchStubs.getPrisonerOKResponse(
+        prisonNumber = prisonNumber,
+        response = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN),
+      )
 
       val cas3Application = buildCas3Application(
         id = cas3ApplicationId,
@@ -402,6 +409,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should continue evaluation and do not include 404 in upstream failures when tier returns not found`() {
       val cas1Application = buildCas1ApplicationV2(
         status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED,
@@ -409,7 +417,9 @@ class EligibilityControllerIT : IntegrationTestBase() {
         uiUrl = cas1ApplicationUiUrl,
         submittedApplication = buildCas1SubmittedApplication(
           upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            requestForPlacement = buildCas1RequestForPlacementSummaryV2(status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED),
+            requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+              status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED,
+            ),
             placement = buildCas1PlacementV2(
               status = Cas1PlacementStatus.ARRIVED,
               canonicalArrivalDate = LocalDate.parse("2025-01-01"),
@@ -418,6 +428,8 @@ class EligibilityControllerIT : IntegrationTestBase() {
           ),
         ),
       )
+      val upcomingRequest = cas1Application.submittedApplication?.upcomingRequestForPlacement
+      val requestForPlacement = upcomingRequest?.requestForPlacement
       ApprovedPremisesStubs.getCas1CurrentApplicationOKResponse(crn = crn, response = cas1Application)
       TierStubs.getTierNotFoundResponse(crn = crn)
 
@@ -462,9 +474,9 @@ class EligibilityControllerIT : IntegrationTestBase() {
               cas3ReferralUrl = cas3ReferralUiUrl,
               cas1ApplicationStartedAt = cas1Application.createdAt.asJsonValue(),
               cas1ApplicationSubmittedAt = cas1Application.submittedApplication?.submittedAt?.asJsonValue().toString(),
-              cas1RequestForPlacementExpectedArrivalDate = cas1Application.submittedApplication?.upcomingRequestForPlacement?.requestForPlacement?.expectedArrivalDate.toString(),
-              cas1PlacementExpectedDepartureDate = cas1Application.submittedApplication?.upcomingRequestForPlacement?.placement?.expectedDepartureDate.toString(),
-              cas1SubmittedAt = cas1Application.submittedApplication?.upcomingRequestForPlacement?.requestForPlacement?.submittedAt.toString(),
+              cas1RequestForPlacementExpectedArrivalDate = requestForPlacement?.expectedArrivalDate.toString(),
+              cas1PlacementExpectedDepartureDate = upcomingRequest?.placement?.expectedDepartureDate.toString(),
+              cas1SubmittedAt = requestForPlacement?.submittedAt.toString(),
             ),
           )
         }
@@ -647,6 +659,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
   inner class EligibilityForCrnV2 {
 
     @Test
+    @Suppress("LongMethod")
     fun `should get eligibility for crn`() {
       val tier = buildTier("A")
       ProbationIntegrationDeliusStubs.getCaseByCrn(crn, buildCase(crn = crn, nomsNumber = prisonNumber))
@@ -823,7 +836,10 @@ class EligibilityControllerIT : IntegrationTestBase() {
       }
       caseRepository.save(entity)
 
-      PrisonerSearchStubs.getPrisonerOKResponse(prisonNumber = prisonNumber, response = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN))
+      PrisonerSearchStubs.getPrisonerOKResponse(
+        prisonNumber = prisonNumber,
+        response = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN),
+      )
 
       val cas3Application = buildCas3Application(
         id = cas3ApplicationId,
@@ -843,7 +859,12 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .value {
           assertThatJson(it!!).matchesExpectedJson(
-            expectedGetEligibilityV2Cas3BlockedResponse(crn, cas3ApplicationCreatedAt.asJsonValue(), crsUrl, crsSubmissionDate.toString()),
+            expectedGetEligibilityV2Cas3BlockedResponse(
+              crn,
+              cas3ApplicationCreatedAt.asJsonValue(),
+              crsUrl,
+              crsSubmissionDate.toString(),
+            ),
           )
         }
     }
@@ -856,7 +877,9 @@ class EligibilityControllerIT : IntegrationTestBase() {
         uiUrl = cas1ApplicationUiUrl,
         submittedApplication = buildCas1SubmittedApplication(
           upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            requestForPlacement = buildCas1RequestForPlacementSummaryV2(status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED),
+            requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+              status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED,
+            ),
             placement = buildCas1PlacementV2(
               status = Cas1PlacementStatus.ARRIVED,
               canonicalArrivalDate = LocalDate.parse("2025-01-01"),
@@ -919,7 +942,11 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .withDeliusUserJwt()
         .exchangeSuccessfully()
         .expectBody<String>()
-        .value { assertThatJson(it!!).matchesExpectedJson(expectedGetEligibilityV2TierErrorResponse(crn, sasWiremock.baseUrl())) }
+        .value {
+          assertThatJson(it!!).matchesExpectedJson(
+            expectedGetEligibilityV2TierErrorResponse(crn, sasWiremock.baseUrl()),
+          )
+        }
     }
 
     @Test
@@ -990,7 +1017,12 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .value {
           assertThatJson(it!!).matchesExpectedJson(
-            expectedGetEligibilityV2NoPrisonerResponse(crn, cas3ApplicationCreatedAt.asJsonValue(), crsUrl, crsSubmissionDate.toString()),
+            expectedGetEligibilityV2NoPrisonerResponse(
+              crn,
+              cas3ApplicationCreatedAt.asJsonValue(),
+              crsUrl,
+              crsSubmissionDate.toString(),
+            ),
           )
         }
     }
@@ -1008,7 +1040,12 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .value {
           assertThatJson(it!!).matchesExpectedJson(
-            expectedGetEligibilityV2NoPrisonerResponse(crn, cas3ApplicationCreatedAt.asJsonValue(), crsUrl, crsSubmissionDate.toString()),
+            expectedGetEligibilityV2NoPrisonerResponse(
+              crn,
+              cas3ApplicationCreatedAt.asJsonValue(),
+              crsUrl,
+              crsSubmissionDate.toString(),
+            ),
           )
         }
     }
@@ -1025,7 +1062,11 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .withDeliusUserJwt()
         .exchangeSuccessfully()
         .expectBody<String>()
-        .value { assertThatJson(it!!).matchesExpectedJson(expectedGetEligibilityV2ApplicationsNotFoundResponse(crn, sasWiremock.baseUrl())) }
+        .value {
+          assertThatJson(it!!).matchesExpectedJson(
+            expectedGetEligibilityV2ApplicationsNotFoundResponse(crn, sasWiremock.baseUrl()),
+          )
+        }
     }
 
     @Test
@@ -1043,7 +1084,11 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .exchange()
         .expectStatus().isOk
         .expectBody<String>()
-        .value { assertThatJson(it!!).matchesExpectedJson(expectedGetEligibilityV2ApplicationsNoContentResponse(crn, crsUrl, crsSubmissionDate.toString())) }
+        .value {
+          assertThatJson(it!!).matchesExpectedJson(
+            expectedGetEligibilityV2ApplicationsNoContentResponse(crn, crsUrl, crsSubmissionDate.toString()),
+          )
+        }
     }
 
     @Test
@@ -1058,7 +1103,11 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .exchange()
         .expectStatus().isOk
         .expectBody<String>()
-        .value { assertThatJson(it!!).matchesExpectedJson(expectedGetEligibilityV2PremisesNotFoundResponse(crn, sasWiremock.baseUrl())) }
+        .value {
+          assertThatJson(it!!).matchesExpectedJson(
+            expectedGetEligibilityV2PremisesNotFoundResponse(crn, sasWiremock.baseUrl()),
+          )
+        }
     }
   }
 }

@@ -72,6 +72,7 @@ class UserCaseListApplicationServiceTest {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should lock the user row, insert or update the entry, then remove entries beyond the limit when adding to search history`() {
     val case = buildCaseEntity()
     every { caseRepository.findByCrn(crn) } returns case

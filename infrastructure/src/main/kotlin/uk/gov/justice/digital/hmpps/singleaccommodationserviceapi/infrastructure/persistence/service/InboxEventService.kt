@@ -26,10 +26,12 @@ class InboxEventService(
     return inboxEventRepository.findAllByProcessedStatus(ProcessedStatus.PENDING, pageable)
   }
 
-  fun findIdsByProcessedStatus(processedStatus: ProcessedStatus): Set<UUID> = inboxEventRepository.findAllIdsByProcessedStatus(processedStatus)
+  fun findIdsByProcessedStatus(
+    processedStatus: ProcessedStatus,
+  ): Set<UUID> = inboxEventRepository.findAllIdsByProcessedStatus(processedStatus)
 
   @Transactional
-  fun updateFailedToPending(ids: Set<UUID>): Int = ids.chunked(1000) { chunk ->
+  fun updateFailedToPending(ids: Set<UUID>): Int = ids.chunked(UPDATE_CHUNK_SIZE) { chunk ->
     inboxEventRepository.updateFailedToPending(chunk.toSet())
   }.sum()
 
@@ -56,3 +58,5 @@ class InboxEventService(
     inboxEventRepository.save(inboxEvent)
   }
 }
+
+private const val UPDATE_CHUNK_SIZE = 1000

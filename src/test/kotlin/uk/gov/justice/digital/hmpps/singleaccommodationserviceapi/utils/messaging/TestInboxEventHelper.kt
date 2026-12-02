@@ -117,7 +117,12 @@ class TestInboxEventHelper(
     detailUrl: String?,
     additionalInformation: Map<String, Any?>? = null,
   ) {
-    val personReference = personIdentifier?.let { PersonReference(listOf(PersonIdentifier(personIdentifier.name, personIdentifier.value))) } ?: PersonReference()
+    val personReference =
+      personIdentifier?.let {
+        PersonReference(
+          listOf(PersonIdentifier(personIdentifier.name, personIdentifier.value)),
+        )
+      } ?: PersonReference()
     val snsDomainEvent = SnsDomainEvent(
       eventType = messageType.typeName,
       version = 1,

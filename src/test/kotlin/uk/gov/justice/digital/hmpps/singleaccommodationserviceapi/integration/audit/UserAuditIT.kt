@@ -130,7 +130,7 @@ class UserAuditIT : IntegrationTestBase() {
     )
   }
 
-  // TODO: re-enable this test
+  // Disabled until POM roles are re-added; re-enable this test then
   @Disabled(value = "POM roles have been removed for MVP. Re-enable when re-added.")
   @Test
   fun `should audit data properly for Nomis User`() {
@@ -234,10 +234,12 @@ class UserAuditIT : IntegrationTestBase() {
     expectedCreatedByUsername: String,
     expectedUpdatedByUsername: String?,
   ) {
-    val newUserWhoShouldNotExistYet = userRepository.findByUsernameAndAuthSource(Username(usernameOfNewDeliusUser), authSource = AuthSource.DELIUS)
+    val newUserWhoShouldNotExistYet =
+      userRepository.findByUsernameAndAuthSource(Username(usernameOfNewDeliusUser), authSource = AuthSource.DELIUS)
     assertThat(newUserWhoShouldNotExistYet).isNull()
 
-    val preUpdateProposedAccommodationEntity = proposedAccommodationRepository.findByIdOrNull(createdProposedAccommodationEntityId)
+    val preUpdateProposedAccommodationEntity =
+      proposedAccommodationRepository.findByIdOrNull(createdProposedAccommodationEntityId)
 
     webTestClient.put().uri("/cases/$crn/proposed-accommodations/$createdProposedAccommodationEntityId")
       .contentType(MediaType.APPLICATION_JSON)
@@ -251,7 +253,8 @@ class UserAuditIT : IntegrationTestBase() {
       .withJwt()
       .exchangeSuccessfully()
 
-    val newUserShouldNowExist = userRepository.findByUsernameAndAuthSource(Username(usernameOfNewDeliusUser), authSource = AuthSource.DELIUS)
+    val newUserShouldNowExist =
+      userRepository.findByUsernameAndAuthSource(Username(usernameOfNewDeliusUser), authSource = AuthSource.DELIUS)
     assertThat(newUserShouldNowExist).isNotNull
 
     val updatedEntity = proposedAccommodationRepository.findByIdOrNull(createdProposedAccommodationEntityId)

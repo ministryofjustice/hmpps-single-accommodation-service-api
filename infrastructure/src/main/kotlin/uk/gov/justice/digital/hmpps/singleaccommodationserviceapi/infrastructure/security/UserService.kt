@@ -31,6 +31,7 @@ class UserService(
     return userEntity.displayName()
   }
 
+  @Suppress("TooGenericExceptionThrown")
   fun authorizeAndRetrieveUser(): UserEntity {
     val principal = getPrincipal()
     return when (principal.authSource) {
@@ -76,7 +77,8 @@ class UserService(
 
   fun getAndUpdateNomisUserOrCreate(username: Username): UserEntity {
     val nomisUserDetails = nomisUserRolesService.getNomisUserDetail(username)
-    val existingUser = userRepository.findByUsernameAndAuthSource(username = username, authSource = AuthSourceEntity.NOMIS)
+    val existingUser =
+      userRepository.findByUsernameAndAuthSource(username = username, authSource = AuthSourceEntity.NOMIS)
     if (existingUser != null) {
       existingUser.email = nomisUserDetails.primaryEmail
       existingUser.nomisActiveCaseloadId = nomisUserDetails.activeCaseloadId
@@ -103,7 +105,10 @@ class UserService(
 
   fun findUserByUserId(id: UUID) = userRepository.findByIdOrNull(id)
 
-  @Deprecated("use getSystemUser() below instead - both users now have the same firstName and lastName for audit presentation purposes")
+  @Deprecated(
+    "use getSystemUser() below instead - both users now have the same firstName and lastName " +
+      "for audit presentation purposes",
+  )
   fun getNationalDeliusSystemUser() = userRepository.findByUsernameAndAuthSource(
     username = Username("DELIUS_SYNC_USER"),
     authSource = AuthSourceEntity.DELIUS,

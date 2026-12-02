@@ -32,7 +32,9 @@ class DtrEligibilityTreeProvider(
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Duty to Refer",
-    description = "Works out whether a Duty to Refer to the local authority is needed and tracks whether it has been submitted, accepted or not accepted.",
+    description =
+    "Works out whether a Duty to Refer to the local authority is needed and tracks whether it has been submitted, " +
+      "accepted or not accepted.",
     displayOrder = 4,
   )
 

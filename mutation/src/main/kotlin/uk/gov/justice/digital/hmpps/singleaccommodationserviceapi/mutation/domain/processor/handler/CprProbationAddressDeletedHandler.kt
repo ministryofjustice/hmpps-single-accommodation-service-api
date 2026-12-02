@@ -26,7 +26,9 @@ class CprProbationAddressDeletedHandler(
 
   override fun supportedEventTypes() = setOf(eventType)
 
-  override fun getPartitionKey(inboxEvent: InboxEventHandler.InboxEvent): String = inboxEventHelper.toDomainEvent((inboxEvent)).getRequiredAdditionalInformation("cprAddressId")
+  override fun getPartitionKey(
+    inboxEvent: InboxEventHandler.InboxEvent,
+  ): String = inboxEventHelper.toDomainEvent((inboxEvent)).getRequiredAdditionalInformation("cprAddressId")
 
   override fun handle(inboxEvent: InboxEventHandler.InboxEvent): InboxEventHandler.Result {
     val crn = inboxEventHelper.findCrn(inboxEvent)

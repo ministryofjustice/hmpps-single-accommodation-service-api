@@ -66,7 +66,9 @@ class UserCaseListController(
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/case-list/custom/crns")
-  fun getUserCaseListCrns(): ResponseEntity<ApiResponseDto<List<String>>> = ResponseEntity.ok(userCaseListQueryService.getUserCaseListCrns(CaseListType.CUSTOM))
+  fun getUserCaseListCrns(): ResponseEntity<ApiResponseDto<List<String>>> = ResponseEntity.ok(
+    userCaseListQueryService.getUserCaseListCrns(CaseListType.CUSTOM),
+  )
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @PostMapping("/case-list/custom")

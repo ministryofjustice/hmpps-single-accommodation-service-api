@@ -39,7 +39,8 @@ class ExternalReferralMapperTest {
     assertThat(entity.submissionNote).isEqualTo(snapshot.submissionNote)
     assertThat(entity.email).isEqualTo(snapshot.email)
     assertThat(entity.phoneNumber).isEqualTo(snapshot.phoneNumber)
-    assertThat(entity.withdrawalReason).isEqualTo(EntityExternalReferralWithdrawalReason.valueOf(snapshot.withdrawalReason!!.name))
+    assertThat(entity.withdrawalReason)
+      .isEqualTo(EntityExternalReferralWithdrawalReason.valueOf(snapshot.withdrawalReason!!.name))
     assertThat(entity.outcomeNote).isEqualTo(snapshot.outcomeNote)
   }
 

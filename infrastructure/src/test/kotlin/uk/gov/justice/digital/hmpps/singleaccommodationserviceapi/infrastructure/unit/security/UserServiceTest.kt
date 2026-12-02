@@ -182,7 +182,12 @@ class UserServiceTest {
         username = "SAS_SYSTEM_USER",
         authSource = AuthSource.NONE,
       )
-      every { userRepository.findByUsernameAndAuthSource(Username("SAS_SYSTEM_USER"), AuthSource.NONE) } returns systemUser
+      every {
+        userRepository.findByUsernameAndAuthSource(
+          Username("SAS_SYSTEM_USER"),
+          AuthSource.NONE,
+        )
+      } returns systemUser
 
       val result = userService.getSystemUser()
 

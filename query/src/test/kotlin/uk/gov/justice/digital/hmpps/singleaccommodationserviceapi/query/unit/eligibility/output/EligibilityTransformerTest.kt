@@ -90,6 +90,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3AssessmentStatus as InfraCas3AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingStatus as InfraCas3BookingStatus
 
+@Suppress("LargeClass")
 class EligibilityTransformerTest {
 
   @Nested
@@ -181,7 +182,7 @@ class EligibilityTransformerTest {
     }
 
     @Test
-    fun `should place in ascending order by start date when statuses are upcoming and then continue standard order for others`() {
+    fun `should place upcoming statuses in ascending order by start date then continue standard order`() {
       val dtr = buildServiceResultV2(
         serviceStatus = ServiceStatusV2.DTR_UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 4),
@@ -273,6 +274,7 @@ class EligibilityTransformerTest {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should transform to eligibility`() {
     val today = LocalDate.now()
     val now = OffsetDateTime.now()
@@ -685,13 +687,18 @@ class EligibilityTransformerTest {
 
   @Test
   fun `cas1 request for placement and placement come from the current outcome`() {
-    listOf<Cas1PlacementStatus?>(null, Cas1PlacementStatus.ARRIVED, Cas1PlacementStatus.CANCELLED).forEach { placementStatus ->
+    val placementStatuses =
+      listOf<Cas1PlacementStatus?>(null, Cas1PlacementStatus.ARRIVED, Cas1PlacementStatus.CANCELLED)
+    placementStatuses.forEach { placementStatus ->
       val data = buildDomainData(
         cas1Application = buildCas1ApplicationDomainData(
           application = buildCas1ApplicationV2(),
           currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
-            requestForPlacement = buildCas1RequestForPlacementSummaryV2(status = InfraCas1RequestForPlacementStatus.REQUEST_WITHDRAWN),
-            placement = placementStatus?.let { buildCas1PlacementV2(status = InfraCas1PlacementStatus.valueOf(it.name)) },
+            requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+              status = InfraCas1RequestForPlacementStatus.REQUEST_WITHDRAWN,
+            ),
+            placement =
+            placementStatus?.let { buildCas1PlacementV2(status = InfraCas1PlacementStatus.valueOf(it.name)) },
           ),
         ),
       )
@@ -709,15 +716,21 @@ class EligibilityTransformerTest {
       ).cas1.cas1Application!!
 
       assertThat(cas1Application.requestForPlacementStatus).isEqualTo(Cas1RequestForPlacementStatus.REQUEST_WITHDRAWN)
-      assertThat(cas1Application.requestForPlacement!!.status).isEqualTo(Cas1RequestForPlacementStatus.REQUEST_WITHDRAWN)
+      assertThat(cas1Application.requestForPlacement!!.status).isEqualTo(
+        Cas1RequestForPlacementStatus.REQUEST_WITHDRAWN,
+      )
       assertThat(cas1Application.placementStatus).isEqualTo(placementStatus)
       assertThat(cas1Application.placement?.status).isEqualTo(placementStatus)
     }
   }
 
   @ParameterizedTest(name = "{0}")
-  @EnumSource(value = ServiceStatusV2::class, names = ["DTR_SUBMITTED", "DTR_ACCEPTED", "DTR_NOT_ACCEPTED"], mode = EnumSource.Mode.EXCLUDE)
-  fun `does not surface the DTR submission unless the DTR result is SUBMITTED, ACCEPTED or NOT ACCEPTED`(serviceStatus: ServiceStatusV2) {
+  @EnumSource(
+    value = ServiceStatusV2::class,
+    names = ["DTR_SUBMITTED", "DTR_ACCEPTED", "DTR_NOT_ACCEPTED"],
+    mode = EnumSource.Mode.EXCLUDE,
+  )
+  fun `does not surface DTR submission unless SUBMITTED, ACCEPTED or NOT ACCEPTED`(serviceStatus: ServiceStatusV2) {
     val dutyToReferDto = buildDutyToReferDto(status = DtrStatus.WITHDRAWN)
     val data = buildDomainData(dutyToRefer = dutyToReferDto)
 
@@ -750,7 +763,7 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(value = ServiceStatusV2::class, names = ["DTR_SUBMITTED", "DTR_ACCEPTED", "DTR_NOT_ACCEPTED"])
-  fun `surfaces the DTR submission when the DTR result is SUBMITTED, ACCEPTED or NOT ACCEPTED`(serviceStatus: ServiceStatusV2) {
+  fun `surfaces the DTR submission when result is SUBMITTED, ACCEPTED or NOT ACCEPTED`(serviceStatus: ServiceStatusV2) {
     val dutyToReferDto = buildDutyToReferDto()
     val data = buildDomainData(dutyToRefer = dutyToReferDto)
     val dtr = buildServiceResultV2(serviceStatus = serviceStatus)
@@ -814,7 +827,9 @@ class EligibilityTransformerTest {
       data = data,
     )
 
-    assertThat(actualEligibility.crs.commissionedRehabilitativeServices).isEqualTo(commissionedRehabilitativeServicesDto)
+    assertThat(actualEligibility.crs.commissionedRehabilitativeServices).isEqualTo(
+      commissionedRehabilitativeServicesDto,
+    )
   }
 
   @Test

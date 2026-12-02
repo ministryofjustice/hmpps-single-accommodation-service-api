@@ -131,7 +131,9 @@ class CaseRefreshQueueMonitorTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = ["2026-11-18T08:00:00Z", "2026-11-18T17:59:59Z", "2026-07-01T07:00:00Z", "2026-07-01T16:59:59Z"])
+  @ValueSource(
+    strings = ["2026-11-18T08:00:00Z", "2026-11-18T17:59:59Z", "2026-07-01T07:00:00Z", "2026-07-01T16:59:59Z"],
+  )
   fun `reports the worker schedule as active inside the worker cron window`(instant: String) {
     monitorAt(Instant.parse(instant)).publishQueueStats()
 
@@ -139,7 +141,9 @@ class CaseRefreshQueueMonitorTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = ["2026-11-18T07:59:59Z", "2026-11-18T18:00:00Z", "2026-07-01T06:59:59Z", "2026-07-01T17:00:00Z"])
+  @ValueSource(
+    strings = ["2026-11-18T07:59:59Z", "2026-11-18T18:00:00Z", "2026-07-01T06:59:59Z", "2026-07-01T17:00:00Z"],
+  )
   fun `reports the worker schedule as inactive outside the worker cron window`(instant: String) {
     monitorAt(Instant.parse(instant)).publishQueueStats()
 
@@ -175,7 +179,11 @@ class CaseRefreshQueueMonitorTest {
     every { getOldestDueAgeSeconds() } returns oldestDueAgeSeconds
   }
 
-  private fun failedCountRow(priority: String, failureCategory: String?, failed: Long) = mockk<CaseRefreshFailedCountRow> {
+  private fun failedCountRow(
+    priority: String,
+    failureCategory: String?,
+    failed: Long,
+  ) = mockk<CaseRefreshFailedCountRow> {
     every { getPriority() } returns priority
     every { getFailureCategory() } returns failureCategory
     every { getFailed() } returns failed

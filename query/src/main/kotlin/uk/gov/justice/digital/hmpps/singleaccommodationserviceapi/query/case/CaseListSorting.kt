@@ -39,7 +39,8 @@ private fun CaseDto.matchesPeopleType(peopleType: PeopleType?) = when (peopleTyp
     this.accommodationSummaries?.caseAccommodationStatus == CaseAccommodationStatus.SETTLED
 }
 
-private fun CaseDto.matchesUser(username: String?) = username == null || username.equals(this.assignedTo?.username, ignoreCase = true)
+private fun CaseDto.matchesUser(username: String?) = username == null ||
+  username.equals(this.assignedTo?.username, ignoreCase = true)
 
 private fun CaseDto.matchesTeam(teamCode: String): Boolean = when {
   teamCode.equals(this.teamCode, ignoreCase = true) -> true
@@ -86,7 +87,11 @@ this has been added during a refactor to retain existing results. It's probably 
  */
 fun List<CaseDto>.obfuscateLimitedAccessCases(): List<CaseDto> = map { it.obfuscateIfLimitedAccess() }
 
-fun CaseDto.obfuscateIfLimitedAccess(): CaseDto = if (userAccess != UserAccess.FULL) copy(assignedTo = null, teamCode = null) else this
+fun CaseDto.obfuscateIfLimitedAccess(): CaseDto = if (userAccess != UserAccess.FULL) {
+  copy(assignedTo = null, teamCode = null)
+} else {
+  this
+}
 
 private fun CaseDto.sortByStatusDate(today: LocalDate): Comparable<*>? {
   val statusDate = accommodationSummaries?.caseAccommodationStatusDate

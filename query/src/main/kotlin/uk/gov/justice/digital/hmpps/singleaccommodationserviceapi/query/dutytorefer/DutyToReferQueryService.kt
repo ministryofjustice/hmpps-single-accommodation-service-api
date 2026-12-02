@@ -38,7 +38,8 @@ class DutyToReferQueryService(
   private val dutyToReferTransformer: DutyToReferTransformer,
   private val clock: Clock,
 ) {
-  private fun isActiveDtr(dtr: DutyToReferEntity): Boolean = dtr.status != WITHDRAWN && !isDtrExpired(dtr.submissionDate, clock)
+  private fun isActiveDtr(dtr: DutyToReferEntity): Boolean = dtr.status != WITHDRAWN &&
+    !isDtrExpired(dtr.submissionDate, clock)
 
   private fun getActiveDtrId(caseId: UUID): UUID? = dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId)
     ?.takeIf { isActiveDtr(it) }
@@ -65,7 +66,10 @@ class DutyToReferQueryService(
     }
   }
 
-  fun getDutyToRefer(caseEntity: CaseEntity, crn: String): DutyToReferDto? = dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseEntity.id)
+  fun getDutyToRefer(
+    caseEntity: CaseEntity,
+    crn: String,
+  ): DutyToReferDto? = dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseEntity.id)
     ?.let { dtrEntity ->
       val createdByUser = userRepository.findByIdOrNull(dtrEntity.createdByUserId)
       val localAuthorityArea = localAuthorityAreaRepository.findByIdOrNull(dtrEntity.localAuthorityAreaId)
@@ -98,7 +102,8 @@ class DutyToReferQueryService(
     val dtrEntity = dutyToReferRepository.findByIdAndCrnWithNotes(id, crn).orThrowNotFound("id" to id, "crn" to crn)
 
     val auditHistory = auditService.fullAuditHistory(dtrEntity.id, DutyToReferEntity::class.java)
-    val dtrAuditTimelineRecords = getDutyToReferTimelineWithLocalAuthorityNames(auditHistory, dtrEntity.localAuthorityAreaId)
+    val dtrAuditTimelineRecords =
+      getDutyToReferTimelineWithLocalAuthorityNames(auditHistory, dtrEntity.localAuthorityAreaId)
 
     val noteTimelineRecords =
       if (dtrEntity.notes.isNotEmpty()) getDutyToReferNotesTimeline(dtrEntity) else emptyList()
@@ -135,9 +140,14 @@ class DutyToReferQueryService(
     }
   }
 
-  private fun createDutyToReferTimelineRecordWithLAName(record: AuditRecordDto, localAuthorityAreaName: String?): AuditRecordDto {
+  private fun createDutyToReferTimelineRecordWithLAName(
+    record: AuditRecordDto,
+    localAuthorityAreaName: String?,
+  ): AuditRecordDto {
     if (localAuthorityAreaName == null) return record
-    return record.copy(extraInformation = record.extraInformation.orEmpty() + (LOCAL_AUTHORITY_AREA_NAME to localAuthorityAreaName))
+    return record.copy(
+      extraInformation = record.extraInformation.orEmpty() + (LOCAL_AUTHORITY_AREA_NAME to localAuthorityAreaName),
+    )
   }
 
   private fun getDutyToReferNotesTimeline(dtrEntity: DutyToReferEntity): List<AuditRecordDto> {

@@ -74,6 +74,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.utils.Database
 import java.time.Instant
 import java.time.LocalDate
 
+@Suppress("LargeClass")
 class CaseControllerIT : IntegrationTestBase() {
   private val log = LoggerFactory.getLogger(javaClass)
 
@@ -163,7 +164,10 @@ class CaseControllerIT : IntegrationTestBase() {
       cases = cases,
       pageSize = pageSize.toInt(),
     )
-    ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = cases.map { it.crn })
+    ProbationAccessControlStubs.postUserAccessForCrns(
+      USERNAME_OF_LOGGED_IN_DELIUS_USER,
+      accessibleCrns = cases.map { it.crn },
+    )
 
     // SAS knows about 2 cases
     assertThat(caseRepository.findAll()).hasSize(2)
@@ -235,6 +239,7 @@ class CaseControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should sort case list by accommodation status`() {
     val staff = buildOfficer(username = deliusUser.username)
     val settledCase = buildCase(
@@ -268,7 +273,10 @@ class CaseControllerIT : IntegrationTestBase() {
       cases = cases,
       pageSize = pageSize.toInt(),
     )
-    ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = cases.map { it.crn })
+    ProbationAccessControlStubs.postUserAccessForCrns(
+      USERNAME_OF_LOGGED_IN_DELIUS_USER,
+      accessibleCrns = cases.map { it.crn },
+    )
 
     caseRepository.saveAllAndFlush(
       listOf(
@@ -306,7 +314,12 @@ class CaseControllerIT : IntegrationTestBase() {
   fun `should flag only the cases in the user's custom list in the case list`() {
     val staff = buildOfficer(username = deliusUser.username)
     val inCustomList = buildCase(crn = "X12345", nomsNumber = "PRI1", staff = staff, name = buildName("Alpha", "Able"))
-    val inSearchHistoryOnly = buildCase(crn = "X12346", nomsNumber = "PRI2", staff = staff, name = buildName("Bravo", "Baker"))
+    val inSearchHistoryOnly = buildCase(
+      crn = "X12346",
+      nomsNumber = "PRI2",
+      staff = staff,
+      name = buildName("Bravo", "Baker"),
+    )
     val inNoList = buildCase(crn = "X12347", nomsNumber = "PRI3", staff = staff, name = buildName("Charlie", "Clark"))
     val cases = listOf(inCustomList, inSearchHistoryOnly, inNoList)
     stubCaseListForCrns(cases)
@@ -499,7 +512,9 @@ class CaseControllerIT : IntegrationTestBase() {
       .jsonPath("$.data[0].accommodationSummaries.nextAccommodation.status.code").isEqualTo("PR")
       .jsonPath("$.data[0].accommodationSummaries.nextAccommodation.status.description").isEqualTo("Proposed")
       .jsonPath("$.data[0].accommodationSummaries.nextAccommodation.type.code").isEqualTo("A07A")
-      .jsonPath("$.data[0].accommodationSummaries.nextAccommodation.type.description").isEqualTo("Friends/Family (transient)")
+      .jsonPath("$.data[0].accommodationSummaries.nextAccommodation.type.description").isEqualTo(
+        "Friends/Family (transient)",
+      )
   }
 
   @Test
@@ -538,7 +553,14 @@ class CaseControllerIT : IntegrationTestBase() {
   @Test
   fun `should fall back to delius for assignedTo when the row has none yet`() {
     val crn = "X12345"
-    stubCaseListForCrns(listOf(buildCase(crn = crn, staff = buildOfficer(name = buildName("DeliusForename", "DeliusSurname"), username = deliusUser.username))))
+    stubCaseListForCrns(
+      listOf(
+        buildCase(
+          crn = crn,
+          staff = buildOfficer(name = buildName("DeliusForename", "DeliusSurname"), username = deliusUser.username),
+        ),
+      ),
+    )
     caseRepository.saveAndFlush(buildCaseEntity { withCrn(crn) })
 
     webTestClient.get().uri { it.path("/case-list").build() }
@@ -589,7 +611,10 @@ class CaseControllerIT : IntegrationTestBase() {
       cases = listOf(assignedCase, teamCase),
       pageSize = pageSize.toInt(),
     )
-    ProbationAccessControlStubs.postUserAccessForCrns(deliusUser.username, accessibleCrns = listOf(assignedCase.crn, teamCase.crn))
+    ProbationAccessControlStubs.postUserAccessForCrns(
+      deliusUser.username,
+      accessibleCrns = listOf(assignedCase.crn, teamCase.crn),
+    )
 
     assertThat(caseRepository.findAll()).hasSize(0)
 
@@ -664,7 +689,12 @@ class CaseControllerIT : IntegrationTestBase() {
         deliusUsername = USERNAME_OF_LOGGED_IN_DELIUS_USER,
         cases = listOf(
           buildCase(crn = accessibleCrn, nomsNumber = "PRI1", staff = staff),
-          buildCase(crn = restrictedCrn, nomsNumber = "PRI2", staff = staff, name = buildName("RestrictedForename", "RestrictedSurname")),
+          buildCase(
+            crn = restrictedCrn,
+            nomsNumber = "PRI2",
+            staff = staff,
+            name = buildName("RestrictedForename", "RestrictedSurname"),
+          ),
         ),
         pageSize = pageSize.toInt(),
       )
@@ -697,7 +727,8 @@ class CaseControllerIT : IntegrationTestBase() {
         restrictedCrns = listOf(restrictedCrn),
       )
 
-      webTestClient.get().uri { it.path("/case-list").queryParam("searchTerm", "RestrictedForename RestrictedSurname").build() }
+      webTestClient.get()
+        .uri { it.path("/case-list").queryParam("searchTerm", "RestrictedForename RestrictedSurname").build() }
         .withDeliusUserJwt()
         .exchangeSuccessfully()
         .expectBody()
@@ -729,7 +760,12 @@ class CaseControllerIT : IntegrationTestBase() {
         deliusUsername = assignedToUsername,
         cases = listOf(
           buildCase(crn = accessibleCrn, nomsNumber = "PRI1", staff = staff),
-          buildCase(crn = restrictedCrn, nomsNumber = "PRI2", staff = staff, name = buildName("RestrictedForename", "RestrictedSurname")),
+          buildCase(
+            crn = restrictedCrn,
+            nomsNumber = "PRI2",
+            staff = staff,
+            name = buildName("RestrictedForename", "RestrictedSurname"),
+          ),
         ),
         pageSize = pageSize.toInt(),
       )
@@ -777,10 +813,15 @@ class CaseControllerIT : IntegrationTestBase() {
       val currentUserCrn = "X12347"
       SasAndDeliusStubs.stubCaseList(
         deliusUsername = USERNAME_OF_LOGGED_IN_DELIUS_USER,
-        cases = listOf(buildCase(crn = currentUserCrn, nomsNumber = "PRI3", staff = buildOfficer(username = deliusUser.username))),
+        cases = listOf(
+          buildCase(crn = currentUserCrn, nomsNumber = "PRI3", staff = buildOfficer(username = deliusUser.username)),
+        ),
         pageSize = pageSize.toInt(),
       )
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf(currentUserCrn))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf(currentUserCrn),
+      )
 
       webTestClient.get().uri { it.path("/case-list").queryParam("assignedToUsername", " ").build() }
         .withDeliusUserJwt()
@@ -833,7 +874,9 @@ class CaseControllerIT : IntegrationTestBase() {
         .exchange()
         .expectStatus().isBadRequest
         .expectBody()
-        .jsonPath("$.userMessage").isEqualTo("Validation failure: teamCode and assignedToUsername cannot both be provided")
+        .jsonPath("$.userMessage").isEqualTo(
+          "Validation failure: teamCode and assignedToUsername cannot both be provided",
+        )
     }
 
     private fun getAssignedToCaseList() = webTestClient.get()
@@ -856,7 +899,10 @@ class CaseControllerIT : IntegrationTestBase() {
       val normalisedCrn = crn.uppercase()
       val case = buildCase(crn = normalisedCrn, nomsNumber = nomsNumbers[5])
       SasAndDeliusStubs.stubGetCase(crn = case.crn, response = case)
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf(normalisedCrn))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf(normalisedCrn),
+      )
       seedAllCaseEntities(listOf(case), "A1")
 
       assertThat(caseRepository.findAll().size).isEqualTo(1)
@@ -901,11 +947,14 @@ class CaseControllerIT : IntegrationTestBase() {
 
       searchByCrn(crn)
 
-      val entry = userCaseListEntryRepository.findAllBySasUserIdAndListType(deliusUser.id, CaseListType.SEARCH_HISTORY).single()
+      val entry = userCaseListEntryRepository
+        .findAllBySasUserIdAndListType(deliusUser.id, CaseListType.SEARCH_HISTORY)
+        .single()
       assertThat(entry.sasCaseId).isEqualTo(caseRepository.findByCrn(crn)!!.id)
       assertThat(entry.createdAt).isEqualTo(now)
       assertThat(entry.lastUpdatedAt).isEqualTo(now)
-      assertThat(userCaseListEntryRepository.findAllBySasUserIdAndListType(deliusUser.id, CaseListType.CUSTOM)).isEmpty()
+      assertThat(userCaseListEntryRepository.findAllBySasUserIdAndListType(deliusUser.id, CaseListType.CUSTOM))
+        .isEmpty()
     }
 
     @Test
@@ -920,7 +969,9 @@ class CaseControllerIT : IntegrationTestBase() {
       clock.freezeAt(secondSearchAt)
       searchByCrn(crn)
 
-      val entry = userCaseListEntryRepository.findAllBySasUserIdAndListType(deliusUser.id, CaseListType.SEARCH_HISTORY).single()
+      val entry = userCaseListEntryRepository
+        .findAllBySasUserIdAndListType(deliusUser.id, CaseListType.SEARCH_HISTORY)
+        .single()
       assertThat(entry.createdAt).isEqualTo(firstSearchAt)
       assertThat(entry.lastUpdatedAt).isEqualTo(secondSearchAt)
     }
@@ -958,7 +1009,7 @@ class CaseControllerIT : IntegrationTestBase() {
     }
 
     @Test
-    fun `should not remove any entries and make the case the most recent when re-searching a case in a full search history`() {
+    fun `should not remove entries and make the case most recent when re-searching in a full search history`() {
       val now = Instant.parse("2026-11-09T10:00:00Z")
       val oldestCrn = "L123456"
       val existingCases = seedSearchHistory(
@@ -1074,7 +1125,9 @@ class CaseControllerIT : IntegrationTestBase() {
         .exchangeSuccessfully()
         .expectApiResponse<CaseDto>()
 
-      assertThat(response.data).isEqualTo(CaseDto(crn = crn, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false))
+      assertThat(response.data).isEqualTo(
+        CaseDto(crn = crn, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false),
+      )
     }
 
     @Test
@@ -1166,7 +1219,10 @@ class CaseControllerIT : IntegrationTestBase() {
   @Test
   fun `should get case`() {
     val case = stubGetCase()
-    ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf(case.crn))
+    ProbationAccessControlStubs.postUserAccessForCrns(
+      USERNAME_OF_LOGGED_IN_DELIUS_USER,
+      accessibleCrns = listOf(case.crn),
+    )
 
     getCaseResponse(case.crn).value {
       assertThatJson(it!!).matchesExpectedJson(expectedGetCaseResponse())
@@ -1176,7 +1232,10 @@ class CaseControllerIT : IntegrationTestBase() {
   @Test
   fun `should flag a case as in the user's custom list when it is`() {
     val case = stubGetCase()
-    ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf(case.crn))
+    ProbationAccessControlStubs.postUserAccessForCrns(
+      USERNAME_OF_LOGGED_IN_DELIUS_USER,
+      accessibleCrns = listOf(case.crn),
+    )
     addToUserList(case.crn, CaseListType.CUSTOM)
 
     assertThat(getCaseDto(case.crn).data.inUsersCustomList).isTrue()
@@ -1185,7 +1244,10 @@ class CaseControllerIT : IntegrationTestBase() {
   @Test
   fun `should not flag a case as in the user's custom list when it is only in the search history`() {
     val case = stubGetCase()
-    ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf(case.crn))
+    ProbationAccessControlStubs.postUserAccessForCrns(
+      USERNAME_OF_LOGGED_IN_DELIUS_USER,
+      accessibleCrns = listOf(case.crn),
+    )
     addToUserList(case.crn, CaseListType.SEARCH_HISTORY)
 
     assertThat(getCaseDto(case.crn).data.inUsersCustomList).isFalse()
@@ -1196,14 +1258,19 @@ class CaseControllerIT : IntegrationTestBase() {
     @Test
     fun `should return a limited case when probation access control restricts the user`() {
       val case = stubGetCase()
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, restrictedCrns = listOf(case.crn))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        restrictedCrns = listOf(case.crn),
+      )
 
       val response = webTestClient.get().uri("/cases/${case.crn}")
         .withDeliusUserJwt()
         .exchangeSuccessfully()
         .expectApiResponse<CaseDto>()
 
-      assertThat(response.data).isEqualTo(CaseDto(crn = case.crn, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false))
+      assertThat(response.data).isEqualTo(
+        CaseDto(crn = case.crn, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false),
+      )
       sasWiremock.verify(
         1,
         WireMock.postRequestedFor(WireMock.urlPathEqualTo("/user/$USERNAME_OF_LOGGED_IN_DELIUS_USER/access"))
@@ -1212,9 +1279,12 @@ class CaseControllerIT : IntegrationTestBase() {
     }
 
     @Test
-    fun `should return a full case with limitedAccess when the user can see a case that has exclusions or restrictions`() {
+    fun `should return a full case with limitedAccess when the user can see a restricted case`() {
       val case = stubGetCase(limitedAccess = true)
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf(case.crn))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf(case.crn),
+      )
 
       val response = webTestClient.get().uri("/cases/${case.crn}")
         .withDeliusUserJwt()
@@ -1308,7 +1378,9 @@ class CaseControllerIT : IntegrationTestBase() {
 
       sasWiremock.verify(
         1,
-        WireMock.postRequestedFor(WireMock.urlPathEqualTo("/cas2/external/cases/$crn/applications/$applicationId/arrival"))
+        WireMock.postRequestedFor(
+          WireMock.urlPathEqualTo("/cas2/external/cases/$crn/applications/$applicationId/arrival"),
+        )
           .withRequestBody(WireMock.equalToJson(jsonMapper.writeValueAsString(arrival))),
       )
     }
@@ -1441,7 +1513,10 @@ class CaseControllerIT : IntegrationTestBase() {
       cases = cases,
       pageSize = pageSize.toInt(),
     )
-    ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = cases.map { it.crn })
+    ProbationAccessControlStubs.postUserAccessForCrns(
+      USERNAME_OF_LOGGED_IN_DELIUS_USER,
+      accessibleCrns = cases.map { it.crn },
+    )
   }
 
   private fun stubAdditionalCorePersonRecords() {
@@ -1462,10 +1537,21 @@ class CaseControllerIT : IntegrationTestBase() {
   private fun stubNewCase(crn: String, nomsNumber: String, deliusName: Name): Case {
     val staff = buildOfficer(username = deliusUser.username)
     val dateOfBirth = LocalDate.of(1980, 3, 20)
-    val case = buildCase(crn = crn, nomsNumber = nomsNumber, staff = staff, name = deliusName, dateOfBirth = dateOfBirth)
+    val case = buildCase(
+      crn = crn,
+      nomsNumber = nomsNumber,
+      staff = staff,
+      name = deliusName,
+      dateOfBirth = dateOfBirth,
+    )
 
     SasAndDeliusStubs.stubGetCase(crn = crn, response = case)
-    stubCorePersonRecord(crn = crn, prisonNumber = nomsNumber, firstName = deliusName.forename, lastName = deliusName.surname)
+    stubCorePersonRecord(
+      crn = crn,
+      prisonNumber = nomsNumber,
+      firstName = deliusName.forename,
+      lastName = deliusName.surname,
+    )
     TierStubs.getTierOKResponse(crn, buildTier(tierScore = "B"))
     PrisonerSearchStubs.getPrisonerOKResponse(
       prisonNumber = nomsNumber,

@@ -56,9 +56,9 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
     runScenarios(scenarios) { s ->
       clock.setNow(s.referenceDate)
 
-      val dutyToRefer = s.dtrStatus?.let { it ->
+      val dutyToRefer = s.dtrStatus?.let { dtrStatus ->
         buildDutyToReferDto(
-          status = it,
+          status = dtrStatus,
           submission = s.dtrSubmissionDate?.let {
             buildDtrSubmission(submissionDate = it)
           },
@@ -94,7 +94,10 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(dtrTree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedDtrStatus}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedDtrStatus}",
+        )
         .isEqualTo(s.expectedDtrStatus)
 
       assertThat(result.actionStartDate).isEqualTo(
@@ -107,7 +110,10 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
       assertThat(result.serviceStatus.service).isEqualTo(ServiceType.DTR)
       assertThat(result.url).isNull()
       assertThat(result.failureReasons)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: ${s.expectedFailureReasons}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+            "reasons: ${s.expectedFailureReasons}",
+        )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
     }
   }

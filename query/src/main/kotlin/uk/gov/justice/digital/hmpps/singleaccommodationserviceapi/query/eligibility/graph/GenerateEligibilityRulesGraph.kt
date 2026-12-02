@@ -9,11 +9,15 @@ import kotlin.system.exitProcess
 
 fun main(args: Array<String>) {
   if (args.isEmpty()) {
-    System.err.println("Usage: generateEligibilityRulesGraph <output-folder> [tree-explanation-folder] [repository-root]")
+    System.err.println(
+      "Usage: generateEligibilityRulesGraph <output-folder> [tree-explanation-folder] [repository-root]",
+    )
     exitProcess(1)
   }
   val outputFolder = Path.of(args[0])
-  val treeExplanationFolder = args.getOrNull(1)?.let(Path::of) ?: Path.of("docs/architecture/decisions/treeexplanations")
+  val treeExplanationFolder = args.getOrNull(1)?.let(Path::of) ?: Path.of(
+    "docs/architecture/decisions/treeexplanations",
+  )
   val repository = args.getOrNull(2)?.let(Path::of) ?: Path.of(".")
 
   try {
@@ -27,8 +31,15 @@ fun main(args: Array<String>) {
           path = outputFolder.resolve("eligibility-rules-graph.html"),
           renderer = RulesGraphRenderer { graphs ->
             val explanations = loadTreeExplanations(treeExplanationFolder)
-            val masterAdr = Files.readString(repository.resolve("docs/architecture/decisions/0000-Master-ADR-26112026.md"))
-            RulesGraphHtmlRenderer.render(graphs, explanations, loadScenarioChangeDates(repository, explanations.keys), masterAdr)
+            val masterAdr = Files.readString(
+              repository.resolve("docs/architecture/decisions/0000-Master-ADR-26112026.md"),
+            )
+            RulesGraphHtmlRenderer.render(
+              graphs,
+              explanations,
+              loadScenarioChangeDates(repository, explanations.keys),
+              masterAdr,
+            )
           },
         ),
       ),

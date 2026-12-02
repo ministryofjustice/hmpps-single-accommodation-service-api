@@ -56,19 +56,30 @@ class ProposedAccommodationController(
         cprAccommodations.data,
       )
     }
-    return ResponseEntity.ok(ApiResponseDto(data = proposedAccommodationQueryService.getProposedAccommodations(crn, excludeVerificationFailed, confirmedOnly)))
+    return ResponseEntity.ok(
+      ApiResponseDto(
+        data =
+        proposedAccommodationQueryService.getProposedAccommodations(crn, excludeVerificationFailed, confirmedOnly),
+      ),
+    )
   }
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/cases/{crn}/proposed-accommodations/{id}")
-  fun getById(@PathVariable crn: String, @PathVariable id: UUID): ResponseEntity<ApiResponseDto<ProposedAccommodationDto>> {
+  fun getById(
+    @PathVariable crn: String,
+    @PathVariable id: UUID,
+  ): ResponseEntity<ApiResponseDto<ProposedAccommodationDto>> {
     val accommodation = proposedAccommodationQueryService.getProposedAccommodation(crn, id)
     return ResponseEntity.ok(ApiResponseDto(data = accommodation))
   }
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/cases/{crn}/proposed-accommodations/{id}/timeline")
-  fun getTimeline(@PathVariable crn: String, @PathVariable id: UUID): ResponseEntity<ApiResponseDto<List<AuditRecordDto>>> {
+  fun getTimeline(
+    @PathVariable crn: String,
+    @PathVariable id: UUID,
+  ): ResponseEntity<ApiResponseDto<List<AuditRecordDto>>> {
     val timelineEntries = proposedAccommodationTimelineService.getProposedAccommodationTimeline(id, crn)
     return ResponseEntity.ok(ApiResponseDto(data = timelineEntries))
   }
@@ -82,7 +93,8 @@ class ProposedAccommodationController(
   ): ResponseEntity<ProposedAccommodationDto> {
     val currentAccommodation = accommodationQueryService.getCurrentAccommodation(crn)
     handleUpstreamFailure(currentAccommodation.upstreamFailures)
-    val createdProposedAccommodation = proposedAccommodationApplicationService.createProposedAccommodation(crn, currentAccommodation.data, request)
+    val createdProposedAccommodation =
+      proposedAccommodationApplicationService.createProposedAccommodation(crn, currentAccommodation.data, request)
     waitForUpstreamCprUpdateToPropagate()
     return ResponseEntity(createdProposedAccommodation, HttpStatus.CREATED)
   }
@@ -110,12 +122,13 @@ class ProposedAccommodationController(
   ): ResponseEntity<ProposedAccommodationDto> {
     val currentAccommodation = accommodationQueryService.getCurrentAccommodation(crn)
     handleUpstreamFailure(currentAccommodation.upstreamFailures)
-    val updatedProposedAccommodation = proposedAccommodationApplicationService.updateProposedAccommodation(id, crn, request, currentAccommodation.data)
+    val updatedProposedAccommodation =
+      proposedAccommodationApplicationService.updateProposedAccommodation(id, crn, request, currentAccommodation.data)
     waitForUpstreamCprUpdateToPropagate()
     return ResponseEntity.ok(updatedProposedAccommodation)
   }
 
-  private fun waitForUpstreamCprUpdateToPropagate() = Thread.sleep(1000)
+  private fun waitForUpstreamCprUpdateToPropagate() = Thread.sleep(UPSTREAM_PROPAGATION_DELAY_MS)
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @PostMapping("/cases/{crn}/proposed-accommodations/{id}/arrival")
@@ -132,3 +145,5 @@ class ProposedAccommodationController(
     return ResponseEntity(HttpStatus.CREATED)
   }
 }
+
+private const val UPSTREAM_PROPAGATION_DELAY_MS = 1000L

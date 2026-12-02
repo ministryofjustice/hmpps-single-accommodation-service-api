@@ -10,6 +10,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.getOrNullWhenNotFound
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.config.WebClientRetry
 
+@Suppress("TooManyFunctions")
 interface ApprovedPremisesClient {
   @WebClientRetry
   @GetExchange(value = "/cas1/external/cases/{crn}/residence")
@@ -56,10 +57,15 @@ interface ApprovedPremisesClient {
   fun getCas3UrlTemplatesInternal(): Cas3UrlTemplates
 
   @PostExchange(value = "/cas2/external/cases/{crn}/applications/{applicationId}/arrival")
-  fun postCas2Arrival(@PathVariable crn: String, @PathVariable applicationId: String, @RequestBody cas2Arrival: Cas2Arrival)
+  fun postCas2Arrival(
+    @PathVariable crn: String,
+    @PathVariable applicationId: String,
+    @RequestBody cas2Arrival: Cas2Arrival,
+  )
 }
 
 @Service
+@Suppress("TooManyFunctions")
 class ApprovedPremisesCachingService(
   private val approvedPremisesClient: ApprovedPremisesClient,
 ) {
@@ -79,13 +85,19 @@ class ApprovedPremisesCachingService(
   fun getCas3CurrentPremises(crn: String): Cas3BookingPremises? = approvedPremisesClient.getCas3CurrentPremises(crn)
 
   @Cacheable(ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION, sync = true)
-  fun getCurrentCas1Application(crn: String): Cas1ApplicationV2? = approvedPremisesClient.getCurrentCas1ApplicationInternal(crn)
+  fun getCurrentCas1Application(
+    crn: String,
+  ): Cas1ApplicationV2? = approvedPremisesClient.getCurrentCas1ApplicationInternal(crn)
 
   @Cacheable(ApiCallKeys.GET_CAS_2_CURRENT_APPLICATION, sync = true)
-  fun getCas2CurrentApplication(crn: String): Cas2Application? = approvedPremisesClient.getCas2CurrentApplicationInternal(crn)
+  fun getCas2CurrentApplication(
+    crn: String,
+  ): Cas2Application? = approvedPremisesClient.getCas2CurrentApplicationInternal(crn)
 
   @Cacheable(ApiCallKeys.GET_CAS_3_CURRENT_APPLICATION, sync = true)
-  fun getCas3CurrentApplication(crn: String): Cas3Application? = approvedPremisesClient.getCas3CurrentApplicationInternal(crn)
+  fun getCas3CurrentApplication(
+    crn: String,
+  ): Cas3Application? = approvedPremisesClient.getCas3CurrentApplicationInternal(crn)
 
   @Cacheable(ApiCallKeys.GET_CAS_1_URL_TEMPLATES, sync = true)
   fun getCas1UrlTemplates() = approvedPremisesClient.getCas1UrlTemplatesInternal()

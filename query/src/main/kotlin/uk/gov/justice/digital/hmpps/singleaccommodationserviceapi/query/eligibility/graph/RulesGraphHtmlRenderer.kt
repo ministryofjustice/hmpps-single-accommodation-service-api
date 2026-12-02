@@ -32,7 +32,10 @@ fun loadTreeExplanations(directory: Path): Map<String, TreeExplanation> {
       } catch (ex: DateTimeParseException) {
         throw IllegalArgumentException("Invalid tree explanation date in $path: $dateText", ex)
       }
-      require(explanations.put(treeName, TreeExplanation(date, markdown)) == null) { "Multiple explanations for $treeName: $path" }
+      require(explanations.put(treeName, TreeExplanation(date, markdown)) == null) {
+        "Multiple explanations for " +
+          "$treeName: $path"
+      }
     }
   }
   return explanations
@@ -43,13 +46,15 @@ fun loadTreeExplanations(directory: Path): Map<String, TreeExplanation> {
  *
  * The graph model is embedded as JSON; Cytoscape.js, dagre and cytoscape-dagre are loaded from a CDN.
  */
+@Suppress("LargeClass")
 object RulesGraphHtmlRenderer : RulesGraphRenderer {
 
   private val jsonMapper = JsonMapper.builder().build()
   private val cardPreview = requireNotNull(javaClass.getResource("/eligibility/status-card-preview.html")).readText()
   private val markdownExtensions = listOf(TablesExtension.create())
   private val markdownParser = Parser.builder().extensions(markdownExtensions).build()
-  private val markdownRenderer = HtmlRenderer.builder().extensions(markdownExtensions).escapeHtml(true).sanitizeUrls(true).build()
+  private val markdownRenderer =
+    HtmlRenderer.builder().extensions(markdownExtensions).escapeHtml(true).sanitizeUrls(true).build()
 
   override fun render(graphs: List<RulesGraph>): String = render(graphs, emptyMap())
 
@@ -59,7 +64,10 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     scenarioChangeDates: Map<String, LocalDate> = emptyMap(),
     masterAdr: String? = null,
   ): String {
-    val json = jsonMapper.writeValueAsString(toJson(graphs, explanations, scenarioChangeDates, masterAdr)).replace("</", "<\\/")
+    val json = jsonMapper.writeValueAsString(toJson(graphs, explanations, scenarioChangeDates, masterAdr)).replace(
+      "</",
+      "<\\/",
+    )
     return TEMPLATE.replace("__STATUS_CARD_PREVIEW__", cardPreview).replace(DATA_PLACEHOLDER, json)
   }
 

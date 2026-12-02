@@ -15,9 +15,11 @@ class HmppsDomainEventUrlConfig(
 
   fun getUrlForDomainEventId(domainEventType: SingleAccommodationServiceDomainEventType, id: UUID): String? {
     val template = when (domainEventType) {
-      SingleAccommodationServiceDomainEventType.SAS_ACCOMMODATION_UPDATED -> UrlTemplate(proposedAccommodationUpdatedEventDetailsUrl)
+      SingleAccommodationServiceDomainEventType.SAS_ACCOMMODATION_UPDATED ->
+        UrlTemplate(proposedAccommodationUpdatedEventDetailsUrl)
       SingleAccommodationServiceDomainEventType.SAS_ACCOMMODATION_DELETED -> null
-      SingleAccommodationServiceDomainEventType.SAS_ACCOMMODATION_PERSON_ARRIVED -> UrlTemplate(proposedAccommodationUpdatedEventDetailsUrl)
+      SingleAccommodationServiceDomainEventType.SAS_ACCOMMODATION_PERSON_ARRIVED ->
+        UrlTemplate(proposedAccommodationUpdatedEventDetailsUrl)
       SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_UPDATED -> UrlTemplate(dutyToReferEventDetailsUrl)
       SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_CREATED -> UrlTemplate(dutyToReferEventDetailsUrl)
     }

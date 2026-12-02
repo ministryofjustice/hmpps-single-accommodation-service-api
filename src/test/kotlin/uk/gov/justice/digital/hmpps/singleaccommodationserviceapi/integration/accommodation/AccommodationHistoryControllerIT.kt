@@ -30,6 +30,7 @@ class AccommodationHistoryControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should get accommodation history for crn`() {
     val corePersonRecord = buildCorePersonRecord(
       identifiers = buildIdentifiers(crns = listOf(crn)),

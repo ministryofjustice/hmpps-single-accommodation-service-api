@@ -31,7 +31,10 @@ class AppInsightsTelemetryService(
     }.onFailure { log.warn("Failed to track telemetry event {}", name, it) }
   }
 
-  private fun <V : Any> Map<String, V?>.withoutNullValues(): Map<String, V> = mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
+  private fun <V : Any> Map<String, V?>.withoutNullValues(): Map<String, V> {
+    val nonNullEntries = mapNotNull { (key, value) -> value?.let { key to it } }
+    return nonNullEntries.toMap()
+  }
 
   private companion object {
     private val log = LoggerFactory.getLogger(AppInsightsTelemetryService::class.java)

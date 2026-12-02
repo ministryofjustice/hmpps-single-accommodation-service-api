@@ -48,7 +48,10 @@ class AdminBulkLoadCasesServiceTest {
 
   @Test
   fun `creates the cases it does not hold and requests refreshes`() {
-    stubTeamCases(CaseIdentifiers(crn = "CRN1", prisonerNumber = "PN1"), CaseIdentifiers(crn = "CRN2", prisonerNumber = null))
+    stubTeamCases(
+      CaseIdentifiers(crn = "CRN1", prisonerNumber = "PN1"),
+      CaseIdentifiers(crn = "CRN2", prisonerNumber = null),
+    )
     every { caseRepository.findUnpersistedCrns(any()) } returns listOf("CRN2")
 
     val result = adminBulkLoadCasesService.bulkLoadCases(listOf(teamCode), dryRun = false).data
@@ -85,7 +88,10 @@ class AdminBulkLoadCasesServiceTest {
 
   @Test
   fun `a dry run reports what it would do without writing anything`() {
-    stubTeamCases(CaseIdentifiers(crn = "CRN1", prisonerNumber = null), CaseIdentifiers(crn = "CRN2", prisonerNumber = null))
+    stubTeamCases(
+      CaseIdentifiers(crn = "CRN1", prisonerNumber = null),
+      CaseIdentifiers(crn = "CRN2", prisonerNumber = null),
+    )
     every { caseRepository.findUnpersistedCrns(any()) } returns listOf("CRN2")
 
     val result = adminBulkLoadCasesService.bulkLoadCases(listOf(teamCode), dryRun = true).data
@@ -134,14 +140,19 @@ class AdminBulkLoadCasesServiceTest {
     val result = adminBulkLoadCasesService.bulkLoadCases(listOf("BROKENTEAM", "OKTEAM"), dryRun = false).data
 
     assertThat(result.teamsProcessed).isEqualTo(1)
-    assertThat(result.errors).containsExactly(BulkLoadCasesErrorDto(teamCode = "BROKENTEAM", message = "error inserting case for this team"))
+    assertThat(result.errors)
+      .containsExactly(BulkLoadCasesErrorDto(teamCode = "BROKENTEAM", message = "error inserting case for this team"))
     assertThat(result.refreshesRequested).isEqualTo(1)
   }
 
   @Test
   fun `aggregates the counts across every team`() {
     stubTeamCases(CaseIdentifiers(crn = "CRN1", prisonerNumber = null), teamCode = "TEAM1")
-    stubTeamCases(CaseIdentifiers(crn = "CRN2", prisonerNumber = null), CaseIdentifiers(crn = "CRN3", prisonerNumber = null), teamCode = "TEAM2")
+    stubTeamCases(
+      CaseIdentifiers(crn = "CRN2", prisonerNumber = null),
+      CaseIdentifiers(crn = "CRN3", prisonerNumber = null),
+      teamCode = "TEAM2",
+    )
     every { caseRepository.findUnpersistedCrns(arrayOf("CRN1")) } returns listOf("CRN1")
     every { caseRepository.findUnpersistedCrns(arrayOf("CRN2", "CRN3")) } returns listOf("CRN2", "CRN3")
 

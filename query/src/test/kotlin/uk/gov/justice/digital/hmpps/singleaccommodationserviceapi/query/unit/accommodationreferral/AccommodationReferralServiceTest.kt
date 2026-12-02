@@ -73,7 +73,11 @@ class AccommodationReferralServiceTest {
           buildReferralHistory(REJECTED, date = cas1Date, referredBy = buildDeliusUserDto()),
         ),
         cas2Referrals = listOf(
-          buildReferralHistory(Cas2AssessmentStatus.CANCELLED, applicationSubmittedDate = cas2Date, referredBy = buildDeliusUserDto()),
+          buildReferralHistory(
+            Cas2AssessmentStatus.CANCELLED,
+            applicationSubmittedDate = cas2Date,
+            referredBy = buildDeliusUserDto(),
+          ),
         ),
         cas3Referrals = listOf(
           buildReferralHistory(
@@ -86,7 +90,11 @@ class AccommodationReferralServiceTest {
       )
       val dutyToReferDto = buildDutyToReferDto(crn = crn, submissionDate = dtrSubmissionDate)
 
-      every { orchestrationService.fetchAllReferralsAggregated(crn) } returns OrchestrationResultDto(data = orchestrationDto)
+      every {
+        orchestrationService.fetchAllReferralsAggregated(
+          crn,
+        )
+      } returns OrchestrationResultDto(data = orchestrationDto)
       every { dutyToReferQueryService.getDutyToReferHistory(caseEntity, crn) } returns listOf(dutyToReferDto)
       every { externalReferralQueryService.getExternalReferralHistory(caseEntity, crn) } returns emptyList()
 
@@ -107,7 +115,11 @@ class AccommodationReferralServiceTest {
         cas3Referrals = emptyList(),
       )
 
-      every { orchestrationService.fetchAllReferralsAggregated(crn) } returns OrchestrationResultDto(data = orchestrationDto)
+      every {
+        orchestrationService.fetchAllReferralsAggregated(
+          crn,
+        )
+      } returns OrchestrationResultDto(data = orchestrationDto)
       every { dutyToReferQueryService.getDutyToReferHistory(caseEntity, crn) } returns emptyList()
       every { externalReferralQueryService.getExternalReferralHistory(caseEntity, crn) } returns emptyList()
 
@@ -126,7 +138,11 @@ class AccommodationReferralServiceTest {
 
       val dutyToReferDto = buildDutyToReferDto(crn = crn)
 
-      every { orchestrationService.fetchAllReferralsAggregated(crn) } returns OrchestrationResultDto(data = orchestrationDto)
+      every {
+        orchestrationService.fetchAllReferralsAggregated(
+          crn,
+        )
+      } returns OrchestrationResultDto(data = orchestrationDto)
       every { dutyToReferQueryService.getDutyToReferHistory(caseEntity, crn) } returns listOf(dutyToReferDto)
       every { externalReferralQueryService.getExternalReferralHistory(caseEntity, crn) } returns emptyList()
 
@@ -146,7 +162,11 @@ class AccommodationReferralServiceTest {
       val orchestrationDto = buildAccommodationReferralOrchestrationDto()
       val dutyToReferDto = buildDutyToReferDto(crn = crn)
 
-      every { orchestrationService.fetchAllReferralsAggregated(crn) } returns OrchestrationResultDto(data = orchestrationDto)
+      every {
+        orchestrationService.fetchAllReferralsAggregated(
+          crn,
+        )
+      } returns OrchestrationResultDto(data = orchestrationDto)
       every { dutyToReferQueryService.getDutyToReferHistory(caseEntity, crn) } returns listOf(dutyToReferDto)
       every { externalReferralQueryService.getExternalReferralHistory(caseEntity, crn) } returns emptyList()
 
@@ -163,6 +183,7 @@ class AccommodationReferralServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should filter out PENDING and ACCEPTED referrals correctly`() {
       // For CAS1, CAS2 and CAS3: Filter PENDING and ACCEPTED. Keep others (e.g. REJECTED, WITHDRAWN, etc.)
       // For DTR: Filter PENDING only. Keep others (including ACCEPTED).
@@ -220,9 +241,23 @@ class AccommodationReferralServiceTest {
         submission = buildExternalReferralSubmissionDto(submissionDate = LocalDate.of(2025, 7, 3)),
       )
 
-      every { orchestrationService.fetchAllReferralsAggregated(crn) } returns OrchestrationResultDto(data = orchestrationDto)
-      every { dutyToReferQueryService.getDutyToReferHistory(caseEntity, crn) } returns listOf(dtrPending, dtrAccepted, dtrRejected)
-      every { externalReferralQueryService.getExternalReferralHistory(caseEntity, crn) } returns listOf(externalReferralAccepted)
+      every {
+        orchestrationService.fetchAllReferralsAggregated(
+          crn,
+        )
+      } returns OrchestrationResultDto(data = orchestrationDto)
+      every {
+        dutyToReferQueryService.getDutyToReferHistory(
+          caseEntity,
+          crn,
+        )
+      } returns listOf(dtrPending, dtrAccepted, dtrRejected)
+      every {
+        externalReferralQueryService.getExternalReferralHistory(
+          caseEntity,
+          crn,
+        )
+      } returns listOf(externalReferralAccepted)
 
       val result = service.getReferralHistory(crn)
 

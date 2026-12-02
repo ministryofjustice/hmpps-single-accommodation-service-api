@@ -71,7 +71,12 @@ fun expectedDtrResponseBody(
 {
   "caseId": "$caseId",
   "crn": "$crn",
-  "status": "$status",${if (active != null) "\n  \"active\": $active," else ""}
+  "status": "$status",${if (active != null) {
+  """
+  "active": $active,"""
+} else {
+  ""
+}}
   "submission": {
     "id": "$id",
     "localAuthority": {

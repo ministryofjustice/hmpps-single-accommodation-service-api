@@ -15,7 +15,8 @@ object CaseAccommodationStatusScenarioLoader {
     val nextEndDate: String?,
     val expectedStatus: CaseAccommodationStatus?,
   ) {
-    override fun toString(): String = "[$id] ${displayLabel(currentType, currentEndDate)} -> ${displayLabel(nextType, nextEndDate)}"
+    override fun toString(): String = "[$id] ${displayLabel(currentType, currentEndDate)} -> " +
+      "${displayLabel(nextType, nextEndDate)}"
 
     private companion object {
       fun displayLabel(type: String?, endDate: String?): String = when (type) {
@@ -53,5 +54,7 @@ object CaseAccommodationStatusScenarioLoader {
 
   private fun String?.nullIfBlank(): String? = this?.takeIf { it.isNotBlank() }
 
-  private fun String.toCaseAccommodationStatusOrNull(): CaseAccommodationStatus? = takeUnless { it == "NULL" }?.let(CaseAccommodationStatus::valueOf)
+  private fun String.toCaseAccommodationStatusOrNull(): CaseAccommodationStatus? = takeUnless { it == "NULL" }?.let(
+    CaseAccommodationStatus::valueOf,
+  )
 }

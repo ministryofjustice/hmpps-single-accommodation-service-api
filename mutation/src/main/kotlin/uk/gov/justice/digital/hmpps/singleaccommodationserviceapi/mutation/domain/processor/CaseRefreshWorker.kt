@@ -16,6 +16,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 
+private const val MILLIS_PER_SECOND = 1000.0
+
 @Component
 class CaseRefreshWorker(
   private val caseRefreshRequestService: CaseRefreshRequestService,
@@ -35,6 +37,8 @@ class CaseRefreshWorker(
     lockAtMostFor = $$"${shedlock.case-refresh-worker.lock-at-most-for}",
     lockAtLeastFor = $$"${shedlock.case-refresh-worker.lock-at-least-for}",
   )
+  // Per-claim resilience boundary: one failing claim must not stop the remaining claims in the batch
+  @Suppress("TooGenericExceptionCaught")
   fun process(): Stats {
     val startedAt = System.nanoTime()
     val claims = caseRefreshRequestService.claimPending(
@@ -143,9 +147,12 @@ class CaseRefreshWorker(
     )
   }
 
-  private fun List<Duration>.maxSeconds() = maxOfOrNull { it.toMillis() / 1000.0 } ?: 0.0
+  private fun List<Duration>.maxSeconds() = maxOfOrNull { it.toMillis() / MILLIS_PER_SECOND } ?: 0.0
 
-  private fun List<Duration>.averageSeconds() = if (isEmpty()) 0.0 else map { it.toMillis() / 1000.0 }.average()
+  private fun List<Duration>.averageSeconds(): Double {
+    if (isEmpty()) return 0.0
+    return map { it.toMillis() / MILLIS_PER_SECOND }.average()
+  }
 
   private fun recordUnexpectedFailure(
     claim: CaseRefreshRequestService.Claim,

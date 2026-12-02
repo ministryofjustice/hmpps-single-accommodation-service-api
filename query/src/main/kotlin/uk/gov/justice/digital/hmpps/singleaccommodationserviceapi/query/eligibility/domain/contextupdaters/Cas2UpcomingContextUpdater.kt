@@ -20,6 +20,8 @@ class Cas2UpcomingContextUpdater : ContextUpdater() {
 
   override fun toServiceResult(context: EvaluationContext) = outcome(
     key = upcoming,
-    actionStartDate = context.data.currentAccommodation!!.endDate!!.minusDays(15),
+    actionStartDate = context.data.currentAccommodation!!.endDate!!.minusDays(ACTION_START_DAYS_BEFORE_END),
   )
 }
+
+private const val ACTION_START_DAYS_BEFORE_END = 15L

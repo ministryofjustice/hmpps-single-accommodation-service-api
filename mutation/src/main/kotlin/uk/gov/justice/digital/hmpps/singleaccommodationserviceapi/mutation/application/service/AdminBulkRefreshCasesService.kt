@@ -49,7 +49,8 @@ class AdminBulkRefreshCasesService(
       ),
     ).also {
       log.info(
-        "Bulk refresh by crn finished: dryRun={}, crnsRequested={}, casesFound={}, refreshesRequested={}, crnsNotFound={}. " +
+        "Bulk refresh by crn finished: dryRun={}, crnsRequested={}, casesFound={}, " +
+          "refreshesRequested={}, crnsNotFound={}. " +
           "Refreshes (if any) are processed asynchronously by CaseRefreshWorker",
         it.data.dryRun,
         it.data.crnsRequested,

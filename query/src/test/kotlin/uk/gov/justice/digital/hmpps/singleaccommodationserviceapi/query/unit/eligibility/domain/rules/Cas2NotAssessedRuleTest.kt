@@ -55,7 +55,9 @@ class Cas2NotAssessedRuleTest {
   @Test
   fun `missing submitted application fails`() {
     val result = rule.evaluate(
-      buildDomainData(cas2Application = buildCas2ApplicationDomainData(buildCas2Application(submittedApplication = null))),
+      buildDomainData(
+        cas2Application = buildCas2ApplicationDomainData(buildCas2Application(submittedApplication = null)),
+      ),
     )
 
     assertThat(result).isEqualTo(RuleResult(description, RuleStatus.FAIL))

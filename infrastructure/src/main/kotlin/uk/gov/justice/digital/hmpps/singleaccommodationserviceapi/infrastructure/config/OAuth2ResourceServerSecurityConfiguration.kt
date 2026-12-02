@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructur
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.convert.converter.Converter
+import org.springframework.http.HttpStatus
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.authentication.AbstractAuthenticationToken
 import org.springframework.security.authentication.InsufficientAuthenticationException
@@ -43,7 +44,7 @@ class OAuth2ResourceServerSecurityConfiguration(
 
         authenticationEntryPoint = AuthenticationEntryPoint { _, response, _ ->
           response.apply {
-            status = 401
+            status = HttpStatus.UNAUTHORIZED.value()
             contentType = "application/problem+json"
             characterEncoding = "UTF-8"
 
@@ -81,6 +82,8 @@ class AuthAwareTokenConverter(
     throw AccessDeniedException("Invalid Token")
   }
 
+  // Converts any user-resolution failure into an authentication failure
+  @Suppress("TooGenericExceptionCaught", "TooGenericExceptionThrown")
   private fun convertForAuthorizationCodeFlow(jwt: Jwt): AuthAwareAuthenticationToken {
     val authSource = AuthSource.findBySource(jwt.claims[CLAIM_AUTH_SOURCE] as String)
     val username = findUsername(jwt.claims)
@@ -102,11 +105,17 @@ class AuthAwareTokenConverter(
             authSource = authSource,
           )
         }
-        else -> throw RuntimeException("JWT auth_source claim is not appropriate for authorization code flow: $authSource")
+        else ->
+          throw RuntimeException(
+            "JWT auth_source claim is not appropriate for authorization code flow: $authSource",
+          )
       }
     } catch (ex: Exception) {
       sentryService.captureException(ex)
-      throw InsufficientAuthenticationException("Failed to resolve '$authSource' user '$username' during authorization flow", ex)
+      throw InsufficientAuthenticationException(
+        "Failed to resolve '$authSource' user '$username' during authorization flow",
+        ex,
+      )
     }
     val authorities = extractAuthorities(jwt)
     return AuthAwareAuthenticationToken(
@@ -128,6 +137,7 @@ class AuthAwareTokenConverter(
     )
   }
 
+  @Suppress("TooGenericExceptionThrown")
   private fun findUsername(claims: Map<String, Any?>): Username {
     val username = (claims[CLAIM_USERNAME] ?: claims[CLAIM_USER_ID]) as? String
       ?: throw RuntimeException("Unable to find a claim to identify Subject by")

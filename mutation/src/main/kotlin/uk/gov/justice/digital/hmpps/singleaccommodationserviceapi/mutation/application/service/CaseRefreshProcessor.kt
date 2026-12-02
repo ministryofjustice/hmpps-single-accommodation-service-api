@@ -28,6 +28,8 @@ class CaseRefreshProcessor(
     }
   }
 
+  // Resilience boundary: any unexpected failure is classified and recorded rather than propagated
+  @Suppress("TooGenericExceptionCaught")
   private fun loadProjection(claim: CaseRefreshRequestService.Claim): LoadOutcome = try {
     val caseEntity = caseRepository.findWithIdentifiersById(claim.caseId)
       ?: return LoadOutcome.CaseNotFound
@@ -53,6 +55,8 @@ class CaseRefreshProcessor(
     LoadOutcome.Failed(failureClassifier.unexpected(exception))
   }
 
+  // Resilience boundary: any unexpected failure is classified and recorded rather than propagated
+  @Suppress("TooGenericExceptionCaught")
   private fun complete(
     claim: CaseRefreshRequestService.Claim,
     projection: CaseMutationOrchestrationDto,

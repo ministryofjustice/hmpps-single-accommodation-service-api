@@ -26,7 +26,10 @@ interface CorePersonRecordClient {
   fun getByPrisonNumber(@PathVariable prisonNumber: String): CorePersonRecord
 
   @PostExchange(value = "/person/probation/{crn}/address")
-  fun createProbationAddress(@PathVariable crn: String, @RequestBody address: ProbationCreateAddress): ProbationCreateAddressResponse
+  fun createProbationAddress(
+    @PathVariable crn: String,
+    @RequestBody address: ProbationCreateAddress,
+  ): ProbationCreateAddressResponse
 
   @WebClientRetry
   @GetExchange
@@ -42,10 +45,15 @@ class CorePersonRecordCachingService(
   fun getCorePersonRecordByCrn(crn: String) = corePersonRecordClient.getByCrn(crn)
 
   @CacheEvict(ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN, key = "#crn")
-  fun createProbationAddress(crn: String, address: ProbationCreateAddress) = corePersonRecordClient.createProbationAddress(crn, address)
+  fun createProbationAddress(
+    crn: String,
+    address: ProbationCreateAddress,
+  ) = corePersonRecordClient.createProbationAddress(crn, address)
 
   @Cacheable(ApiCallKeys.GET_CORE_PERSON_RECORD_BY_PRISON_NUMBER, key = "#prisonNumber", sync = true)
   fun getCorePersonRecordByNoms(prisonNumber: String) = corePersonRecordClient.getByPrisonNumber(prisonNumber)
 
-  fun cacheEvictOnCorePersonRecordByCrn(crn: String) = cacheManager.getCache(ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN)?.evict(crn)
+  fun cacheEvictOnCorePersonRecordByCrn(
+    crn: String,
+  ) = cacheManager.getCache(ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN)?.evict(crn)
 }

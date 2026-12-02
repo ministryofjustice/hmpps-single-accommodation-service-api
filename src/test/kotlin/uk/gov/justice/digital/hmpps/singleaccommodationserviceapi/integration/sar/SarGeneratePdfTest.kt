@@ -54,7 +54,9 @@ class SarGeneratePdfTest : SarTestBase() {
       return
     }
 
-    val expected = sarIntegrationTestHelper.getExpectedRenderResult().replace("%LAA_NAME%", sarTestReportGenerator.localAuthorityArea.name)
+    val expected =
+      sarIntegrationTestHelper.getExpectedRenderResult()
+        .replace("%LAA_NAME%", sarTestReportGenerator.localAuthorityArea.name)
     sarIntegrationTestHelper.assertHtmlEquals(renderResult, expected)
   }
 }

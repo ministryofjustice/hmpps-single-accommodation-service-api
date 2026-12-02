@@ -57,7 +57,9 @@ enum class Cas3ApplicationStatus(val casValue: String) {
   companion object {
     @JsonCreator
     @JvmStatic
-    fun from(value: String): Cas3ApplicationStatus = Cas3ApplicationStatus.entries.first { it.casValue == value || it.name == value }
+    fun from(value: String): Cas3ApplicationStatus = Cas3ApplicationStatus.entries.first {
+      it.casValue == value || it.name == value
+    }
   }
 }
 
@@ -72,7 +74,9 @@ enum class Cas3AssessmentStatus(val casValue: String) {
   companion object {
     @JsonCreator
     @JvmStatic
-    fun from(value: String): Cas3AssessmentStatus = Cas3AssessmentStatus.entries.first { it.casValue == value || it.name == value }
+    fun from(value: String): Cas3AssessmentStatus = Cas3AssessmentStatus.entries.first {
+      it.casValue == value || it.name == value
+    }
   }
 }
 
@@ -89,6 +93,8 @@ enum class Cas3BookingStatus(val casValue: String) {
   companion object {
     @JsonCreator
     @JvmStatic
-    fun from(value: String): Cas3BookingStatus = Cas3BookingStatus.entries.first { it.casValue == value || it.name == value }
+    fun from(value: String): Cas3BookingStatus = Cas3BookingStatus.entries.first {
+      it.casValue == value || it.name == value
+    }
   }
 }

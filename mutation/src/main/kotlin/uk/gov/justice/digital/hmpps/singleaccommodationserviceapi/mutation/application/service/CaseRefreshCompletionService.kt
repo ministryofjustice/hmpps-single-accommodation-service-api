@@ -88,7 +88,10 @@ class CaseMutationOrchestrationService(
   private val sasAndDeliusClient: SasAndDeliusClient,
 ) {
 
-  fun getCurrentCaseResult(crn: String, prisonNumber: String? = null): OrchestrationResultDto<CaseMutationOrchestrationDto> = orchestrateCase(
+  fun getCurrentCaseResult(
+    crn: String,
+    prisonNumber: String? = null,
+  ): OrchestrationResultDto<CaseMutationOrchestrationDto> = orchestrateCase(
     crn = crn,
     loadTier = { tierClient.getTierV3(crn) },
     loadPersonRecord = { corePersonRecordClient.getByCrn(crn) },

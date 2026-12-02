@@ -56,7 +56,10 @@ class CaseController(
     @RequestParam(required = false) teamCode: String?,
     @Parameter(description = "People type to filter based on tabs")
     @RequestParam(required = false) peopleType: PeopleType?,
-    @Parameter(description = "Username of a staff member to retrieve their cases rather than the current user. Cannot be combined with teamCode.")
+    @Parameter(
+      description = "Username of a staff member to retrieve their cases rather than the current user. " +
+        "Cannot be combined with teamCode.",
+    )
     @RequestParam(required = false) assignedToUsername: String?,
   ): ResponseEntity<ApiResponseDto<List<CaseDto>>> {
     val normalizedTeamCode = teamCode?.trim()?.takeIf { it.isNotEmpty() }
@@ -84,7 +87,9 @@ class CaseController(
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/cases/{crn}")
-  fun getCase(@PathVariable crn: String): ResponseEntity<ApiResponseDto<CaseDto>> = ResponseEntity.ok(caseQueryService.getCase(crn))
+  fun getCase(@PathVariable crn: String): ResponseEntity<ApiResponseDto<CaseDto>> = ResponseEntity.ok(
+    caseQueryService.getCase(crn),
+  )
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/search/{crn}")

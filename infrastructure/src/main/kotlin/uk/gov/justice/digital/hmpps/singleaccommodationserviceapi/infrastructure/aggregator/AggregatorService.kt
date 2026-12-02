@@ -52,6 +52,8 @@ class AggregatorService(
     result
   }
 
+  // Resilience boundary: any failure of an upstream call is captured as an AggregatorCallOutcome.Failure
+  @Suppress("TooGenericExceptionCaught")
   private suspend fun orchestrateAsyncCalls(
     functionCalls: Map<String, suspend () -> Any?>,
     semaphore: Semaphore,
@@ -106,7 +108,9 @@ class AggregatorService(
     }
     upstreamFailureReporters.forEach { reporter ->
       runCatching { reporter.report(key, failure, exception) }
-        .onFailure { t -> log.warn("UpstreamFailureReporter {} threw while reporting callKey={}", reporter::class.java.name, key, t) }
+        .onFailure { t ->
+          log.warn("UpstreamFailureReporter {} threw while reporting callKey={}", reporter::class.java.name, key, t)
+        }
     }
     return failure
   }
@@ -126,9 +130,11 @@ inline fun <reified R : Any, T> AggregatorService.fetchAllPages(
 
   val remainingPageNumbers = firstPage?.let { 1 until pageMetadata(it).totalPages } ?: LongRange.EMPTY
   val remainingPageResults = orchestrateAsyncCalls(
-    standardCallsNoIteration = remainingPageNumbers.associate { number -> callKeyForPage(number) to { fetchPage(number) } },
+    standardCallsNoIteration = remainingPageNumbers
+      .associate { number -> callKeyForPage(number) to { fetchPage(number) } },
   ).standardCallsNoIterationResults!!
-  val remainingPages = remainingPageNumbers.mapNotNull { number -> remainingPageResults.getResult<R>(callKeyForPage(number)) }
+  val remainingPages =
+    remainingPageNumbers.mapNotNull { number -> remainingPageResults.getResult<R>(callKeyForPage(number)) }
 
   return OrchestrationResultDto(
     data = (listOfNotNull(firstPage) + remainingPages).flatMap { content(it) },

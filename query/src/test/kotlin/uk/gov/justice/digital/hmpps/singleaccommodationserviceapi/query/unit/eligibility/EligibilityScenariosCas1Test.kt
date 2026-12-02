@@ -68,26 +68,28 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     }
   }
 
-  fun loadCas1ApplicationScenarios(): List<Cas1ApplicationScenario> = CsvReader().read("/cas1-application-scenarios.csv").mapIndexed { idx, row ->
-    try {
-      Cas1ApplicationScenario(
-        testCaseId = row["testCaseId"]!!,
-        description = row["description"],
-        referenceDate = row["referenceDate"]!!.toLocalDate(),
-        currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-        isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
-        cas1ApplicationStatus = row["cas1ApplicationStatus"]?.let { Cas1ApplicationStatus.valueOf(it) },
-        cas1RequestForPlacementStatus = row["cas1RequestForPlacementStatus"]?.let {
-          Cas1RequestForPlacementStatus.valueOf(it)
-        },
-        cas1PlacementStatus = row["cas1PlacementStatus"]?.let { Cas1PlacementStatus.valueOf(it) },
-        expectedCas1Status = row["expectedCas1Status"]?.let { ServiceStatusV2.valueOf(it) },
-        expectedCas1Url = row["expectedCas1Url"],
-      )
-    } catch (e: Exception) {
-      throw IllegalStateException("Row $idx failed: $row", e)
+  fun loadCas1ApplicationScenarios(): List<Cas1ApplicationScenario> = CsvReader()
+    .read("/cas1-application-scenarios.csv")
+    .mapIndexed { idx, row ->
+      try {
+        Cas1ApplicationScenario(
+          testCaseId = row["testCaseId"]!!,
+          description = row["description"],
+          referenceDate = row["referenceDate"]!!.toLocalDate(),
+          currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
+          isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
+          cas1ApplicationStatus = row["cas1ApplicationStatus"]?.let { Cas1ApplicationStatus.valueOf(it) },
+          cas1RequestForPlacementStatus = row["cas1RequestForPlacementStatus"]?.let {
+            Cas1RequestForPlacementStatus.valueOf(it)
+          },
+          cas1PlacementStatus = row["cas1PlacementStatus"]?.let { Cas1PlacementStatus.valueOf(it) },
+          expectedCas1Status = row["expectedCas1Status"]?.let { ServiceStatusV2.valueOf(it) },
+          expectedCas1Url = row["expectedCas1Url"],
+        )
+      } catch (e: Exception) {
+        throw IllegalStateException("Row $idx failed: $row", e)
+      }
     }
-  }
 
   @Test
   fun `should calculate eligibility for cas1 for all scenarios`() {
@@ -125,7 +127,10 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(cas1Tree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedCas1Status}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedCas1Status}",
+        )
         .isEqualTo(s.expectedCas1Status)
 
       assertThat(result.actionStartDate).isEqualTo(
@@ -144,7 +149,10 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
       assertThat(result.url).isEqualTo(expectedUrl)
 
       assertThat(result.failureReasons)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: ${s.expectedFailureReasons}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+            "reasons: ${s.expectedFailureReasons}",
+        )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
     }
   }
@@ -160,7 +168,8 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         buildCas1ApplicationV2(
           status = it,
           submittedApplication = buildCas1SubmittedApplication(
-            upcomingRequestForPlacement = if (s.cas1RequestForPlacementStatus != null || s.cas1PlacementStatus != null) {
+            upcomingRequestForPlacement =
+            if (s.cas1RequestForPlacementStatus != null || s.cas1PlacementStatus != null) {
               buildCas1ExternalRequestForPlacementOutcomeDto(
                 requestForPlacement = buildCas1RequestForPlacementSummaryV2(
                   status = s.cas1RequestForPlacementStatus!!,
@@ -183,14 +192,18 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
           endDate = s.currentAccommodationEndDate,
         ),
         currentAccommodationTypeEntity = buildAccommodationTypeEntity(code = "A02", isCas1 = true),
-        cas1Application = cas1Application?.let { buildCas1ApplicationDomainData(it, currentOutcome = it.currentOutcome) },
+        cas1Application =
+        cas1Application?.let { buildCas1ApplicationDomainData(it, currentOutcome = it.currentOutcome) },
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
       )
 
       val result = eligibilityService.evaluate(cas1Tree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedCas1Status}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedCas1Status}",
+        )
         .isEqualTo(s.expectedCas1Status)
       assertThat(result.actionStartDate).isEqualTo(
         if (result.serviceStatus.isUpcoming) {

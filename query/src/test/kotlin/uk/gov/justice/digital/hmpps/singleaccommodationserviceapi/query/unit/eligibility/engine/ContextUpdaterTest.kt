@@ -44,7 +44,9 @@ class ContextUpdaterTest {
     @Test
     fun `update does not propagate failure reasons by default`() {
       val updater = object : ContextUpdater() {
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS)
+        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(
+          serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+        )
       }
 
       val result = updater.update(context, failureReasons)
@@ -57,7 +59,9 @@ class ContextUpdaterTest {
       val updater = object : ContextUpdater() {
         override val propagatesFailureReasons: Boolean = true
 
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS)
+        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(
+          serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+        )
       }
 
       val result = updater.update(context, failureReasons)

@@ -88,7 +88,8 @@ class EligibilityService(
 
   fun getEligibility(data: DomainData): EligibilityV2Dto {
     log.debug(
-      "Eligibility input data: crn={}, tierScore={}, sex={}, currentAccommodationEndDate={}, currentAccommodationStatus={}, currentAccommodationType={}, nextAccommodationsSize={}",
+      "Eligibility input data: crn={}, tierScore={}, sex={}, currentAccommodationEndDate={}, " +
+        "currentAccommodationStatus={}, currentAccommodationType={}, nextAccommodationsSize={}",
       data.crn,
       data.tierScore,
       data.sex,
@@ -135,7 +136,9 @@ class EligibilityService(
       dutyToRefer = null,
       commissionedRehabilitativeServices = null,
       sexualOffenceRegistrations = null,
-      publicProtectionChecker = publicProtectionCheckerTransformer.toPublicProtectionCheckerAnswersDto(publicProtectionChecker),
+      publicProtectionChecker = publicProtectionCheckerTransformer.toPublicProtectionCheckerAnswersDto(
+        publicProtectionChecker,
+      ),
     )
     return evaluate("PPC", data, ppcTree)
   }

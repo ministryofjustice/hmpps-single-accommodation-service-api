@@ -15,7 +15,8 @@ class Cas1NotWithdrawnRequestRuleSet(
     withdrawnRequest,
   )
 
-  override val name: String = "PASS if the CAS1 request for placement status is not '${Cas1RequestForPlacementStatus.REQUEST_WITHDRAWN.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS1 request for placement status is not '${Cas1RequestForPlacementStatus.REQUEST_WITHDRAWN.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

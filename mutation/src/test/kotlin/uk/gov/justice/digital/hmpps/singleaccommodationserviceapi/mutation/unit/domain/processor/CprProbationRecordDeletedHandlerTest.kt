@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCaseEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.withCrn
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.messaging.event.IncomingHmppsDomainEventType
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshRequestEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRefreshRequestRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.processor.InboxEventHandler
@@ -63,7 +64,7 @@ class CprProbationRecordDeletedHandlerTest {
       withCrn(crn)
       archived = false
     }
-    val refreshRequest = mockk<uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshRequestEntity>()
+    val refreshRequest = mockk<CaseRefreshRequestEntity>()
     every { caseRepository.findByCrn(crn) } returns caseEntity
     every { caseRefreshRequestRepository.findByCaseId(caseEntity.id) } returns refreshRequest
     every { caseRepository.archiveById(caseEntity.id) } returns 1

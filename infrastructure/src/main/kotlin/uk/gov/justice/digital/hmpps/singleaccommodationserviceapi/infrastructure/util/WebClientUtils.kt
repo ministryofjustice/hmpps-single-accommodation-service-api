@@ -20,6 +20,8 @@ fun WebClientRequestException.isTimeout() = cause is ReadTimeoutException || cau
 
 private fun Throwable?.isConnectionErrorCause(): Boolean = when (this) {
   is SocketException, is PrematureCloseException -> true
-  is IOException -> javaClass.name == "io.netty.channel.unix.Errors\$NativeIoException" || (message?.contains("Connection reset", ignoreCase = true) == true)
+  is IOException ->
+    javaClass.name == "io.netty.channel.unix.Errors\$NativeIoException" ||
+      (message?.contains("Connection reset", ignoreCase = true) == true)
   else -> false
 }

@@ -41,7 +41,8 @@ class ProposedAccommodationMapperTest {
     assertThat(entity.accommodationTypeId).isEqualTo(accommodationTypeEntity.id)
     assertThat(entity.accommodationStatusId).isEqualTo(accommodationStatusEntity.id)
     assertThat(entity.verificationStatus).isEqualTo(EntityVerificationStatus.valueOf(snapshot.verificationStatus.name))
-    assertThat(entity.nextAccommodationStatus).isEqualTo(EntityNextAccommodationStatus.valueOf(snapshot.nextAccommodationStatus.name))
+    assertThat(entity.nextAccommodationStatus)
+      .isEqualTo(EntityNextAccommodationStatus.valueOf(snapshot.nextAccommodationStatus.name))
     assertThat(entity.startDate).isEqualTo(snapshot.startDate)
     assertThat(entity.endDate).isEqualTo(snapshot.endDate)
     assertThat(entity.postcode).isEqualTo(snapshot.address.postcode)
@@ -179,7 +180,8 @@ class ProposedAccommodationMapperTest {
       accommodationTypeEntity = buildAccommodationTypeEntity(),
       accommodationStatusEntity = buildAccommodationStatusEntity(),
     )
-    assertThat(entity.nextAccommodationStatus).isEqualTo(EntityNextAccommodationStatus.valueOf(nextAccommodationStatus.name))
+    assertThat(entity.nextAccommodationStatus)
+      .isEqualTo(EntityNextAccommodationStatus.valueOf(nextAccommodationStatus.name))
   }
 
   @Test
@@ -222,7 +224,8 @@ class ProposedAccommodationMapperTest {
     assertThat(merged.accommodationTypeId).isEqualTo(accommodationTypeEntity.id)
     assertThat(merged.accommodationStatusId).isEqualTo(accommodationStatusEntity.id)
     assertThat(merged.verificationStatus).isEqualTo(EntityVerificationStatus.valueOf(snapshot.verificationStatus.name))
-    assertThat(merged.nextAccommodationStatus).isEqualTo(EntityNextAccommodationStatus.valueOf(snapshot.nextAccommodationStatus.name))
+    assertThat(merged.nextAccommodationStatus)
+      .isEqualTo(EntityNextAccommodationStatus.valueOf(snapshot.nextAccommodationStatus.name))
     assertThat(merged.startDate).isEqualTo(snapshot.startDate)
     assertThat(merged.endDate).isEqualTo(snapshot.endDate)
     assertThat(merged.postcode).isEqualTo(snapshot.address.postcode)
@@ -359,6 +362,7 @@ class ProposedAccommodationMapperTest {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `toAggregate maps all fields correctly`() {
     val currentAccommodation = buildAccommodationSummaryDto(
       type = buildAccommodationTypeDto(

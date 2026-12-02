@@ -63,7 +63,13 @@ class CurrentAccommodationNotPrisonCas1OrCas2RuleTest {
 
     val result = CurrentAccommodationNotPrisonCas1OrCas2Rule().evaluate(data)
 
-    assertThat(result).isEqualTo(RuleResult(description = description, ruleStatus = RuleStatus.FAIL, failureReason = FailureReason.INVALID_CURRENT_ACCOMMODATION_TYPE))
+    assertThat(result).isEqualTo(
+      RuleResult(
+        description = description,
+        ruleStatus = RuleStatus.FAIL,
+        failureReason = FailureReason.INVALID_CURRENT_ACCOMMODATION_TYPE,
+      ),
+    )
   }
 
   @Test
@@ -74,7 +80,13 @@ class CurrentAccommodationNotPrisonCas1OrCas2RuleTest {
 
     val result = CurrentAccommodationNotPrisonCas1OrCas2Rule().evaluate(data)
 
-    assertThat(result).isEqualTo(RuleResult(description = description, ruleStatus = RuleStatus.FAIL, failureReason = FailureReason.INVALID_CURRENT_ACCOMMODATION_TYPE))
+    assertThat(result).isEqualTo(
+      RuleResult(
+        description = description,
+        ruleStatus = RuleStatus.FAIL,
+        failureReason = FailureReason.INVALID_CURRENT_ACCOMMODATION_TYPE,
+      ),
+    )
   }
 
   @Test

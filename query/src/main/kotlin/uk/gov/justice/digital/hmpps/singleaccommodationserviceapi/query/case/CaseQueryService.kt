@@ -60,7 +60,9 @@ class CaseQueryService(
     username: String?,
   ): List<CaseDto> {
     val caseEntitiesByCrn = caseRepository.mapByCrns(cases.map { it.case.crn })
-    val customListCrns = userCaseListEntryRepository.findCustomListCrnsBySasUserId(userService.authorizeAndRetrieveUser().id)
+    val customListCrns = userCaseListEntryRepository.findCustomListCrnsBySasUserId(
+      userService.authorizeAndRetrieveUser().id,
+    )
 
     return cases.map { (case, userAccess) ->
       val entity = caseEntitiesByCrn[case.crn]
@@ -137,7 +139,9 @@ class CaseQueryService(
     return toApiResponseDto(data = case, upstreamFailures = orchestrationResult.upstreamFailures)
   }
 
-  private fun CaseOrchestrationDto.getUserAccess() = case?.let { limitedAccessService.getCrnToUserAccess(caseAccess)[it.crn] }
+  private fun CaseOrchestrationDto.getUserAccess() = case?.let {
+    limitedAccessService.getCrnToUserAccess(caseAccess)[it.crn]
+  }
 }
 
 data class CaseWithUserAccess(val case: Case, val userAccess: UserAccess?)

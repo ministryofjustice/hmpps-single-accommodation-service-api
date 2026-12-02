@@ -305,6 +305,8 @@ abstract class IntegrationTestBase {
   }
 }
 
-inline fun <reified T> WebTestClient.ResponseSpec.expectApiResponse(): ApiResponseDto<T> = expectBody(object : ParameterizedTypeReference<ApiResponseDto<T>>() {})
+inline fun <reified T> WebTestClient.ResponseSpec.expectApiResponse(): ApiResponseDto<T> = expectBody(
+  object : ParameterizedTypeReference<ApiResponseDto<T>>() {},
+)
   .returnResult()
   .responseBody!!

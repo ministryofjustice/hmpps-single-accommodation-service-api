@@ -19,7 +19,14 @@ class LimitedAccessService(
   private val userAccessBatchSize = 500
 
   // returns user access calls so orchestration services can run them in parallel
-  fun userAccessCalls(username: String, crns: List<String>): Map<String, () -> UserCaseAccess> = crns.chunked(userAccessBatchSize)
+  fun userAccessCalls(
+    username: String,
+    crns: List<String>,
+  ): Map<
+    String,
+    () ->
+    UserCaseAccess,
+    > = crns.chunked(userAccessBatchSize)
     .withIndex()
     .associate { (batchIndex, batch) ->
       getUserAccessCallKey(batchIndex) to { probationAccessControlService.getUserAccess(username, batch) }

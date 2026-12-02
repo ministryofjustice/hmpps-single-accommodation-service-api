@@ -43,6 +43,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.AccommodationTypeRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.ProposedAccommodationRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.IntegrationTestBase
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.EXPECTED_NO_FIXED_ABODE_RESPONSE
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedAccommodationStatusResponse
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedGetAccommodationByIdResponse
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedGetCurrentAccommodationCas1CurrentPremisesResponse
@@ -53,7 +54,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.ac
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedGetNextAccommodationProposedAccommodationResponse
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedGetNextAccommodationWithUpstreamFailureResponse
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedGetNextAccommodationsResponse
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedNoFixedAbodeResponse
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.accommodation.json.expectedRiskOfNoFixedAbodeResponse
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.wiremock.ApprovedPremisesStubs
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.wiremock.CorePersonRecordStubs
@@ -63,6 +63,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.utils.Database
 import java.time.LocalDate
 import java.util.UUID
 
+@Suppress("LargeClass")
 class AccommodationControllerIT : IntegrationTestBase() {
   @Autowired
   private lateinit var accommodationTypeRepository: AccommodationTypeRepository
@@ -150,7 +151,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
         .exchangeSuccessfully()
         .expectBody<String>()
         .value {
-          assertThatJson(it!!).matchesExpectedJson(expectedNoFixedAbodeResponse)
+          assertThatJson(it!!).matchesExpectedJson(EXPECTED_NO_FIXED_ABODE_RESPONSE)
         }
     }
 
@@ -246,6 +247,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should get current accommodation for crn`() {
     val corePersonRecord = buildCorePersonRecord(
       identifiers = buildIdentifiers(crns = listOf(crn)),
@@ -317,6 +319,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should get current accommodation for crn when it is a prison`() {
     val cas1CurrentPremises = buildCas1PlacementV2()
     val corePersonRecord = buildCorePersonRecord(
@@ -396,6 +399,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should get current accommodation for crn when it is a cas1 current premises`() {
     val postcode = "SW1A 1AA"
     val cas1CurrentPremises = buildCas1PlacementV2(
@@ -488,6 +492,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should get current accommodation for crn when it is a cas3 current premises`() {
     val postcode1 = "SW1A 1AA"
     val postcode2 = "Sw1A1AA    "
@@ -623,6 +628,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should return 404 when accommodation not found with ROLE_SINGLE_ACCOMMODATION_SERVICE__CORE_PERSON_RECORD role`() {
     val nonExistentId = UUID.randomUUID()
 
@@ -673,6 +679,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should get next accommodations for crn`() {
     val nextAddress = buildCanonicalAddress(
       cprAddressId = UUID.randomUUID(),

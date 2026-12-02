@@ -57,7 +57,9 @@ class LimitedAccessServiceTest {
 
   @Nested
   inner class GetCaseAccess {
-    private fun userCaseAccess(crn: String) = UserCaseAccess(listOf(CaseAccess(crn = crn, userExcluded = false, userRestricted = false)))
+    private fun userCaseAccess(
+      crn: String,
+    ) = UserCaseAccess(listOf(CaseAccess(crn = crn, userExcluded = false, userRestricted = false)))
 
     @Test
     fun `should combine the access from every successful batch and ignore other calls`() {
@@ -68,7 +70,8 @@ class LimitedAccessServiceTest {
         POST_CASE_SUMMARIES to AggregatorCallOutcome.Success(userCaseAccess("C333333")),
       )
 
-      assertThat(limitedAccessService.getCaseAccess(results).map { it.crn }).containsExactlyInAnyOrder("A111111", "B222222")
+      assertThat(limitedAccessService.getCaseAccess(results).map { it.crn })
+        .containsExactlyInAnyOrder("A111111", "B222222")
     }
   }
 
@@ -99,7 +102,11 @@ class LimitedAccessServiceTest {
   inner class ThrowIfUserAccessFailed {
     @Test
     fun `should throw an upstream failure error when any user access batch calls fail`() {
-      val failures = listOf(buildUpstreamFailure(callKey = POST_CASE_SUMMARIES), buildUpstreamFailure(callKey = GET_USER_ACCESS + 1))
+      val failures =
+        listOf(
+          buildUpstreamFailure(callKey = POST_CASE_SUMMARIES),
+          buildUpstreamFailure(callKey = GET_USER_ACCESS + 1),
+        )
 
       assertThatThrownBy { limitedAccessService.throwIfUserAccessFailed(failures) }
         .isInstanceOf(UpstreamFailureException::class.java)

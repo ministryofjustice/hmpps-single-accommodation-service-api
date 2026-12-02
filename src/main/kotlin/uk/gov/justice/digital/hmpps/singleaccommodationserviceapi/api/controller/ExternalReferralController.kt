@@ -31,7 +31,10 @@ class ExternalReferralController(
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/cases/{crn}/external-referral/{id}")
-  fun getByCrnAndId(@PathVariable crn: String, @PathVariable id: UUID): ResponseEntity<ApiResponseDto<ExternalReferralDto>> {
+  fun getByCrnAndId(
+    @PathVariable crn: String,
+    @PathVariable id: UUID,
+  ): ResponseEntity<ApiResponseDto<ExternalReferralDto>> {
     val referral = externalReferralQueryService.getExternalReferral(crn, id)
     return ResponseEntity.ok(ApiResponseDto(data = referral))
   }

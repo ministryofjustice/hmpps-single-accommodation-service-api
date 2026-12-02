@@ -154,6 +154,7 @@ internal fun slug(raw: String): String {
   return if (cleaned.firstOrNull()?.isLetter() == true) cleaned else "n_$cleaned"
 }
 
+@Suppress("ReturnCount")
 internal fun contextUpdaterInfo(
   updater: ContextUpdater?,
   updaterKind: ContextUpdaterKind,
@@ -163,7 +164,12 @@ internal fun contextUpdaterInfo(
   val simple = kClass.simpleName
   if (simple.isNullOrBlank()) {
     if (updater.propagatesFailureReasons) return null
-    return ContextUpdaterInfo(name = "constant", description = updater.description, outcomes = updater.outcomes, kind = updaterKind)
+    return ContextUpdaterInfo(
+      name = "constant",
+      description = updater.description,
+      outcomes = updater.outcomes,
+      kind = updaterKind,
+    )
   }
   return ContextUpdaterInfo(
     name = simple,
@@ -174,6 +180,7 @@ internal fun contextUpdaterInfo(
   )
 }
 
+@Suppress("ReturnCount")
 internal fun sourceLinkPath(kClass: KClass<*>): String? {
   val javaClass = kClass.java
   if (javaClass.isAnonymousClass || javaClass.isLocalClass || javaClass.enclosingClass != null) return null

@@ -66,8 +66,9 @@ class ExternalReferralQueryService(
   }
 
   fun getExternalReferralHistory(caseEntity: CaseEntity, crn: String): List<ExternalReferralDto> {
-    val entities = externalReferralRepository.findByCaseIdAndStatusInOrderByCreatedAtDesc(caseEntity.id, HISTORY_STATUSES)
-      .filterNot { it.status == REJECTED && it.withdrawalReason == null }
+    val entities =
+      externalReferralRepository.findByCaseIdAndStatusInOrderByCreatedAtDesc(caseEntity.id, HISTORY_STATUSES)
+        .filterNot { it.status == REJECTED && it.withdrawalReason == null }
     if (entities.isEmpty()) return emptyList()
 
     val users = userRepository.findAllById(entities.map { it.createdByUserId }.distinct().toSet()).associateBy { it.id }
@@ -88,7 +89,13 @@ class ExternalReferralQueryService(
     val auditHistory = auditService.fullAuditHistory(externalReferralEntity.id, ExternalReferralEntity::class.java)
 
     val noteTimelineRecords =
-      if (externalReferralEntity.notes.isNotEmpty()) getExternalReferralNotesTimeline(externalReferralEntity) else emptyList()
+      if (
+        externalReferralEntity.notes.isNotEmpty()
+      ) {
+        getExternalReferralNotesTimeline(externalReferralEntity)
+      } else {
+        emptyList()
+      }
 
     val timelineRecords = (auditHistory + noteTimelineRecords).sortedByDescending { it.commitDate }
 

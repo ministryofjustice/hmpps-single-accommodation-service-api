@@ -65,6 +65,7 @@ class IncomingCprProbationAddressUpdatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should process incoming HMPPS CPR_PROBATION_ADDRESS_UPDATED domain event and update related record when SAS has a matching record`() {
     val startDate = LocalDate.now(ZoneOffset.UTC).minusDays(20)
     val sasOriginProposedAccommodationEntity = buildProposedAccommodationEntity(
@@ -144,7 +145,8 @@ class IncomingCprProbationAddressUpdatedEventIT : DomainEventIntegrationTestBase
       )
     }
 
-    val latestProposedAccommodation = proposedAccommodationRepository.findByIdOrNull(sasOriginProposedAccommodationEntity.id)
+    val latestProposedAccommodation =
+      proposedAccommodationRepository.findByIdOrNull(sasOriginProposedAccommodationEntity.id)
     assertThat(latestProposedAccommodation).isNotNull
     assertThat(latestProposedAccommodation?.id).isEqualTo(sasOriginProposedAccommodationEntity.id)
     assertThat(latestProposedAccommodation?.caseId).isEqualTo(caseEntity.id)
@@ -157,21 +159,30 @@ class IncomingCprProbationAddressUpdatedEventIT : DomainEventIntegrationTestBase
     assertThat(latestProposedAccommodation?.accommodationStatusId).isEqualTo(newAccommodationStatus.id)
     assertThat(latestProposedAccommodation?.verificationStatus).isEqualTo(VerificationStatus.PASSED)
     assertThat(latestProposedAccommodation?.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.YES)
-    assertThat(latestProposedAccommodation?.startDate).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.startDate?.let(LocalDate::parse))
-    assertThat(latestProposedAccommodation?.endDate).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.endDate?.let(LocalDate::parse))
+    assertThat(latestProposedAccommodation?.startDate)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.startDate?.let(LocalDate::parse))
+    assertThat(latestProposedAccommodation?.endDate)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.endDate?.let(LocalDate::parse))
     assertThat(latestProposedAccommodation?.postcode).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.postcode)
-    assertThat(latestProposedAccommodation?.subBuildingName).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.subBuildingName)
-    assertThat(latestProposedAccommodation?.buildingName).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingName)
-    assertThat(latestProposedAccommodation?.buildingNumber).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingNumber)
-    assertThat(latestProposedAccommodation?.thoroughfareName).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.thoroughfareName)
-    assertThat(latestProposedAccommodation?.dependentLocality).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.dependentLocality)
+    assertThat(latestProposedAccommodation?.subBuildingName)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.subBuildingName)
+    assertThat(latestProposedAccommodation?.buildingName)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingName)
+    assertThat(latestProposedAccommodation?.buildingNumber)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingNumber)
+    assertThat(latestProposedAccommodation?.thoroughfareName)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.thoroughfareName)
+    assertThat(latestProposedAccommodation?.dependentLocality)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.dependentLocality)
     assertThat(latestProposedAccommodation?.postTown).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.postTown)
     assertThat(latestProposedAccommodation?.county).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.county)
     assertThat(latestProposedAccommodation?.country).isNull()
     assertThat(latestProposedAccommodation?.uprn).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.uprn)
     assertThat(latestProposedAccommodation?.accommodationSource).isEqualTo(AccommodationSource.SAS)
-    assertThat(latestProposedAccommodation?.noFixedAbode).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.noFixedAbode)
-    assertThat(latestProposedAccommodation?.typeVerified).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.typeVerified)
+    assertThat(latestProposedAccommodation?.noFixedAbode)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.noFixedAbode)
+    assertThat(latestProposedAccommodation?.typeVerified)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.typeVerified)
     assertThat(latestProposedAccommodation?.deleted).isFalse()
     assertThat(latestProposedAccommodation?.createdByUserId).isEqualTo(userIdOfTestDataSetupUser)
     assertThat(latestProposedAccommodation?.lastUpdatedByUserId).isEqualTo(userIdOfSasSystemUser)
@@ -186,6 +197,7 @@ class IncomingCprProbationAddressUpdatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should ignore incoming HMPPS CPR_PROBATION_ADDRESS_UPDATED domain event when SAS does NOT have a matching record`() {
     val preExistingProposedAccommodation = buildProposedAccommodationEntity(
       caseId = caseEntity.id,
@@ -206,7 +218,8 @@ class IncomingCprProbationAddressUpdatedEventIT : DomainEventIntegrationTestBase
 
     testInboxEventHelper.assertExpectedInboxEvents(ProcessedStatus.IGNORED, 1)
 
-    val latestProposedAccommodation = proposedAccommodationRepository.findByIdOrNull(preExistingProposedAccommodation.id)
+    val latestProposedAccommodation =
+      proposedAccommodationRepository.findByIdOrNull(preExistingProposedAccommodation.id)
     assertThat(latestProposedAccommodation?.createdByUserId).isEqualTo(userIdOfTestDataSetupUser)
     assertThat(latestProposedAccommodation?.lastUpdatedByUserId).isEqualTo(userIdOfTestDataSetupUser)
 
@@ -219,7 +232,9 @@ class IncomingCprProbationAddressUpdatedEventIT : DomainEventIntegrationTestBase
     verify(caseRefreshRequestService, times(1)).requestLiveRefresh(caseEntity.id)
   }
 
-  private fun eventDetailUrl(cprAddressId: UUID) = "${sasWiremock.baseUrl()}/person/probation/$crn/address/$cprAddressId"
+  private fun eventDetailUrl(
+    cprAddressId: UUID,
+  ) = "${sasWiremock.baseUrl()}/person/probation/$crn/address/$cprAddressId"
 
   private fun publishCprProbationAddressUpdatedEvent(cprAddressId: UUID) {
     val snsEvent = """ 

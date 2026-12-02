@@ -112,7 +112,9 @@ class DutyToReferApplicationService(
       }
   }
 
-  private fun pullEventAndPersistToOutbox(aggregate: DutyToReferAggregate) = aggregate.pullDomainEvents().forEach { event ->
+  private fun pullEventAndPersistToOutbox(
+    aggregate: DutyToReferAggregate,
+  ) = aggregate.pullDomainEvents().forEach { event ->
     outboxEventRepository.save(
       OutboxEventEntity(
         id = UUID.randomUUID(),

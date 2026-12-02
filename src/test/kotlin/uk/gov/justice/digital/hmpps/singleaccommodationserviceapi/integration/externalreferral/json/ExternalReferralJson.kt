@@ -164,4 +164,6 @@ fun expectedGetExternalReferralResponseBody(
   withdrawalNote = withdrawalNote,
 )}}"""
 
-fun expectedSearchExternalReferralResponseBody(referrals: List<String>): String = """{"data": [${referrals.joinToString(",")}]}"""
+fun expectedSearchExternalReferralResponseBody(
+  referrals: List<String>,
+): String = """{"data": [${referrals.joinToString(",")}]}"""

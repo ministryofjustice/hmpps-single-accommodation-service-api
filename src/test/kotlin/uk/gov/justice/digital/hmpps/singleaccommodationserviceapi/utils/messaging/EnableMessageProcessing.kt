@@ -30,5 +30,6 @@ class MessageProcessingExtension :
   // Disabled (and in-flight tasks awaited) straight after the test body, before any @AfterEach teardown.
   override fun afterTestExecution(context: ExtensionContext) = helper(context).disableProcessingAndAwaitIdle()
 
-  private fun helper(context: ExtensionContext) = SpringExtension.getApplicationContext(context).getBean<MessagingTestStateHelper>()
+  private fun helper(context: ExtensionContext) = SpringExtension.getApplicationContext(context)
+    .getBean<MessagingTestStateHelper>()
 }

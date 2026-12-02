@@ -17,7 +17,10 @@ import java.time.LocalDateTime
 class Cas1ApplicationV2ExtensionsTest {
   private val now = LocalDateTime.of(2026, 1, 10, 12, 0)
 
-  private fun outcome(requestUpdated: LocalDateTime, placementUpdated: LocalDateTime? = null) = buildCas1ExternalRequestForPlacementOutcomeDto(
+  private fun outcome(
+    requestUpdated: LocalDateTime,
+    placementUpdated: LocalDateTime? = null,
+  ) = buildCas1ExternalRequestForPlacementOutcomeDto(
     requestForPlacement = buildCas1RequestForPlacementSummaryV2(statusLastUpdated = requestUpdated),
     placement = placementUpdated?.let { buildCas1PlacementV2(statusLastUpdated = it) },
   )

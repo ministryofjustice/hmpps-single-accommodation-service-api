@@ -50,6 +50,8 @@ fun expectedReferralHistoryItem(
   }
 """.trimIndent()
 
-fun expectedGetReferralHistoryResponseBody(referrals: List<String>): String = """{"data": [${referrals.joinToString(",")}]}"""
+fun expectedGetReferralHistoryResponseBody(
+  referrals: List<String>,
+): String = """{"data": [${referrals.joinToString(",")}]}"""
 
 private fun String?.toJsonValue(): String = if (this != null) "\"$this\"" else "null"

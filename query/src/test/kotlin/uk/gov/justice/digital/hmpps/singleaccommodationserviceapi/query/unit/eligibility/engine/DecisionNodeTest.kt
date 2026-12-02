@@ -272,7 +272,9 @@ class DecisionNodeTest {
       val onFailNode: DecisionNode = mockk()
       val contextUpdater = object : ContextUpdater() {
         override val propagatesFailureReasons = true
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(
+          serviceStatus = ServiceStatusV2.CAS1_NOT_ELIGIBLE,
+        )
       }
 
       val initialContext = EvaluationContext(

@@ -78,6 +78,7 @@ class EligibilityV2ToOldTransformerTest {
 
   private companion object {
     @JvmStatic
+    @Suppress("LongMethod")
     fun serviceStatuses(): Stream<Arguments> = Stream.of(
       Arguments.of(ServiceStatusV2.CAS1_APPLICATION_REJECTED, ServiceStatus.APPLICATION_REJECTED),
       Arguments.of(ServiceStatusV2.CAS1_ARRIVED, ServiceStatus.ARRIVED),
@@ -148,8 +149,14 @@ class EligibilityV2ToOldTransformerTest {
 
       Arguments.of(ServiceStatusV2.PPC_NOT_STARTED, ServiceStatus.PPC_NOT_STARTED),
       Arguments.of(ServiceStatusV2.PPC_NOT_REQUIRED, ServiceStatus.NOT_REQUIRED),
-      Arguments.of(ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED, ServiceStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED),
-      Arguments.of(ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED, ServiceStatus.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED),
+      Arguments.of(
+        ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+        ServiceStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+      ),
+      Arguments.of(
+        ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
+        ServiceStatus.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
+      ),
 
       Arguments.of(ServiceStatusV2.CAS1_UPSTREAM_ERROR, ServiceStatus.UPSTREAM_ERROR),
       Arguments.of(ServiceStatusV2.CAS2_UPSTREAM_ERROR, ServiceStatus.UPSTREAM_ERROR),
@@ -162,6 +169,7 @@ class EligibilityV2ToOldTransformerTest {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should transform to old eligibility`() {
     val today = LocalDate.now()
     val now = OffsetDateTime.now()
@@ -349,10 +357,26 @@ class EligibilityV2ToOldTransformerTest {
       actionPosition = 6,
     )
     val caseActions = listOf(
-      CaseAction(type = CaseActionType.SUBMIT_DTR_REFERRAL, startDate = LocalDate.parse("2023-01-01"), service = ServiceType.DTR),
-      CaseAction(type = CaseActionType.START_APPROVED_PREMISE_APPLICATION, startDate = LocalDate.parse("2023-01-03"), service = ServiceType.CAS1),
-      CaseAction(type = CaseActionType.START_CAS2_REFERRAL, startDate = LocalDate.parse("2023-01-02"), service = ServiceType.CAS2),
-      CaseAction(type = CaseActionType.SUBMIT_CRS_ACCOMMODATION_REFERRAL, startDate = LocalDate.parse("2023-01-04"), service = ServiceType.CRS),
+      CaseAction(
+        type = CaseActionType.SUBMIT_DTR_REFERRAL,
+        startDate = LocalDate.parse("2023-01-01"),
+        service = ServiceType.DTR,
+      ),
+      CaseAction(
+        type = CaseActionType.START_APPROVED_PREMISE_APPLICATION,
+        startDate = LocalDate.parse("2023-01-03"),
+        service = ServiceType.CAS1,
+      ),
+      CaseAction(
+        type = CaseActionType.START_CAS2_REFERRAL,
+        startDate = LocalDate.parse("2023-01-02"),
+        service = ServiceType.CAS2,
+      ),
+      CaseAction(
+        type = CaseActionType.SUBMIT_CRS_ACCOMMODATION_REFERRAL,
+        startDate = LocalDate.parse("2023-01-04"),
+        service = ServiceType.CRS,
+      ),
       CaseAction(type = CaseActionType.START_CAS3_REFERRAL, startDate = null, service = ServiceType.CAS3),
       CaseAction(type = CaseActionType.ADD_AND_CONFIRM_PROPOSED_ADDRESS, startDate = null, service = ServiceType.PA),
       CaseAction(type = CaseActionType.START_PPC, startDate = null, service = ServiceType.PPC),

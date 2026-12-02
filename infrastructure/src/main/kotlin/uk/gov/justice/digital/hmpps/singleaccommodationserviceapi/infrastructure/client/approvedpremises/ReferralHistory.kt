@@ -42,7 +42,8 @@ data class Cas1ReferralHistory(
     companion object {
       @JvmStatic
       @JsonCreator
-      fun forValue(value: String): ApprovedPremisesApplicationStatus = entries.firstOrNull { it.name == value } ?: throw IllegalArgumentException("Unknown value: $value")
+      fun forValue(value: String): ApprovedPremisesApplicationStatus = entries.firstOrNull { it.name == value }
+        ?: throw IllegalArgumentException("Unknown value: $value")
     }
   }
 
@@ -58,7 +59,8 @@ data class Cas1ReferralHistory(
     companion object {
       @JvmStatic
       @JsonCreator
-      fun forValue(value: String): RequestForPlacementStatus = entries.firstOrNull { it.value == value } ?: throw IllegalArgumentException("Unknown value: $value")
+      fun forValue(value: String): RequestForPlacementStatus = entries.firstOrNull { it.value == value }
+        ?: throw IllegalArgumentException("Unknown value: $value")
     }
   }
 
@@ -73,7 +75,8 @@ data class Cas1ReferralHistory(
     companion object {
       @JvmStatic
       @JsonCreator
-      fun forValue(value: String): Cas1SpaceBookingStatus = entries.firstOrNull { it.value == value } ?: throw IllegalArgumentException("Unknown value: $value")
+      fun forValue(value: String): Cas1SpaceBookingStatus = entries.firstOrNull { it.value == value }
+        ?: throw IllegalArgumentException("Unknown value: $value")
     }
   }
 }
@@ -104,7 +107,8 @@ data class Cas3ReferralHistory(
     companion object {
       @JvmStatic
       @JsonCreator
-      fun forValue(value: String): ApplicationStatus = entries.firstOrNull { it.value == value } ?: throw IllegalArgumentException("Unknown value: $value")
+      fun forValue(value: String): ApplicationStatus = entries.firstOrNull { it.value == value }
+        ?: throw IllegalArgumentException("Unknown value: $value")
     }
   }
 
@@ -119,7 +123,8 @@ data class Cas3ReferralHistory(
     companion object {
       @JvmStatic
       @JsonCreator
-      fun forValue(value: String): AssessmentStatus = entries.firstOrNull { it.value == value } ?: throw IllegalArgumentException("Unknown value: $value")
+      fun forValue(value: String): AssessmentStatus = entries.firstOrNull { it.value == value }
+        ?: throw IllegalArgumentException("Unknown value: $value")
     }
   }
 
@@ -136,7 +141,8 @@ data class Cas3ReferralHistory(
     companion object {
       @JvmStatic
       @JsonCreator
-      fun forValue(value: String): Cas3BookingStatus = entries.firstOrNull { it.value == value } ?: throw IllegalArgumentException("Unknown value: $value")
+      fun forValue(value: String): Cas3BookingStatus = entries.firstOrNull { it.value == value }
+        ?: throw IllegalArgumentException("Unknown value: $value")
     }
   }
 }
@@ -171,7 +177,8 @@ enum class Cas2AssessmentStatus(@get:JsonValue val value: String) {
   companion object {
     @JvmStatic
     @JsonCreator
-    fun forValue(value: String): Cas2AssessmentStatus = entries.firstOrNull { it.value == value } ?: throw IllegalArgumentException("Unknown value: $value")
+    fun forValue(value: String): Cas2AssessmentStatus = entries.firstOrNull { it.value == value }
+      ?: throw IllegalArgumentException("Unknown value: $value")
   }
 }
 

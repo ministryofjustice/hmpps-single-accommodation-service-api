@@ -194,8 +194,21 @@ class CaseListSortingTest {
 
       @Test
       fun `does not match the text null when name fields are missing`() {
-        val noNames = CaseDto(crn = "X100005", userAccess = UserAccess.FULL, limitedAccess = false, assignedTo = buildAssignedToDto(username = currentUser), inUsersCustomList = false)
-        val forenameOnly = CaseDto(crn = "X100006", forename = "Zed", userAccess = UserAccess.FULL, limitedAccess = false, assignedTo = buildAssignedToDto(username = currentUser), inUsersCustomList = false)
+        val noNames = CaseDto(
+          crn = "X100005",
+          userAccess = UserAccess.FULL,
+          limitedAccess = false,
+          assignedTo = buildAssignedToDto(username = currentUser),
+          inUsersCustomList = false,
+        )
+        val forenameOnly = CaseDto(
+          crn = "X100006",
+          forename = "Zed",
+          userAccess = UserAccess.FULL,
+          limitedAccess = false,
+          assignedTo = buildAssignedToDto(username = currentUser),
+          inUsersCustomList = false,
+        )
         val cases = listOf(noNames, forenameOnly)
 
         assertThat(cases.applyFilters(searchTerm = "n")).isEmpty()
@@ -277,11 +290,42 @@ class CaseListSortingTest {
     @Test
     fun `combines all filters`() {
       val cases = listOf(
-        full("MATCH", forename = "Alice", riskLevel = RiskLevel.HIGH, teamCode = "TeamA", status = CaseAccommodationStatus.SETTLED, assignedToUsername = otherUser),
-        full("WRONG_RISK", forename = "Alice", riskLevel = RiskLevel.LOW, teamCode = "TeamA", status = CaseAccommodationStatus.SETTLED),
-        full("WRONG_TEAM", forename = "Alice", riskLevel = RiskLevel.HIGH, teamCode = "TeamB", status = CaseAccommodationStatus.SETTLED),
-        full("WRONG_NAME", forename = "Bob", riskLevel = RiskLevel.HIGH, teamCode = "TeamA", status = CaseAccommodationStatus.SETTLED),
-        full("WRONG_TYPE", forename = "Alice", riskLevel = RiskLevel.HIGH, teamCode = "TeamA", status = CaseAccommodationStatus.TRANSIENT),
+        full(
+          "MATCH",
+          forename = "Alice",
+          riskLevel = RiskLevel.HIGH,
+          teamCode = "TeamA",
+          status = CaseAccommodationStatus.SETTLED,
+          assignedToUsername = otherUser,
+        ),
+        full(
+          "WRONG_RISK",
+          forename = "Alice",
+          riskLevel = RiskLevel.LOW,
+          teamCode = "TeamA",
+          status = CaseAccommodationStatus.SETTLED,
+        ),
+        full(
+          "WRONG_TEAM",
+          forename = "Alice",
+          riskLevel = RiskLevel.HIGH,
+          teamCode = "TeamB",
+          status = CaseAccommodationStatus.SETTLED,
+        ),
+        full(
+          "WRONG_NAME",
+          forename = "Bob",
+          riskLevel = RiskLevel.HIGH,
+          teamCode = "TeamA",
+          status = CaseAccommodationStatus.SETTLED,
+        ),
+        full(
+          "WRONG_TYPE",
+          forename = "Alice",
+          riskLevel = RiskLevel.HIGH,
+          teamCode = "TeamA",
+          status = CaseAccommodationStatus.TRANSIENT,
+        ),
       )
 
       val result = cases.applyFilters(

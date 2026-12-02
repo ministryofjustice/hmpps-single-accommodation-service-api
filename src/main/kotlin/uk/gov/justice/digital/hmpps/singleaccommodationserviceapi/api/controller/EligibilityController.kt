@@ -17,9 +17,13 @@ class EligibilityController(
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/cases/{crn}/eligibility")
-  fun getEligibility(@PathVariable crn: String): ResponseEntity<ApiResponseDto<EligibilityDto>> = ResponseEntity.ok(eligibilityService.getEligibility(crn))
+  fun getEligibility(@PathVariable crn: String): ResponseEntity<ApiResponseDto<EligibilityDto>> = ResponseEntity.ok(
+    eligibilityService.getEligibility(crn),
+  )
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @GetMapping("/cases/{crn}/v2/eligibility")
-  fun getEligibilityV2(@PathVariable crn: String): ResponseEntity<ApiResponseDto<EligibilityV2Dto>> = ResponseEntity.ok(eligibilityService.getEligibilityV2(crn))
+  fun getEligibilityV2(@PathVariable crn: String): ResponseEntity<ApiResponseDto<EligibilityV2Dto>> = ResponseEntity.ok(
+    eligibilityService.getEligibilityV2(crn),
+  )
 }

@@ -28,12 +28,16 @@ class ProposedAccommodationTimelineService(
   fun getProposedAccommodationTimeline(id: UUID, crn: String): List<AuditRecordDto> {
     val deliusSyncUser = userService.getNationalDeliusSystemUser()
     val sasSystemUser = userService.getSystemUser()
-    val proposedAccommodationEntity = proposedAccommodationRepository.findByIdAndCrnWithNotes(id, crn).orThrowNotFound("id" to id, "crn" to crn)
-    val proposedAccommodationAuditHistory = auditService.fullAuditHistory(id = proposedAccommodationEntity.id, ProposedAccommodationEntity::class.java)
+    val proposedAccommodationEntity =
+      proposedAccommodationRepository.findByIdAndCrnWithNotes(id, crn).orThrowNotFound("id" to id, "crn" to crn)
+    val proposedAccommodationAuditHistory =
+      auditService.fullAuditHistory(id = proposedAccommodationEntity.id, ProposedAccommodationEntity::class.java)
     val accommodationTypes = accommodationTypeRepository.findAll()
-    val auditHistoryWithAccommodationTypesTransformed = replaceAccommodationTypeIdAuditRecord(proposedAccommodationAuditHistory, accommodationTypes)
+    val auditHistoryWithAccommodationTypesTransformed =
+      replaceAccommodationTypeIdAuditRecord(proposedAccommodationAuditHistory, accommodationTypes)
     if (proposedAccommodationEntity.notes.isNotEmpty()) {
-      val proposedAccommodationNotesAuditHistory = getProposedAccommodationNotesAuditHistory(proposedAccommodationEntity)
+      val proposedAccommodationNotesAuditHistory =
+        getProposedAccommodationNotesAuditHistory(proposedAccommodationEntity)
       val fullHistory = (auditHistoryWithAccommodationTypesTransformed + proposedAccommodationNotesAuditHistory)
         .sortedByDescending { it.commitDate }
       return nullifyCommitAndUpdateDatesForDeliusSyncUserAudits(
@@ -94,7 +98,9 @@ class ProposedAccommodationTimelineService(
     )
   }
 
-  private fun getProposedAccommodationNotesAuditHistory(proposedAccommodationEntity: ProposedAccommodationEntity): List<AuditRecordDto> {
+  private fun getProposedAccommodationNotesAuditHistory(
+    proposedAccommodationEntity: ProposedAccommodationEntity,
+  ): List<AuditRecordDto> {
     val createdByUserIds = proposedAccommodationEntity.notes.mapNotNull { it.createdByUserId }.toSet()
     val createdByUsers = userRepository.findAllById(createdByUserIds).associateBy { it.id }
     return proposedAccommodationEntity.notes.map {

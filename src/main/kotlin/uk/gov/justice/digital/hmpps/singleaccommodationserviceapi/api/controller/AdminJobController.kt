@@ -35,25 +35,33 @@ class AdminJobController(
 
   @PreAuthorize("hasRole('ROLE_SAS_ADMIN_RW')")
   @PostMapping("/admin/bulk-load-cases")
-  fun bulkLoadCases(@RequestBody request: BulkLoadCasesCommand): ResponseEntity<ApiResponseDto<BulkLoadCasesResultDto>> = ResponseEntity.ok(
+  fun bulkLoadCases(
+    @RequestBody request: BulkLoadCasesCommand,
+  ): ResponseEntity<ApiResponseDto<BulkLoadCasesResultDto>> = ResponseEntity.ok(
     adminBulkLoadCasesService.bulkLoadCases(teamCodes = request.teamCodes, dryRun = request.dryRun),
   )
 
   @PreAuthorize("hasRole('ROLE_SAS_ADMIN_RW')")
   @PostMapping("/admin/bulk-refresh-cases-by-crn")
-  fun bulkRefreshCasesByCrn(@RequestBody request: BulkRefreshCasesByCrnCommand): ResponseEntity<ApiResponseDto<BulkRefreshCasesResultDto>> = ResponseEntity.ok(
+  fun bulkRefreshCasesByCrn(
+    @RequestBody request: BulkRefreshCasesByCrnCommand,
+  ): ResponseEntity<ApiResponseDto<BulkRefreshCasesResultDto>> = ResponseEntity.ok(
     adminBulkRefreshCasesService.bulkRefreshCasesByCrn(crns = request.crns, dryRun = request.dryRun),
   )
 
   @PreAuthorize("hasRole('ROLE_SAS_ADMIN_RW')")
   @PostMapping("/admin/bulk-refresh-all-cases")
-  fun bulkRefreshAllCases(@RequestBody request: BulkRefreshAllCasesCommand): ResponseEntity<ApiResponseDto<BulkRefreshCasesResultDto>> = ResponseEntity.ok(
+  fun bulkRefreshAllCases(
+    @RequestBody request: BulkRefreshAllCasesCommand,
+  ): ResponseEntity<ApiResponseDto<BulkRefreshCasesResultDto>> = ResponseEntity.ok(
     adminBulkRefreshCasesService.buildRefreshAllCases(dryRun = request.dryRun),
   )
 
   @PreAuthorize("hasRole('ROLE_SAS_ADMIN_RW')")
   @PostMapping("/admin/archive-cases-by-crn")
-  fun archiveCasesByCrn(@RequestBody request: ArchiveCasesByCrnCommand): ResponseEntity<ApiResponseDto<ArchiveCasesResultDto>> = ResponseEntity.ok(
+  fun archiveCasesByCrn(
+    @RequestBody request: ArchiveCasesByCrnCommand,
+  ): ResponseEntity<ApiResponseDto<ArchiveCasesResultDto>> = ResponseEntity.ok(
     adminArchiveCasesService.archiveCasesByCrn(crns = request.crns, dryRun = request.dryRun),
   )
 
@@ -93,7 +101,8 @@ class AdminJobController(
 
   @PreAuthorize("hasRole('ROLE_SAS_ADMIN_RW')")
   @PostMapping("/admin/replay-failed-refresh-requests")
-  fun replayFailedRefreshRequests(): ResponseEntity<ApiResponseDto<ReplayFailedCaseRefreshResultDto>> = ResponseEntity.ok(
-    adminBulkRefreshCasesService.replayFailedRefreshRequests(),
-  )
+  fun replayFailedRefreshRequests(): ResponseEntity<ApiResponseDto<ReplayFailedCaseRefreshResultDto>> {
+    val result = adminBulkRefreshCasesService.replayFailedRefreshRequests()
+    return ResponseEntity.ok(result)
+  }
 }

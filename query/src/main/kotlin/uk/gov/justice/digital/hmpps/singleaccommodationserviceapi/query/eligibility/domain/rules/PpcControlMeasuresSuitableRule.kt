@@ -12,6 +12,7 @@ class PpcControlMeasuresSuitableRule : Rule {
 
   override fun evaluate(data: DomainData) = RuleResult(
     description = description,
-    ruleStatus = if (data.publicProtectionChecker?.controlMeasuresSuitable == true) RuleStatus.FAIL else RuleStatus.PASS,
+    ruleStatus =
+    if (data.publicProtectionChecker?.controlMeasuresSuitable == true) RuleStatus.FAIL else RuleStatus.PASS,
   )
 }

@@ -26,7 +26,8 @@ class SasSarFixtureAsserter(
     laaId: UUID,
     laaName: String,
   ) {
-    val response = sasSarHelper.requestSarData(prn, crn, fromDate, toDate, webTestClient, SubjectAccessRequestResponse::class.java)
+    val response =
+      sasSarHelper.requestSarData(prn, crn, fromDate, toDate, webTestClient, SubjectAccessRequestResponse::class.java)
     val actualJson = sarHelper.toJson(response)
 
     if (sarGenerateActual()) {
@@ -54,7 +55,8 @@ class SasSarFixtureAsserter(
     toDate: LocalDate? = null,
     laaName: String,
   ) {
-    val dataResponse = sasSarHelper.requestSarData(prn, crn, fromDate, toDate, webTestClient, SubjectAccessRequestResponse::class.java)
+    val dataResponse =
+      sasSarHelper.requestSarData(prn, crn, fromDate, toDate, webTestClient, SubjectAccessRequestResponse::class.java)
     val templateResponse = sasSarHelper.requestSarTemplate(webTestClient)
 
     val renderResult = sarHelper.renderServiceReport(
