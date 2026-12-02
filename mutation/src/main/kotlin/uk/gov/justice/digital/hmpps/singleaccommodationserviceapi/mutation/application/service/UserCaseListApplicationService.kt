@@ -52,7 +52,10 @@ class UserCaseListApplicationService(
     // lock the user row so that concurrent requests for the same user wait for the current transaction to complete
     userRepository.findByIdForUpdate(userId)
 
-    if (userCaseListEntryRepository.existsBySasUserIdAndListTypeAndSasCaseId(userId, CaseListType.CUSTOM, caseId)) return
+    val alreadyInCustomList =
+      userCaseListEntryRepository
+        .existsBySasUserIdAndListTypeAndSasCaseId(userId, CaseListType.CUSTOM, caseId)
+    if (alreadyInCustomList) return
 
     userCaseListEntryRepository.insertOrUpdate(userId, CaseListType.CUSTOM, caseId, clock.instant())
   }

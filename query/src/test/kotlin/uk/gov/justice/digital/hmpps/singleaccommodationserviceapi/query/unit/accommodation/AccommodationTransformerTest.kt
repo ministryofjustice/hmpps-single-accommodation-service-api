@@ -260,6 +260,7 @@ class AccommodationTransformerTest {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should map all fields with dates`() {
     val postcode = "NW1 6XE"
     val startDate = LocalDate.of(2023, 1, 1)

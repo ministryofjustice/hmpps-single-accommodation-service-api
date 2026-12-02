@@ -9,6 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.IdentifierType
 import java.util.UUID
 
+@Suppress("TooManyFunctions") // Spring Data repository: one declaration per query
 interface CaseRepository : JpaRepository<CaseEntity, UUID> {
 
   @Query(

@@ -13,15 +13,28 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 interface SasAndDeliusClient {
   @WebClientRetry
   @GetExchange(value = "/case-list/{username}")
-  fun getCaseList(@PathVariable username: String, @RequestParam(required = false) teamCode: String?, @RequestParam page: Long, @RequestParam size: Long): CaseList
+  fun getCaseList(
+    @PathVariable username: String,
+    @RequestParam(required = false) teamCode: String?,
+    @RequestParam page: Long,
+    @RequestParam size: Long,
+  ): CaseList
 
   @WebClientRetry
   @GetExchange(value = "/team/{teamCode}/case-list")
-  fun getCasesByTeamCode(@PathVariable teamCode: String, @RequestParam page: Long, @RequestParam size: Long): TeamCaseList
+  fun getCasesByTeamCode(
+    @PathVariable teamCode: String,
+    @RequestParam page: Long,
+    @RequestParam size: Long,
+  ): TeamCaseList
 
   @WebClientRetry
   @GetExchange(value = "/team/staff")
-  fun getStaffForTeams(@RequestParam teamCodes: List<String>, @RequestParam page: Long, @RequestParam size: Long): TeamStaffList
+  fun getStaffForTeams(
+    @RequestParam teamCodes: List<String>,
+    @RequestParam page: Long,
+    @RequestParam size: Long,
+  ): TeamStaffList
 
   @WebClientRetry
   @GetExchange(value = "/case/{crn}")
@@ -50,7 +63,11 @@ class SasAndDeliusCachingService(
   }
 
   @Cacheable(ApiCallKeys.GET_STAFF_FOR_TEAMS, sync = true)
-  fun getStaffForTeams(teamCodes: List<String>, page: Long, size: Long) = sasAndDeliusClient.getStaffForTeams(teamCodes = teamCodes, page = page, size = size)
+  fun getStaffForTeams(teamCodes: List<String>, page: Long, size: Long) = sasAndDeliusClient.getStaffForTeams(
+    teamCodes = teamCodes,
+    page = page,
+    size = size,
+  )
 
   @Cacheable(ApiCallKeys.GET_SEXUAL_OFFENCE_REGISTRATIONS, key = "#crn", sync = true)
   fun getSexualOffenceRegistrations(crn: String) = sasAndDeliusClient.getSexualOffenceRegistrations(crn)

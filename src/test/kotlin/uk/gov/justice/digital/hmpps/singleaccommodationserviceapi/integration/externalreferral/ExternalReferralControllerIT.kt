@@ -879,7 +879,9 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
 
     @ParameterizedTest
     @EnumSource(value = EntityExternalReferralStatus::class, names = ["SUBMITTED"], mode = EnumSource.Mode.EXCLUDE)
-    fun `should return 400 when moving back to SUBMITTED without updating the referral`(status: EntityExternalReferralStatus) {
+    fun `should return 400 when moving back to SUBMITTED without updating the referral`(
+      status: EntityExternalReferralStatus,
+    ) {
       val existingEntity = createExternalReferralEntity(status = status)
 
       webTestClient.put().uri("/cases/$crn/external-referral/${existingEntity.id}")
@@ -964,7 +966,8 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
 
       val updatedRecord = externalReferralRepository.findByCaseId(case.id)!!
       assertThat(updatedRecord.status).isEqualTo(EntityExternalReferralStatus.COMPLETED)
-      assertThat(updatedRecord.withdrawalReason?.name).isEqualTo(ExternalReferralWithdrawalReason.PLACEMENT_COMPLETE.name)
+      assertThat(updatedRecord.withdrawalReason?.name)
+        .isEqualTo(ExternalReferralWithdrawalReason.PLACEMENT_COMPLETE.name)
       assertThat(updatedRecord.withdrawalNote).isEqualTo("A withdrawal note")
 
       assertThatJson(result).matchesExpectedJson(
@@ -1257,7 +1260,8 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .returnResult().responseBody!!
 
-      val createdExternalReferralId = ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
+      val createdExternalReferralId =
+        ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
       val commitTimesAsc = getCommitTimesAsc(UUID.fromString(createdExternalReferralId))
       assertThat(commitTimesAsc).hasSize(1)
 
@@ -1293,7 +1297,8 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .returnResult().responseBody!!
 
-      val createdExternalReferralId = ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
+      val createdExternalReferralId =
+        ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
 
       webTestClient.post().uri("/cases/{crn}/external-referral/{id}/notes", crn, createdExternalReferralId)
         .contentType(MediaType.APPLICATION_JSON)
@@ -1315,8 +1320,9 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
 
       val commitTimesAsc = getCommitTimesAsc(UUID.fromString(createdExternalReferralId))
       assertThat(commitTimesAsc).hasSize(2)
-      val createNoteCommitTime = externalReferralRepository.findByIdAndCrnWithNotes(UUID.fromString(createdExternalReferralId), crn)!!
-        .notes.first().createdAt
+      val createNoteCommitTime =
+        externalReferralRepository.findByIdAndCrnWithNotes(UUID.fromString(createdExternalReferralId), crn)!!
+          .notes.first().createdAt
 
       webTestClient.get().uri("/cases/{crn}/external-referral/{id}/timeline", crn, createdExternalReferralId)
         .withDeliusUserJwt()
@@ -1353,7 +1359,8 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .returnResult().responseBody!!
 
-      val createdExternalReferralId = ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
+      val createdExternalReferralId =
+        ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
 
       webTestClient.put().uri("/cases/{crn}/external-referral/{id}", crn, createdExternalReferralId)
         .contentType(MediaType.APPLICATION_JSON)
@@ -1405,7 +1412,8 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .returnResult().responseBody!!
 
-      val createdExternalReferralId = ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
+      val createdExternalReferralId =
+        ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
 
       webTestClient.put().uri("/cases/{crn}/external-referral/{id}", crn, createdExternalReferralId)
         .contentType(MediaType.APPLICATION_JSON)
@@ -1457,7 +1465,8 @@ class ExternalReferralControllerIT : IntegrationTestBase() {
         .expectBody<String>()
         .returnResult().responseBody!!
 
-      val createdExternalReferralId = ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
+      val createdExternalReferralId =
+        ObjectMapper().readTree(createdExternalReferral).get("submission").get("id").asText()
 
       webTestClient.post().uri("/cases/{crn}/external-referral/{id}/withdrawal", crn, createdExternalReferralId)
         .contentType(MediaType.APPLICATION_JSON)

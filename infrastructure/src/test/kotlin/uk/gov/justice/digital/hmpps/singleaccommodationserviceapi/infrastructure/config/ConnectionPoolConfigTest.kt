@@ -27,13 +27,15 @@ class ConnectionPoolConfigTest {
       assertThat(installedProvider.name()).isEqualTo(properties.poolName)
       assertThat(readProviderDurationSetting(installedProvider, "maxIdleTime")).isEqualTo(properties.maxIdleTime)
       assertThat(readProviderDurationSetting(installedProvider, "maxLifeTime")).isEqualTo(properties.maxLifeTime)
-      assertThat(readProviderDurationSetting(installedProvider, "evictionInterval")).isEqualTo(properties.evictionInterval)
+      assertThat(readProviderDurationSetting(installedProvider, "evictionInterval"))
+        .isEqualTo(properties.evictionInterval)
     } finally {
       HttpResources.set(originalProvider)
     }
   }
 
-  private fun currentDefaultProvider(): ConnectionProvider = HttpResources.get().readField("defaultProvider") as ConnectionProvider
+  private fun currentDefaultProvider(): ConnectionProvider = HttpResources.get()
+    .readField("defaultProvider") as ConnectionProvider
 
   private fun readProviderDurationSetting(
     provider: ConnectionProvider,

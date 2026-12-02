@@ -47,14 +47,25 @@ class RulesGraphTest {
     fun `uses the declared date for the matching tree and renders markdown safely`() {
       Files.writeString(
         directory.resolve("cas1-tree-explanation.md"),
-        "# Latest\nDate: 2026-11-22\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n<script>alert(1)</script>",
+        """
+          # Latest
+          Date: 2026-11-22
+
+          | A | B |
+          |---|---|
+          | 1 | 2 |
+
+          <script>alert(1)</script>
+        """.trimIndent(),
       )
       Files.writeString(directory.resolve("cas2-tree-explanation.md"), "# CAS2\nDate: 2026-01-01")
       val root = builder.confirmed()
       val graphs = listOf("CAS1", "CAS2", "CAS3").map { RulesGraphWalker().walk(it, root) }
 
       val html = RulesGraphHtmlRenderer.render(graphs, loadTreeExplanations(directory))
-      val json = html.substringAfter("<script type=\"application/json\" id=\"graph-data\">").substringBefore("</script>")
+      val json = html.substringAfter("""<script type="application/json" id="graph-data">""").substringBefore(
+        "</script>",
+      )
       val trees = JsonMapper.builder().build().readTree(json)["trees"]
 
       assertThat(trees[0]["explanation"]["date"].asText()).isEqualTo("2026-11-22")
@@ -64,7 +75,7 @@ class RulesGraphTest {
       assertThat(trees[1]["explanation"]["html"].asText()).contains("<h1>CAS2</h1>")
       assertThat(trees[2]["explanation"].isNull).isTrue()
       assertThat(html).contains(
-        "<div id=\"tree-explanation\" class=\"explanation\"></div><div id=\"panel-content\"></div>",
+        """<div id="tree-explanation" class="explanation"></div><div id="panel-content"></div>""",
         "No architecture decision record is available for this tree.",
         "treeExplanation.innerHTML = tree.explanation ?",
       )
@@ -73,15 +84,26 @@ class RulesGraphTest {
     @Test
     fun `renders the master ADR safely in an expandable section beneath the tree cards`() {
       val graphs = listOf(RulesGraphWalker().walk("CAS1", builder.confirmed()))
-      val markdown = "# Master ADR\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n<script>alert(1)</script>"
+      val markdown = """
+        # Master ADR
+
+        | A | B |
+        |---|---|
+        | 1 | 2 |
+
+        <script>alert(1)</script>
+      """.trimIndent()
       val html = RulesGraphHtmlRenderer.render(graphs, emptyMap(), masterAdr = markdown)
-      val json = html.substringAfter("<script type=\"application/json\" id=\"graph-data\">").substringBefore("</script>")
+      val json = html.substringAfter("""<script type="application/json" id="graph-data">""").substringBefore(
+        "</script>",
+      )
       val adr = JsonMapper.builder().build().readTree(json)["masterAdr"].asText()
 
       assertThat(adr).contains("<h1>Master ADR</h1>", "<table>", "&lt;script&gt;alert(1)&lt;/script&gt;")
         .doesNotContain("<script>")
       assertThat(html).contains(
-        "<div id=\"tree-cards\"></div>\n  <div id=\"master-explanation\" class=\"explanation\"></div>",
+        """<div id="tree-cards"></div>
+  <div id="master-explanation" class="explanation"></div>""",
         "<details><summary>Architecture decision record</summary><div class=\"explanation-content\">",
       )
     }
@@ -124,16 +146,27 @@ class RulesGraphTest {
         "CAS2" to TreeExplanation(LocalDate.parse("2026-01-01"), "# CAS2"),
       )
       val html = RulesGraphHtmlRenderer.render(graphs, explanations, dates)
-      val json = html.substringAfter("<script type=\"application/json\" id=\"graph-data\">").substringBefore("</script>")
+      val json = html.substringAfter("""<script type="application/json" id="graph-data">""").substringBefore(
+        "</script>",
+      )
       val trees = JsonMapper.builder().build().readTree(json)["trees"]
       assertThat(trees[0]["explanation"]["scenarioChangeDate"].asText()).isEqualTo("2026-01-03")
       assertThat(trees[1]["explanation"]["scenarioChangeDate"].isNull).isTrue()
       assertThat(trees[2]["explanation"].isNull).isTrue()
       assertThat(html).contains("This Explanation may be out of date.", "after the Explanation date.")
 
-      val newerExplanation = RulesGraphHtmlRenderer.render(graphs, mapOf("CAS1" to TreeExplanation(LocalDate.parse("2026-01-04"), "# CAS1")), dates)
-      val newerJson = newerExplanation.substringAfter("<script type=\"application/json\" id=\"graph-data\">").substringBefore("</script>")
-      assertThat(JsonMapper.builder().build().readTree(newerJson)["trees"][0]["explanation"]["scenarioChangeDate"].isNull).isTrue()
+      val newerExplanation = RulesGraphHtmlRenderer.render(
+        graphs,
+        mapOf("CAS1" to TreeExplanation(LocalDate.parse("2026-01-04"), "# CAS1")),
+        dates,
+      )
+      val newerJson =
+        newerExplanation.substringAfter("""<script type="application/json" id="graph-data">""").substringBefore(
+          "</script>",
+        )
+      val explanation =
+        JsonMapper.builder().build().readTree(newerJson)["trees"][0]["explanation"]
+      assertThat(explanation["scenarioChangeDate"].isNull).isTrue()
     }
 
     @Test
@@ -185,11 +218,12 @@ class RulesGraphTest {
       assertThat(RulesGraphMarkdownRenderer.render(listOf(graph)))
         .contains("<div style='text-align:left'>Check eligibility\n(no rules - always pass)</div>")
       assertThat(RulesGraphHtmlRenderer.render(listOf(graph)))
-        .contains("\"label\":\"Check eligibility\\n(no rules - always pass)\"")
+        .contains(""""label":"Check eligibility\n(no rules - always pass)"""")
     }
 
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
+    @Suppress("CyclomaticComplexMethod", "LongMethod")
     fun `shared updater has one continuation per destination`(sameDestination: Boolean) {
       val updater = StubContextUpdater()
       val confirmed = builder.confirmed()
@@ -211,11 +245,14 @@ class RulesGraphTest {
       assertThat(graph.edges.filter { it.to in updaterNodes.map { node -> node.id } }.map { it.label })
         .containsExactlyInAnyOrder("PASS", "FAIL")
       assertThat(graph.edges.filter { it.label == "CONTINUE" }.map { it.to })
-        .containsExactlyInAnyOrderElementsOf(if (sameDestination) listOf("confirmed") else listOf("confirmed", "CAS1_NOT_ELIGIBLE"))
+        .containsExactlyInAnyOrderElementsOf(
+          if (sameDestination) listOf("confirmed") else listOf("confirmed", "CAS1_NOT_ELIGIBLE"),
+        )
 
       val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
       val continuationIndexes = graph.edges.withIndex().filter { it.value.label == "CONTINUE" }.map { it.index }
-      assertThat(markdown).contains("linkStyle ${continuationIndexes.joinToString(",")} stroke:#0088ff,stroke-width:2px")
+      val linkedIndexes = continuationIndexes.joinToString(",")
+      assertThat(markdown).contains("linkStyle $linkedIndexes stroke:#0088ff,stroke-width:2px")
       graph.edges.filter { it.label == "CONTINUE" }.forEach { edge ->
         assertThat(markdown).contains("${edge.from} -->|CONTINUE| ${edge.to}")
       }
@@ -227,7 +264,10 @@ class RulesGraphTest {
         .contains("const allFailing = node.rules.every(rule => failing.has(rule.className))")
         .contains("const result = findRuleFailuresForNode(target)")
         .contains("scrollToSimulationRule(target);")
-        .contains("renderSim('No consistent simulation path reaches this node.');\n          panel.scrollTop = 0;\n          return;")
+        .contains(
+          "renderSim('No consistent simulation path reaches this node.');\n" +
+            "          panel.scrollTop = 0;\n          return;",
+        )
         .doesNotContain("simTarget = target;")
     }
 
@@ -237,7 +277,9 @@ class RulesGraphTest {
       val updater = object : ContextUpdater() {
         override val terminalNode = true
         override val description = "Terminal updater"
-        override fun toServiceResult(context: EvaluationContext) = ServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED)
+        override fun toServiceResult(context: EvaluationContext) = ServiceResultV2(
+          serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
+        )
       }
       val hidden = builder.notEligible(ServiceType.CAS1)
       val confirmed = builder.confirmed()
@@ -314,11 +356,11 @@ class RulesGraphTest {
       val ruleSetNode = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
 
       assertThat(ruleSetNode.rules.map { it.sourcePath }).containsExactly(
-        "../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoApplicationRule.kt",
-        "../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CrsNotLiveRule.kt",
+        "$RULES_PATH/rules/Cas1NoApplicationRule.kt",
+        "$RULES_PATH/rules/CrsNotLiveRule.kt",
       )
       assertThat(ruleSetNode.onFailContextUpdater?.sourcePath).isEqualTo(
-        "../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt",
+        "$RULES_PATH/contextupdaters/Cas1StartContextUpdater.kt",
       )
     }
 
@@ -380,7 +422,9 @@ class RulesGraphTest {
             name = "Upcoming",
           ),
         )
-        .applyContextUpdaterOnPass(ContextUpdater.constant(ServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED)))
+        .applyContextUpdaterOnPass(
+          ContextUpdater.constant(ServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED)),
+        )
         .onPassAndFail(confirmed).propagateContextOnFailure()
         .build()
 
@@ -442,5 +486,10 @@ class RulesGraphTest {
         ),
       )
     }
+  }
+
+  private companion object {
+    const val RULES_PATH =
+      "../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain"
   }
 }

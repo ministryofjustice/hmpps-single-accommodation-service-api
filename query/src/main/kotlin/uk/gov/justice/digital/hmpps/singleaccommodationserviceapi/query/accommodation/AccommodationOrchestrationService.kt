@@ -28,7 +28,10 @@ class AccommodationOrchestrationService(
   private val approvedPremisesCachingService: ApprovedPremisesCachingService,
   private val prisonerSearchCachingService: PrisonerSearchCachingService,
 ) {
-  fun getCprAndPrisonOrchestration(crn: String, prisonNumber: String?): OrchestrationResultDto<AccommodationOrchestrationDto> {
+  fun getCprAndPrisonOrchestration(
+    crn: String,
+    prisonNumber: String?,
+  ): OrchestrationResultDto<AccommodationOrchestrationDto> {
     val calls = buildMap {
       put(GET_CORE_PERSON_RECORD_BY_CRN) { corePersonRecordCachingService.getCorePersonRecordByCrn(crn) }
       prisonNumber?.let { num -> put(GET_PRISONER) { prisonerSearchCachingService.getPrisoner(num) } }
@@ -75,7 +78,10 @@ class AccommodationOrchestrationService(
     )
   }
 
-  fun getAccommodationOrchestration(crn: String, prisonNumber: String?): OrchestrationResultDto<AccommodationOrchestrationDto> {
+  fun getAccommodationOrchestration(
+    crn: String,
+    prisonNumber: String?,
+  ): OrchestrationResultDto<AccommodationOrchestrationDto> {
     val calls = buildMap {
       put(GET_CORE_PERSON_RECORD_BY_CRN) { corePersonRecordCachingService.getCorePersonRecordByCrn(crn) }
       put(GET_CAS_1_RESIDENCE) { approvedPremisesCachingService.getCas1Residence(crn) }
@@ -104,7 +110,10 @@ class AccommodationOrchestrationService(
     )
   }
 
-  fun getNextAccommodationOrchestration(crn: String, prisonNumber: String?): OrchestrationResultDto<AccommodationOrchestrationDto> {
+  fun getNextAccommodationOrchestration(
+    crn: String,
+    prisonNumber: String?,
+  ): OrchestrationResultDto<AccommodationOrchestrationDto> {
     val calls = buildMap {
       put(GET_CORE_PERSON_RECORD_BY_CRN) { corePersonRecordCachingService.getCorePersonRecordByCrn(crn) }
       put(GET_CAS_1_RESIDENCE) { approvedPremisesCachingService.getCas1Residence(crn) }

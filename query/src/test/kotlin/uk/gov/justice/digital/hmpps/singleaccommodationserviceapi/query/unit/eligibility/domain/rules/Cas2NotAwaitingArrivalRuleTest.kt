@@ -23,7 +23,9 @@ class Cas2NotAwaitingArrivalRuleTest {
       buildDomainData(
         cas2Application = buildCas2ApplicationDomainData(
           application = buildCas2Application(
-            submittedApplication = buildCas2SubmittedApplicationSummary(latestAssessmentStatus = Cas2AssessmentStatus.AWAITING_ARRIVAL),
+            submittedApplication = buildCas2SubmittedApplicationSummary(
+              latestAssessmentStatus = Cas2AssessmentStatus.AWAITING_ARRIVAL,
+            ),
           ),
         ),
       ),
@@ -70,7 +72,9 @@ class Cas2NotAwaitingArrivalRuleTest {
   @Test
   fun `missing submitted application fails`() {
     val result = rule.evaluate(
-      buildDomainData(cas2Application = buildCas2ApplicationDomainData(buildCas2Application(submittedApplication = null))),
+      buildDomainData(
+        cas2Application = buildCas2ApplicationDomainData(buildCas2Application(submittedApplication = null)),
+      ),
     )
 
     assertThat(result).isEqualTo(RuleResult(description, RuleStatus.FAIL))

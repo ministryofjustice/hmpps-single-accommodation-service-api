@@ -18,7 +18,7 @@ class TracesSamplerCallback(
     patterns.map { pattern -> parser.parse(pattern) }
   }
 
-  @Suppress("MagicNumber")
+  @Suppress("MagicNumber", "ReturnCount")
   override fun sample(context: SamplingContext): Double? {
     val parentSampled = context.transactionContext.parentSampled
     if (parentSampled != null) {

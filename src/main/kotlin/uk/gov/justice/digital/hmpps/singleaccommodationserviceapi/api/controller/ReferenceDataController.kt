@@ -30,9 +30,12 @@ class ReferenceDataController(
   fun getReferenceData(
     @RequestParam(required = true) type: ReferenceDataType,
   ): ResponseEntity<ApiResponseDto<List<ReferenceDataDto>>> = when (type) {
-    ReferenceDataType.LOCAL_AUTHORITY_AREAS -> ResponseEntity.ok(localAuthorityAreaQueryService.getLocalAuthorityAreas())
+    ReferenceDataType.LOCAL_AUTHORITY_AREAS ->
+      ResponseEntity.ok(localAuthorityAreaQueryService.getLocalAuthorityAreas())
     ReferenceDataType.ACCOMMODATION_TYPES -> ResponseEntity.ok(accommodationTypeQueryService.getAccommodationTypes())
-    ReferenceDataType.ACCOMMODATION_STATUSES -> ResponseEntity.ok(accommodationStatusQueryService.getAccommodationStatuses())
-    ReferenceDataType.PROPOSED_ACCOMMODATION_TYPES -> ResponseEntity.ok(accommodationTypeQueryService.getProposedAccommodationTypes())
+    ReferenceDataType.ACCOMMODATION_STATUSES ->
+      ResponseEntity.ok(accommodationStatusQueryService.getAccommodationStatuses())
+    ReferenceDataType.PROPOSED_ACCOMMODATION_TYPES ->
+      ResponseEntity.ok(accommodationTypeQueryService.getProposedAccommodationTypes())
   }
 }

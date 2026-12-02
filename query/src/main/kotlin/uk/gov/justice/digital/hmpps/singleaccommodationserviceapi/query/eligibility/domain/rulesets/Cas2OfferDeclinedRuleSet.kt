@@ -15,7 +15,8 @@ class Cas2OfferDeclinedRuleSet(
     notOfferDeclined,
   )
 
-  override val name: String = "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.OFFER_DECLINED.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.OFFER_DECLINED.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

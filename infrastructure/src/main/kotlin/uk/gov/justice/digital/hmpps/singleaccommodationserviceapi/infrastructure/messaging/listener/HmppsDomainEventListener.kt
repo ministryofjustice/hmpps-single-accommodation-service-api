@@ -27,6 +27,8 @@ class HmppsDomainEventListener(
   private val log = LoggerFactory.getLogger(this::class.java)
 
   @SqsListener("sas-domain-events-queue", factory = "hmppsQueueContainerFactoryProxy")
+  // Logs and reports any failure to Sentry before rethrowing so the message is retried/dead-lettered
+  @Suppress("TooGenericExceptionCaught")
   fun processMessage(msg: String) {
     try {
       val (message) = jsonMapper.readValue(msg, SQSMessage::class.java)

@@ -70,6 +70,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3AssessmentStatus as Cas3AssessmentStatusInfra
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingStatus as Cas3BookingStatusInfra
 
+@Suppress("TooManyFunctions")
 object EligibilityTransformer {
 
   private val log = LoggerFactory.getLogger(javaClass)
@@ -124,7 +125,9 @@ object EligibilityTransformer {
       ),
       crs = CrsServiceResultWrapper(
         serviceResult = crs,
-        commissionedRehabilitativeServices = toCommissionedRehabilitativeServicesDto(data.commissionedRehabilitativeServices)
+        commissionedRehabilitativeServices = toCommissionedRehabilitativeServicesDto(
+          data.commissionedRehabilitativeServices,
+        )
           ?.takeIf { crs.serviceStatus == ServiceStatusV2.CRS_SUBMITTED },
         actionPosition = serviceResultActionOrder.indexOf(crs),
       ),
@@ -179,7 +182,10 @@ object EligibilityTransformer {
     ),
   )
 
-  fun toNotEligibleServiceResult(service: ServiceType, failureReasons: List<FailureReason> = emptyList()) = ServiceResultV2(
+  fun toNotEligibleServiceResult(
+    service: ServiceType,
+    failureReasons: List<FailureReason> = emptyList(),
+  ) = ServiceResultV2(
     serviceStatus = toNotEligibleServiceStatus(service),
     failureReasons = failureReasons,
   )
@@ -203,10 +209,14 @@ object EligibilityTransformer {
     ServiceType.PA -> ServiceStatusV2.PA_UPSTREAM_ERROR
     ServiceType.DTR -> ServiceStatusV2.DTR_UPSTREAM_ERROR
     ServiceType.CRS -> ServiceStatusV2.CRS_UPSTREAM_ERROR
-    ServiceType.PPC -> ServiceStatusV2.PPC_UPSTREAM_ERROR
+    ServiceType.PPC ->
+      ServiceStatusV2.PPC_UPSTREAM_ERROR
   }
 
-  fun toNotRequiredServiceResult(service: ServiceType, failureReasons: List<FailureReason> = emptyList()) = ServiceResultV2(
+  fun toNotRequiredServiceResult(
+    service: ServiceType,
+    failureReasons: List<FailureReason> = emptyList(),
+  ) = ServiceResultV2(
     serviceStatus = toNotRequiredServiceStatus(service),
     failureReasons = failureReasons,
   )
@@ -480,6 +490,7 @@ object EligibilityTransformer {
     CrsReferralStatus.WITHDRAWN -> CrsStatus.WITHDRAWN
   }
 
+  @Suppress("CyclomaticComplexMethod")
   private fun toWithdrawalReason(
     withdrawalReason: String?,
   ) = when (withdrawalReason) {
@@ -488,7 +499,8 @@ object EligibilityTransformer {
     "ChangeInCircumstances" -> WithdrawPlacementRequestReason.CHANGE_IN_CIRCUMSTANCES
     "ChangeInReleaseDecision" -> WithdrawPlacementRequestReason.CHANGE_IN_RELEASE_DECISION
     "NoCapacityDueToLostBed" -> WithdrawPlacementRequestReason.NO_CAPACITY_DUE_TO_LOST_BED
-    "NoCapacityDueToPlacementPrioritisation" -> WithdrawPlacementRequestReason.NO_CAPACITY_DUE_TO_PLACEMENT_PRIORITISATION
+    "NoCapacityDueToPlacementPrioritisation" ->
+      WithdrawPlacementRequestReason.NO_CAPACITY_DUE_TO_PLACEMENT_PRIORITISATION
     "NoCapacity" -> WithdrawPlacementRequestReason.NO_CAPACITY
     "ErrorInPlacementRequest" -> WithdrawPlacementRequestReason.ERROR_IN_PLACEMENT_REQUEST
     "WithdrawnByPP" -> WithdrawPlacementRequestReason.WITHDRAWN_BY_PP

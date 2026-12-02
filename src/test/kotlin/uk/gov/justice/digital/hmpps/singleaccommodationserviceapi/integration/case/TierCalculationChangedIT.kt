@@ -29,7 +29,8 @@ class TierCalculationChangedIT : DomainEventIntegrationTestBase() {
   lateinit var crn: String
   private val eventType = "tier.calculation.changed"
   private val eventDescription = "Tier calculation complete from Tier service"
-  private fun eventDetailUrl() = "${applicationContext.environment.getProperty("service.tier.base-url")}/v3/crn/$crn/tier"
+  private fun eventDetailUrl() = "${applicationContext.environment.getProperty("service.tier.base-url")}" +
+    "/v3/crn/$crn/tier"
 
   @BeforeEach
   fun setup() {
@@ -48,7 +49,12 @@ class TierCalculationChangedIT : DomainEventIntegrationTestBase() {
     publishTierEvent()
 
     testInboxEventHelper.assertMessageProcessed()
-    testInboxEventHelper.assertInboxEvent(TestPersonIdentifier.forCrn(crn), eventType, eventDetailUrl(), ProcessedStatus.PROCESSED)
+    testInboxEventHelper.assertInboxEvent(
+      TestPersonIdentifier.forCrn(crn),
+      eventType,
+      eventDetailUrl(),
+      ProcessedStatus.PROCESSED,
+    )
 
     waitFor { assertThat(caseRefreshRequestRepository.findAll()).hasSize(1) }
   }
@@ -79,7 +85,12 @@ class TierCalculationChangedIT : DomainEventIntegrationTestBase() {
 
     publishTierEvent()
 
-    testInboxEventHelper.assertInboxEvent(TestPersonIdentifier.forCrn(crn), eventType, eventDetailUrl(), ProcessedStatus.IGNORED)
+    testInboxEventHelper.assertInboxEvent(
+      TestPersonIdentifier.forCrn(crn),
+      eventType,
+      eventDetailUrl(),
+      ProcessedStatus.IGNORED,
+    )
     assertThat(caseRefreshRequestRepository.findAll()).hasSize(0)
   }
 

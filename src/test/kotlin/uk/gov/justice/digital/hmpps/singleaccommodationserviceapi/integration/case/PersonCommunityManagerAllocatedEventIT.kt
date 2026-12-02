@@ -65,7 +65,8 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
   private val eventType = IncomingHmppsDomainEventType.PERSON_COMMUNITY_MANAGER_ALLOCATED.typeName
   private val eventDescription = "test event"
   private val caseListCacheKey = SimpleKey(USERNAME_OF_LOGGED_IN_DELIUS_USER, USERNAME_OF_LOGGED_IN_DELIUS_USER, null)
-  private fun eventDetailUrl() = "${applicationContext.environment.getProperty("service.tier.base-url")}/v2/crn/$crn/tier"
+  private fun eventDetailUrl() = "${applicationContext.environment.getProperty("service.tier.base-url")}" +
+    "/v2/crn/$crn/tier"
 
   @BeforeEach
   fun setup() {
@@ -88,6 +89,7 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should process incoming CASE_ALLOCATED domain event as PROCESSED when case already exists - this is duplicate event scenario to prove idempotency`() {
     val existing = caseRepository.save(buildCaseEntity(tierScore = "A3") { withCrn(crn) })
     val responses = WiremockStubber().setupCaseOrchestrationStubs(crn, prisonNumber)
@@ -111,6 +113,7 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should process incoming CASE_ALLOCATED domain event as NOT_PROCESSED when case is NOT allocated to a SAS onboarded team`() {
     ProbationIntegrationDeliusStubs.postCaseSummariesOKResponse(
       response = CaseSummaries(
@@ -158,7 +161,10 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
 
   @Test
   fun `should not overwrite an existing case with a failed refresh when the tier API call fails`() {
-    val existing = caseRepository.save(buildCaseEntity(tierScore = "A3", firstName = "Existing", lastName = "Case") { withCrn(crn) })
+    val existing =
+      caseRepository.save(
+        buildCaseEntity(tierScore = "A3", firstName = "Existing", lastName = "Case") { withCrn(crn) },
+      )
     stubCaseSummary()
     WiremockStubber().setupCaseOrchestrationStubs(crn, prisonNumber)
     TierStubs.getTierServerErrorResponse(crn)
@@ -224,10 +230,16 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
           cprAddressId = UUID.randomUUID(),
           noFixedAbode = false,
           postcode = cas1CurrentPremises.premises.postcode,
-          status = CanonicalAddressStatus(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
+          status = CanonicalAddressStatus(
+            code = AddressStatusCode.M.name,
+            description = AddressStatusCode.M.description,
+          ),
           usages = listOf(
             CanonicalAddressUsage(
-              usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A02.name, description = AddressUsageCode.A02.description),
+              usageCode = CanonicalAddressUsageCode(
+                code = AddressUsageCode.A02.name,
+                description = AddressUsageCode.A02.description,
+              ),
               isActive = true,
             ),
           ),
@@ -237,10 +249,16 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
           noFixedAbode = false,
           postcode = "SW1A 1AD",
           endDate = null,
-          status = CanonicalAddressStatus(code = AddressStatusCode.PR.name, description = AddressStatusCode.PR.description),
+          status = CanonicalAddressStatus(
+            code = AddressStatusCode.PR.name,
+            description = AddressStatusCode.PR.description,
+          ),
           usages = listOf(
             CanonicalAddressUsage(
-              usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A07A.name, description = AddressUsageCode.A07A.description),
+              usageCode = CanonicalAddressUsageCode(
+                code = AddressUsageCode.A07A.name,
+                description = AddressUsageCode.A07A.description,
+              ),
               isActive = true,
             ),
           ),

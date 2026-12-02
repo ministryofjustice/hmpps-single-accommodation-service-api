@@ -24,6 +24,8 @@ class PpcSupervisionRequiredRuleTest {
       )
     }
 
-    assertThat(rule.evaluate(buildDomainData(publicProtectionChecker = answers))).isEqualTo(RuleResult(description, expectedStatus))
+    assertThat(rule.evaluate(buildDomainData(publicProtectionChecker = answers))).isEqualTo(
+      RuleResult(description, expectedStatus),
+    )
   }
 }

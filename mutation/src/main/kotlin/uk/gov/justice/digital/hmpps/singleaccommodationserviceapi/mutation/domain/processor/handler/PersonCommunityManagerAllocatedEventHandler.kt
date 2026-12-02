@@ -56,12 +56,22 @@ class PersonCommunityManagerAllocatedEventHandler(
     }
   }
 
+  @Suppress("TooGenericExceptionCaught")
   private fun clearCaseListCache(inboxEvent: InboxEventHandler.InboxEvent, crn: String) {
     try {
       sasAndDeliusCachingService.cacheClearOnFullCaseList()
-      log.info("Cleared case list cache for PERSON_COMMUNITY_MANAGER_ALLOCATED inbox event: [{}], crn: [{}]", inboxEvent.id, crn)
+      log.info(
+        "Cleared case list cache for PERSON_COMMUNITY_MANAGER_ALLOCATED inbox event: [{}], crn: [{}]",
+        inboxEvent.id,
+        crn,
+      )
     } catch (e: Exception) {
-      log.warn("Failed to clear case list cache for PERSON_COMMUNITY_MANAGER_ALLOCATED inbox event: [{}], crn: [{}]", inboxEvent.id, crn, e)
+      log.warn(
+        "Failed to clear case list cache for PERSON_COMMUNITY_MANAGER_ALLOCATED inbox event: [{}], crn: [{}]",
+        inboxEvent.id,
+        crn,
+        e,
+      )
     }
   }
 }

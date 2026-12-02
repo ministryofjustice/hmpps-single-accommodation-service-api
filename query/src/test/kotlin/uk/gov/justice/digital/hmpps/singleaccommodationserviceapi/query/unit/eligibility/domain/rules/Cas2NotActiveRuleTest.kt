@@ -18,7 +18,17 @@ class Cas2NotActiveRuleTest {
   private val description = "FAIL if the CAS2 assessment status is not active"
 
   @ParameterizedTest
-  @EnumSource(value = Cas2AssessmentStatus::class, names = ["MORE_INFO_REQUESTED", "AWAITING_DECISION", "ON_WAITING_LIST", "PLACE_OFFERED", "OFFER_ACCEPTED", "AWAITING_ARRIVAL"])
+  @EnumSource(
+    value = Cas2AssessmentStatus::class,
+    names = [
+      "MORE_INFO_REQUESTED",
+      "AWAITING_DECISION",
+      "ON_WAITING_LIST",
+      "PLACE_OFFERED",
+      "OFFER_ACCEPTED",
+      "AWAITING_ARRIVAL",
+    ],
+  )
   fun `active assessment passes`(status: Cas2AssessmentStatus) {
     val result = rule.evaluate(
       buildDomainData(
@@ -36,7 +46,14 @@ class Cas2NotActiveRuleTest {
   @ParameterizedTest
   @EnumSource(
     value = Cas2AssessmentStatus::class,
-    names = ["MORE_INFO_REQUESTED", "AWAITING_DECISION", "ON_WAITING_LIST", "PLACE_OFFERED", "OFFER_ACCEPTED", "AWAITING_ARRIVAL"],
+    names = [
+      "MORE_INFO_REQUESTED",
+      "AWAITING_DECISION",
+      "ON_WAITING_LIST",
+      "PLACE_OFFERED",
+      "OFFER_ACCEPTED",
+      "AWAITING_ARRIVAL",
+    ],
     mode = EnumSource.Mode.EXCLUDE,
   )
   fun `inactive assessment fails`(status: Cas2AssessmentStatus) {
@@ -76,7 +93,9 @@ class Cas2NotActiveRuleTest {
   fun `missing submitted application fails`() {
     val result = rule.evaluate(
       buildDomainData(
-        cas2Application = buildCas2ApplicationDomainData(application = buildCas2Application(submittedApplication = null)),
+        cas2Application = buildCas2ApplicationDomainData(
+          application = buildCas2Application(submittedApplication = null),
+        ),
       ),
     )
 

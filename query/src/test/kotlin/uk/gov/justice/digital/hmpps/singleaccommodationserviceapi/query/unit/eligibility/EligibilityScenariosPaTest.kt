@@ -59,6 +59,7 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should calculate eligibility for pa for all scenarios`() {
     val scenarios = loadPaScenarios()
 
@@ -115,7 +116,10 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(paTree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedPaStatus}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedPaStatus}",
+        )
         .isEqualTo(s.expectedPaStatus)
 
       assertThat(result.actionStartDate).isNull()
@@ -123,7 +127,10 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
       assertThat(result.url).isNull()
 
       assertThat(result.failureReasons)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: ${s.expectedFailureReasons}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+            "reasons: ${s.expectedFailureReasons}",
+        )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
     }
   }

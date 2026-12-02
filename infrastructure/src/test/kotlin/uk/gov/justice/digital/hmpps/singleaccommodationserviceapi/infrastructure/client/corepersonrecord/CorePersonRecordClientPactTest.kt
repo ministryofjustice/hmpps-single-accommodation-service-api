@@ -151,12 +151,12 @@ class CorePersonRecordClientPactTest {
         address.booleanType("typeVerified", false)
         address.stringMatcher(
           "startDate",
-          "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z",
+          """\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z""",
           startDate.atStartOfDay(ZoneOffset.UTC).format(dateTimeFormatter),
         )
         address.stringMatcher(
           "endDate",
-          "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z",
+          """\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z""",
           endDate.atStartOfDay(ZoneOffset.UTC).format(dateTimeFormatter),
         )
         addAddressLocationMatchers(address)

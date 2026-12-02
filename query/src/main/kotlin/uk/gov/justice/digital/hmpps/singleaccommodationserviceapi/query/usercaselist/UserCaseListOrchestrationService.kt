@@ -16,7 +16,10 @@ class UserCaseListOrchestrationService(
   private val limitedAccessService: LimitedAccessService,
   private val approvedPremisesAndDeliusCachingService: ApprovedPremisesAndDeliusCachingService,
 ) {
-  fun getCaseAccessAndSummaries(username: String, crns: List<String>): OrchestrationResultDto<UserCaseListOrchestrationDto> {
+  fun getCaseAccessAndSummaries(
+    username: String,
+    crns: List<String>,
+  ): OrchestrationResultDto<UserCaseListOrchestrationDto> {
     val calls = limitedAccessService.userAccessCalls(username, crns) + mapOf(
       POST_CASE_SUMMARIES to { approvedPremisesAndDeliusCachingService.postCaseSummaries(crns) },
     )

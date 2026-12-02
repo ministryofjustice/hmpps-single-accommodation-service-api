@@ -29,6 +29,7 @@ enum class SyncType {
   UPDATE,
 }
 
+@Suppress("TooManyFunctions") // aggregate with intention-revealing mutators and validators
 class ProposedAccommodationAggregate private constructor(
   private val id: UUID,
   private val caseId: UUID,
@@ -245,9 +246,13 @@ class ProposedAccommodationAggregate private constructor(
         accommodationStatus?.code.isProposedAccommodationStatus()
   }
 
-  fun pullDomainEvents(): List<SingleAccommodationServiceDomainEvent> = domainEvents.toList().also { domainEvents.clear() }
+  fun pullDomainEvents(): List<SingleAccommodationServiceDomainEvent> = domainEvents.toList().also {
+    domainEvents.clear()
+  }
 
-  private fun getAccommodationStatus(): AccommodationStatusDto? = if (nextAccommodationStatus == NextAccommodationStatus.YES) {
+  private fun getAccommodationStatus(): AccommodationStatusDto? = if (
+    nextAccommodationStatus == NextAccommodationStatus.YES
+  ) {
     if (PRISON_ACCOMMODATION_TYPE_CODE == currentAccommodation?.type?.code) {
       AccommodationStatusDto(
         code = AddressStatusCode.PR1.name,
@@ -280,7 +285,10 @@ class ProposedAccommodationAggregate private constructor(
     newStartDate: LocalDate?,
     newEndDate: LocalDate?,
     newAccommodationType: AccommodationTypeDto?,
-  ) = address != newAddress || startDate != newStartDate || endDate != newEndDate || accommodationType?.code != newAccommodationType?.code
+  ) = address != newAddress ||
+    startDate != newStartDate ||
+    endDate != newEndDate ||
+    accommodationType?.code != newAccommodationType?.code
 
   private fun shouldDeleteFromCpr(
     previousNextAccommodationStatus: NextAccommodationStatus?,

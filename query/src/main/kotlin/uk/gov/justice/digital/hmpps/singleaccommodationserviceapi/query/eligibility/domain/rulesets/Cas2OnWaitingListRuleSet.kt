@@ -15,7 +15,8 @@ class Cas2OnWaitingListRuleSet(
     notOnWaitingList,
   )
 
-  override val name: String = "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.ON_WAITING_LIST.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.ON_WAITING_LIST.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

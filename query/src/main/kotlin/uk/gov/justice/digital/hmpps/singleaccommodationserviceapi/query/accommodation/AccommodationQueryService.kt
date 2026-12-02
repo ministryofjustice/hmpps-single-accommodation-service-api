@@ -109,7 +109,8 @@ class AccommodationQueryService(
       ?.takeIf { it.inOutStatus == InOutStatus.IN }
       ?.let { toAccommodationSummary(crn, prisoner = it, includePrisonNameInAddress = false) }
 
-    val notProposedAddresses = data.cpr?.addresses?.filter { it.status.code !in excludedAddressStatuses }?.sortedByDescending { it.startDate }
+    val notProposedAddresses =
+      data.cpr?.addresses?.filter { it.status.code !in excludedAddressStatuses }?.sortedByDescending { it.startDate }
 
     val accommodationHistory = listOfNotNull(prisonAddress) +
       notProposedAddresses?.map { toAccommodationSummary(crn, address = it) }.orEmpty()
@@ -122,7 +123,10 @@ class AccommodationQueryService(
 
   fun getAccommodation(id: UUID): AccommodationDetailDto {
     val proposedAccommodationEntity = proposedAccommodationRepository.findByIdOrNull(id).orThrowNotFound("id" to id)
-    val case = caseRepository.findWithIdentifiersById(proposedAccommodationEntity.caseId).orThrowNotFound("id" to proposedAccommodationEntity.id)
+    val case =
+      caseRepository.findWithIdentifiersById(
+        proposedAccommodationEntity.caseId,
+      ).orThrowNotFound("id" to proposedAccommodationEntity.id)
     val accommodationTypeEntity = proposedAccommodationEntity.accommodationTypeId?.let {
       accommodationTypeRepository.findByIdOrNull(it).orThrowNotFound("id" to it)
     }

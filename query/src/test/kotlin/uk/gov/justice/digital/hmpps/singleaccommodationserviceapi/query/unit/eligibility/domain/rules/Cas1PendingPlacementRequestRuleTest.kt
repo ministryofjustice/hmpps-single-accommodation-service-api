@@ -30,7 +30,11 @@ class Cas1PendingPlacementRequestRuleTest {
   }
 
   @ParameterizedTest
-  @EnumSource(value = Cas1ApplicationStatus::class, names = ["PENDING_PLACEMENT_REQUEST"], mode = EnumSource.Mode.EXCLUDE)
+  @EnumSource(
+    value = Cas1ApplicationStatus::class,
+    names = ["PENDING_PLACEMENT_REQUEST"],
+    mode = EnumSource.Mode.EXCLUDE,
+  )
   fun `referral not pending placement request passes`(status: Cas1ApplicationStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(

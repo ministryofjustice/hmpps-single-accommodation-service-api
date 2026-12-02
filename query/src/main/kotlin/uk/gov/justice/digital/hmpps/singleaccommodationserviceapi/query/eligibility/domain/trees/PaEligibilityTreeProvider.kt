@@ -24,7 +24,9 @@ class PaEligibilityTreeProvider(
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Proposed accommodation",
-    description = "Works out whether the person has proposed (next) accommodation and whether any CAS1 or CAS3 applications are still active.",
+    description =
+    "Works out whether the person has proposed (next) accommodation and whether any CAS1 or CAS3 applications are " +
+      "still active.",
     displayOrder = 6,
   )
 

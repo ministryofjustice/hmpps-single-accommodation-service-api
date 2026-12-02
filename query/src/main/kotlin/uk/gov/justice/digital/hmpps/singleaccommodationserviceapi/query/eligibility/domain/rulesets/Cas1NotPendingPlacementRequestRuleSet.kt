@@ -15,7 +15,8 @@ class Cas1NotPendingPlacementRequestRuleSet(
     pendingPlacementRequest,
   )
 
-  override val name: String = "PASS if the CAS1 application status is not '${Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS1 application status is not '${Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

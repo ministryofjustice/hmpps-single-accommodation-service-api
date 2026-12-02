@@ -10,10 +10,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas2NotOfferAcceptedRule : Rule {
-  override val description = "FAIL if the CAS2 assessment status is not '${Cas2AssessmentStatus.OFFER_ACCEPTED.statusLabel}'"
+  override val description =
+    "FAIL if the CAS2 assessment status is not '${Cas2AssessmentStatus.OFFER_ACCEPTED.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.cas2Application?.application?.submittedApplication?.latestAssessmentStatus != Cas2AssessmentStatus.OFFER_ACCEPTED
+    val isFail =
+      data.cas2Application?.application?.submittedApplication?.latestAssessmentStatus !=
+        Cas2AssessmentStatus.OFFER_ACCEPTED
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 
     return RuleResult(

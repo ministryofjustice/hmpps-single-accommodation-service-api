@@ -40,7 +40,12 @@ class CprProbationRecordDeletedEventIT : DomainEventIntegrationTestBase() {
     )
 
     testInboxEventHelper.assertMessageProcessed()
-    testInboxEventHelper.assertInboxEvent(TestPersonIdentifier.forCrn(crn), eventType, eventDetailUrl, ProcessedStatus.PROCESSED)
+    testInboxEventHelper.assertInboxEvent(
+      TestPersonIdentifier.forCrn(crn),
+      eventType,
+      eventDetailUrl,
+      ProcessedStatus.PROCESSED,
+    )
 
     waitFor {
       val updatedCase = caseRepository.findByCrn(crn)
@@ -57,7 +62,12 @@ class CprProbationRecordDeletedEventIT : DomainEventIntegrationTestBase() {
       detailUrl = eventDetailUrl,
     )
 
-    testInboxEventHelper.assertInboxEvent(TestPersonIdentifier.forCrn(crn), eventType, eventDetailUrl, ProcessedStatus.IGNORED)
+    testInboxEventHelper.assertInboxEvent(
+      TestPersonIdentifier.forCrn(crn),
+      eventType,
+      eventDetailUrl,
+      ProcessedStatus.IGNORED,
+    )
     assertThat(caseRepository.findAll()).hasSize(0)
   }
 
@@ -76,7 +86,12 @@ class CprProbationRecordDeletedEventIT : DomainEventIntegrationTestBase() {
       detailUrl = eventDetailUrl,
     )
 
-    testInboxEventHelper.assertInboxEvent(TestPersonIdentifier.forCrn(crn), eventType, eventDetailUrl, ProcessedStatus.IGNORED)
+    testInboxEventHelper.assertInboxEvent(
+      TestPersonIdentifier.forCrn(crn),
+      eventType,
+      eventDetailUrl,
+      ProcessedStatus.IGNORED,
+    )
     assertThat(caseRepository.findAll()).hasSize(0)
   }
 }

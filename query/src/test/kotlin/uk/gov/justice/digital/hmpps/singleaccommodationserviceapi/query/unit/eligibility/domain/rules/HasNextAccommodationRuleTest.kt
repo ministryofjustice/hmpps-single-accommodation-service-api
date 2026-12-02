@@ -31,7 +31,14 @@ class HasNextAccommodationRuleTest {
 
     val result = HasNextAccommodationRule().evaluate(data)
 
-    assertThat(result).isEqualTo(RuleResult(description = description, ruleStatus = RuleStatus.FAIL, failureReason = FailureReason.HAS_NEXT_ACCOMMODATION))
+    assertThat(result)
+      .isEqualTo(
+        RuleResult(
+          description = description,
+          ruleStatus = RuleStatus.FAIL,
+          failureReason = FailureReason.HAS_NEXT_ACCOMMODATION,
+        ),
+      )
   }
 
   @Test

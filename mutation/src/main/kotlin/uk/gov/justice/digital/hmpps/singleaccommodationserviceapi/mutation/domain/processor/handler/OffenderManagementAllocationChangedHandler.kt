@@ -33,9 +33,13 @@ class OffenderManagementAllocationChangedHandler(
   private val offenderManagementAllocationChangedProperties: OffenderManagementAllocationChangedProperties,
 ) : InboxEventHandler {
 
-  override fun supportedEventTypes() = setOf(IncomingHmppsDomainEventType.OFFENDER_MANAGEMENT_ALLOCATION_CHANGED.typeName)
+  override fun supportedEventTypes() = setOf(
+    IncomingHmppsDomainEventType.OFFENDER_MANAGEMENT_ALLOCATION_CHANGED.typeName,
+  )
 
-  override fun getPartitionKey(inboxEvent: InboxEventHandler.InboxEvent): String = inboxEventHelper.findPrisonNumber(inboxEvent)
+  override fun getPartitionKey(inboxEvent: InboxEventHandler.InboxEvent): String = inboxEventHelper.findPrisonNumber(
+    inboxEvent,
+  )
 
   /**
    * This handler processes offender-management.allocation.changed events, which are sent when a prisoner is allocated
@@ -50,6 +54,7 @@ class OffenderManagementAllocationChangedHandler(
    *  c) ignore - if neither are known, we ignore the event.
    */
   @Transactional
+  @Suppress("ReturnCount")
   override fun handle(inboxEvent: InboxEventHandler.InboxEvent): InboxEventHandler.Result {
     val prisonNumber = getPartitionKey(inboxEvent)
     val case = caseRepository.findByPrisonNumber(prisonNumber)
@@ -65,9 +70,12 @@ class OffenderManagementAllocationChangedHandler(
 
       /**
        * This requires a single CRN to create the case, which may mean identifying which CRN is current and creating
-       * the case using that. Any exceptions will be caught in the dispatcher, and the message failed and reported accordingly.
+       * the case using that. Any exceptions will be caught in the dispatcher, and the message failed and reported
+       * accordingly.
        */
-      require(identifiers?.crns?.size == 1) { "This requires a single CRN in cpr identifiers for prisonNumber: [$prisonNumber]." }
+      require(
+        identifiers?.crns?.size == 1,
+      ) { "This requires a single CRN in cpr identifiers for prisonNumber: [$prisonNumber]." }
 
       val crn = identifiers.crns.single()
 
@@ -87,7 +95,9 @@ class OffenderManagementAllocationChangedHandler(
     }
   }
 
-  private fun prisonIsOnboarded(event: SnsDomainEvent): Boolean = offenderManagementAllocationChangedProperties.onboardedPrisonCodes.contains(
+  private fun prisonIsOnboarded(
+    event: SnsDomainEvent,
+  ): Boolean = offenderManagementAllocationChangedProperties.onboardedPrisonCodes.contains(
     event.getRequiredAdditionalInformation(
       "prisonId",
     ),

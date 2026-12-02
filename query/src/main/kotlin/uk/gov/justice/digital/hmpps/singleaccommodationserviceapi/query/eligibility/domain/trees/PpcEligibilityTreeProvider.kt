@@ -26,7 +26,8 @@ class PpcEligibilityTreeProvider(
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Public protection checker",
-    description = "Reports whether the public protection checker has been completed and whether a protection need was identified.",
+    description =
+    "Reports whether the public protection checker has been completed and whether a protection need was identified.",
     displayOrder = 7,
   )
 
@@ -40,8 +41,12 @@ class PpcEligibilityTreeProvider(
   private fun build(): DecisionNode {
     val notRequired = builder.notRequired(ServiceType.PPC)
     val notStarted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_STARTED))
-    val completedPpNotRequired = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED))
-    val completedPpRequired = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED))
+    val completedPpNotRequired = builder.outcome(
+      ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED),
+    )
+    val completedPpRequired = builder.outcome(
+      ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED),
+    )
 
     val ppcRequiredRuleSetNode = builder
       .ruleSet(ppcRequiredRuleSet)

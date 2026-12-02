@@ -175,7 +175,11 @@ class ExternalReferralQueryServiceTest {
       every {
         externalReferralRepository.findByCaseIdAndStatusInOrderByCreatedAtDesc(
           caseId,
-          listOf(EntityExternalReferralStatus.REJECTED, EntityExternalReferralStatus.COMPLETED, EntityExternalReferralStatus.ARCHIVED),
+          listOf(
+            EntityExternalReferralStatus.REJECTED,
+            EntityExternalReferralStatus.COMPLETED,
+            EntityExternalReferralStatus.ARCHIVED,
+          ),
         )
       } returns emptyList()
 
@@ -207,7 +211,11 @@ class ExternalReferralQueryServiceTest {
       every {
         externalReferralRepository.findByCaseIdAndStatusInOrderByCreatedAtDesc(
           caseId,
-          listOf(EntityExternalReferralStatus.REJECTED, EntityExternalReferralStatus.COMPLETED, EntityExternalReferralStatus.ARCHIVED),
+          listOf(
+            EntityExternalReferralStatus.REJECTED,
+            EntityExternalReferralStatus.COMPLETED,
+            EntityExternalReferralStatus.ARCHIVED,
+          ),
         )
       } returns listOf(newestEntity, oldestEntity)
       every { userRepository.findAllById(setOf(createdByUserId)) } returns listOf(userEntity)
@@ -244,7 +252,11 @@ class ExternalReferralQueryServiceTest {
       every {
         externalReferralRepository.findByCaseIdAndStatusInOrderByCreatedAtDesc(
           caseId,
-          listOf(EntityExternalReferralStatus.REJECTED, EntityExternalReferralStatus.COMPLETED, EntityExternalReferralStatus.ARCHIVED),
+          listOf(
+            EntityExternalReferralStatus.REJECTED,
+            EntityExternalReferralStatus.COMPLETED,
+            EntityExternalReferralStatus.ARCHIVED,
+          ),
         )
       } returns listOf(rejectedWithWithdrawalReason, rejectedWithoutWithdrawalReason)
       every { userRepository.findAllById(setOf(createdByUserId)) } returns listOf(userEntity)
@@ -262,8 +274,18 @@ class ExternalReferralQueryServiceTest {
     @Test
     fun `should return empty list when there is no audit history and no notes`() {
       val externalReferralEntity = buildExternalReferralEntity(caseId = caseId, crn = crn)
-      every { externalReferralRepository.findByIdAndCrnWithNotes(externalReferralEntity.id, crn) } returns externalReferralEntity
-      every { auditService.fullAuditHistory(externalReferralEntity.id, ExternalReferralEntity::class.java) } returns emptyList()
+      every {
+        externalReferralRepository.findByIdAndCrnWithNotes(
+          externalReferralEntity.id,
+          crn,
+        )
+      } returns externalReferralEntity
+      every {
+        auditService.fullAuditHistory(
+          externalReferralEntity.id,
+          ExternalReferralEntity::class.java,
+        )
+      } returns emptyList()
 
       val result = service.getExternalReferralTimeline(externalReferralEntity.id, crn)
 
@@ -288,7 +310,12 @@ class ExternalReferralQueryServiceTest {
         ),
       )
 
-      every { externalReferralRepository.findByIdAndCrnWithNotes(externalReferralEntity.id, crn) } returns externalReferralEntity
+      every {
+        externalReferralRepository.findByIdAndCrnWithNotes(
+          externalReferralEntity.id,
+          crn,
+        )
+      } returns externalReferralEntity
       every {
         auditService.fullAuditHistory(externalReferralEntity.id, ExternalReferralEntity::class.java)
       } returns listOf(createRecord, updateRecord)
@@ -301,6 +328,7 @@ class ExternalReferralQueryServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should merge multiple notes from different authors with audit history sorted descending`() {
       val user1Id = UUID.randomUUID()
       val user2Id = UUID.randomUUID()
@@ -340,7 +368,12 @@ class ExternalReferralQueryServiceTest {
       val noteAuthor1 = buildUserEntity(id = user1Id, username = "user1", forename = "First", surname = "user")
       val noteAuthor2 = buildUserEntity(id = user2Id, username = "user2", forename = "Second", surname = "user")
 
-      every { externalReferralRepository.findByIdAndCrnWithNotes(externalReferralEntity.id, crn) } returns externalReferralEntity
+      every {
+        externalReferralRepository.findByIdAndCrnWithNotes(
+          externalReferralEntity.id,
+          crn,
+        )
+      } returns externalReferralEntity
       every {
         auditService.fullAuditHistory(externalReferralEntity.id, ExternalReferralEntity::class.java)
       } returns listOf(createRecord, updateRecord)

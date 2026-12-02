@@ -139,7 +139,9 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     val droppedCase = caseRepository.save(buildCaseEntity { withCrn("B654321") })
     caseRepository.save(buildCaseEntity { withCrn("C111111") })
     userCaseListEntryRepository.save(buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = keptCase.id))
-    userCaseListEntryRepository.save(buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = droppedCase.id))
+    userCaseListEntryRepository.save(
+      buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = droppedCase.id),
+    )
 
     postUserCaseList(listOf("A123456", "C111111")).expectStatus().isCreated
 
@@ -177,7 +179,11 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     val historyCase = caseRepository.save(buildCaseEntity { withCrn("A123456") })
     caseRepository.save(buildCaseEntity { withCrn("B654321") })
     userCaseListEntryRepository.save(
-      buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = historyCase.id, listType = CaseListType.SEARCH_HISTORY),
+      buildUserCaseListEntryEntity(
+        sasUserId = deliusUser.id,
+        sasCaseId = historyCase.id,
+        listType = CaseListType.SEARCH_HISTORY,
+      ),
     )
 
     postUserCaseList(listOf("A123456", "B654321")).expectStatus().isCreated
@@ -212,7 +218,11 @@ class UserCaseListControllerIT : IntegrationTestBase() {
   fun `returns BadRequest when a crn format is invalid`(crn: String) {
     postUserCaseList(listOf(crn)).expectStatus().isBadRequest
       .expectBody()
-      .jsonPath("$.userMessage").isEqualTo("Validation failure: Enter a valid format for all CRNs. For example, D016821. $crn is not a valid CRN format")
+      .jsonPath("$.userMessage")
+      .isEqualTo(
+        "Validation failure: Enter a valid format for all CRNs. For example, D016821. $crn is not a valid CRN " +
+          "format",
+      )
 
     assertThat(userCaseListEntryRepository.findAll()).isEmpty()
   }
@@ -228,15 +238,27 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       Arguments.of("search by partial name ignoring case", mapOf("searchTerm" to "CAROL"), setOf("C333333")),
       Arguments.of("search by multiple name parts", mapOf("searchTerm" to "alice alpha"), setOf("A111111")),
       Arguments.of("search by CRN finds a limited case", mapOf("searchTerm" to "D444444"), setOf("D444444")),
-      Arguments.of("search by name does not find a limited case", mapOf("searchTerm" to "Dan Delta"), emptySet<String>()),
+      Arguments.of(
+        "search by name does not find a limited case",
+        mapOf("searchTerm" to "Dan Delta"),
+        emptySet<String>(),
+      ),
       Arguments.of("search with no match", mapOf("searchTerm" to "nobody"), emptySet<String>()),
 
       Arguments.of("risk level HIGH", mapOf("riskLevel" to "HIGH"), setOf("A111111")),
-      Arguments.of("risk level VERY_HIGH excludes the limited case", mapOf("riskLevel" to "VERY_HIGH"), setOf("B222222")),
+      Arguments.of(
+        "risk level VERY_HIGH excludes the limited case",
+        mapOf("riskLevel" to "VERY_HIGH"),
+        setOf("B222222"),
+      ),
       Arguments.of("risk level LOW", mapOf("riskLevel" to "LOW"), setOf("C333333")),
       Arguments.of("risk level with no matches", mapOf("riskLevel" to "MEDIUM"), emptySet<String>()),
 
-      Arguments.of("team code includes the limited case", mapOf("teamCode" to "TEAM_A"), setOf("A111111", "B222222", "D444444")),
+      Arguments.of(
+        "team code includes the limited case",
+        mapOf("teamCode" to "TEAM_A"),
+        setOf("A111111", "B222222", "D444444"),
+      ),
       Arguments.of("team code ignoring case", mapOf("teamCode" to "team_b"), setOf("C333333")),
       Arguments.of("unknown team code", mapOf("teamCode" to "TEAM_Z"), emptySet<String>()),
 
@@ -267,7 +289,11 @@ class UserCaseListControllerIT : IntegrationTestBase() {
   fun `returns BadRequest when multiple crn formats are invalid`(crnList: List<String>) {
     postUserCaseList(crnList).expectStatus().isBadRequest
       .expectBody()
-      .jsonPath("$.userMessage").isEqualTo("Validation failure: Enter a valid format for all CRNs. For example, D016821. ${crnList.joinToString()} are not valid CRN formats")
+      .jsonPath("$.userMessage")
+      .isEqualTo(
+        "Validation failure: Enter a valid format for all CRNs. For example, D016821. " +
+          "${crnList.joinToString()} are not valid CRN formats",
+      )
 
     assertThat(userCaseListEntryRepository.findAll()).isEmpty()
   }
@@ -350,7 +376,9 @@ class UserCaseListControllerIT : IntegrationTestBase() {
   @Test
   fun `leaves the existing user case list untouched when a crn is invalid`() {
     val existingCase = caseRepository.save(buildCaseEntity { withCrn("A123456") })
-    userCaseListEntryRepository.save(buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = existingCase.id))
+    userCaseListEntryRepository.save(
+      buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = existingCase.id),
+    )
     ProbationIntegrationDeliusStubs.postCaseSummariesForCrns()
 
     postUserCaseList(listOf("B654321")).expectStatus().isBadRequest
@@ -448,7 +476,10 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       patchUserCaseList(crn).expectStatus().isBadRequest
         .expectBody()
         .jsonPath("$.userMessage")
-        .isEqualTo("Validation failure: Enter a valid format for all CRNs. For example, D016821. ${crn.trim()} is not a valid CRN format")
+        .isEqualTo(
+          "Validation failure: Enter a valid format for all CRNs. For example, D016821. " +
+            "${crn.trim()} is not a valid CRN format",
+        )
 
       assertThat(userCaseListEntryRepository.findAll()).usingRecursiveFieldByFieldElementComparator()
         .containsExactly(existingEntry)
@@ -520,7 +551,10 @@ class UserCaseListControllerIT : IntegrationTestBase() {
         ) { withCrn("A123456") },
       )
       addToUserCaseList(case.id)
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, restrictedCrns = listOf("A123456"))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        restrictedCrns = listOf("A123456"),
+      )
       ProbationIntegrationDeliusStubs.postCaseSummariesOKResponse(
         CaseSummaries(listOf(buildCaseSummary(crn = "A123456", currentRestriction = true))),
       )
@@ -560,9 +594,13 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     }
 
     @Test
+    @Suppress("MaxLineLength")
     fun `returns the cases with an upstream failure and a false limited access flag when delius case summaries are unavailable`() {
       addToUserCaseList(caseRepository.save(buildCaseEntity(firstName = "Joe") { withCrn("A123456") }).id)
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf("A123456"))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf("A123456"),
+      )
       ProbationIntegrationDeliusStubs.postCaseSummariesServerError()
 
       getUserCaseList().expectStatus().isOk
@@ -581,10 +619,18 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     @Test
     fun `returns the cases in the users user case list`() {
       val case = caseRepository.save(
-        buildCaseEntity(tierScore = "B2", firstName = "Joe", lastName = "Bloggs", roshLevelCode = "RHRH") { withCrn("A123456") },
+        buildCaseEntity(
+          tierScore = "B2",
+          firstName = "Joe",
+          lastName = "Bloggs",
+          roshLevelCode = "RHRH",
+        ) { withCrn("A123456") },
       )
       addToUserCaseList(case.id)
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf("A123456"))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf("A123456"),
+      )
 
       getUserCaseList().expectStatus().isOk
         .expectBody()
@@ -598,7 +644,8 @@ class UserCaseListControllerIT : IntegrationTestBase() {
 
       sasWiremock.verify(
         1,
-        postRequestedFor(urlPathEqualTo("/user/$USERNAME_OF_LOGGED_IN_DELIUS_USER/access")).withRequestBody(equalToJson("[\"A123456\"]")),
+        postRequestedFor(urlPathEqualTo("/user/$USERNAME_OF_LOGGED_IN_DELIUS_USER/access"))
+          .withRequestBody(equalToJson("[\"A123456\"]")),
       )
     }
 
@@ -609,7 +656,10 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       val theirCase = caseRepository.save(buildCaseEntity { withCrn("B654321") })
       addToUserCaseList(myCase.id)
       userCaseListEntryRepository.save(buildUserCaseListEntryEntity(sasUserId = user2.id, sasCaseId = theirCase.id))
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf("A123456"))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf("A123456"),
+      )
 
       getUserCaseList().expectStatus().isOk
         .expectBody()
@@ -623,9 +673,16 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       val historyCase = caseRepository.save(buildCaseEntity { withCrn("B654321") })
       addToUserCaseList(myCase.id)
       userCaseListEntryRepository.save(
-        buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = historyCase.id, listType = CaseListType.SEARCH_HISTORY),
+        buildUserCaseListEntryEntity(
+          sasUserId = deliusUser.id,
+          sasCaseId = historyCase.id,
+          listType = CaseListType.SEARCH_HISTORY,
+        ),
       )
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf("A123456"))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf("A123456"),
+      )
 
       getUserCaseList().expectStatus().isOk
         .expectBody()
@@ -644,8 +701,12 @@ class UserCaseListControllerIT : IntegrationTestBase() {
           ) { withCrn("A123456") },
         ).id,
       )
-      addToUserCaseList(caseRepository.save(buildCaseEntity(firstName = "Jane", lastName = "Doe") { withCrn("B654321") }).id)
-      addToUserCaseList(caseRepository.save(buildCaseEntity(firstName = "John", lastName = "Smith") { withCrn("C111111") }).id)
+      addToUserCaseList(
+        caseRepository.save(buildCaseEntity(firstName = "Jane", lastName = "Doe") { withCrn("B654321") }).id,
+      )
+      addToUserCaseList(
+        caseRepository.save(buildCaseEntity(firstName = "John", lastName = "Smith") { withCrn("C111111") }).id,
+      )
       ProbationAccessControlStubs.postUserAccessForCrns(
         USERNAME_OF_LOGGED_IN_DELIUS_USER,
         accessibleCrns = listOf("A123456"),
@@ -673,7 +734,10 @@ class UserCaseListControllerIT : IntegrationTestBase() {
         buildCaseEntity(tierScore = null, firstName = "Joe", lastName = "Bloggs") { withCrn("A123456") },
       )
       addToUserCaseList(partial.id)
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf("A123456"))
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf("A123456"),
+      )
 
       getUserCaseList().expectStatus().isOk
         .expectBody()
@@ -695,7 +759,11 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.usercaselist.UserCaseListControllerIT#userCaseListFilters")
+    @MethodSource(
+      "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.usercaselist." +
+        "UserCaseListControllerIT#userCaseListFilters",
+    )
+    @Suppress("UnusedParameter") // description is only used for the {0} display name
     fun `filters the user case list`(description: String, queryParams: Map<String, String>, expectedCrns: Set<String>) {
       seedFilterScenario()
 
@@ -719,7 +787,13 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     // C333333 Carol Gamma  LOW       NO_FIXED_ABODE  TEAM_B  full
     // D444444 Dan Delta    VERY_HIGH (none)          TEAM_A  restricted (limited)
     private fun seedFilterScenario() {
-      fun addCase(crn: String, firstName: String, lastName: String, roshLevelCode: String, status: CaseAccommodationStatus?) {
+      fun addCase(
+        crn: String,
+        firstName: String,
+        lastName: String,
+        roshLevelCode: String,
+        status: CaseAccommodationStatus?,
+      ) {
         addToUserCaseList(
           caseRepository.save(
             buildCaseEntity(
@@ -745,7 +819,10 @@ class UserCaseListControllerIT : IntegrationTestBase() {
         accessibleCrns = listOf("A111111", "B222222", "C333333"),
         restrictedCrns = listOf("D444444"),
       )
-      fun summary(crn: String, teamCode: String) = buildCaseSummary(crn = crn, manager = buildManager(buildTeam(code = teamCode)))
+      fun summary(
+        crn: String,
+        teamCode: String,
+      ) = buildCaseSummary(crn = crn, manager = buildManager(buildTeam(code = teamCode)))
       ProbationIntegrationDeliusStubs.postCaseSummariesOKResponse(
         CaseSummaries(
           listOf(
@@ -797,12 +874,21 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
       addToSearchHistory(
         caseRepository.save(
-          buildCaseEntity(firstName = "Joe", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("A123456") },
+          buildCaseEntity(
+            firstName = "Joe",
+            accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+          ) { withCrn("A123456") },
         ).id,
         lastUpdatedAt = now,
       )
-      addToSearchHistory(caseRepository.save(buildCaseEntity(firstName = "Jane") { withCrn("B654321") }).id, lastUpdatedAt = now.minusSeconds(120))
-      addToSearchHistory(caseRepository.save(buildCaseEntity(firstName = "John") { withCrn("C111111") }).id, lastUpdatedAt = now.minusSeconds(60))
+      addToSearchHistory(
+        caseRepository.save(buildCaseEntity(firstName = "Jane") { withCrn("B654321") }).id,
+        lastUpdatedAt = now.minusSeconds(120),
+      )
+      addToSearchHistory(
+        caseRepository.save(buildCaseEntity(firstName = "John") { withCrn("C111111") }).id,
+        lastUpdatedAt = now.minusSeconds(60),
+      )
       ProbationAccessControlStubs.postUserAccessForCrns(
         USERNAME_OF_LOGGED_IN_DELIUS_USER,
         accessibleCrns = listOf("A123456", "B654321"),
@@ -827,11 +913,20 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       val customCase = caseRepository.save(buildCaseEntity { withCrn("B654321") })
       val theirHistoryCase = caseRepository.save(buildCaseEntity { withCrn("C111111") })
       addToSearchHistory(historyCase.id)
-      userCaseListEntryRepository.save(buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = customCase.id))
       userCaseListEntryRepository.save(
-        buildUserCaseListEntryEntity(sasUserId = user2.id, sasCaseId = theirHistoryCase.id, listType = CaseListType.SEARCH_HISTORY),
+        buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = customCase.id),
       )
-      ProbationAccessControlStubs.postUserAccessForCrns(USERNAME_OF_LOGGED_IN_DELIUS_USER, accessibleCrns = listOf("A123456"))
+      userCaseListEntryRepository.save(
+        buildUserCaseListEntryEntity(
+          sasUserId = user2.id,
+          sasCaseId = theirHistoryCase.id,
+          listType = CaseListType.SEARCH_HISTORY,
+        ),
+      )
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf("A123456"),
+      )
 
       getSearchHistory().expectStatus().isOk
         .expectBody()
@@ -847,7 +942,10 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       getSearchHistory().expectStatus().is5xxServerError
     }
 
-    private fun addToSearchHistory(caseId: UUID, lastUpdatedAt: Instant = Instant.now()) = userCaseListEntryRepository.save(
+    private fun addToSearchHistory(
+      caseId: UUID,
+      lastUpdatedAt: Instant = Instant.now(),
+    ) = userCaseListEntryRepository.save(
       buildUserCaseListEntryEntity(
         sasUserId = deliusUser.id,
         sasCaseId = caseId,
@@ -919,7 +1017,11 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       val historyCase = caseRepository.save(buildCaseEntity { withCrn("B654321") })
       userCaseListEntryRepository.save(buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = myCase.id))
       userCaseListEntryRepository.save(
-        buildUserCaseListEntryEntity(sasUserId = deliusUser.id, sasCaseId = historyCase.id, listType = CaseListType.SEARCH_HISTORY),
+        buildUserCaseListEntryEntity(
+          sasUserId = deliusUser.id,
+          sasCaseId = historyCase.id,
+          listType = CaseListType.SEARCH_HISTORY,
+        ),
       )
 
       getUserCaseListCrns().expectStatus().isOk

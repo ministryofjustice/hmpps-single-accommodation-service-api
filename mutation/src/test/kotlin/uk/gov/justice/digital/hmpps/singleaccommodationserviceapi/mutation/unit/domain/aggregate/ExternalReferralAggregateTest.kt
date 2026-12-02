@@ -163,6 +163,7 @@ class ExternalReferralAggregateTest {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `addNote should throw NoteIsGreaterThanMaxLengthException domain exception when note is greater than 4000 chars`() {
     assertThrows<NoteIsGreaterThanMaxLengthException> {
       val aggregate = hydrateAndCreateReferral()
@@ -338,7 +339,9 @@ class ExternalReferralAggregateTest {
 
   @ParameterizedTest
   @EnumSource(value = ExternalReferralStatus::class, names = ["SUBMITTED"], mode = EnumSource.Mode.EXCLUDE)
-  fun `updateExternalReferral rejects moving back to SUBMITTED without changing the referral`(status: ExternalReferralStatus) {
+  fun `updateExternalReferral rejects moving back to SUBMITTED without changing the referral`(
+    status: ExternalReferralStatus,
+  ) {
     val aggregate = ExternalReferralAggregate.hydrateExisting(
       id = UUID.randomUUID(),
       caseId = UUID.randomUUID(),
@@ -485,6 +488,7 @@ class ExternalReferralAggregateTest {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `updateExternalReferralWithdrawal clears a previously set other reason when the reason changes from ANOTHER_REASON`() {
     val aggregate = hydrateAndCreateReferral()
     aggregate.updateExternalReferralWithdrawal(
@@ -504,7 +508,9 @@ class ExternalReferralAggregateTest {
   @ParameterizedTest
   @NullAndEmptySource
   @ValueSource(strings = [" ", "   "])
-  fun `updateExternalReferralWithdrawal throws exception when ANOTHER_REASON has a missing or blank other reason`(otherReason: String?) {
+  fun `updateExternalReferralWithdrawal throws exception when ANOTHER_REASON has a missing or blank other reason`(
+    otherReason: String?,
+  ) {
     val aggregate = hydrateAndCreateReferral()
 
     assertThrows<ExternalReferralWithdrawalReasonRequiredException> {

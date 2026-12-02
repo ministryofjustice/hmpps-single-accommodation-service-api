@@ -23,7 +23,10 @@ class JaversAuthProvider : AuthorProvider {
       val userPrincipal = when (authentication) {
         is AuthAwareAuthenticationToken -> authentication.principal as UserPrincipal
         is UsernamePasswordAuthenticationToken -> authentication.principal as UserPrincipal
-        else -> throw IllegalStateException("Unsupported authentication type for auditing: ${authentication::class.qualifiedName}")
+        else ->
+          throw IllegalStateException(
+            "Unsupported authentication type for auditing: ${authentication::class.qualifiedName}",
+          )
       }
       userPrincipal.sasUserId.toString()
     }

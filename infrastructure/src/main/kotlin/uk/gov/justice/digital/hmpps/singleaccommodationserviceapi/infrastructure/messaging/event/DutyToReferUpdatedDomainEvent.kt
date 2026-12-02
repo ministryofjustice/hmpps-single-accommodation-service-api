@@ -4,5 +4,6 @@ import java.util.UUID
 
 data class DutyToReferUpdatedDomainEvent(
   override val aggregateId: UUID,
-  override val type: SingleAccommodationServiceDomainEventType = SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_UPDATED,
+  override val type: SingleAccommodationServiceDomainEventType = SingleAccommodationServiceDomainEventType
+    .SAS_DUTY_TO_REFER_UPDATED,
 ) : SingleAccommodationServiceDomainEvent

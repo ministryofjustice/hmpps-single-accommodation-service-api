@@ -68,7 +68,9 @@ class Cas2EligibilityTreeProvider(
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Short-term accommodation (ISR)",
-    description = "Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the process, from application through assessment, offer and arrival.",
+    description =
+    "Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the process, from " +
+      "application through assessment, offer and arrival.",
     displayOrder = 2,
   )
 
@@ -79,6 +81,7 @@ class Cas2EligibilityTreeProvider(
     currentResult = null,
   )
 
+  @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
     val notEligible = builder.notEligible(ServiceType.CAS2)

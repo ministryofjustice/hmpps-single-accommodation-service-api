@@ -40,7 +40,12 @@ class CprProbationRecordMergedEventIT : DomainEventIntegrationTestBase() {
     )
 
     testInboxEventHelper.assertMessageProcessed()
-    testInboxEventHelper.assertInboxEvent(TestPersonIdentifier("fromCRN", fromCrn), eventType, eventDetailUrl, ProcessedStatus.PROCESSED)
+    testInboxEventHelper.assertInboxEvent(
+      TestPersonIdentifier("fromCRN", fromCrn),
+      eventType,
+      eventDetailUrl,
+      ProcessedStatus.PROCESSED,
+    )
 
     waitFor { assertThat(caseRefreshRequestRepository.findAll()).hasSize(1) }
   }
@@ -74,7 +79,12 @@ class CprProbationRecordMergedEventIT : DomainEventIntegrationTestBase() {
       detailUrl = eventDetailUrl,
     )
 
-    testInboxEventHelper.assertInboxEvent(TestPersonIdentifier("fromCRN", fromCrn), eventType, eventDetailUrl, ProcessedStatus.IGNORED)
+    testInboxEventHelper.assertInboxEvent(
+      TestPersonIdentifier("fromCRN", fromCrn),
+      eventType,
+      eventDetailUrl,
+      ProcessedStatus.IGNORED,
+    )
     assertThat(caseRefreshRequestRepository.findAll()).hasSize(0)
   }
 }

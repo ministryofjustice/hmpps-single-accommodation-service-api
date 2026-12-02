@@ -64,6 +64,7 @@ class AccommodationReferralControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `fetchAllReferralsAggregated aggregates results and sorts them by date descending`() {
     val crn = "X12345"
 
@@ -193,6 +194,7 @@ class AccommodationReferralControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod", "MaxLineLength")
   fun `getApplicationHistory includes completed, archived and rejected with a withdrawal reason external referrals and excludes submitted and accepted ones`() {
     val crn = "X12345"
 

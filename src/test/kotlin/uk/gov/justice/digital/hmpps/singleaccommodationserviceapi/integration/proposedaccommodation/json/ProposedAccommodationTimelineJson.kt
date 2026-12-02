@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.p
 
 import java.util.UUID
 
+@Suppress("LongMethod")
 fun expectedGetProposedAccommodationTimelineResponse(
   proposedAccommodationId: UUID,
   accommodationDescription: String,
@@ -91,6 +92,7 @@ fun expectedGetProposedAccommodationTimelineResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetProposedAccommodationTimelineResponse(
   proposedAccommodationId: UUID,
   caseId: UUID,
@@ -291,6 +293,7 @@ fun expectedGetProposedAccommodationTimelineResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedProposedAccommodationTimeResponseForDeliusOriginAudits(
   proposedAccommodationId: UUID,
   caseId: UUID,
@@ -400,6 +403,7 @@ fun expectedProposedAccommodationTimeResponseForDeliusOriginAudits(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedProposedAccommodationTimeResponseForDeliusAndSasAudits(
   proposedAccommodationId: UUID,
   caseId: UUID,
@@ -527,6 +531,7 @@ fun expectedProposedAccommodationTimeResponseForDeliusAndSasAudits(
    }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedProposedAccommodationTimeResponseForDeliusAndLegacyDeliusAudits(
   proposedAccommodationId: UUID,
   caseId: UUID,

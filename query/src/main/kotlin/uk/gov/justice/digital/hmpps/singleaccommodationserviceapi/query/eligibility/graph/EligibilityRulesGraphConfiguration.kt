@@ -27,9 +27,11 @@ class EligibilityRulesGraphConfiguration {
   @Bean
   fun sentryService(): SentryService = object : SentryService {
     override fun captureException(throwable: Throwable) {
+      // intentionally a no-op: the graph generator does not report to Sentry
     }
 
     override fun captureErrorMessage(message: String) {
+      // intentionally a no-op: the graph generator does not report to Sentry
     }
   }
 }

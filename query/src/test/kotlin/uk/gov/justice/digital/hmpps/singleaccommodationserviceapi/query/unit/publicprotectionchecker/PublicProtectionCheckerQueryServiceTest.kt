@@ -51,7 +51,11 @@ class PublicProtectionCheckerQueryServiceTest {
       practicalSupportSufficient = practicalSupportSufficient,
     )
     every { repository.findFirstBySasCaseIdOrderByCreatedAtDesc(caseEntity.id) } returns entity
-    every { transformer.toPublicProtectionCheckerAnswersDto(entity) } returns PublicProtectionCheckerAnswersDto(supervisionRequired, controlMeasureSuitable, practicalSupportSufficient)
+    every { transformer.toPublicProtectionCheckerAnswersDto(entity) } returns PublicProtectionCheckerAnswersDto(
+      supervisionRequired,
+      controlMeasureSuitable,
+      practicalSupportSufficient,
+    )
 
     assertThat(service.getAnswers(caseEntity)).isEqualTo(
       PublicProtectionCheckerAnswersDto(supervisionRequired, controlMeasureSuitable, practicalSupportSufficient),

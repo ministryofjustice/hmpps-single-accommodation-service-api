@@ -79,7 +79,8 @@ class PersonCommunityManagerAllocatedEventHandlerTest {
     val caseEntity = buildCaseEntity { withCrn(crn) }
     every { caseRepository.findByCrn(crn) } returns caseEntity
 
-    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.PROCESSED)
 
     verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(caseEntity.id) }
     verify(exactly = 0) { approvedPremisesAndDeliusClient.postCaseSummaries(any()) }
@@ -93,7 +94,9 @@ class PersonCommunityManagerAllocatedEventHandlerTest {
     every { caseRepository.findByCrn(crn) } returns caseEntity
     every { sasAndDeliusCachingService.cacheClearOnFullCaseList() } throws RuntimeException("Cache unavailable")
 
-    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent)).isEqualTo(
+      InboxEventHandler.Result.PROCESSED,
+    )
 
     verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(caseEntity.id) }
   }
@@ -103,7 +106,8 @@ class PersonCommunityManagerAllocatedEventHandlerTest {
     stubCaseAllocatedToTeam("TEAM1")
     every { onboardedTeamRepository.existsByTeamCodeIsIgnoreCase("TEAM1") } returns true
 
-    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.PROCESSED)
     verify(exactly = 1) {
       caseApplicationService.createBlankCases(
         listOf(CrnToPrisonNumber(crn, nomsId)),
@@ -118,7 +122,8 @@ class PersonCommunityManagerAllocatedEventHandlerTest {
     stubCaseAllocatedToTeam("TEAM2")
     every { onboardedTeamRepository.existsByTeamCodeIsIgnoreCase("TEAM2") } returns false
 
-    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.IGNORED)
+    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.IGNORED)
     verify(exactly = 0) { caseApplicationService.createBlankCases(any(), any()) }
     verify(exactly = 0) { sasAndDeliusCachingService.cacheClearOnFullCaseList() }
   }
@@ -128,7 +133,8 @@ class PersonCommunityManagerAllocatedEventHandlerTest {
     stubCaseAllocatedToTeam("team1")
     every { onboardedTeamRepository.existsByTeamCodeIsIgnoreCase("team1") } returns true
 
-    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    assertThat(personCommunityManagerAllocatedEventHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.PROCESSED)
     verify(exactly = 1) { onboardedTeamRepository.existsByTeamCodeIsIgnoreCase("team1") }
   }
 

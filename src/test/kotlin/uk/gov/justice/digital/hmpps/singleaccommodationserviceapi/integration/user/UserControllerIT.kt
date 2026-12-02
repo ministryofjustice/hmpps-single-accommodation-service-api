@@ -151,7 +151,10 @@ class UserControllerIT : IntegrationTestBase() {
         buildTeamStaffMember(username = null, name = buildName(forename = "NoUsername", surname = "ASurname")),
         buildTeamStaffMember(username = "USER1", name = buildName(forename = "AForename", surname = "ASurname")),
         buildTeamStaffMember(username = "USER3", name = buildName(forename = "AForename", surname = "CSurname")),
-        buildTeamStaffMember(username = USERNAME_OF_LOGGED_IN_DELIUS_USER, name = buildName(forename = "DeliusForename", surname = "DeliusSurname")),
+        buildTeamStaffMember(
+          username = USERNAME_OF_LOGGED_IN_DELIUS_USER,
+          name = buildName(forename = "DeliusForename", surname = "DeliusSurname"),
+        ),
       ),
     )
 

@@ -32,6 +32,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Service
+@Suppress("TooManyFunctions") // cohesive sync steps for a single reconciliation flow
 class AccommodationSyncService(
   private val proposedAccommodationRepository: ProposedAccommodationRepository,
   private val accommodationTypeRepository: AccommodationTypeRepository,
@@ -70,14 +71,18 @@ class AccommodationSyncService(
     caseRepository.save(caseMapper.merge(case, caseAggregate.snapshot()))
   }
 
-  private fun sasAccommodationRecordExists(sasProposedAccommodationRecord: ProposedAccommodationEntity?) = sasProposedAccommodationRecord != null
+  private fun sasAccommodationRecordExists(
+    sasProposedAccommodationRecord: ProposedAccommodationEntity?,
+  ) = sasProposedAccommodationRecord != null
 
   private fun insertDeliusOriginProposedAccommodationRecord(
     case: CaseEntity,
     cprProposedAccommodationRecord: AccommodationDetailDto,
   ): Boolean {
-    val (isAccommodationTypeNullOrExists, accommodationTypeEntityToUpdate) = accommodationTypeIsNullOrExists(cprProposedAccommodationRecord)
-    val (isAccommodationStatusNullOrExists, accommodationStatusEntityToUpdate) = accommodationStatusIsNullOrExists(cprProposedAccommodationRecord)
+    val (isAccommodationTypeNullOrExists, accommodationTypeEntityToUpdate) =
+      accommodationTypeIsNullOrExists(cprProposedAccommodationRecord)
+    val (isAccommodationStatusNullOrExists, accommodationStatusEntityToUpdate) =
+      accommodationStatusIsNullOrExists(cprProposedAccommodationRecord)
     if (isAccommodationTypeNullOrExists && isAccommodationStatusNullOrExists) {
       val aggregate = ProposedAccommodationAggregate.hydrateNew(
         caseId = case.id,
@@ -188,13 +193,16 @@ class AccommodationSyncService(
     val currentAccommodationTypeEntity = sasAccommodationRecord.accommodationTypeId?.let {
       accommodationTypeRepository.findByIdOrNull(it).orThrowNotFound("accommodationTypeId" to it)
     }
-    val (isAccommodationTypeNullOrExists, accommodationTypeToUpdateEntity) = accommodationTypeIsNullOrExists(cprAccommodationRecord)
-    val (isAccommodationStatusNullOrExists, accommodationStatusEntityToUpdate) = accommodationStatusIsNullOrExists(cprAccommodationRecord)
+    val (isAccommodationTypeNullOrExists, accommodationTypeToUpdateEntity) =
+      accommodationTypeIsNullOrExists(cprAccommodationRecord)
+    val (isAccommodationStatusNullOrExists, accommodationStatusEntityToUpdate) =
+      accommodationStatusIsNullOrExists(cprAccommodationRecord)
     if (isAccommodationTypeNullOrExists && isAccommodationStatusNullOrExists) {
       val aggregate = ProposedAccommodationMapper.toAggregate(
         sasAccommodationRecord,
         accommodationTypeEntity = currentAccommodationTypeEntity,
-        accommodationStatusEntity = sasAccommodationRecord.accommodationStatusId?.let { accommodationStatusRepository.findByIdOrNull(it) },
+        accommodationStatusEntity = sasAccommodationRecord.accommodationStatusId
+          ?.let { accommodationStatusRepository.findByIdOrNull(it) },
         currentAccommodation = null,
       )
       aggregate.syncProposedAccommodation(
@@ -229,6 +237,7 @@ class AccommodationSyncService(
     return false
   }
 
+  @Suppress("ReturnCount")
   private fun accommodationTypeIsNullOrExists(
     cprProposedAccommodationRecord: AccommodationDetailDto,
   ): Pair<Boolean, AccommodationTypeEntity?> {
@@ -249,11 +258,13 @@ class AccommodationSyncService(
     }
   }
 
+  @Suppress("ReturnCount")
   private fun accommodationStatusIsNullOrExists(
     cprProposedAccommodationRecord: AccommodationDetailDto,
   ): Pair<Boolean, AccommodationStatusEntity?> {
     if (cprProposedAccommodationRecord.status != null) {
-      val accommodationStatusEntity = accommodationStatusRepository.findByCode(cprProposedAccommodationRecord.status!!.code)
+      val accommodationStatusEntity =
+        accommodationStatusRepository.findByCode(cprProposedAccommodationRecord.status!!.code)
       if (accommodationStatusEntity != null) {
         return true to accommodationStatusEntity
       } else {

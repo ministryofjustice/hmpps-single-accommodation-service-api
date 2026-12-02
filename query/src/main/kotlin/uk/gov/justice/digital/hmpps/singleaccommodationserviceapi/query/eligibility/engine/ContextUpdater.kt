@@ -44,22 +44,30 @@ abstract class ContextUpdater {
     val reasonsToApply = if (propagatesFailureReasons) failureReasons else emptyList()
 
     return context.copy(
-      currentResult = updatedServiceResult.copy(failureReasons = reasonsToApply.ifEmpty { updatedServiceResult.failureReasons }),
+      currentResult = updatedServiceResult.copy(
+        failureReasons = reasonsToApply.ifEmpty { updatedServiceResult.failureReasons },
+      ),
     )
   }
 
   protected abstract fun toServiceResult(context: EvaluationContext): ServiceResultV2
 
-  protected fun outcome(key: String, actionStartDate: LocalDate? = null): ServiceResultV2 = outcomes.getValue(key).toResult(actionStartDate)
+  protected fun outcome(
+    key: String,
+    actionStartDate: LocalDate? = null,
+  ): ServiceResultV2 = outcomes.getValue(key).toResult(actionStartDate)
 
   companion object {
 
     val identity = object : ContextUpdater() {
       override val propagatesFailureReasons = true
       override val description = "identity"
-      override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = requireNotNull(context.currentResult) {
-        "identity ContextUpdater requires currentResult to already be set, but it was null"
-      }.copy(failureReasons = emptyList())
+      override fun toServiceResult(context: EvaluationContext): ServiceResultV2 {
+        val current = requireNotNull(context.currentResult) {
+          "identity ContextUpdater requires currentResult to already be set, but it was null"
+        }
+        return current.copy(failureReasons = emptyList())
+      }
     }
 
     /** Always set the value of [EvaluationContext.currentResult] to the same given value */

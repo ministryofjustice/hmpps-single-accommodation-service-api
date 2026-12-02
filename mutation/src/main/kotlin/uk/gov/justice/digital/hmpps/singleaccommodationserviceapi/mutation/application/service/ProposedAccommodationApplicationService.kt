@@ -63,8 +63,9 @@ class ProposedAccommodationApplicationService(
     val user = userService.authorizeAndRetrieveUser()
     val case = caseRepository.findByCrn(crn)
       .orThrowNotFound("crn" to crn)
-    val accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(proposedAccommodationDetailCommand.accommodationTypeCode!!)
-      .orThrowNotFound("code" to proposedAccommodationDetailCommand.accommodationTypeCode!!)
+    val accommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(proposedAccommodationDetailCommand.accommodationTypeCode!!)
+        .orThrowNotFound("code" to proposedAccommodationDetailCommand.accommodationTypeCode!!)
     val (aggregate, persistedRecord) = createProposedAccommodationAndPersistToDatabase(
       caseId = case.id,
       currentAccommodation = currentAccommodation,
@@ -166,7 +167,8 @@ class ProposedAccommodationApplicationService(
     proposedAccommodationDetailCommand: ProposedAccommodationDetailCommand,
     currentAccommodation: AccommodationSummaryDto?,
   ): ProposedAccommodationDto {
-    val proposedAccommodationEntity = proposedAccommodationRepository.findByIdAndCrn(id, crn).orThrowNotFound("id" to id, "crn" to crn)
+    val proposedAccommodationEntity =
+      proposedAccommodationRepository.findByIdAndCrn(id, crn).orThrowNotFound("id" to id, "crn" to crn)
     val currentAccommodationTypeEntity = proposedAccommodationEntity.accommodationTypeId
       ?.let {
         accommodationTypeRepository.findByIdOrNull(it)
@@ -264,7 +266,8 @@ class ProposedAccommodationApplicationService(
     noteCommand: NoteCommand,
     currentAccommodation: AccommodationSummaryDto?,
   ) {
-    val proposedAccommodationEntity = proposedAccommodationRepository.findByIdAndCrn(id, crn).orThrowNotFound("id" to id, "crn" to crn)
+    val proposedAccommodationEntity =
+      proposedAccommodationRepository.findByIdAndCrn(id, crn).orThrowNotFound("id" to id, "crn" to crn)
     val accommodationTypeEntity = proposedAccommodationEntity.accommodationTypeId?.let {
       accommodationTypeRepository.findByIdOrNull(it)
         .orThrowNotFound("id" to it)
@@ -334,7 +337,10 @@ class ProposedAccommodationApplicationService(
     proposedAccommodationRepository.save(merged)
   }
 
-  private fun cacheEvictOnCorePersonRecordByCrnAndPullEventsAndPersistToOutbox(crn: String, aggregate: ProposedAccommodationAggregate) {
+  private fun cacheEvictOnCorePersonRecordByCrnAndPullEventsAndPersistToOutbox(
+    crn: String,
+    aggregate: ProposedAccommodationAggregate,
+  ) {
     val domainEvents = aggregate.pullDomainEvents()
     if (domainEvents.isNotEmpty()) {
       corePersonRecordCachingService.cacheEvictOnCorePersonRecordByCrn(crn)

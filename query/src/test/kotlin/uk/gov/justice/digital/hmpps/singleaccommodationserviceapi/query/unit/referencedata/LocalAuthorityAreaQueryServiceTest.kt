@@ -31,6 +31,7 @@ class LocalAuthorityAreaQueryServiceTest {
 
     assertThat(result.data).hasSize(2)
     assertThat(result.data[0]).isEqualTo(ReferenceDataDto(id = entity1.id, name = "City of London", code = "E09000001"))
-    assertThat(result.data[1]).isEqualTo(ReferenceDataDto(id = entity2.id, name = "London Borough of Hackney", code = "E09000012"))
+    assertThat(result.data[1])
+      .isEqualTo(ReferenceDataDto(id = entity2.id, name = "London Borough of Hackney", code = "E09000012"))
   }
 }

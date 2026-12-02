@@ -29,9 +29,9 @@ class PublicProtectionCheckerController(
   ): ResponseEntity<PpcCommandResponse> {
     val entity = publicProtectionCheckerApplicationService.createPublicProtectionCheck(crn, command)
     val serviceResult = eligibilityService.getEligibility(crn, entity)
-    val response = PpcCommandResponse(
-      publicProtectionRequired = serviceResult.serviceStatus == ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
-    )
+    val publicProtectionRequired =
+      serviceResult.serviceStatus == ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED
+    val response = PpcCommandResponse(publicProtectionRequired = publicProtectionRequired)
     return ResponseEntity(response, HttpStatus.CREATED)
   }
 }

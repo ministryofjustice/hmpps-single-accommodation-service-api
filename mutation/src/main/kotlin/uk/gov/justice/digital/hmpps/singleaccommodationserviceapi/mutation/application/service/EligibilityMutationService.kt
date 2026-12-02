@@ -14,7 +14,13 @@ class EligibilityMutationService(
   private val log = LoggerFactory.getLogger(javaClass)
 
   fun markCas2Arrival(crn: String, applicationId: String, cas2Arrival: Cas2ArrivalDto, arrivedByUsername: String) {
-    log.debug("Marking CAS2 arrival for CRN: {}, applicationId: {}, markedAsArrivedDateTime: {}, arrivedByUsername: {}", crn, applicationId, cas2Arrival.markedAsArrivedDateTime, arrivedByUsername)
+    log.debug(
+      "Marking CAS2 arrival for CRN: {}, applicationId: {}, markedAsArrivedDateTime: {}, arrivedByUsername: {}",
+      crn,
+      applicationId,
+      cas2Arrival.markedAsArrivedDateTime,
+      arrivedByUsername,
+    )
     approvedPremisesCachingService.postCas2Arrival(
       crn,
       applicationId,

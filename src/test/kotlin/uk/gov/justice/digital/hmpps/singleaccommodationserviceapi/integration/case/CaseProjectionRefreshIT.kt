@@ -46,7 +46,8 @@ class CaseProjectionRefreshIT : DomainEventIntegrationTestBase() {
 
   private lateinit var crn: String
 
-  private fun tierEventDetailUrl() = "${applicationContext.environment.getProperty("service.tier.base-url")}/v3/crn/$crn/tier"
+  private fun tierEventDetailUrl() = "${applicationContext.environment.getProperty("service.tier.base-url")}" +
+    "/v3/crn/$crn/tier"
 
   @BeforeEach
   fun setup() {
@@ -62,6 +63,7 @@ class CaseProjectionRefreshIT : DomainEventIntegrationTestBase() {
     mode = EnumSource.Mode.EXCLUDE,
     names = ["PROBATION_USER_USERNAME_CHANGED"],
   )
+  @Suppress("LongMethod")
   fun `should refresh case based on event type`(eventType: IncomingHmppsDomainEventType) {
     val crn = UUID.randomUUID().toString()
     val prisonNumber = UUID.randomUUID().toString()
@@ -157,7 +159,9 @@ class CaseProjectionRefreshIT : DomainEventIntegrationTestBase() {
         false
       }
 
-      IncomingHmppsDomainEventType.PROBATION_USER_USERNAME_CHANGED -> throw IllegalArgumentException("This event type is not part of this test.")
+      IncomingHmppsDomainEventType.PROBATION_USER_USERNAME_CHANGED -> throw IllegalArgumentException(
+        "This event type is not part of this test.",
+      )
     }
 
     testInboxEventHelper.publish(domainEvent)
@@ -195,7 +199,7 @@ class CaseProjectionRefreshIT : DomainEventIntegrationTestBase() {
     assertThat(sasWiremock.findUnmatchedRequests().requests.map { it.url }).isEmpty()
   }
 
-  // TODO: Remove this exclusion when CaseAllocationHandler is refactored
+  // Remove this exclusion when CaseAllocationHandler is refactored
   @ParameterizedTest(name = "{0}")
   @EnumSource(
     IncomingHmppsDomainEventType::class,

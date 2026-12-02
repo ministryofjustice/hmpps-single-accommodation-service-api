@@ -125,7 +125,10 @@ class DecisionTreeBuilderTest {
     val builder = DecisionTreeBuilder(engine)
     val context = EvaluationContext(
       data = buildDomainData(),
-      currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_NOT_STARTED, failureReasons = listOf(FailureReason.IS_SETTLED)),
+      currentResult = buildServiceResultV2(
+        ServiceStatusV2.CAS1_NOT_STARTED,
+        failureReasons = listOf(FailureReason.IS_SETTLED),
+      ),
     )
 
     val result = builder.confirmed().eval(context)

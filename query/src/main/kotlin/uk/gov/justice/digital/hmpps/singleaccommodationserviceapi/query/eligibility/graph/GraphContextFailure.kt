@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName")
+
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
 import org.springframework.beans.factory.BeanCreationException
@@ -30,7 +32,9 @@ private fun formatMissingBean(error: Throwable, missing: NoSuchBeanDefinitionExc
   return buildString {
     appendLine(RED.wrap("Could not start the eligibility rules graph generator."))
     appendLine()
-    appendLine(YELLOW.wrap("A scanned eligibility component needs a Spring bean that this standalone task does not provide:"))
+    appendLine(
+      YELLOW.wrap("A scanned eligibility component needs a Spring bean that this standalone task does not provide:"),
+    )
     appendLine()
     appendLine(YELLOW.wrap("  missing bean : $missingType"))
     if (requiredBy != null) {

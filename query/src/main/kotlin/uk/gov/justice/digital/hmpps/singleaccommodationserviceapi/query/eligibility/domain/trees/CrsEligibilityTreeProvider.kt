@@ -36,7 +36,9 @@ class CrsEligibilityTreeProvider(
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Commissioned Rehabilitative Services",
-    description = "Works out whether a Commissioned Rehabilitative Services (CRS) accommodation referral is needed and whether a live referral exists.",
+    description =
+    "Works out whether a Commissioned Rehabilitative Services (CRS) accommodation referral is needed and whether a " +
+      "live referral exists.",
     displayOrder = 5,
   )
 

@@ -72,5 +72,8 @@ class CaseRefreshQueueMonitor(
     return next != null && !next.isAfter(zonedNow)
   }
 
-  private fun CaseRefreshFailureCategory.measurementKey() = "failed" + name.split("_").joinToString("") { it.lowercase().replaceFirstChar(Char::uppercase) }
+  private fun CaseRefreshFailureCategory.measurementKey(): String {
+    val suffix = name.split("_").joinToString("") { it.lowercase().replaceFirstChar(Char::uppercase) }
+    return "failed$suffix"
+  }
 }

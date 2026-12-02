@@ -66,7 +66,9 @@ class Cas3EligibilityTreeProvider(
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Temporary accommodation",
-    description = "Works out whether the person is eligible for CAS3 temporary accommodation and tracks the referral, assessment and bedspace booking status.",
+    description =
+    "Works out whether the person is eligible for CAS3 temporary accommodation and tracks the referral, assessment " +
+      "and bedspace booking status.",
     displayOrder = 3,
   )
 
@@ -77,6 +79,7 @@ class Cas3EligibilityTreeProvider(
     currentResult = null,
   )
 
+  @Suppress("LongMethod")
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
     val notEligible = builder.notEligible(ServiceType.CAS3)
@@ -162,7 +165,9 @@ class Cas3EligibilityTreeProvider(
     val cas3PresentRuleSetNode = builder
       .ruleSet(cas3PresentRuleSet)
       .onPass(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnPass(cas3NotSubmittedContextUpdater)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(cas3NotStartedContextUpdater)
+      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(
+        cas3NotStartedContextUpdater,
+      )
       .build()
 
     val cas3SubmittedRuleSetNode = builder
@@ -180,13 +185,17 @@ class Cas3EligibilityTreeProvider(
     val cas3AssessmentNotClosedRuleSetNode = builder
       .ruleSet(cas3AssessmentNotClosedRuleSet)
       .onPass(cas3NotRejectedRuleSetNode)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(cas3NotStartedNewContextUpdater)
+      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(
+        cas3NotStartedNewContextUpdater,
+      )
       .build()
 
     val cas3ActiveBookingRuleSetNode = builder
       .ruleSet(cas3ActiveBookingRuleSet)
       .onPass(cas3ConfirmedBookingRuleSetNode)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(cas3NotStartedNewContextUpdater)
+      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(
+        cas3NotStartedNewContextUpdater,
+      )
       .build()
 
     return builder

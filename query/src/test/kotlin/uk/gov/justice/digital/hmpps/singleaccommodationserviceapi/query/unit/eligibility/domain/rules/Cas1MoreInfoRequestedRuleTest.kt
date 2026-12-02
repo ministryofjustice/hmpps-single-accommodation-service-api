@@ -30,7 +30,11 @@ class Cas1MoreInfoRequestedRuleTest {
   }
 
   @ParameterizedTest
-  @EnumSource(value = Cas1ApplicationStatus::class, names = ["REQUESTED_FURTHER_INFORMATION"], mode = EnumSource.Mode.EXCLUDE)
+  @EnumSource(
+    value = Cas1ApplicationStatus::class,
+    names = ["REQUESTED_FURTHER_INFORMATION"],
+    mode = EnumSource.Mode.EXCLUDE,
+  )
   fun `referral without further information requested passes`(status: Cas1ApplicationStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(

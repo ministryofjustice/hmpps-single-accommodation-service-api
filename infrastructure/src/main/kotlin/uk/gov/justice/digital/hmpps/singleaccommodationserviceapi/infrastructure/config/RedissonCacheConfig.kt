@@ -106,8 +106,8 @@ class RedissonCacheConfig {
   @Bean
   fun cacheManager(redissonClient: RedissonClient) = commonCacheManager(
     redissonClient = redissonClient,
-    casTtl = Duration.ofSeconds(60),
-    casMaxIdle = Duration.ofSeconds(30),
+    casTtl = PROD_CAS_TTL,
+    casMaxIdle = PROD_CAS_MAX_IDLE,
   )
 }
 
@@ -119,10 +119,15 @@ class RedissonCacheConfigDev {
   @Bean
   fun cacheManager(redissonClient: RedissonClient) = commonCacheManager(
     redissonClient = redissonClient,
-    casTtl = Duration.ofSeconds(5),
-    casMaxIdle = Duration.ofSeconds(5),
+    casTtl = DEV_CAS_TTL,
+    casMaxIdle = DEV_CAS_MAX_IDLE,
   )
 }
+
+private val PROD_CAS_TTL: Duration = Duration.ofSeconds(60)
+private val PROD_CAS_MAX_IDLE: Duration = Duration.ofSeconds(30)
+private val DEV_CAS_TTL: Duration = Duration.ofSeconds(5)
+private val DEV_CAS_MAX_IDLE: Duration = Duration.ofSeconds(5)
 
 private fun commonCacheManager(
   redissonClient: RedissonClient,

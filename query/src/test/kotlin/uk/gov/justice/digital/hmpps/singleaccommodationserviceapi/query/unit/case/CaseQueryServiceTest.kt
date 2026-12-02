@@ -86,7 +86,8 @@ class CaseQueryServiceTest {
       clock = clock,
     )
     every { userService.authorizeAndRetrieveUser() } returns buildUserEntity(username = username)
-    every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(any(), CaseListType.CUSTOM) } returns emptyList()
+    every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(any(), CaseListType.CUSTOM) } returns
+      emptyList()
     every { userCaseListEntryRepository.findCustomListCrnsBySasUserId(any()) } returns emptySet()
     every { limitedAccessService.throwIfUserAccessFailed(any()) } just runs
   }
@@ -110,7 +111,13 @@ class CaseQueryServiceTest {
 
       every { userService.authorizeAndRetrieveUser() } returns buildUserEntity(username = username)
 
-      every { caseOrchestrationService.getCaseList(viewerUsername = username, caseloadUsername = username, teamCode = "testTeam") } returns caseList
+      every {
+        caseOrchestrationService.getCaseList(
+          viewerUsername = username,
+          caseloadUsername = username,
+          teamCode = "testTeam",
+        )
+      } returns caseList
       every { limitedAccessService.getCrnToUserAccess(any()) } answers { callOriginal() }
 
       val result = caseQueryService.getCaseList("testTeam", null)
@@ -126,7 +133,13 @@ class CaseQueryServiceTest {
       val assignedToUsername = "user2"
       val case = buildCase(crn = crnOne)
       every { userService.authorizeAndRetrieveUser() } returns buildUserEntity(username = username)
-      every { caseOrchestrationService.getCaseList(viewerUsername = username, caseloadUsername = assignedToUsername, teamCode = null) } returns OrchestrationResultDto(
+      every {
+        caseOrchestrationService.getCaseList(
+          viewerUsername = username,
+          caseloadUsername = assignedToUsername,
+          teamCode = null,
+        )
+      } returns OrchestrationResultDto(
         data = buildCaseListOrchestrationDto(cases = listOf(case)),
       )
       every { limitedAccessService.getCrnToUserAccess(any()) } answers { callOriginal() }
@@ -153,7 +166,11 @@ class CaseQueryServiceTest {
     fun `should throw an upstream failure exception when any access check batch fails`() {
       val failure = buildUpstreamFailure(callKey = GET_USER_ACCESS + 1)
       stubCaseList(cases = listOf(buildCase(crn = crnOne)), upstreamFailures = listOf(failure))
-      every { limitedAccessService.throwIfUserAccessFailed(listOf(failure)) } throws UpstreamFailureException(toUpstreamFailureDto(failure))
+      every {
+        limitedAccessService.throwIfUserAccessFailed(
+          listOf(failure),
+        )
+      } throws UpstreamFailureException(toUpstreamFailureDto(failure))
 
       assertThatThrownBy { caseQueryService.getCaseList(null, null) }
         .isInstanceOf(UpstreamFailureException::class.java)
@@ -177,7 +194,13 @@ class CaseQueryServiceTest {
       val case = buildCase(crn = crnOne)
       val dto = buildCaseListOrchestrationDto(cases = listOf(case), caseAccess = emptyList())
       every { userService.authorizeAndRetrieveUser() } returns buildUserEntity(username = username)
-      every { caseOrchestrationService.getCaseList(viewerUsername = username, caseloadUsername = username, teamCode = null) } returns OrchestrationResultDto(data = dto)
+      every {
+        caseOrchestrationService.getCaseList(
+          viewerUsername = username,
+          caseloadUsername = username,
+          teamCode = null,
+        )
+      } returns OrchestrationResultDto(data = dto)
       every { limitedAccessService.getCrnToUserAccess(any()) } answers { callOriginal() }
 
       val result = caseQueryService.getCaseList(null, null)
@@ -200,7 +223,13 @@ class CaseQueryServiceTest {
       val dto = buildCaseListOrchestrationDto(cases = cases)
       val caseListOrchestrationDto = dto.copy(caseAccess = dto.caseAccess.excludingCrns(limitedCrns))
       every { userService.authorizeAndRetrieveUser() } returns buildUserEntity(username = username)
-      every { caseOrchestrationService.getCaseList(viewerUsername = username, caseloadUsername = username, teamCode = null) } returns OrchestrationResultDto(
+      every {
+        caseOrchestrationService.getCaseList(
+          viewerUsername = username,
+          caseloadUsername = username,
+          teamCode = null,
+        )
+      } returns OrchestrationResultDto(
         data = caseListOrchestrationDto,
         upstreamFailures = upstreamFailures,
       )
@@ -243,7 +272,12 @@ class CaseQueryServiceTest {
 
     @Test
     fun `CaseDto is redacted when UserAccess is not FULL`() {
-      val entity = buildCaseEntity(assignedToForename = "DbForename", assignedToSurname = "DbSurname", assignedToUsername = "DbUsername") { withCrn(crnTwo) }
+      val entity =
+        buildCaseEntity(
+          assignedToForename = "DbForename",
+          assignedToSurname = "DbSurname",
+          assignedToUsername = "DbUsername",
+        ) { withCrn(crnTwo) }
       every { caseRepository.mapByCrns(any()) } returns mapOf(crnTwo to entity)
 
       val result = getCaseDtos(
@@ -300,7 +334,11 @@ class CaseQueryServiceTest {
           tierScore = entity.tierScore,
           riskLevel = RiskLevel.MEDIUM,
           pncReference = null,
-          assignedTo = AssignedToDto(forename = "DbAssignedForename", surname = "DbAssignedSurname", username = "DbAssignedUsername"),
+          assignedTo = AssignedToDto(
+            forename = "DbAssignedForename",
+            surname = "DbAssignedSurname",
+            username = "DbAssignedUsername",
+          ),
           userAccess = UserAccess.FULL,
           limitedAccess = true,
           accommodationSummaries = AccommodationSummariesDto(
@@ -317,14 +355,21 @@ class CaseQueryServiceTest {
     fun `should default limitedAccess to false when delius does not send it`() {
       every { caseRepository.mapByCrns(listOf(crnOne)) } returns emptyMap()
 
-      val result = getCaseDtos(cases = listOf(CaseWithUserAccess(buildCase(crn = crnOne).copy(limitedAccess = null), UserAccess.FULL)))
+      val result =
+        getCaseDtos(
+          cases = listOf(CaseWithUserAccess(buildCase(crn = crnOne).copy(limitedAccess = null), UserAccess.FULL)),
+        )
 
       assertThat(result.single().limitedAccess).isFalse()
     }
 
     @Test
     fun `should return a null risk level when the persisted rosh level code is unknown`() {
-      every { caseRepository.mapByCrns(listOf(crnOne)) } returns mapOf(crnOne to buildCaseEntity(roshLevelCode = "UNKNOWN") { withCrn(crnOne) })
+      every {
+        caseRepository.mapByCrns(
+          listOf(crnOne),
+        )
+      } returns mapOf(crnOne to buildCaseEntity(roshLevelCode = "UNKNOWN") { withCrn(crnOne) })
 
       val result = getCaseDtos(cases = listOf(CaseWithUserAccess(buildCase(crn = crnOne), UserAccess.FULL)))
 
@@ -335,7 +380,12 @@ class CaseQueryServiceTest {
     fun `should return a case with only delius data when there is no persisted row for the crn`() {
       every { caseRepository.mapByCrns(listOf(crnOne)) } returns emptyMap()
 
-      val result = getCaseDtos(cases = listOf(CaseWithUserAccess(buildCase(crn = crnOne, team = buildCaseTeam("TeamX")), UserAccess.FULL)))
+      val result =
+        getCaseDtos(
+          cases = listOf(
+            CaseWithUserAccess(buildCase(crn = crnOne, team = buildCaseTeam("TeamX")), UserAccess.FULL),
+          ),
+        )
 
       assertThat(result.single()).isEqualTo(
         CaseDto(
@@ -350,11 +400,20 @@ class CaseQueryServiceTest {
     }
 
     @Test
+    @Suppress("MaxLineLength")
     fun `should only return cases assigned to the given username, falling back to delius when the row has no assigned user`() {
       val otherStaff = buildOfficer(username = "OtherUsername")
       every { caseRepository.mapByCrns(any()) } returns mapOf(
-        crnOne to buildCaseEntity(assignedToForename = "DbForename", assignedToSurname = "DbSurname", assignedToUsername = username) { withCrn(crnOne) },
-        crnTwo to buildCaseEntity(assignedToForename = "DbForename", assignedToSurname = "DbSurname", assignedToUsername = "OtherUsername") { withCrn(crnTwo) },
+        crnOne to buildCaseEntity(
+          assignedToForename = "DbForename",
+          assignedToSurname = "DbSurname",
+          assignedToUsername = username,
+        ) { withCrn(crnOne) },
+        crnTwo to buildCaseEntity(
+          assignedToForename = "DbForename",
+          assignedToSurname = "DbSurname",
+          assignedToUsername = "OtherUsername",
+        ) { withCrn(crnTwo) },
         crnThree to buildCaseEntity { withCrn(crnThree) },
         crnFour to buildCaseEntity { withCrn(crnFour) },
       )
@@ -365,15 +424,22 @@ class CaseQueryServiceTest {
         CaseWithUserAccess(buildCase(crn = crnFour, staff = otherStaff), UserAccess.FULL),
       )
 
-      assertThat(getCaseDtos(cases = cases, username = username).map { it.crn }).containsExactlyInAnyOrder(crnOne, crnThree)
-      assertThat(getCaseDtos(cases = cases, username = null).map { it.crn }).containsExactlyInAnyOrder(crnOne, crnTwo, crnThree, crnFour)
+      assertThat(getCaseDtos(cases = cases, username = username).map { it.crn })
+        .containsExactlyInAnyOrder(crnOne, crnThree)
+      assertThat(getCaseDtos(cases = cases, username = null).map { it.crn })
+        .containsExactlyInAnyOrder(crnOne, crnTwo, crnThree, crnFour)
     }
 
     @Test
     fun `should not populate team code for limited access cases`() {
       every { caseRepository.mapByCrns(listOf(crnOne)) } returns emptyMap()
 
-      val result = getCaseDtos(cases = listOf(CaseWithUserAccess(buildCase(crn = crnOne, team = buildCaseTeam("TeamX")), UserAccess.LIMITED)))
+      val result =
+        getCaseDtos(
+          cases = listOf(
+            CaseWithUserAccess(buildCase(crn = crnOne, team = buildCaseTeam("TeamX")), UserAccess.LIMITED),
+          ),
+        )
 
       assertThat(result.single().teamCode).isNull()
     }
@@ -412,7 +478,13 @@ class CaseQueryServiceTest {
       every { caseRepository.mapByCrns(any()) } returns listOf(crnOne, crnTwo, crnThree, crnFour).associateWith { crn ->
         buildCaseEntity(roshLevelCode = if (crn == crnTwo) RiskLevel.LOW.code else RiskLevel.HIGH.code) {
           withCrn(crn)
-          accommodationStatus = if (crn == crnFour) CaseAccommodationStatus.TRANSIENT else CaseAccommodationStatus.SETTLED
+          accommodationStatus = if (
+            crn == crnFour
+          ) {
+            CaseAccommodationStatus.TRANSIENT
+          } else {
+            CaseAccommodationStatus.SETTLED
+          }
         }
       }
 
@@ -496,10 +568,13 @@ class CaseQueryServiceTest {
 
       val result = caseQueryService.getCase(crnOne)
 
-      assertThat(result.data).isEqualTo(CaseDto(crn = crnOne, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false))
+      assertThat(result.data).isEqualTo(
+        CaseDto(crn = crnOne, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false),
+      )
     }
 
     @Test
+    @Suppress("MaxLineLength")
     fun `should return a full case with limitedAccess when the user can see a case that has exclusions or restrictions`() {
       stubGetCase(buildCaseOrchestrationDto(crn = crnOne, case = buildCase(crn = crnOne, limitedAccess = true)))
 
@@ -513,7 +588,11 @@ class CaseQueryServiceTest {
     fun `should throw an upstream failure exception when the access check fails`() {
       val failure = buildUpstreamFailure(callKey = GET_USER_ACCESS + 0)
       stubGetCase(buildCaseOrchestrationDto(crn = crnOne, caseAccess = emptyList()), upstreamFailures = listOf(failure))
-      every { limitedAccessService.throwIfUserAccessFailed(listOf(failure)) } throws UpstreamFailureException(toUpstreamFailureDto(failure))
+      every {
+        limitedAccessService.throwIfUserAccessFailed(
+          listOf(failure),
+        )
+      } throws UpstreamFailureException(toUpstreamFailureDto(failure))
 
       assertThatThrownBy { caseQueryService.getCase(crnOne) }
         .isInstanceOf(UpstreamFailureException::class.java)
@@ -525,7 +604,9 @@ class CaseQueryServiceTest {
 
       val result = caseQueryService.getCase(crnOne)
 
-      assertThat(result.data).isEqualTo(CaseDto(crn = crnOne, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false))
+      assertThat(result.data).isEqualTo(
+        CaseDto(crn = crnOne, userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = false),
+      )
     }
 
     @Test
@@ -534,7 +615,9 @@ class CaseQueryServiceTest {
 
       val result = caseQueryService.getCase(crnOne)
 
-      assertThat(result.data).isEqualTo(CaseDto(crn = crnOne, userAccess = UserAccess.UNKNOWN, limitedAccess = null, inUsersCustomList = false))
+      assertThat(result.data).isEqualTo(
+        CaseDto(crn = crnOne, userAccess = UserAccess.UNKNOWN, limitedAccess = null, inUsersCustomList = false),
+      )
     }
 
     private fun stubGetCase(
@@ -542,7 +625,8 @@ class CaseQueryServiceTest {
       limitedCrns: Set<String> = emptySet(),
       upstreamFailures: List<UpstreamFailure> = emptyList(),
     ): CaseOrchestrationDto {
-      val stubbedDto = caseOrchestrationDto.copy(caseAccess = caseOrchestrationDto.caseAccess.excludingCrns(limitedCrns))
+      val stubbedDto =
+        caseOrchestrationDto.copy(caseAccess = caseOrchestrationDto.caseAccess.excludingCrns(limitedCrns))
       every { userService.authorizeAndRetrieveUser() } returns buildUserEntity(username = username)
       every { caseOrchestrationService.getCase(username, crnOne) } returns OrchestrationResultDto(
         data = stubbedDto,
@@ -581,7 +665,10 @@ class CaseQueryServiceTest {
 
     @Test
     fun `should return limited user access when the limited access service marks the crn as limited`() {
-      stubGetCaseFromDelius(buildCaseOrchestrationDto(crn = crnOne, cpr = null, tier = null), limitedCrns = setOf(crnOne))
+      stubGetCaseFromDelius(
+        buildCaseOrchestrationDto(crn = crnOne, cpr = null, tier = null),
+        limitedCrns = setOf(crnOne),
+      )
 
       val result = caseQueryService.getCaseFromDelius(crnOne)
 
@@ -595,7 +682,11 @@ class CaseQueryServiceTest {
         buildCaseOrchestrationDto(crn = crnOne, cpr = null, tier = null, caseAccess = emptyList()),
         upstreamFailures = listOf(failure),
       )
-      every { limitedAccessService.throwIfUserAccessFailed(listOf(failure)) } throws UpstreamFailureException(toUpstreamFailureDto(failure))
+      every {
+        limitedAccessService.throwIfUserAccessFailed(
+          listOf(failure),
+        )
+      } throws UpstreamFailureException(toUpstreamFailureDto(failure))
 
       assertThatThrownBy { caseQueryService.getCaseFromDelius(crnOne) }
         .isInstanceOf(UpstreamFailureException::class.java)
@@ -613,7 +704,8 @@ class CaseQueryServiceTest {
       limitedCrns: Set<String> = emptySet(),
       upstreamFailures: List<UpstreamFailure> = emptyList(),
     ): CaseOrchestrationDto {
-      val stubbedDto = caseOrchestrationDto.copy(caseAccess = caseOrchestrationDto.caseAccess.excludingCrns(limitedCrns))
+      val stubbedDto =
+        caseOrchestrationDto.copy(caseAccess = caseOrchestrationDto.caseAccess.excludingCrns(limitedCrns))
       every { userService.authorizeAndRetrieveUser() } returns buildUserEntity(username = username)
       every { caseOrchestrationService.getCaseFromDelius(username, crnOne) } returns OrchestrationResultDto(
         data = stubbedDto,
@@ -624,5 +716,7 @@ class CaseQueryServiceTest {
     }
   }
 
-  private fun List<CaseAccess>.excludingCrns(crns: Set<String>) = map { if (it.crn in crns) it.copy(userExcluded = true) else it }
+  private fun List<CaseAccess>.excludingCrns(
+    crns: Set<String>,
+  ) = map { if (it.crn in crns) it.copy(userExcluded = true) else it }
 }

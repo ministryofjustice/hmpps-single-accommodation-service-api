@@ -50,7 +50,8 @@ class AdminArchiveCasesService(
       ),
     ).also {
       log.info(
-        "Archive cases by crn finished: dryRun={}, crnsRequested={}, casesFound={}, casesArchived={}, refreshRequestsDeleted={}, crnsNotFound={}",
+        "Archive cases by crn finished: dryRun={}, crnsRequested={}, casesFound={}, casesArchived={}, " +
+          "refreshRequestsDeleted={}, crnsNotFound={}",
         it.data.dryRun,
         it.data.crnsRequested,
         it.data.casesFound,

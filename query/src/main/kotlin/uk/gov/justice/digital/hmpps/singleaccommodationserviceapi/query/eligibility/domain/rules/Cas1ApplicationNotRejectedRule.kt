@@ -10,7 +10,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas1ApplicationNotRejectedRule : Rule {
-  override val description = "FAIL if the CAS1 application status is not '${Cas1ApplicationStatus.REJECTED.statusLabel}'"
+  override val description =
+    "FAIL if the CAS1 application status is not '${Cas1ApplicationStatus.REJECTED.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
     val isFail = data.cas1Application?.application?.status != Cas1ApplicationStatus.REJECTED

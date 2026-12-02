@@ -23,7 +23,9 @@ class PrisonerOffenderSearchHandler(
     IncomingHmppsDomainEventType.PRISONER_OFFENDER_SEARCH_PRISONER_RELEASED.typeName,
   )
 
-  override fun getPartitionKey(inboxEvent: InboxEventHandler.InboxEvent): String = inboxEventHelper.findPrisonNumber(inboxEvent)
+  override fun getPartitionKey(inboxEvent: InboxEventHandler.InboxEvent): String = inboxEventHelper.findPrisonNumber(
+    inboxEvent,
+  )
 
   override fun handle(inboxEvent: InboxEventHandler.InboxEvent): InboxEventHandler.Result {
     val prisonNumber = inboxEventHelper.findPrisonNumber(inboxEvent)

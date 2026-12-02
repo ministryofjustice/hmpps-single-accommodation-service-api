@@ -28,7 +28,8 @@ object ProposedAccommodationTransformer {
     },
     verificationStatus = proposedAccommodationEntity.verificationStatus?.let { toVerificationStatus(it) },
     verificationReason = proposedAccommodationEntity.verificationReason,
-    nextAccommodationStatus = proposedAccommodationEntity.nextAccommodationStatus?.let { toNextAccommodationStatus(it) },
+    nextAccommodationStatus = proposedAccommodationEntity.nextAccommodationStatus
+      ?.let { toNextAccommodationStatus(it) },
     address = toAddressDetails(proposedAccommodationEntity),
     createdBy = createdBy,
     createdAt = proposedAccommodationEntity.createdAt,
@@ -47,7 +48,11 @@ object ProposedAccommodationTransformer {
     uprn = entity.uprn,
   )
 
-  fun toVerificationStatus(status: EntityVerificationStatus): VerificationStatus = VerificationStatus.valueOf(status.name)
+  fun toVerificationStatus(status: EntityVerificationStatus): VerificationStatus = VerificationStatus.valueOf(
+    status.name,
+  )
 
-  fun toNextAccommodationStatus(status: EntityNextAccommodationStatus): NextAccommodationStatus = NextAccommodationStatus.valueOf(status.name)
+  fun toNextAccommodationStatus(
+    status: EntityNextAccommodationStatus,
+  ): NextAccommodationStatus = NextAccommodationStatus.valueOf(status.name)
 }

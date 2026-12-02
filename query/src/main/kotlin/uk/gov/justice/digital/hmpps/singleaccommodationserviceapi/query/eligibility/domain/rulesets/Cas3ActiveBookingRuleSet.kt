@@ -14,6 +14,7 @@ class Cas3ActiveBookingRuleSet(
   closedBooking: Cas3ClosedBookingRule,
 ) : RuleSet {
   private val rules: List<Rule> = listOf(departedBooking, closedBooking)
-  override val name: String = "PASS if the CAS3 booking status is not '${Cas3BookingStatus.DEPARTED.statusLabel}' or '${Cas3BookingStatus.CLOSED.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS3 booking status is not '${Cas3BookingStatus.DEPARTED.statusLabel}' or '${Cas3BookingStatus.CLOSED.statusLabel}'"
   override fun getRules(): List<Rule> = rules
 }

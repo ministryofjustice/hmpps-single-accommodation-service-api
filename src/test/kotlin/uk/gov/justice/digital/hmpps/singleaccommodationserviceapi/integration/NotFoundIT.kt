@@ -25,7 +25,9 @@ class NotFoundIT : IntegrationTestBase() {
           .exchange()
           .expectStatus().isEqualTo(404)
           .expectBody().jsonPath("$.userMessage")
-          .isEqualTo("No resource found failure: No static resource some-url-not-found for request '/some-url-not-found'.")
+          .isEqualTo(
+            "No resource found failure: No static resource some-url-not-found for request '/some-url-not-found'.",
+          )
       }
   }
 }

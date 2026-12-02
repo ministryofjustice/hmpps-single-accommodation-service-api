@@ -59,6 +59,7 @@ class SubjectAccessRequestServiceTest {
   inner class UnknownUserFallback {
 
     @Test
+    @Suppress("LongMethod")
     fun `defaults createdBy and lastUpdatedBy to Unknown when user ids are not found in userRepository`() {
       val crn = "X123456"
       val caseEntity = buildCaseEntity { withCrn(crn) }
@@ -148,6 +149,7 @@ class SubjectAccessRequestServiceTest {
   inner class KnownUserMapping {
 
     @Test
+    @Suppress("LongMethod")
     fun `maps usernames correctly when user ids match existing users in userRepository`() {
       val crn = "X123456"
       val caseEntity = buildCaseEntity { withCrn(crn) }
@@ -312,7 +314,13 @@ class SubjectAccessRequestServiceTest {
       }
 
       every { caseRepository.findCaseForSubjectAccessRequest(crn, null) } returns caseEntity
-      every { proposedAccommodationRepository.findAllForSar(caseEntity.id, any(), any()) } returns listOf(proposedAccommodation)
+      every {
+        proposedAccommodationRepository.findAllForSar(
+          caseEntity.id,
+          any(),
+          any(),
+        )
+      } returns listOf(proposedAccommodation)
       every { dutyToReferRepository.findAllForSar(caseEntity.id, any(), any()) } returns listOf(dutyToRefer)
       every { userRepository.findAll() } returns emptyList()
       every { accommodationTypeRepository.findAll() } returns emptyList()
@@ -351,8 +359,20 @@ class SubjectAccessRequestServiceTest {
       val dutyToRefer = buildDutyToReferEntity(caseId = caseEntity.id)
 
       every { caseRepository.findCaseForSubjectAccessRequest(crn, null) } returns caseEntity
-      every { proposedAccommodationRepository.findAllForSar(caseEntity.id, expectedStartDate, expectedEndDate) } returns emptyList()
-      every { dutyToReferRepository.findAllForSar(caseEntity.id, expectedStartDate, expectedEndDate) } returns listOf(dutyToRefer)
+      every {
+        proposedAccommodationRepository.findAllForSar(
+          caseEntity.id,
+          expectedStartDate,
+          expectedEndDate,
+        )
+      } returns emptyList()
+      every {
+        dutyToReferRepository.findAllForSar(
+          caseEntity.id,
+          expectedStartDate,
+          expectedEndDate,
+        )
+      } returns listOf(dutyToRefer)
       every { userRepository.findAll() } returns emptyList()
       every { accommodationTypeRepository.findAll() } returns emptyList()
       every { localAuthorityAreaRepository.findAll() } returns emptyList()

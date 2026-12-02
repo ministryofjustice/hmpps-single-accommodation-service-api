@@ -17,6 +17,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3ReferralHistory.Cas3BookingStatus
 
 object AccommodationReferralStatusMapper {
+  @Suppress("CyclomaticComplexMethod")
   fun toStatus(referral: Cas1ReferralHistory): AccommodationReferralStatus = when (referral.placementStatus) {
     Cas1SpaceBookingStatus.NOT_ARRIVED -> AccommodationReferralStatus.NOT_ARRIVED
     Cas1SpaceBookingStatus.DEPARTED -> AccommodationReferralStatus.DEPARTED
@@ -72,7 +73,8 @@ object AccommodationReferralStatusMapper {
     null,
     -> when {
       referral.assessmentStatus == AssessmentStatus.CLOSED -> AccommodationReferralStatus.ARCHIVED
-      referral.assessmentStatus == AssessmentStatus.REJECTED || referral.applicationStatus == ApplicationStatus.REJECTED -> {
+      referral.assessmentStatus == AssessmentStatus.REJECTED ||
+        referral.applicationStatus == ApplicationStatus.REJECTED -> {
         if (referral.referralRejectionReason != null) {
           AccommodationReferralStatus.REJECTED
         } else {

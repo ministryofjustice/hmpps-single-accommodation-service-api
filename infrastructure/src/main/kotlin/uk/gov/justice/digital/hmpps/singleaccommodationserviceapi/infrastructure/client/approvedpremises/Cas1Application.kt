@@ -88,7 +88,9 @@ enum class Cas1RequestForPlacementStatus(val casValue: String) {
   companion object {
     @JsonCreator
     @JvmStatic
-    fun from(value: String): Cas1RequestForPlacementStatus = Cas1RequestForPlacementStatus.entries.first { it.casValue == value || it.name == value }
+    fun from(value: String): Cas1RequestForPlacementStatus = Cas1RequestForPlacementStatus.entries.first {
+      it.casValue == value || it.name == value
+    }
   }
 }
 
@@ -103,7 +105,9 @@ enum class Cas1PlacementStatus(val casValue: String) {
   companion object {
     @JsonCreator
     @JvmStatic
-    fun from(value: String): Cas1PlacementStatus = Cas1PlacementStatus.entries.first { it.casValue == value || it.name == value }
+    fun from(value: String): Cas1PlacementStatus = Cas1PlacementStatus.entries.first {
+      it.casValue == value || it.name == value
+    }
   }
 }
 

@@ -16,7 +16,10 @@ class DutyToReferInvalidStatusTransitionException : DomainException(DTR_INVALID_
 
 class DutyToReferWithdrawalReasonRequiredException : DomainException(DTR_WITHDRAWAL_REASON_REQUIRED_KEY)
 
-class DutyToReferWithdrawalReasonOtherGreaterThanMaxLengthException : DomainException(DTR_WITHDRAWAL_REASON_OTHER_GREATER_THAN_MAX_LENGTH_KEY)
+class DutyToReferWithdrawalReasonOtherGreaterThanMaxLengthException :
+  DomainException(
+    DTR_WITHDRAWAL_REASON_OTHER_GREATER_THAN_MAX_LENGTH_KEY,
+  )
 
 class DutyToReferWithdrawalReasonNotApplicableException : DomainException(DTR_WITHDRAWAL_REASON_NOT_APPLICABLE_KEY)
 

@@ -96,8 +96,16 @@ class CprProbationAddressUpdatedHandlerTest {
   fun `should not refresh case and should update when case is not known but accommodation is`() {
     every { caseRepository.findByCrn(crn) } returns null
     every { proposedAccommodationRepository.findByCprAddressId(any()) } returns null
-    every { proposedAccommodationRepository.findWithNotesByCprAddressId(any()) } returns buildProposedAccommodationEntity()
-    every { corePersonRecordClient.getProbationAddress(URI.create(domainEvent.detailUrl!!)) } returns buildCanonicalAddress()
+    every {
+      proposedAccommodationRepository.findWithNotesByCprAddressId(
+        any(),
+      )
+    } returns buildProposedAccommodationEntity()
+    every {
+      corePersonRecordClient.getProbationAddress(
+        URI.create(domainEvent.detailUrl!!),
+      )
+    } returns buildCanonicalAddress()
     every {
       accommodationSyncService.updateAccommodationRecordWithCprAddressUpdate(
         any(),

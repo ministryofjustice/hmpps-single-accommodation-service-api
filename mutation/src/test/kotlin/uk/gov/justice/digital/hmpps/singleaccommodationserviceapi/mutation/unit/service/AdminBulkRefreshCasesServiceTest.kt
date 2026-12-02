@@ -39,7 +39,9 @@ class AdminBulkRefreshCasesServiceTest {
 
     val result = adminBulkRefreshCasesService.bulkRefreshCasesByCrn(listOf("CRN1", "CRN2"), dryRun = false).data
 
-    verify(exactly = 1) { caseRefreshRequestService.requestBulkRefresh(listOf(caseId, otherCaseId), resetExistingAttempts = true) }
+    verify(
+      exactly = 1,
+    ) { caseRefreshRequestService.requestBulkRefresh(listOf(caseId, otherCaseId), resetExistingAttempts = true) }
     assertThat(result.crnsRequested).isEqualTo(2)
     assertThat(result.casesFound).isEqualTo(2)
     assertThat(result.refreshesRequested).isEqualTo(2)

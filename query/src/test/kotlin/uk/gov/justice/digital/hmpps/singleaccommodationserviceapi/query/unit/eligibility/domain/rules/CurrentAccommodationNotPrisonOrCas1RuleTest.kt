@@ -39,7 +39,8 @@ class CurrentAccommodationNotPrisonOrCas1RuleTest {
       RuleResult(
         description = description,
         ruleStatus = expectedStatus,
-        failureReason = if (expectedStatus == RuleStatus.FAIL) FailureReason.NOT_IN_PRISON_OR_CAS1_ACCOMMODATION else null,
+        failureReason =
+        if (expectedStatus == RuleStatus.FAIL) FailureReason.NOT_IN_PRISON_OR_CAS1_ACCOMMODATION else null,
       ),
     )
   }

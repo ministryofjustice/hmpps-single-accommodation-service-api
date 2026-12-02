@@ -10,10 +10,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas1UnsubmittedRequestRule : Rule {
-  override val description = "FAIL if the CAS1 request for placement status is '${Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED.statusLabel}'"
+  override val description =
+    "FAIL if the CAS1 request for placement status is '${Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.cas1Application?.currentOutcome?.requestForPlacement?.status == Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED
+    val isFail =
+      data.cas1Application?.currentOutcome?.requestForPlacement?.status ==
+        Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 
     return RuleResult(

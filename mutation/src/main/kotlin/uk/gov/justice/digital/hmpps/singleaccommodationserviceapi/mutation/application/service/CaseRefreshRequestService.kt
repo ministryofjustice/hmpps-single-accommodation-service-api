@@ -56,7 +56,9 @@ class CaseRefreshRequestService(
   }
 
   @Transactional
-  fun replayFailedRequests(): Int = caseRefreshRequestRepository.replayFailedRequests(nextAttemptAt = Instant.now(clock))
+  fun replayFailedRequests(): Int = caseRefreshRequestRepository.replayFailedRequests(
+    nextAttemptAt = Instant.now(clock),
+  )
 
   @Transactional
   fun claimPending(maxRequests: Int, abandonedClaimTimeout: Duration): List<Claim> {
@@ -99,7 +101,9 @@ class CaseRefreshRequestService(
   }
 
   @Transactional
-  fun deleteOwnedRequestOrReleaseForNewerGeneration(claim: Claim): FailureDisposition = when (val request = findOwnedRequest(claim)) {
+  fun deleteOwnedRequestOrReleaseForNewerGeneration(
+    claim: Claim,
+  ): FailureDisposition = when (val request = findOwnedRequest(claim)) {
     null -> FailureDisposition.IGNORED_STALE_CLAIM
 
     else -> {

@@ -17,13 +17,15 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Se
 
 object EligibilityV2ToOldTransformer {
 
+  @Suppress("CyclomaticComplexMethod", "LongMethod")
   fun toServiceStatusOld(
     serviceStatus: ServiceStatusV2,
   ) = when (serviceStatus) {
     ServiceStatusV2.PPC_NOT_STARTED -> ServiceStatus.PPC_NOT_STARTED
     ServiceStatusV2.PPC_NOT_REQUIRED -> ServiceStatus.NOT_REQUIRED
     ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED -> ServiceStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED
-    ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED -> ServiceStatus.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+    ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED ->
+      ServiceStatus.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
     ServiceStatusV2.CAS1_APPLICATION_REJECTED -> ServiceStatus.APPLICATION_REJECTED
     ServiceStatusV2.CAS1_ARRIVED -> ServiceStatus.ARRIVED
     ServiceStatusV2.CAS1_INFO_REQUESTED -> ServiceStatus.INFO_REQUESTED
@@ -101,6 +103,7 @@ object EligibilityV2ToOldTransformer {
     ServiceStatusV2.PA_UPSTREAM_ERROR -> ServiceStatus.UPSTREAM_ERROR
   }
 
+  @Suppress("LongMethod")
   fun toEligibilityDtoOld(
     eligibilityDto: EligibilityV2Dto,
   ) = EligibilityDto(

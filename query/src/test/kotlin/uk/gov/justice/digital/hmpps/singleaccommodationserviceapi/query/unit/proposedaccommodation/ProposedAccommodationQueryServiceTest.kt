@@ -49,7 +49,13 @@ class ProposedAccommodationQueryServiceTest {
 
     @Test
     fun `should return empty list when no accommodations exist`() {
-      every { proposedAccommodationRepository.findAllProposedAccommodationByCrnOrderByCreatedAtDesc(crn, false, false) } returns emptyList()
+      every {
+        proposedAccommodationRepository.findAllProposedAccommodationByCrnOrderByCreatedAtDesc(
+          crn,
+          false,
+          false,
+        )
+      } returns emptyList()
 
       val result = service.getProposedAccommodations(crn, false, false)
 
@@ -66,12 +72,33 @@ class ProposedAccommodationQueryServiceTest {
 
       val accommodationTypeEntity = buildAccommodationTypeEntity()
       val entitiesInDbOrder = listOf(
-        buildProposedAccommodationEntity(caseId = caseId, accommodationTypeEntity = accommodationTypeEntity, createdAt = newerDate, createdByUserId = createdByUserId),
-        buildProposedAccommodationEntity(caseId = caseId, accommodationTypeEntity = accommodationTypeEntity, createdAt = middleDate, createdByUserId = createdByUserId),
-        buildProposedAccommodationEntity(caseId = caseId, accommodationTypeEntity = accommodationTypeEntity, createdAt = olderDate, createdByUserId = createdByUserId),
+        buildProposedAccommodationEntity(
+          caseId = caseId,
+          accommodationTypeEntity = accommodationTypeEntity,
+          createdAt = newerDate,
+          createdByUserId = createdByUserId,
+        ),
+        buildProposedAccommodationEntity(
+          caseId = caseId,
+          accommodationTypeEntity = accommodationTypeEntity,
+          createdAt = middleDate,
+          createdByUserId = createdByUserId,
+        ),
+        buildProposedAccommodationEntity(
+          caseId = caseId,
+          accommodationTypeEntity = accommodationTypeEntity,
+          createdAt = olderDate,
+          createdByUserId = createdByUserId,
+        ),
       )
 
-      every { proposedAccommodationRepository.findAllProposedAccommodationByCrnOrderByCreatedAtDesc(crn, false, false) } returns entitiesInDbOrder
+      every {
+        proposedAccommodationRepository.findAllProposedAccommodationByCrnOrderByCreatedAtDesc(
+          crn,
+          false,
+          false,
+        )
+      } returns entitiesInDbOrder
       every { userRepository.findAllById(any()) } returns listOf(createdByUser)
       every { accommodationTypeRepository.findAllById(any()) } returns listOf(accommodationTypeEntity)
 
@@ -90,20 +117,52 @@ class ProposedAccommodationQueryServiceTest {
       val caseId2 = UUID.randomUUID()
       val accommodationTypeEntity = buildAccommodationTypeEntity()
       val proposedAccommodationEntity1 =
-        buildProposedAccommodationEntity(caseId = caseId, accommodationTypeEntity = accommodationTypeEntity, createdByUserId = createdByUserId, createdAt = Instant.now())
+        buildProposedAccommodationEntity(
+          caseId = caseId,
+          accommodationTypeEntity = accommodationTypeEntity,
+          createdByUserId = createdByUserId,
+          createdAt = Instant.now(),
+        )
       val proposedAccommodationEntity2 =
-        buildProposedAccommodationEntity(caseId = caseId2, accommodationTypeEntity = accommodationTypeEntity, createdByUserId = createdByUserId, createdAt = Instant.now())
+        buildProposedAccommodationEntity(
+          caseId = caseId2,
+          accommodationTypeEntity = accommodationTypeEntity,
+          createdByUserId = createdByUserId,
+          createdAt = Instant.now(),
+        )
       val entities = listOf(proposedAccommodationEntity1, proposedAccommodationEntity2)
 
-      every { proposedAccommodationRepository.findAllProposedAccommodationByCrnOrderByCreatedAtDesc(crn, false, false) } returns entities
+      every {
+        proposedAccommodationRepository.findAllProposedAccommodationByCrnOrderByCreatedAtDesc(
+          crn,
+          false,
+          false,
+        )
+      } returns entities
       every { userRepository.findAllById(any()) } returns listOf(createdByUser)
       every { accommodationTypeRepository.findAllById(any()) } returns listOf(accommodationTypeEntity)
 
       val result = service.getProposedAccommodations(crn, false, false)
 
       assertThat(result).hasSize(2)
-      assertThat(result.first()).isEqualTo(toAccommodationDetail(proposedAccommodationEntity1, accommodationTypeEntity, crn, createdByUser.displayName()))
-      assertThat(result[1]).isEqualTo(toAccommodationDetail(proposedAccommodationEntity2, accommodationTypeEntity, crn, createdByUser.displayName()))
+      assertThat(result.first())
+        .isEqualTo(
+          toAccommodationDetail(
+            proposedAccommodationEntity1,
+            accommodationTypeEntity,
+            crn,
+            createdByUser.displayName(),
+          ),
+        )
+      assertThat(result[1])
+        .isEqualTo(
+          toAccommodationDetail(
+            proposedAccommodationEntity2,
+            accommodationTypeEntity,
+            crn,
+            createdByUser.displayName(),
+          ),
+        )
     }
   }
 

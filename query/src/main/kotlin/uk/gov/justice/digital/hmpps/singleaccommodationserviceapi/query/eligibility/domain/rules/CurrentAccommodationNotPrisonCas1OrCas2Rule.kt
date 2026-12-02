@@ -13,7 +13,11 @@ class CurrentAccommodationNotPrisonCas1OrCas2Rule : Rule {
   override val failureReason = FailureReason.INVALID_CURRENT_ACCOMMODATION_TYPE
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.currentAccommodationTypeEntity?.isPrison != true && data.currentAccommodationTypeEntity?.isCas1 != true && data.currentAccommodationTypeEntity?.isCas2 != true
+    val isFail =
+      data.currentAccommodationTypeEntity?.isPrison != true &&
+        data.currentAccommodationTypeEntity?.isCas1 !=
+        true &&
+        data.currentAccommodationTypeEntity?.isCas2 != true
     return RuleResult(
       description = description,
       ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS,

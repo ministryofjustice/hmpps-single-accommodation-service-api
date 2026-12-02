@@ -533,7 +533,9 @@ enum class ServiceStatusV2(
   @JsonValue
   fun apiValue(): String = name
 
-  override fun toString(): String = "ServiceStatusV2(name=${this.name}, service=$service, proposedAction=$proposedAction, link=$link, isUpcoming=$isUpcoming, blockingStatusReason=$blockingStatusReason, uiStatusName='$uiStatusName')"
+  override fun toString(): String = "ServiceStatusV2(name=${this.name}, service=$service, " +
+    "proposedAction=$proposedAction, link=$link, isUpcoming=$isUpcoming, " +
+    "blockingStatusReason=$blockingStatusReason, uiStatusName='$uiStatusName')"
 }
 
 enum class LinkType {

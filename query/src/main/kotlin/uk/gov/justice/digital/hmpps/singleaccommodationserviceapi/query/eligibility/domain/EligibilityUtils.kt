@@ -6,7 +6,11 @@ import java.time.LocalDate
 const val DTR_EXPIRY_WEEKS = 26L
 const val CAS1_UPCOMING_WEEKS = 28L
 
-fun isDtrExpired(submissionDate: LocalDate?, clock: Clock): Boolean = !isLessThanXWeeksInThePast(submissionDate, LocalDate.now(clock), DTR_EXPIRY_WEEKS)
+fun isDtrExpired(submissionDate: LocalDate?, clock: Clock): Boolean = !isLessThanXWeeksInThePast(
+  submissionDate,
+  LocalDate.now(clock),
+  DTR_EXPIRY_WEEKS,
+)
 
 fun isLessThanXWeeksInTheFuture(endDate: LocalDate?, today: LocalDate, numOfWeeks: Long): Boolean {
   if (endDate == null) return true

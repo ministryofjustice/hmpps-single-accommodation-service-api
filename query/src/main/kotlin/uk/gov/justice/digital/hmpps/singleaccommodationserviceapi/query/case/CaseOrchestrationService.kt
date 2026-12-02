@@ -61,7 +61,10 @@ class CaseOrchestrationService(
     ).standardCallsNoIterationResults!!
 
     return OrchestrationResultDto(
-      data = CaseListOrchestrationDto(cases = cases, caseAccess = limitedAccessService.getCaseAccess(caseAccessResults)),
+      data = CaseListOrchestrationDto(
+        cases = cases,
+        caseAccess = limitedAccessService.getCaseAccess(caseAccessResults),
+      ),
       upstreamFailures = caseList.upstreamFailures + caseAccessResults.getFailures(),
     )
   }
@@ -78,9 +81,13 @@ class CaseOrchestrationService(
     )
 
     val case = results.standardCallsNoIterationResults!!.getResult<Case>(ApiCallKeys.GET_CASE)
-    val cpr = results.standardCallsNoIterationResults!!.getResult<CorePersonRecord>(ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN)
+    val cpr =
+      results.standardCallsNoIterationResults!!.getResult<CorePersonRecord>(ApiCallKeys.GET_CORE_PERSON_RECORD_BY_CRN)
     val tier = results.standardCallsNoIterationResults!!.getResult<Tier>(ApiCallKeys.GET_TIER_V3)
-    val sexualOffenceRegistrations = results.standardCallsNoIterationResults!!.getResult<SexualOffenceRegistrations>(ApiCallKeys.GET_SEXUAL_OFFENCE_REGISTRATIONS)
+    val sexualOffenceRegistrations =
+      results.standardCallsNoIterationResults!!.getResult<SexualOffenceRegistrations>(
+        ApiCallKeys.GET_SEXUAL_OFFENCE_REGISTRATIONS,
+      )
 
     return OrchestrationResultDto(
       data = CaseOrchestrationDto(

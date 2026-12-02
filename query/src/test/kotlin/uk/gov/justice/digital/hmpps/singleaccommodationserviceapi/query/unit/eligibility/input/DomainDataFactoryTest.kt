@@ -82,6 +82,7 @@ class DomainDataFactoryTest {
     val crn = "ABC123"
 
     @Test
+    @Suppress("LongMethod")
     fun `returns correct DomainData`() {
       val endDate = LocalDate.now().plusDays(1)
       val expectedTier = "A1"
@@ -135,14 +136,34 @@ class DomainDataFactoryTest {
         ),
       )
       val caseEntity = buildCaseEntity(id = caseId)
-      val currentAccommodation = buildAccommodationSummaryDto(endDate = endDate, type = buildAccommodationTypeDto(code = "A02"))
+      val currentAccommodation =
+        buildAccommodationSummaryDto(endDate = endDate, type = buildAccommodationTypeDto(code = "A02"))
       val accommodationTypeEntity = buildAccommodationTypeEntity(isPrison = true, code = "A02")
       val otherAccommodationTypeEntity = buildAccommodationTypeEntity(isPrison = false, code = "A03")
 
-      every { accommodationTypeRepository.findAll() } returns listOf(otherAccommodationTypeEntity, accommodationTypeEntity)
-      every { accommodationSummaryCalculator.calculateNextAccommodations(crn, cpr.addresses, cas1Application, cas3Application, currentAccommodation) } returns emptyList()
+      every { accommodationTypeRepository.findAll() } returns listOf(
+        otherAccommodationTypeEntity,
+        accommodationTypeEntity,
+      )
+      every {
+        accommodationSummaryCalculator.calculateNextAccommodations(
+          crn,
+          cpr.addresses,
+          cas1Application,
+          cas3Application,
+          currentAccommodation,
+        )
+      } returns emptyList()
       every { dutyToReferQueryService.getDutyToRefer(caseEntity, crn) } returns dutyToRefer
-      every { accommodationSummaryCalculator.calculateCurrentAccommodation(crn, cpr.addresses, prisoner, cas1Residence, cas3CurrentPremises) } returns currentAccommodation
+      every {
+        accommodationSummaryCalculator.calculateCurrentAccommodation(
+          crn,
+          cpr.addresses,
+          prisoner,
+          cas1Residence,
+          cas3CurrentPremises,
+        )
+      } returns currentAccommodation
       val publicProtectionChecker = buildPublicProtectionCheckerEntity(sasCaseId = caseId)
       val publicProtectionCheckerAnswers = buildPublicProtectionCheckerAnswersDto(
         supervisionRequired = publicProtectionChecker.supervisionRequired,
@@ -160,7 +181,10 @@ class DomainDataFactoryTest {
         currentAccommodation = currentAccommodation,
         currentAccommodationTypeEntity = accommodationTypeEntity,
         nextAccommodations = emptyList(),
-        cas1Application = buildCas1ApplicationDomainData(cas1Application, currentOutcome = cas1Application.currentOutcome),
+        cas1Application = buildCas1ApplicationDomainData(
+          cas1Application,
+          currentOutcome = cas1Application.currentOutcome,
+        ),
         cas2Application = buildCas2ApplicationDomainData(cas2Application),
         cas3Application = cas3Application,
         commissionedRehabilitativeServices = crs,
@@ -238,7 +262,10 @@ class DomainDataFactoryTest {
           buildCommissionedRehabilitativeServices(status = CrsReferralStatus.COMPLETED, sentAt = OffsetDateTime.now()),
           buildCommissionedRehabilitativeServices(status = CrsReferralStatus.WITHDRAWN, sentAt = OffsetDateTime.now()),
           latestLiveReferral,
-          buildCommissionedRehabilitativeServices(status = CrsReferralStatus.LIVE, sentAt = OffsetDateTime.now().minusDays(60)),
+          buildCommissionedRehabilitativeServices(
+            status = CrsReferralStatus.LIVE,
+            sentAt = OffsetDateTime.now().minusDays(60),
+          ),
         ),
         cas1Residence = null,
         cas3CurrentPremises = null,
@@ -248,8 +275,24 @@ class DomainDataFactoryTest {
       )
 
       every { accommodationTypeRepository.findAll() } returns emptyList()
-      every { accommodationSummaryCalculator.calculateCurrentAccommodation(crn, cpr.addresses, null, null, null) } returns currentAccommodation
-      every { accommodationSummaryCalculator.calculateNextAccommodations(crn, cpr.addresses, null, null, currentAccommodation) } returns emptyList()
+      every {
+        accommodationSummaryCalculator.calculateCurrentAccommodation(
+          crn,
+          cpr.addresses,
+          null,
+          null,
+          null,
+        )
+      } returns currentAccommodation
+      every {
+        accommodationSummaryCalculator.calculateNextAccommodations(
+          crn,
+          cpr.addresses,
+          null,
+          null,
+          currentAccommodation,
+        )
+      } returns emptyList()
 
       val result = factory.buildDomainData(crn, orchestrationDto, caseEntity = null)
 

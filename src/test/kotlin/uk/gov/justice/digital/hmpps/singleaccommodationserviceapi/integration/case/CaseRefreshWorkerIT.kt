@@ -108,7 +108,9 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
 
     val unchangedRequests = requests
       .filterKeys { it != CaseRefreshRequestStatus.FAILED }
-      .map { (_, initialRequest) -> caseRefreshRequestRepository.findById(initialRequest.caseId).orElseThrow() to initialRequest }
+      .map { (_, initialRequest) ->
+        caseRefreshRequestRepository.findById(initialRequest.caseId).orElseThrow() to initialRequest
+      }
     assertThat(unchangedRequests).allSatisfy { (request, initialRequest) ->
       assertThat(request).usingRecursiveComparison().isEqualTo(initialRequest)
     }

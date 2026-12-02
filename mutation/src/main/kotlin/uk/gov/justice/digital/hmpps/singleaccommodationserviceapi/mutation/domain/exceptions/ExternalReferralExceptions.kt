@@ -11,4 +11,7 @@ class ExternalReferralWithdrawalReasonNotApplicableException : DomainException(E
 
 class ExternalReferralInvalidStatusTransitionException : DomainException(ER_INVALID_STATUS_TRANSITION_ERROR_KEY)
 
-class ExternalReferralWithdrawalReasonOtherGreaterThanMaxLengthException : DomainException(ER_WITHDRAWAL_REASON_OTHER_GREATER_THAN_MAX_LENGTH_KEY)
+class ExternalReferralWithdrawalReasonOtherGreaterThanMaxLengthException :
+  DomainException(
+    ER_WITHDRAWAL_REASON_OTHER_GREATER_THAN_MAX_LENGTH_KEY,
+  )

@@ -104,6 +104,7 @@ class ProposedAccommodationTimelineServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod", "MaxLineLength")
     fun `should return proposed accommodation timeline when proposed accommodation record exists and related note exists`() {
       val user1Id = UUID.randomUUID()
       val user2Id = UUID.randomUUID()
@@ -212,6 +213,7 @@ class ProposedAccommodationTimelineServiceTest {
     }
 
     @Test
+    @Suppress("MaxLineLength")
     fun `should return proposed accommodation timeline and replace accommodationTypeId create field change with description`() {
       val crn = "X12345"
       val accommodationType = buildAccommodationTypeEntity(
@@ -260,6 +262,7 @@ class ProposedAccommodationTimelineServiceTest {
     }
 
     @Test
+    @Suppress("MaxLineLength")
     fun `should return proposed accommodation timeline and replaces accommodationTypeId update field change with description values`() {
       val id = UUID.randomUUID()
       val oldType = buildAccommodationTypeEntity(

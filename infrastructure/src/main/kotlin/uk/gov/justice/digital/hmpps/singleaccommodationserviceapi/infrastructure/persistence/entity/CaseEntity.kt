@@ -66,10 +66,12 @@ class CaseEntity(
   fun latestCrn() = this.caseIdentifiers.filter { it.identifierType == IdentifierType.CRN }.maxBy { it.createdAt }
     .identifier
 
-  fun latestPrisonNumber() = this.caseIdentifiers.filter { it.identifierType == IdentifierType.PRISON_NUMBER }.maxByOrNull { it.createdAt }
+  fun latestPrisonNumber() = this.caseIdentifiers.filter { it.identifierType == IdentifierType.PRISON_NUMBER }
+    .maxByOrNull { it.createdAt }
     ?.identifier
 }
 
+@Suppress("ReturnCount")
 fun CaseEntity.toAssignedToDto(): AssignedToDto? {
   val forename = assignedToForename ?: return null
   val surname = assignedToSurname ?: return null
