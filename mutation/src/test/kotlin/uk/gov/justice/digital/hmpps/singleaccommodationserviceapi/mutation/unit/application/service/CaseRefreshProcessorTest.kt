@@ -28,6 +28,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.appli
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshFailureClassifier
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshProcessor
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
+import java.time.Instant
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -51,9 +52,11 @@ class CaseRefreshProcessorTest {
   @InjectMockKs
   lateinit var processor: CaseRefreshProcessor
 
+  private val now = Instant.parse("2026-07-20T10:00:00Z")
+
   @Test
   fun `removes owned request when case was archived before it was enqueued`() {
-    val claim = CaseRefreshRequestService.Claim(UUID.randomUUID(), 1L, UUID.randomUUID(), CaseRefreshPriority.BULK)
+    val claim = claim()
     every { caseRepository.findWithIdentifiersById(claim.caseId) } returns null
     every { caseRefreshRequestService.deleteOwnedRequest(claim) } just runs
 
@@ -66,7 +69,7 @@ class CaseRefreshProcessorTest {
 
   @Test
   fun `removes owned request when core person record is missing and claim generation is current`() {
-    val claim = CaseRefreshRequestService.Claim(UUID.randomUUID(), 1L, UUID.randomUUID(), CaseRefreshPriority.BULK)
+    val claim = claim()
     val caseEntity = buildCaseEntity { withCrn("X12345") }
     every { caseRepository.findWithIdentifiersById(claim.caseId) } returns caseEntity
     every { caseOrchestrationService.getCurrentCaseResult("X12345", any()) } returns OrchestrationResultDto(
@@ -106,7 +109,7 @@ class CaseRefreshProcessorTest {
 
   @Test
   fun `ignores stale claim when core person record is missing and newer generation exists`() {
-    val claim = CaseRefreshRequestService.Claim(UUID.randomUUID(), 1L, UUID.randomUUID(), CaseRefreshPriority.BULK)
+    val claim = claim()
     val caseEntity = buildCaseEntity { withCrn("X12345") }
     every { caseRepository.findWithIdentifiersById(claim.caseId) } returns caseEntity
     every { caseOrchestrationService.getCurrentCaseResult("X12345", any()) } returns OrchestrationResultDto(
@@ -143,4 +146,16 @@ class CaseRefreshProcessorTest {
     verify(exactly = 1) { caseRefreshRequestService.deleteOwnedRequestOrReleaseForNewerGeneration(claim) }
     verify(exactly = 0) { caseRefreshRequestService.recordFailure(any(), any()) }
   }
+
+  private fun claim() = CaseRefreshRequestService.Claim(
+    caseId = UUID.randomUUID(),
+    generation = 1L,
+    claimId = UUID.randomUUID(),
+    priority = CaseRefreshPriority.BULK,
+    requestedAt = now,
+    nextAttemptAt = now,
+    claimedAt = now,
+    attemptCount = 0,
+    reclaimedAbandoned = false,
+  )
 }

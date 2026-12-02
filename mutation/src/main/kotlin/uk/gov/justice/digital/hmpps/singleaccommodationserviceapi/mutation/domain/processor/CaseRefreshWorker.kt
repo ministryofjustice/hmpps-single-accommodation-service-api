@@ -7,11 +7,14 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshPriority
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.security.UserContextService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.sentry.SentryService
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.telemetry.TelemetryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshFailureClassifier
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshProcessor
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshProperties
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
+import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 
 @Component
 class CaseRefreshWorker(
@@ -21,6 +24,8 @@ class CaseRefreshWorker(
   private val properties: CaseRefreshProperties,
   private val sentryService: SentryService,
   private val failureClassifier: CaseRefreshFailureClassifier,
+  private val telemetryService: TelemetryService,
+  private val clock: Clock,
 ) {
   private val log = LoggerFactory.getLogger(javaClass)
 
@@ -40,12 +45,16 @@ class CaseRefreshWorker(
     var failedCount = 0
     var caseNotFoundCount = 0
     var staleClaimCount = 0
+    val endToEndDurations = mutableListOf<Duration>()
 
     claims.forEach { claim ->
       try {
         userContextService.setUserContextAsSasSystemUser()
         when (caseRefreshProcessor.process(claim)) {
-          CaseRefreshProcessor.Result.Refreshed -> refreshedCount++
+          CaseRefreshProcessor.Result.Refreshed -> {
+            refreshedCount++
+            endToEndDurations += Duration.between(claim.requestedAt, Instant.now(clock))
+          }
           CaseRefreshProcessor.Result.Failed -> failedCount++
           CaseRefreshProcessor.Result.CaseNotFound -> {
             caseNotFoundCount++
@@ -80,6 +89,7 @@ class CaseRefreshWorker(
       durationMillis = Duration.ofNanos(System.nanoTime() - startedAt).toMillis(),
     )
     logRunSummary(stats, claims)
+    trackRun(stats, claims, endToEndDurations)
     return stats
   }
 
@@ -100,6 +110,42 @@ class CaseRefreshWorker(
       properties.maxRequestsPerRun,
     )
   }
+
+  private fun trackRun(
+    stats: Stats,
+    claims: List<CaseRefreshRequestService.Claim>,
+    endToEndDurations: List<Duration>,
+  ) {
+    if (claims.isEmpty()) return
+
+    val queueWaits = claims.mapNotNull { claim ->
+      claim.nextAttemptAt?.let { Duration.between(it, claim.claimedAt) }
+    }
+    telemetryService.trackEvent(
+      name = "CaseRefreshRun",
+      measurements = mapOf(
+        "claimed" to stats.claimedCount.toDouble(),
+        "claimedLive" to claims.count { it.priority == CaseRefreshPriority.LIVE }.toDouble(),
+        "claimedBulk" to claims.count { it.priority == CaseRefreshPriority.BULK }.toDouble(),
+        "refreshed" to stats.refreshedCount.toDouble(),
+        "failed" to stats.failedCount.toDouble(),
+        "caseNotFound" to stats.caseNotFoundCount.toDouble(),
+        "staleClaim" to stats.staleClaimCount.toDouble(),
+        "reclaimedAbandoned" to claims.count { it.reclaimedAbandoned }.toDouble(),
+        "durationMs" to stats.durationMillis.toDouble(),
+        "maxRequestsPerRun" to properties.maxRequestsPerRun.toDouble(),
+        "fullRun" to if (stats.claimedCount == properties.maxRequestsPerRun) 1.0 else 0.0,
+        "maxQueueWaitSeconds" to queueWaits.maxSeconds(),
+        "avgQueueWaitSeconds" to queueWaits.averageSeconds(),
+        "maxEndToEndSeconds" to endToEndDurations.maxSeconds(),
+        "avgEndToEndSeconds" to endToEndDurations.averageSeconds(),
+      ),
+    )
+  }
+
+  private fun List<Duration>.maxSeconds() = maxOfOrNull { it.toMillis() / 1000.0 } ?: 0.0
+
+  private fun List<Duration>.averageSeconds() = if (isEmpty()) 0.0 else map { it.toMillis() / 1000.0 }.average()
 
   private fun recordUnexpectedFailure(
     claim: CaseRefreshRequestService.Claim,

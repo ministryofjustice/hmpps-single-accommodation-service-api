@@ -232,6 +232,11 @@ class CaseRefreshRequestLifecycleServiceTest {
     generation = request.generation,
     claimId = claimId,
     priority = request.priority,
+    requestedAt = request.requestedAt,
+    nextAttemptAt = request.nextAttemptAt,
+    claimedAt = now,
+    attemptCount = request.attemptCount,
+    reclaimedAbandoned = false,
   )
 
   private fun refreshRequest() = CaseRefreshRequestEntity(
