@@ -91,57 +91,65 @@ class CaseMutationOrchestrationService(
   fun getCurrentCaseResult(
     crn: String,
     prisonNumber: String? = null,
-  ): OrchestrationResultDto<CaseMutationOrchestrationDto> = orchestrateCase(
+  ): OrchestrationResultDto<CaseMutationOrchestrationDto> = toResult(
     crn = crn,
-    loadTier = { tierClient.getTierV3(crn) },
-    loadPersonRecord = { corePersonRecordClient.getByCrn(crn) },
-    loadCas1Residence = { approvedPremisesClient.getCas1Residence(crn) },
-    loadCas3CurrentPremises = { approvedPremisesClient.getCas3CurrentPremises(crn) },
-    loadCas1Application = { approvedPremisesClient.getCurrentCas1ApplicationInternal(crn) },
-    loadCas3Application = { approvedPremisesClient.getCas3CurrentApplicationInternal(crn) },
-    loadCase = { sasAndDeliusClient.getCase(crn) },
-    loadPrisoner = prisonNumber?.let { num -> { prisonerSearchClient.getPrisoner(num) } },
+    results = orchestrate(caseCalls(crn, prisonNumber)),
   )
 
-  private fun orchestrateCase(
-    crn: String,
-    loadTier: () -> Tier,
-    loadPersonRecord: () -> CorePersonRecord,
-    loadCas1Residence: () -> Cas1PlacementV2?,
-    loadCas3CurrentPremises: () -> Cas3BookingPremises?,
-    loadCas1Application: () -> Cas1ApplicationV2?,
-    loadCas3Application: () -> Cas3Application?,
-    loadCase: () -> Case,
-    loadPrisoner: (() -> Prisoner)? = null,
-  ): OrchestrationResultDto<CaseMutationOrchestrationDto> {
-    val calls = buildMap {
-      put(GET_TIER_V3, loadTier)
-      put(GET_CORE_PERSON_RECORD_BY_CRN, loadPersonRecord)
-      put(GET_CAS_1_RESIDENCE, loadCas1Residence)
-      put(GET_CAS_3_CURRENT_PREMISES, loadCas3CurrentPremises)
-      put(GET_CAS_1_CURRENT_APPLICATION, loadCas1Application)
-      put(GET_CAS_3_CURRENT_APPLICATION, loadCas3Application)
-      put(GET_CASE_IF_EXISTS, loadCase)
-      loadPrisoner?.let { put(GET_PRISONER, it) }
+  fun getCurrentCaseResults(
+    cases: List<CaseToCreate>,
+  ): Map<String, OrchestrationResultDto<CaseMutationOrchestrationDto>> {
+    val calls = cases
+      .flatMap { case ->
+        caseCalls(case.crn, case.prisonNumber).map { (key, call) ->
+          "$key-${case.crn}" to call
+        }
+      }.toMap()
+    val results = orchestrate(calls)
+
+    return cases.associate { case ->
+      val crn = case.crn
+      val suffix = "-$crn"
+      val caseResults = results
+        .filterKeys { it.endsWith(suffix) }
+        .mapKeys { it.key.removeSuffix(suffix) }
+      crn to toResult(crn = crn, results = caseResults)
     }
-
-    val results = aggregatorService.orchestrateAsyncCalls(
-      standardCallsNoIteration = calls,
-    ).standardCallsNoIterationResults!!
-
-    return OrchestrationResultDto(
-      data = CaseMutationOrchestrationDto(
-        crn = crn,
-        cpr = results.getResult<CorePersonRecord>(GET_CORE_PERSON_RECORD_BY_CRN),
-        tier = results.getResult<Tier>(GET_TIER_V3),
-        cas1Residence = results.getResult<Cas1PlacementV2>(GET_CAS_1_RESIDENCE),
-        cas3CurrentPremises = results.getResult<Cas3BookingPremises>(GET_CAS_3_CURRENT_PREMISES),
-        cas1Application = results.getResult<Cas1ApplicationV2>(GET_CAS_1_CURRENT_APPLICATION),
-        cas3Application = results.getResult<Cas3Application>(GET_CAS_3_CURRENT_APPLICATION),
-        prisoner = results.getResult<Prisoner>(GET_PRISONER),
-        case = results.getResult<Case>(GET_CASE_IF_EXISTS),
-      ),
-      upstreamFailures = results.getFailures(),
-    )
   }
+
+  private fun caseCalls(
+    crn: String,
+    prisonNumber: String? = null,
+  ): Map<String, () -> Any?> = buildMap {
+    put(GET_TIER_V3) { tierClient.getTierV3(crn) }
+    put(GET_CORE_PERSON_RECORD_BY_CRN) { corePersonRecordClient.getByCrn(crn) }
+    put(GET_CAS_1_RESIDENCE) { approvedPremisesClient.getCas1Residence(crn) }
+    put(GET_CAS_3_CURRENT_PREMISES) { approvedPremisesClient.getCas3CurrentPremises(crn) }
+    put(GET_CAS_1_CURRENT_APPLICATION) { approvedPremisesClient.getCurrentCas1ApplicationInternal(crn) }
+    put(GET_CAS_3_CURRENT_APPLICATION) { approvedPremisesClient.getCas3CurrentApplicationInternal(crn) }
+    put(GET_CASE_IF_EXISTS) { sasAndDeliusClient.getCase(crn) }
+    prisonNumber?.let { put(GET_PRISONER) { prisonerSearchClient.getPrisoner(it) } }
+  }
+
+  private fun toResult(
+    crn: String,
+    results: Map<String, Any>,
+  ): OrchestrationResultDto<CaseMutationOrchestrationDto> = OrchestrationResultDto(
+    data = CaseMutationOrchestrationDto(
+      crn = crn,
+      cpr = results.getResult<CorePersonRecord>(GET_CORE_PERSON_RECORD_BY_CRN),
+      tier = results.getResult<Tier>(GET_TIER_V3),
+      cas1Residence = results.getResult<Cas1PlacementV2>(GET_CAS_1_RESIDENCE),
+      cas3CurrentPremises = results.getResult<Cas3BookingPremises>(GET_CAS_3_CURRENT_PREMISES),
+      cas1Application = results.getResult<Cas1ApplicationV2>(GET_CAS_1_CURRENT_APPLICATION),
+      cas3Application = results.getResult<Cas3Application>(GET_CAS_3_CURRENT_APPLICATION),
+      prisoner = results.getResult<Prisoner>(GET_PRISONER),
+      case = results.getResult<Case>(GET_CASE_IF_EXISTS),
+    ),
+    upstreamFailures = results.getFailures(),
+  )
+
+  private fun orchestrate(calls: Map<String, () -> Any?>): Map<String, Any> = aggregatorService.orchestrateAsyncCalls(
+    standardCallsNoIteration = calls,
+  ).standardCallsNoIterationResults!!
 }

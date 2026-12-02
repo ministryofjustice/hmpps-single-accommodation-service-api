@@ -47,15 +47,23 @@ class CaseCreationService(
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   fun saveUnpersistedCases(casesToCheck: List<CaseToCreate>) {
-    findCasesToCreate(casesToCheck).forEach {
-      // this is sequential orchestration. Should really be concurrent.
-      val result = caseOrchestrationService.getCurrentCaseResult(crn = it.crn, prisonNumber = it.prisonNumber)
+    val casesToCreate = findCasesToCreate(casesToCheck)
+    if (casesToCreate.isEmpty()) return
+
+    val caseResults = caseOrchestrationService.getCurrentCaseResults(casesToCreate)
+
+    casesToCreate.forEach { caseToCreate ->
+      val result = caseResults.getValue(caseToCreate.crn)
       val aggregate = CaseAggregate.hydrateNew()
       caseSnapshotAssembler.upsertCase(aggregate, result.data)
-      val entity = caseMapper.create(snapshot = aggregate.snapshot(), crn = it.crn, prisonNumber = it.prisonNumber)
+      val entity = caseMapper.create(
+        snapshot = aggregate.snapshot(),
+        crn = caseToCreate.crn,
+        prisonNumber = caseToCreate.prisonNumber,
+      )
       caseRepository.save(entity)
       if (result.upstreamFailures.isNotEmpty()) {
-        log.warn("Upstream failures for CRN: [{}] {}", it.crn, result.upstreamFailures)
+        log.warn("Upstream failures for CRN: [{}] {}", caseToCreate.crn, result.upstreamFailures)
         caseRefreshRequestService.requestLiveRefresh(entity.id)
       }
     }
