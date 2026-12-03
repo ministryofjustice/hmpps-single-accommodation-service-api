@@ -440,6 +440,54 @@ class CaseControllerIT : IntegrationTestBase() {
       assertPartialCaseWithLiveRefreshRequest()
     }
 
+    @Test
+    fun `should persist each new case against the correct CRN when tier fails for one of two new cases`() {
+      val otherCrn = "X543212"
+      val otherNomsNumber = "543212"
+      val failingCase = stubNewCase(
+        crn = crn,
+        nomsNumber = nomsNumber,
+        deliusName = buildName(
+          "FailingForename",
+          "FailingSurname",
+        ),
+      )
+      val otherCase = stubNewCase(
+        crn = otherCrn,
+        nomsNumber = otherNomsNumber,
+        deliusName = buildName("OtherForename", "OtherSurname"),
+      )
+
+      SasAndDeliusStubs.stubCaseList(
+        deliusUsername = USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        cases = listOf(failingCase, otherCase),
+        pageSize = pageSize.toInt(),
+      )
+      ProbationAccessControlStubs.postUserAccessForCrns(
+        USERNAME_OF_LOGGED_IN_DELIUS_USER,
+        accessibleCrns = listOf(crn, otherCrn),
+      )
+      TierStubs.getTierServerErrorResponse(crn)
+
+      getCaseListResponse()
+
+      val failedCaseEntity = caseRepository.findByCrn(crn)!!
+      assertThat(failedCaseEntity.tierScore).isNull()
+      assertThat(failedCaseEntity.firstName).isEqualTo("FailingForename")
+      assertThat(failedCaseEntity.lastName).isEqualTo("FailingSurname")
+
+      val successfulCaseEntity = caseRepository.findByCrn(otherCrn)!!
+      assertThat(successfulCaseEntity.tierScore).isEqualTo("B")
+      assertThat(successfulCaseEntity.firstName).isEqualTo("OtherForename")
+      assertThat(successfulCaseEntity.lastName).isEqualTo("OtherSurname")
+
+      val refreshRequests = caseRefreshRequestRepository.findAll()
+      assertThat(refreshRequests).hasSize(1)
+      assertThat(refreshRequests.single().caseId).isEqualTo(failedCaseEntity.id)
+      assertThat(refreshRequests.single().priority).isEqualTo(CaseRefreshPriority.LIVE)
+      assertThat(refreshRequests.single().status).isEqualTo(CaseRefreshRequestStatus.PENDING)
+    }
+
     private fun assertPartialCaseWithLiveRefreshRequest() {
       val createdCase = caseRepository.findByCrn(crn)!!
       assertThat(createdCase.tierScore).isNull()

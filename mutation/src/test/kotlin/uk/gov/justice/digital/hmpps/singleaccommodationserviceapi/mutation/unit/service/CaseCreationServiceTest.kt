@@ -75,23 +75,23 @@ class CaseCreationServiceTest {
       )
     }
 
-    private fun stubOrchestrationResult(crn: String, upstreamFailures: List<UpstreamFailure> = emptyList()) {
-      every { caseOrchestrationService.getCurrentCaseResult(crn = crn, prisonNumber = any()) } returns
-        OrchestrationResultDto(
-          data = CaseMutationOrchestrationDto(
-            crn = crn,
-            cpr = null,
-            tier = null,
-            prisoner = null,
-            cas1Residence = null,
-            cas3CurrentPremises = null,
-            cas1Application = null,
-            cas3Application = null,
-            case = null,
-          ),
-          upstreamFailures = upstreamFailures,
-        )
-    }
+    private fun orchestrationResult(
+      crn: String,
+      upstreamFailures: List<UpstreamFailure> = emptyList(),
+    ) = OrchestrationResultDto(
+      data = CaseMutationOrchestrationDto(
+        crn = crn,
+        cpr = null,
+        tier = null,
+        prisoner = null,
+        cas1Residence = null,
+        cas3CurrentPremises = null,
+        cas1Application = null,
+        cas3Application = null,
+        case = null,
+      ),
+      upstreamFailures = upstreamFailures,
+    )
 
     @Nested
     inner class SaveUnpersistedCasesAndRequestRefresh {
@@ -256,8 +256,11 @@ class CaseCreationServiceTest {
         val third = CaseToCreate(crn = "C333333", prisonNumber = "C1234BC")
 
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(first.crn, third.crn)
-        stubOrchestrationResult(first.crn)
-        stubOrchestrationResult(third.crn)
+        every {
+          caseOrchestrationService.getCurrentCaseResults(
+            cases = listOf(first, third),
+          )
+        } returns mapOf(first.crn to orchestrationResult(first.crn), third.crn to orchestrationResult(third.crn))
 
         caseCreationService.saveUnpersistedCases(listOf(first, second, third))
 
@@ -265,7 +268,11 @@ class CaseCreationServiceTest {
         assertThat(entities.map { it.latestCrn() }).containsExactly(first.crn, third.crn)
         assertThat(entities.map { it.latestPrisonNumber() }).containsExactly(first.prisonNumber, third.prisonNumber)
         verify(exactly = 2) { caseRepository.save(any()) }
-        verify(exactly = 0) { caseOrchestrationService.getCurrentCaseResult(crn = second.crn, prisonNumber = any()) }
+        verify(exactly = 1) {
+          caseOrchestrationService.getCurrentCaseResults(
+            cases = listOf(first, third),
+          )
+        }
       }
 
       @Test
@@ -282,7 +289,7 @@ class CaseCreationServiceTest {
         caseCreationService.saveUnpersistedCases(casesToCreate)
 
         verify(exactly = 1) { caseRepository.findUnpersistedCrns(any()) }
-        verify(exactly = 0) { caseOrchestrationService.getCurrentCaseResult(any(), any()) }
+        verify(exactly = 0) { caseOrchestrationService.getCurrentCaseResults(any()) }
         verify(exactly = 0) { caseRepository.save(any()) }
         verify(exactly = 0) { caseSnapshotAssembler.upsertCase(any(), any()) }
         verify(exactly = 0) { caseRefreshRequestService.requestLiveRefresh(any()) }
@@ -294,8 +301,14 @@ class CaseCreationServiceTest {
         val healthy = CaseToCreate(crn = "B222222", prisonNumber = "B1234BC")
 
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(failing.crn, healthy.crn)
-        stubOrchestrationResult(failing.crn, upstreamFailures = listOf(tierFailure))
-        stubOrchestrationResult(healthy.crn)
+        every {
+          caseOrchestrationService.getCurrentCaseResults(
+            cases = listOf(failing, healthy),
+          )
+        } returns mapOf(
+          failing.crn to orchestrationResult(failing.crn, upstreamFailures = listOf(tierFailure)),
+          healthy.crn to orchestrationResult(healthy.crn),
+        )
 
         caseCreationService.saveUnpersistedCases(listOf(failing, healthy))
 
@@ -311,7 +324,11 @@ class CaseCreationServiceTest {
         val caseToCreate = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
 
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(caseToCreate.crn)
-        stubOrchestrationResult(caseToCreate.crn)
+        every {
+          caseOrchestrationService.getCurrentCaseResults(
+            cases = listOf(caseToCreate),
+          )
+        } returns mapOf(caseToCreate.crn to orchestrationResult(caseToCreate.crn))
 
         caseCreationService.saveUnpersistedCases(listOf(caseToCreate))
 
@@ -324,7 +341,16 @@ class CaseCreationServiceTest {
         val caseToCreate = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
 
         every { caseRepository.findUnpersistedCrns(any()) } returns listOf(caseToCreate.crn)
-        stubOrchestrationResult(caseToCreate.crn, upstreamFailures = listOf(tierFailure))
+        every {
+          caseOrchestrationService.getCurrentCaseResults(
+            cases = listOf(caseToCreate),
+          )
+        } returns mapOf(
+          caseToCreate.crn to orchestrationResult(
+            caseToCreate.crn,
+            upstreamFailures = listOf(tierFailure),
+          ),
+        )
 
         caseCreationService.saveUnpersistedCases(listOf(caseToCreate))
 
