@@ -19,6 +19,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.ProposedAccommodationRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.shared.ApiResponseTransformer.toApiResponseDto
+import java.time.Clock
+import java.time.LocalDate
 import java.util.UUID
 
 @Service
@@ -29,6 +31,7 @@ class AccommodationQueryService(
   private val accommodationTypeRepository: AccommodationTypeRepository,
   private val accommodationStatusRepository: AccommodationStatusRepository,
   private val caseRepository: CaseRepository,
+  private val clock: Clock,
 ) {
   private val excludedAddressStatuses = setOf(AddressStatusCode.PR.name, AddressStatusCode.PR1.name)
 
@@ -51,7 +54,7 @@ class AccommodationQueryService(
         crn = crn,
         addresses = orchestrationResult.data.cpr?.addresses,
         prisoner = orchestrationResult.data.prisoner,
-        cas1Residence = orchestrationResult.data.cas1Residence,
+        cas1Residence = orchestrationResult.data.cas1CaseSummary?.residence,
         cas3CurrentPremises = orchestrationResult.data.cas3CurrentPremises,
       )
       toApiResponseDto(
@@ -63,14 +66,18 @@ class AccommodationQueryService(
   private fun getAccommodationSummaries(crn: String): Pair<AccommodationSummariesDto, List<UpstreamFailure>> {
     val prisonNumber = getPrisonNumber(crn)
     val orchestrationResult = accommodationOrchestrationService.getNextAccommodationOrchestration(crn, prisonNumber)
+    val today = LocalDate.now(clock)
+
+    val upcomingRequestForPlacement = orchestrationResult.data.cas1CaseSummary?.getUpcomingRequestForPlacement(today)
+
     val accommodationSummaries = accommodationSummaryCalculator.calculateAccommodationSummaries(
       crn = crn,
       addresses = orchestrationResult.data.cpr?.addresses,
       prisoner = orchestrationResult.data.prisoner,
-      cas1Residence = orchestrationResult.data.cas1Residence,
+      cas1Residence = orchestrationResult.data.cas1CaseSummary?.residence,
       cas3CurrentPremises = orchestrationResult.data.cas3CurrentPremises,
-      cas1Application = orchestrationResult.data.cas1Application,
       cas3Application = orchestrationResult.data.cas3Application,
+      upcomingRequestForPlacement = upcomingRequestForPlacement,
     )
     return accommodationSummaries to orchestrationResult.upstreamFailures
   }

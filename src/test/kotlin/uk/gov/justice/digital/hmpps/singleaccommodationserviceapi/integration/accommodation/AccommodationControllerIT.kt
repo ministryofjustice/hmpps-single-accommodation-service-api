@@ -18,6 +18,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.prisonersearch.InOutStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCanonicalAddress
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalPremisesV2Dto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
@@ -61,6 +62,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.wi
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.wiremock.PrisonerSearchStubs
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.utils.DatabaseUtils
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.util.UUID
 
 @Suppress("LargeClass")
@@ -680,7 +682,7 @@ class AccommodationControllerIT : IntegrationTestBase() {
 
   @Test
   @Suppress("LongMethod")
-  fun `should get next accommodations for crn`() {
+  fun `should get the earliest next accommodation even when a newer application has a later placement`() {
     val nextAddress = buildCanonicalAddress(
       cprAddressId = UUID.randomUUID(),
       noFixedAbode = false,
@@ -747,13 +749,30 @@ class AccommodationControllerIT : IntegrationTestBase() {
       ),
     )
     val cas1Application = buildCas1ApplicationV2(
-      submittedApplication = buildCas1SubmittedApplication(
-        upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(placement = cas1Placement),
+      createdAt = OffsetDateTime.parse("2026-01-01T00:00:00Z"),
+      submittedApplication = buildCas1SubmittedApplication(),
+    )
+    val newerApplication = buildCas1ApplicationV2(
+      createdAt = OffsetDateTime.parse("2026-01-05T00:00:00Z"),
+    )
+    val upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+      applicationId = cas1Application.id,
+      placement = cas1Placement,
+    )
+    val laterPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+      applicationId = newerApplication.id,
+      placement = cas1Placement.copy(
+        expectedArrivalDate = cas1Placement.expectedArrivalDate.plusDays(10),
+        canonicalArrivalDate = cas1Placement.canonicalArrivalDate.plusDays(10),
+        canonicalDepartureDate = cas1Placement.canonicalDepartureDate.plusDays(10),
       ),
     )
-    ApprovedPremisesStubs.getCas1CurrentApplicationOKResponse(
+    ApprovedPremisesStubs.getCas1CaseSummaryOKResponse(
       crn = crn,
-      response = cas1Application,
+      response = buildCas1CaseSummary(
+        applications = listOf(newerApplication, cas1Application),
+        requestForPlacements = listOf(laterPlacement, upcomingRequestForPlacement),
+      ),
     )
     val cas3Application = buildCas3Application(
       applicationStatus = Cas3ApplicationStatus.SUBMITTED,
@@ -769,9 +788,6 @@ class AccommodationControllerIT : IntegrationTestBase() {
     ApprovedPremisesStubs.getCas3CurrentApplicationOKResponse(
       crn = crn,
       response = cas3Application,
-    )
-    ApprovedPremisesStubs.getCas1ResidenceNoContentResponse(
-      crn = crn,
     )
     ApprovedPremisesStubs.getCas3CurrentPremisesNoContentResponse(
       crn = crn,

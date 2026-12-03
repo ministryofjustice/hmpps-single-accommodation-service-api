@@ -28,9 +28,8 @@ object ApiCallKeys {
   const val GET_TIER_V3 = "getTierV3ByCrn"
 
   // Approved Premises service
-  const val GET_CAS_1_RESIDENCE = "getCas1ResidentPlacement"
   const val GET_CAS_3_CURRENT_PREMISES = "getCas3CurrentPremises"
-  const val GET_CAS_1_CURRENT_APPLICATION = "getCas1CurrentApplication"
+  const val GET_CAS_1_CASE_SUMMARY = "getCas1CaseSummary"
   const val GET_CAS_2_CURRENT_APPLICATION = "getCas2CurrentApplication"
   const val GET_CAS_3_CURRENT_APPLICATION = "getCas3CurrentApplication"
   const val GET_CAS_1_URL_TEMPLATES = "getCas1UrlTemplates"

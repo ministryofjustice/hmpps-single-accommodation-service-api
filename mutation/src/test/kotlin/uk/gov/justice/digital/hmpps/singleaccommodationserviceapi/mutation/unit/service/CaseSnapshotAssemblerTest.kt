@@ -12,6 +12,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ac
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.CaseAccommodationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.accommodation.AccommodationSummaryCalculator
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1RequestForPlacementSummaryV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCase
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCorePersonRecord
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildPrisoner
@@ -20,13 +26,19 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseMutationOrchestrationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseSnapshotAssembler
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.aggregate.CaseAggregate
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @ExtendWith(MockKExtension::class)
 class CaseSnapshotAssemblerTest {
 
   @MockK
   lateinit var accommodationSummaryCalculator: AccommodationSummaryCalculator
+
+  @MockK
+  lateinit var clock: Clock
 
   @InjectMockKs
   lateinit var caseSnapshotAssembler: CaseSnapshotAssembler
@@ -47,9 +59,8 @@ class CaseSnapshotAssemblerTest {
       cpr = cpr,
       tier = tier,
       prisoner = prisoner,
-      cas1Residence = null,
+      cas1CaseSummary = null,
       cas3CurrentPremises = null,
-      cas1Application = null,
       cas3Application = null,
       case = case,
     )
@@ -61,7 +72,7 @@ class CaseSnapshotAssemblerTest {
         prisoner = prisoner,
         cas1Residence = null,
         cas3CurrentPremises = null,
-        cas1Application = null,
+        upcomingRequestForPlacement = null,
         cas3Application = null,
       )
     } returns AccommodationSummariesDto(
@@ -82,7 +93,7 @@ class CaseSnapshotAssemblerTest {
         prisoner = prisoner,
         cas1Residence = null,
         cas3CurrentPremises = null,
-        cas1Application = null,
+        upcomingRequestForPlacement = null,
         cas3Application = null,
       )
     }
@@ -103,6 +114,65 @@ class CaseSnapshotAssemblerTest {
   }
 
   @Test
+  fun `upsertCase() passes the residence and upcoming request for placement from the cas1 case summary`() {
+    val crn = "X12345"
+    val today = LocalDate.of(2026, 1, 10)
+    every { clock.instant() } returns Instant.parse("2026-01-10T12:00:00Z")
+    every { clock.zone } returns ZoneOffset.UTC
+
+    val application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.AWAITING_PLACEMENT)
+    val upcoming = buildCas1ExternalRequestForPlacementOutcomeDto(
+      applicationId = application.id,
+      requestForPlacement = buildCas1RequestForPlacementSummaryV2(expectedArrivalDate = today.plusDays(3)),
+    )
+    val past = buildCas1ExternalRequestForPlacementOutcomeDto(
+      applicationId = application.id,
+      requestForPlacement = buildCas1RequestForPlacementSummaryV2(expectedArrivalDate = today.minusDays(3)),
+    )
+    val residence = buildCas1PlacementV2()
+    val dto = CaseMutationOrchestrationDto(
+      crn = crn,
+      cpr = null,
+      tier = null,
+      prisoner = null,
+      cas1CaseSummary = buildCas1CaseSummary(
+        applications = listOf(application),
+        requestForPlacements = listOf(past, upcoming),
+        residence = residence,
+      ),
+      cas3CurrentPremises = null,
+      cas3Application = null,
+      case = null,
+    )
+
+    every {
+      accommodationSummaryCalculator.calculateAccommodationSummaries(
+        crn = crn,
+        addresses = null,
+        prisoner = null,
+        cas1Residence = residence,
+        cas3CurrentPremises = null,
+        upcomingRequestForPlacement = upcoming,
+        cas3Application = null,
+      )
+    } returns AccommodationSummariesDto()
+
+    caseSnapshotAssembler.upsertCase(CaseAggregate.hydrateNew(), dto)
+
+    verify(exactly = 1) {
+      accommodationSummaryCalculator.calculateAccommodationSummaries(
+        crn = crn,
+        addresses = null,
+        prisoner = null,
+        cas1Residence = residence,
+        cas3CurrentPremises = null,
+        upcomingRequestForPlacement = upcoming,
+        cas3Application = null,
+      )
+    }
+  }
+
+  @Test
   fun `upsertCase() sets null accommodation fields when nothing calculated`() {
     val crn = "X12345"
     val dto = CaseMutationOrchestrationDto(
@@ -110,9 +180,8 @@ class CaseSnapshotAssemblerTest {
       cpr = null,
       tier = null,
       prisoner = null,
-      cas1Residence = null,
+      cas1CaseSummary = null,
       cas3CurrentPremises = null,
-      cas1Application = null,
       cas3Application = null,
       case = null,
     )
@@ -124,7 +193,7 @@ class CaseSnapshotAssemblerTest {
         prisoner = null,
         cas1Residence = null,
         cas3CurrentPremises = null,
-        cas1Application = null,
+        upcomingRequestForPlacement = null,
         cas3Application = null,
       )
     } returns AccommodationSummariesDto()

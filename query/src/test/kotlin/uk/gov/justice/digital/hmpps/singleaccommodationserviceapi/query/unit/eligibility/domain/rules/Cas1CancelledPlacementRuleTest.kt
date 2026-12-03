@@ -22,7 +22,7 @@ class Cas1CancelledPlacementRuleTest {
   fun `cancelled placement fails`() {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = buildCas1PlacementV2(status = Cas1PlacementStatus.CANCELLED),
         ),
@@ -39,7 +39,7 @@ class Cas1CancelledPlacementRuleTest {
   fun `placement that is not cancelled passes`(status: Cas1PlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED),
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
           placement = buildCas1PlacementV2(status = status),
         ),

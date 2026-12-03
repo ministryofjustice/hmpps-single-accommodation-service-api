@@ -24,7 +24,7 @@ class Cas1ApplicationActiveRule : Rule {
       Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST,
     )
 
-    val isFail = activeStatuses.contains(data.cas1Application?.application?.status)
+    val isFail = activeStatuses.contains(data.cas1Application?.activeApplication?.status)
 
     return RuleResult(
       description = description,

@@ -13,16 +13,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 @Suppress("TooManyFunctions")
 interface ApprovedPremisesClient {
   @WebClientRetry
-  @GetExchange(value = "/cas1/external/cases/{crn}/residence")
-  fun getCas1Residence(@PathVariable crn: String): Cas1PlacementV2?
-
-  @WebClientRetry
   @GetExchange(value = "/cas3/external/cases/{crn}/premises/current")
   fun getCas3CurrentPremises(@PathVariable crn: String): Cas3BookingPremises?
 
   @WebClientRetry
-  @GetExchange(value = "/cas1/external/cases/{crn}/applications/current")
-  fun getCurrentCas1ApplicationInternal(@PathVariable crn: String): Cas1ApplicationV2
+  @GetExchange(value = "/cas1/external/cases/{crn}/summary")
+  fun getCas1CaseSummaryInternal(@PathVariable crn: String): Cas1CaseSummary
 
   @WebClientRetry
   @GetExchange(value = "/cas2/external/cases/{crn}/applications/current")
@@ -78,16 +74,11 @@ class ApprovedPremisesCachingService(
   @Cacheable(ApiCallKeys.GET_CAS3_REFERRAL)
   fun getCas3ReferralHistory(crn: String) = getOrNullWhenNotFound { approvedPremisesClient.getCas3ReferralHistory(crn) }
 
-  @Cacheable(ApiCallKeys.GET_CAS_1_RESIDENCE, sync = true)
-  fun getCas1Residence(crn: String): Cas1PlacementV2? = approvedPremisesClient.getCas1Residence(crn)
-
   @Cacheable(ApiCallKeys.GET_CAS_3_CURRENT_PREMISES, sync = true)
   fun getCas3CurrentPremises(crn: String): Cas3BookingPremises? = approvedPremisesClient.getCas3CurrentPremises(crn)
 
-  @Cacheable(ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION, sync = true)
-  fun getCurrentCas1Application(
-    crn: String,
-  ): Cas1ApplicationV2? = approvedPremisesClient.getCurrentCas1ApplicationInternal(crn)
+  @Cacheable(ApiCallKeys.GET_CAS_1_CASE_SUMMARY, sync = true)
+  fun getCas1CaseSummary(crn: String): Cas1CaseSummary? = approvedPremisesClient.getCas1CaseSummaryInternal(crn)
 
   @Cacheable(ApiCallKeys.GET_CAS_2_CURRENT_APPLICATION, sync = true)
   fun getCas2CurrentApplication(

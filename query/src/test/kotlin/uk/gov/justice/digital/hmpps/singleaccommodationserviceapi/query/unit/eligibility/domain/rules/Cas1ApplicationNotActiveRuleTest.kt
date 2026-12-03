@@ -52,7 +52,7 @@ class Cas1ApplicationNotActiveRuleTest {
   fun `application is suitable (PLACEMENT_ALLOCATED) so rule passes`(status: Cas1PlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
-        application = buildCas1ApplicationV2(
+        activeApplication = buildCas1ApplicationV2(
           status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED,
           id = UUID.randomUUID(),
         ),

@@ -14,7 +14,7 @@ class Cas1MoreInfoRequestedRule : Rule {
     "FAIL if the CAS1 application status is '${Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.cas1Application?.application?.status == Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION
+    val isFail = data.cas1Application?.activeApplication?.status == Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 
     return RuleResult(

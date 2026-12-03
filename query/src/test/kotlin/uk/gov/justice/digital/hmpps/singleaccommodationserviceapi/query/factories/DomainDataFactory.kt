@@ -54,13 +54,15 @@ fun buildDomainData(
 )
 
 fun buildCas1ApplicationDomainData(
-  application: Cas1ApplicationV2 = buildCas1ApplicationV2(),
+  activeApplication: Cas1ApplicationV2? = buildCas1ApplicationV2(),
+  currentOutcomeApplication: Cas1ApplicationV2? = buildCas1ApplicationV2(),
   currentOutcome: Cas1ExternalRequestForPlacementOutcome?,
   historyExcludingCurrentOutcome: List<Cas1ExternalRequestForPlacementOutcome> = emptyList(),
 ) = Cas1ApplicationDomainData(
-  application = application,
   currentOutcome = currentOutcome,
   historyExcludingCurrentOutcome = historyExcludingCurrentOutcome,
+  activeApplication = activeApplication,
+  currentOutcomeApplication = currentOutcomeApplication,
 )
 
 fun buildCas2ApplicationDomainData(

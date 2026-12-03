@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingPremises
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.CorePersonRecord
@@ -14,9 +13,8 @@ data class CaseMutationOrchestrationDto(
   val cpr: CorePersonRecord?,
   val tier: Tier?,
   val prisoner: Prisoner?,
-  val cas1Residence: Cas1PlacementV2?,
+  val cas1CaseSummary: Cas1CaseSummary?,
   val cas3CurrentPremises: Cas3BookingPremises?,
-  val cas1Application: Cas1ApplicationV2?,
   val cas3Application: Cas3Application?,
   val case: Case?,
 )
