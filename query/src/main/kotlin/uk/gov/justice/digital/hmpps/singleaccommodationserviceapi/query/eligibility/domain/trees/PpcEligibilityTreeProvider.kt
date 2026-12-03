@@ -5,7 +5,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Se
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcPublicProtectionNotRequiredRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcNoEnhancedSupervisionRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcNoOtherMeasuresRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcNoRiskRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcRequiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
@@ -18,7 +20,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 class PpcEligibilityTreeProvider(
   private val builder: DecisionTreeBuilder,
   private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
-  private val ppcPublicProtectionNotRequiredRuleSet: PpcPublicProtectionNotRequiredRuleSet,
+  private val ppcNoRiskRuleSet: PpcNoRiskRuleSet,
+  private val ppcNoOtherMeasuresRuleSet: PpcNoOtherMeasuresRuleSet,
+  private val ppcNoEnhancedSupervisionRuleSet: PpcNoEnhancedSupervisionRuleSet,
   private val ppcRequiredRuleSet: PpcRequiredRuleSet,
 ) : EligibilityTreeProvider {
 
@@ -44,8 +48,11 @@ class PpcEligibilityTreeProvider(
     val completedPpNotRequired = builder.outcome(
       ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED),
     )
-    val completedPpRequired = builder.outcome(
-      ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED),
+    val completedPpRequiredEnhancedSupervision = builder.outcome(
+      ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION),
+    )
+    val completedPpRequiredOtherMeasures = builder.outcome(
+      ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES),
     )
 
     val ppcRequiredRuleSetNode = builder
@@ -54,15 +61,27 @@ class PpcEligibilityTreeProvider(
       .onFail(notRequired)
       .build()
 
-    val ppcPublicProtectionNotRequiredRuleSetNode = builder
-      .ruleSet(ppcPublicProtectionNotRequiredRuleSet)
+    val ppcNoEnhancedSupervisionRuleSetNode = builder
+      .ruleSet(ppcNoEnhancedSupervisionRuleSet)
+      .onPass(completedPpRequiredOtherMeasures)
+      .onFail(completedPpRequiredEnhancedSupervision)
+      .build()
+
+    val ppcNoOtherMeasuresRuleSetNode = builder
+      .ruleSet(ppcNoOtherMeasuresRuleSet)
+      .onPass(ppcNoEnhancedSupervisionRuleSetNode)
+      .onFail(completedPpRequiredOtherMeasures)
+      .build()
+
+    val ppcNoRiskRuleSetNode = builder
+      .ruleSet(ppcNoRiskRuleSet)
       .onPass(completedPpNotRequired)
-      .onFail(completedPpRequired)
+      .onFail(ppcNoOtherMeasuresRuleSetNode)
       .build()
 
     return builder
       .ruleSet(ppcAnswersPresentRuleSet)
-      .onPass(ppcPublicProtectionNotRequiredRuleSetNode)
+      .onPass(ppcNoRiskRuleSetNode)
       .onFail(ppcRequiredRuleSetNode)
       .build()
   }

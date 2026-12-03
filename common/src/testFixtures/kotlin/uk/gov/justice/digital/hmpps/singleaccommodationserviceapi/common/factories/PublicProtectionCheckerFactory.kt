@@ -3,11 +3,11 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factor
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PublicProtectionCheckerAnswersDto
 
 fun buildPublicProtectionCheckerAnswersDto(
-  supervisionRequired: Boolean = false,
-  controlMeasuresSuitable: Boolean = false,
-  practicalSupportSufficient: Boolean = false,
+  risk: Boolean? = null,
+  otherMeasures: Boolean? = null,
+  enhancedSupervision: Boolean? = null,
 ) = PublicProtectionCheckerAnswersDto(
-  supervisionRequired = supervisionRequired,
-  controlMeasuresSuitable = controlMeasuresSuitable,
-  practicalSupportSufficient = practicalSupportSufficient,
+  risk = risk,
+  otherMeasures = otherMeasures,
+  enhancedSupervision = enhancedSupervision,
 )

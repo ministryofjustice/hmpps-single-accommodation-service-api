@@ -7,12 +7,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class PpcPracticalSupportSufficientRule : Rule {
-  override val description = "FAIL if practical support sufficient"
+class PpcRiskRule : Rule {
+  override val description = "FAIL if risk"
 
   override fun evaluate(data: DomainData) = RuleResult(
     description = description,
-    ruleStatus =
-    if (data.publicProtectionChecker?.practicalSupportSufficient == true) RuleStatus.FAIL else RuleStatus.PASS,
+    ruleStatus = if (data.publicProtectionChecker?.risk == true) RuleStatus.FAIL else RuleStatus.PASS,
   )
 }

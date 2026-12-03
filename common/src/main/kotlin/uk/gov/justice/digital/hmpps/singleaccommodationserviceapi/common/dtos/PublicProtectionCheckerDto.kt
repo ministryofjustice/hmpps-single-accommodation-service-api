@@ -1,9 +1,9 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos
 
 data class PpcCommand(
-  val supervisionRequired: Boolean,
-  val controlMeasuresSuitable: Boolean,
-  val practicalSupportSufficient: Boolean,
+  val risk: Boolean,
+  val otherMeasures: Boolean?,
+  val enhancedSupervision: Boolean?,
 )
 
 data class PpcCommandResponse(
@@ -11,7 +11,7 @@ data class PpcCommandResponse(
 )
 
 data class PublicProtectionCheckerAnswersDto(
-  val supervisionRequired: Boolean,
-  val controlMeasuresSuitable: Boolean,
-  val practicalSupportSufficient: Boolean,
+  val risk: Boolean?,
+  val otherMeasures: Boolean?,
+  val enhancedSupervision: Boolean?,
 )
