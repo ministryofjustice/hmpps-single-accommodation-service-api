@@ -822,28 +822,39 @@ FAIL if the CAS3 application is in-flight</div>")
 %%{init: {"flowchart": {"wrappingWidth": 800}}}%%
 flowchart TD
   PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
-  PASS_if_Public_Protection_not_required("<div style='text-align:left'>FAIL if control measures suitable
-FAIL if supervision required
-FAIL if practical support sufficient</div>")
+  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release("<div style='text-align:left'>PASS if the person poses an imminent risk of serious harm to others on release</div>")
+  PASS_if_Question_2__Managing_risks_and_needs__is_complete("<div style='text-align:left'>PASS if Question 2, Managing risks and needs, is complete</div>")
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release</div>")
+  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES["<b>Completed - Public Protection Required - Managed with Other Measures</b>"]
+  PASS_if_Question_3__Higher_levels_of_supervision__is_complete("<div style='text-align:left'>PASS if Question 3, Higher levels of supervision, is complete</div>")
+  PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release</div>")
+  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION["<b>Completed - Public Protection Required - Managed with Enhanced Supervision</b>"]
+  PPC_NOT_STARTED["<b>Not Started</b>"]
   PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED["<b>Completed - Public Protection Not Required</b>"]
-  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED["<b>Completed - Public Protection Required</b>"]
   PASS_if_Public_Protection_Checker_must_be_completed("<div style='text-align:left'>PASS if Public Protection Checker must be completed
 (no rules - always pass)</div>")
-  PPC_NOT_STARTED["<b>Not Started</b>"]
   PPC_NOT_REQUIRED["<b>Not Required</b>"]
-  PASS_if_Public_Protection_not_required -->|PASS| PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-  PASS_if_Public_Protection_not_required -->|FAIL| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED
-  PASS_if_PPC_answers_have_been_submitted -->|PASS| PASS_if_Public_Protection_not_required
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release -->|PASS| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+  PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|PASS| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+  PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|FAIL| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+  PASS_if_Question_3__Higher_levels_of_supervision__is_complete -->|PASS| PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release
+  PASS_if_Question_3__Higher_levels_of_supervision__is_complete -->|FAIL| PPC_NOT_STARTED
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release -->|FAIL| PASS_if_Question_3__Higher_levels_of_supervision__is_complete
+  PASS_if_Question_2__Managing_risks_and_needs__is_complete -->|PASS| PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release
+  PASS_if_Question_2__Managing_risks_and_needs__is_complete -->|FAIL| PPC_NOT_STARTED
+  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release -->|PASS| PASS_if_Question_2__Managing_risks_and_needs__is_complete
+  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release -->|FAIL| PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+  PASS_if_PPC_answers_have_been_submitted -->|PASS| PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release
   PASS_if_Public_Protection_Checker_must_be_completed -->|PASS| PPC_NOT_STARTED
   PASS_if_Public_Protection_Checker_must_be_completed -->|FAIL| PPC_NOT_REQUIRED
   PASS_if_PPC_answers_have_been_submitted -->|FAIL| PASS_if_Public_Protection_Checker_must_be_completed
-  linkStyle 0,2,3 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 1,4,5 stroke:#c0392b,stroke-width:2px
+  linkStyle 0,1,3,6,8,10,11 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 2,4,5,7,9,12,13 stroke:#c0392b,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_PPC_answers_have_been_submitted,PASS_if_Public_Protection_not_required,PASS_if_Public_Protection_Checker_must_be_completed ruleSetNode
-  class PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,PPC_NOT_STARTED,PPC_NOT_REQUIRED outcomeNode
+  class PASS_if_PPC_answers_have_been_submitted,PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release,PASS_if_Question_2__Managing_risks_and_needs__is_complete,PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release,PASS_if_Question_3__Higher_levels_of_supervision__is_complete,PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release,PASS_if_Public_Protection_Checker_must_be_completed ruleSetNode
+  class PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION,PPC_NOT_STARTED,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,PPC_NOT_REQUIRED outcomeNode
 ```
 
 ### Nodes
@@ -852,21 +863,37 @@ FAIL if practical support sufficient</div>")
 - [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
 
 
-**PASS if Public Protection not required** (RuleSet) `PpcPublicProtectionNotRequiredRuleSet`
-- [`PpcControlMeasuresSuitableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcControlMeasuresSuitableRule.kt): FAIL if control measures suitable
-- [`PpcSupervisionRequiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcSupervisionRequiredRule.kt): FAIL if supervision required
-- [`PpcPracticalSupportSufficientRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcPracticalSupportSufficientRule.kt): FAIL if practical support sufficient
+**PASS if the person poses an imminent risk of serious harm to others on release** (RuleSet) `PpcImminentRiskRuleSet`
+- [`PpcNoImminentRiskRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoImminentRiskRule.kt): FAIL if the person does not pose an imminent risk of serious harm to others on release
 
+
+**PASS if Question 2, Managing risks and needs, is complete** (RuleSet) `PpcManagingRiskQuestionCompleteRuleSet`
+- [`PpcManagingRisksQuestionNotCompleteRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcManagingRisksQuestionNotCompleteRule.kt): FAIL if Question 2, Managing risks and needs, is not complete
+
+
+**PASS if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release** (RuleSet) `PpcNoRiskWithOtherMeasuresRuleSet`
+- [`PpcStillRiskWithOtherMeasuresRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcStillRiskWithOtherMeasuresRule.kt): FAIL if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release
+
+
+**Completed - Public Protection Required - Managed with Other Measures** (Outcome)
+
+**PASS if Question 3, Higher levels of supervision, is complete** (RuleSet) `PpcHigherSupervisionQuestionCompleteRuleSet`
+- [`PpcHigherSupervisionQuestionNotCompleteRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcHigherSupervisionQuestionNotCompleteRule.kt): FAIL if Question 3, Higher levels of supervision, is not complete
+
+
+**PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release** (RuleSet) `PpcEnhancedSupervisionNeededRuleSet`
+- [`PpcEnhancedSupervisionNotNeededRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcEnhancedSupervisionNotNeededRule.kt): FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release
+
+
+**Completed - Public Protection Required - Managed with Enhanced Supervision** (Outcome)
+
+**Not Started** (Outcome)
 
 **Completed - Public Protection Not Required** (Outcome)
-
-**Completed - Public Protection Required** (Outcome)
 
 **PASS if Public Protection Checker must be completed** (RuleSet) `PpcRequiredRuleSet`
 - (no rules - always PASS)
 
-
-**Not Started** (Outcome)
 
 **Not Required** (Outcome)
 
@@ -941,9 +968,11 @@ FAIL if practical support sufficient</div>")
 | NoNextAccommodationRule | FAIL if the person has no next accommodation | PASS if the person has a next accommodation | PA |
 | NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS3 |
 | PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | PPC |
-| PpcControlMeasuresSuitableRule | FAIL if control measures suitable | PASS if Public Protection not required | PPC |
-| PpcPracticalSupportSufficientRule | FAIL if practical support sufficient | PASS if Public Protection not required | PPC |
-| PpcSupervisionRequiredRule | FAIL if supervision required | PASS if Public Protection not required | PPC |
+| PpcEnhancedSupervisionNotNeededRule | FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release | PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release | PPC |
+| PpcHigherSupervisionQuestionNotCompleteRule | FAIL if Question 3, Higher levels of supervision, is not complete | PASS if Question 3, Higher levels of supervision, is complete | PPC |
+| PpcManagingRisksQuestionNotCompleteRule | FAIL if Question 2, Managing risks and needs, is not complete | PASS if Question 2, Managing risks and needs, is complete | PPC |
+| PpcNoImminentRiskRule | FAIL if the person does not pose an imminent risk of serious harm to others on release | PASS if the person poses an imminent risk of serious harm to others on release | PPC |
+| PpcStillRiskWithOtherMeasuresRule | FAIL if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release | PASS if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release | PPC |
 | TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1 |
 | TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1 |
 | TierNotBToCRule | FAIL if the person's tier is not B or C | PASS if the person is eligible | CAS2 |

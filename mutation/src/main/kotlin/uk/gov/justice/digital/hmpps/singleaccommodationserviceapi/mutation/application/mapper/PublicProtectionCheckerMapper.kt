@@ -8,8 +8,8 @@ object PublicProtectionCheckerMapper {
   fun toEntity(snapshot: PublicProtectionCheckerSnapshot) = PublicProtectionCheckerEntity(
     id = snapshot.id,
     sasCaseId = snapshot.caseId,
-    supervisionRequired = snapshot.supervisionRequired,
-    controlMeasuresSuitable = snapshot.controlMeasuresSuitable,
-    practicalSupportSufficient = snapshot.practicalSupportSufficient,
+    isImminentRisk = snapshot.isImminentRisk,
+    otherMeasuresReduceRisk = snapshot.otherMeasuresReduceRisk,
+    enhancedSupervisionNeeded = snapshot.enhancedSupervisionNeeded,
   )
 }

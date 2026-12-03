@@ -1,0 +1,6 @@
+ALTER TABLE public_protection_checker RENAME COLUMN supervision_required TO is_imminent_risk;
+ALTER TABLE public_protection_checker RENAME COLUMN control_measures_suitable TO other_measures_reduce_risk;
+ALTER TABLE public_protection_checker RENAME COLUMN practical_support_sufficient TO enhanced_supervision_needed;
+
+ALTER TABLE public_protection_checker ALTER COLUMN other_measures_reduce_risk DROP NOT NULL;
+ALTER TABLE public_protection_checker ALTER COLUMN enhanced_supervision_needed DROP NOT NULL;

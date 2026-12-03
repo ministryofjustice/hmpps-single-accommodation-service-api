@@ -29,9 +29,13 @@ enum class PpcEligibilityTreeStatus(
     hasFailureReasons = true,
     uiStatusName = "Not Required",
   ),
-  COMPLETED_PUBLIC_PROTECTION_REQUIRED(
-    apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
-    uiStatusName = "Completed - Public Protection Required",
+  COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES(
+    apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,
+    uiStatusName = "Completed - Public Protection Required - Managed with Other Measures",
+  ),
+  COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION(
+    apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION,
+    uiStatusName = "Completed - Public Protection Required - Managed with Enhanced Supervision",
   ),
   COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED(
     apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,

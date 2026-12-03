@@ -7,12 +7,15 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class PpcControlMeasuresSuitableRule : Rule {
-  override val description = "FAIL if control measures suitable"
+class PpcManagingRisksQuestionNotCompleteRule : Rule {
+  override val description = "FAIL if Question 2, Managing risks and needs, is not complete"
 
   override fun evaluate(data: DomainData) = RuleResult(
     description = description,
-    ruleStatus =
-    if (data.publicProtectionChecker?.controlMeasuresSuitable == true) RuleStatus.FAIL else RuleStatus.PASS,
+    ruleStatus = if (data.publicProtectionChecker?.otherMeasuresReduceRisk == null) {
+      RuleStatus.FAIL
+    } else {
+      RuleStatus.PASS
+    },
   )
 }

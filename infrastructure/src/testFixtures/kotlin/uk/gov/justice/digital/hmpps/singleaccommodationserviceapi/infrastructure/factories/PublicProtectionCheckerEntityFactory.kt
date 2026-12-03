@@ -8,13 +8,13 @@ import java.util.UUID
 fun buildPublicProtectionCheckerEntity(
   id: UUID = UUID.randomUUID(),
   sasCaseId: UUID = UUID.randomUUID(),
-  supervisionRequired: Boolean = false,
-  controlMeasuresSuitable: Boolean = false,
-  practicalSupportSufficient: Boolean = false,
+  isImminentRisk: Boolean = false,
+  otherMeasuresReduceRisk: Boolean? = null,
+  enhancedSupervisionNeeded: Boolean? = null,
 ) = PublicProtectionCheckerEntity(
   id = id,
   sasCaseId = sasCaseId,
-  supervisionRequired = supervisionRequired,
-  controlMeasuresSuitable = controlMeasuresSuitable,
-  practicalSupportSufficient = practicalSupportSufficient,
+  isImminentRisk = isImminentRisk,
+  otherMeasuresReduceRisk = otherMeasuresReduceRisk,
+  enhancedSupervisionNeeded = enhancedSupervisionNeeded,
 )

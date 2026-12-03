@@ -18,22 +18,13 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
   private fun loadPpcScenarios(): List<PpcScenario> {
     val rows = CsvReader().read("/ppc-eligibility-scenarios.csv")
     return rows.map { row ->
-      val supervisionRequired = row.getValue("supervisionRequired")?.toBooleanStrict()
-      val controlMeasuresSuitable = row.getValue("controlMeasuresSuitable")?.toBooleanStrict()
-      val practicalSupportSufficient = row.getValue("practicalSupportSufficient")?.toBooleanStrict()
-      val answers = when {
-        supervisionRequired == null && controlMeasuresSuitable == null && practicalSupportSufficient == null -> null
-        supervisionRequired != null && controlMeasuresSuitable != null && practicalSupportSufficient != null ->
-          Triple(supervisionRequired, controlMeasuresSuitable, practicalSupportSufficient)
-
-        else -> error("PPC scenario ${row["testCaseId"]} must supply all three answers or none")
-      }
-
       PpcScenario(
         testCaseId = row.getValue("testCaseId"),
         description = row.getValue("description"),
-        answers = answers,
-        expectedPpcStatus = ppcStatusOf(row.getValue("expectedPpcStatus")),
+        isImminentRisk = row.getValue("isImminentRisk")?.toBooleanStrict(),
+        otherMeasuresReduceRisk = row.getValue("otherMeasuresReduceRisk")?.toBooleanStrict(),
+        enhancedSupervisionNeeded = row.getValue("enhancedSupervisionNeeded")?.toBooleanStrict(),
+        expectedPpcStatus = PpcEligibilityTreeStatus.valueOf(row.getValue("expectedPpcStatus").removePrefix("PPC_")),
       )
     }
   }
@@ -41,24 +32,14 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
   @Test
   fun `should calculate PPC eligibility for all scenarios`() {
     val scenarios = loadPpcScenarios()
-    val booleanValues = listOf(false, true)
-    val allSubmittedAnswers = booleanValues.flatMap { supervisionRequired ->
-      booleanValues.flatMap { controlMeasuresSuitable ->
-        booleanValues.map { practicalSupportSufficient ->
-          Triple(supervisionRequired, controlMeasuresSuitable, practicalSupportSufficient)
-        }
-      }
-    }
-    assertThat(scenarios.map { it.answers })
-      .containsExactlyInAnyOrderElementsOf(allSubmittedAnswers + listOf(null))
 
     runScenarios(scenarios) { scenario ->
       val publicProtectionChecker =
-        scenario.answers?.let { (supervisionRequired, controlMeasuresSuitable, practicalSupportSufficient) ->
+        scenario.isImminentRisk?.let {
           buildPublicProtectionCheckerAnswersDto(
-            supervisionRequired = supervisionRequired,
-            controlMeasuresSuitable = controlMeasuresSuitable,
-            practicalSupportSufficient = practicalSupportSufficient,
+            isImminentRisk = it,
+            otherMeasuresReduceRisk = scenario.otherMeasuresReduceRisk,
+            enhancedSupervisionNeeded = scenario.enhancedSupervisionNeeded,
           )
         }
       val data = buildDomainData(crn = scenario.testCaseId, publicProtectionChecker = publicProtectionChecker)
@@ -74,10 +55,10 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
 
   private data class PpcScenario(
     val testCaseId: String,
-    val description: String,
-    val answers: Triple<Boolean, Boolean, Boolean>?,
+    val description: String?,
+    val isImminentRisk: Boolean?,
+    val otherMeasuresReduceRisk: Boolean?,
+    val enhancedSupervisionNeeded: Boolean?,
     val expectedPpcStatus: PpcEligibilityTreeStatus,
   )
 }
-
-private fun ppcStatusOf(apiStatusName: String) = PpcEligibilityTreeStatus.valueOf(apiStatusName.removePrefix("PPC_"))

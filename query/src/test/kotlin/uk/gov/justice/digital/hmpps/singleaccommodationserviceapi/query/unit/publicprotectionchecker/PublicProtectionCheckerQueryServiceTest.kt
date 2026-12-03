@@ -40,25 +40,25 @@ class PublicProtectionCheckerQueryServiceTest {
     "false, false, false",
   )
   fun `returns the latest answers for the case`(
-    supervisionRequired: Boolean,
-    controlMeasureSuitable: Boolean,
-    practicalSupportSufficient: Boolean,
+    isImminentRisk: Boolean,
+    otherMeasuresReduceRisk: Boolean?,
+    enhancedSupervisionNeeded: Boolean?,
   ) {
     val entity = buildPublicProtectionCheckerEntity(
       sasCaseId = caseEntity.id,
-      supervisionRequired = supervisionRequired,
-      controlMeasuresSuitable = controlMeasureSuitable,
-      practicalSupportSufficient = practicalSupportSufficient,
+      isImminentRisk = isImminentRisk,
+      otherMeasuresReduceRisk = otherMeasuresReduceRisk,
+      enhancedSupervisionNeeded = enhancedSupervisionNeeded,
     )
     every { repository.findFirstBySasCaseIdOrderByCreatedAtDesc(caseEntity.id) } returns entity
     every { transformer.toPublicProtectionCheckerAnswersDto(entity) } returns PublicProtectionCheckerAnswersDto(
-      supervisionRequired,
-      controlMeasureSuitable,
-      practicalSupportSufficient,
+      isImminentRisk,
+      otherMeasuresReduceRisk,
+      enhancedSupervisionNeeded,
     )
 
     assertThat(service.getAnswers(caseEntity)).isEqualTo(
-      PublicProtectionCheckerAnswersDto(supervisionRequired, controlMeasureSuitable, practicalSupportSufficient),
+      PublicProtectionCheckerAnswersDto(isImminentRisk, otherMeasuresReduceRisk, enhancedSupervisionNeeded),
     )
     verify(exactly = 1) { repository.findFirstBySasCaseIdOrderByCreatedAtDesc(caseEntity.id) }
   }

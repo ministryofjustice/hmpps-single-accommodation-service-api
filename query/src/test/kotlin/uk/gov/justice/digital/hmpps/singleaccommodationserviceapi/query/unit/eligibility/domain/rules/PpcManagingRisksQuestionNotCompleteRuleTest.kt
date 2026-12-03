@@ -4,25 +4,22 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcControlMeasuresSuitableRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcManagingRisksQuestionNotCompleteRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 
-class PpcControlMeasuresSuitableRuleTest {
-  private val rule = PpcControlMeasuresSuitableRule()
-  private val description = "FAIL if control measures suitable"
+class PpcManagingRisksQuestionNotCompleteRuleTest {
+  private val rule = PpcManagingRisksQuestionNotCompleteRule()
+  private val description = "FAIL if Question 2, Managing risks and needs, is not complete"
 
   @ParameterizedTest
-  @CsvSource("true, FAIL", "false, PASS", ", PASS")
-  fun `rule fails only when control measures is suitable`(answer: Boolean?, expectedStatus: RuleStatus) {
-    val answers = answer?.let {
-      buildPublicProtectionCheckerAnswersDto(
-        supervisionRequired = false,
-        controlMeasuresSuitable = it,
-        practicalSupportSufficient = false,
-      )
-    }
+  @CsvSource("true, PASS", "false, PASS", ", FAIL")
+  fun `rule fails only when the managing risks question has not been answered`(
+    answer: Boolean?,
+    expectedStatus: RuleStatus,
+  ) {
+    val answers = buildPublicProtectionCheckerAnswersDto(otherMeasuresReduceRisk = answer)
 
     assertThat(rule.evaluate(buildDomainData(publicProtectionChecker = answers))).isEqualTo(
       RuleResult(description, expectedStatus),
