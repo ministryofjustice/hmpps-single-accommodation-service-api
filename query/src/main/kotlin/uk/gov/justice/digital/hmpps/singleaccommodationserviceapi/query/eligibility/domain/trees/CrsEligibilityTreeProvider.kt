@@ -52,6 +52,7 @@ class CrsEligibilityTreeProvider(
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
     val notRequired = builder.notRequired(ServiceType.CRS)
+    val settledNotRequired = builder.notRequired(ServiceType.CRS, url)
     val submitted = builder.outcome(
       ServiceResultV2(serviceStatus = ServiceStatusV2.CRS_SUBMITTED, url = url),
     )
@@ -71,7 +72,7 @@ class CrsEligibilityTreeProvider(
     val notSettledRuleSetNode = builder
       .ruleSet(notSettledRuleSet)
       .onPass(noNextAccommodationRuleSetNode)
-      .onFail(notRequired)
+      .onFail(settledNotRequired)
       .build()
 
     return builder
