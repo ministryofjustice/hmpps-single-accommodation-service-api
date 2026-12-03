@@ -62,9 +62,13 @@ class DecisionTreeBuilder(
     }
   }
 
-  fun notRequired(service: ServiceType) = toNotRequiredServiceStatus(service).let { status ->
+  fun notRequired(service: ServiceType, url: String? = null) = toNotRequiredServiceStatus(service).let { status ->
     OutcomeNode(name = status.uiStatusName, key = status.name) { ctx ->
-      toNotRequiredServiceResult(service, ctx.currentResult?.failureReasons ?: ctx.failureReasons)
+      toNotRequiredServiceResult(
+        service,
+        ctx.currentResult?.failureReasons ?: ctx.failureReasons,
+        url,
+      )
     }
   }
 }

@@ -216,8 +216,10 @@ object EligibilityTransformer {
   fun toNotRequiredServiceResult(
     service: ServiceType,
     failureReasons: List<FailureReason> = emptyList(),
+    url: String? = null,
   ) = ServiceResultV2(
     serviceStatus = toNotRequiredServiceStatus(service),
+    url = url,
     failureReasons = failureReasons,
   )
 
