@@ -25,7 +25,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityV2ToOldTransformer.toEligibilityDtoOld
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas3ServiceResultV2
@@ -110,7 +109,7 @@ class EligibilityServiceTest {
       every { caseRepository.findByCrn(crn) } returns null
       every { eligibilityOrchestrationService.getData(crn, null) } returns orchestrationDto
 
-      val result = eligibilityService.getEligibility(crn)
+      val result = eligibilityService.getEligibilityV2(crn)
 
       val eligibility = buildEligibilityV2Dto(
         crn = crn,
@@ -144,7 +143,7 @@ class EligibilityServiceTest {
       )
 
       val expected = ApiResponseDto(
-        data = toEligibilityDtoOld(eligibility),
+        data = eligibility,
         upstreamFailures = listOf(toUpstreamFailureDto(upstreamFailure)),
       )
       assertThat(result).isEqualTo(expected)
