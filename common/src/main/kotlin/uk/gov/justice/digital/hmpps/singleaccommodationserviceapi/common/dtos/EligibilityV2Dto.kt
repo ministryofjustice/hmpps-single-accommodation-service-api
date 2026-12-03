@@ -141,9 +141,13 @@ enum class ServiceStatusV2(
     service = ServiceType.PPC,
     uiStatusName = "Not Required",
   ),
-  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED(
+  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES(
     service = ServiceType.PPC,
-    uiStatusName = "Completed - Public Protection Required",
+    uiStatusName = "Completed - Public Protection Required - Managed with Other Measures",
+  ),
+  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION(
+    service = ServiceType.PPC,
+    uiStatusName = "Completed - Public Protection Required - Managed with Enhanced Supervision",
   ),
   PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED(
     service = ServiceType.PPC,

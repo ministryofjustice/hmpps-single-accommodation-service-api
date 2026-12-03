@@ -7,11 +7,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class PpcSupervisionRequiredRule : Rule {
-  override val description = "FAIL if supervision required"
+class PpcOtherMeasuresRule : Rule {
+  override val description = "FAIL if risk can be managed with control measures and support"
 
   override fun evaluate(data: DomainData) = RuleResult(
     description = description,
-    ruleStatus = if (data.publicProtectionChecker?.supervisionRequired == true) RuleStatus.FAIL else RuleStatus.PASS,
+    ruleStatus = if (data.publicProtectionChecker?.otherMeasures == true) RuleStatus.FAIL else RuleStatus.PASS,
   )
 }

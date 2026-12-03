@@ -14,7 +14,7 @@ class PublicProtectionCheckerEntity(
   @Id
   val id: UUID,
   val sasCaseId: UUID,
-  val supervisionRequired: Boolean,
-  val controlMeasuresSuitable: Boolean,
-  val practicalSupportSufficient: Boolean,
+  val risk: Boolean,
+  val otherMeasures: Boolean?,
+  val enhancedSupervision: Boolean?,
 ) : BaseAuditedEntity()

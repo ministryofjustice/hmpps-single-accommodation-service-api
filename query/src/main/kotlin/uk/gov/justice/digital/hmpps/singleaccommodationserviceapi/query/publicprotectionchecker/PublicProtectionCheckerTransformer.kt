@@ -9,8 +9,8 @@ class PublicProtectionCheckerTransformer {
   fun toPublicProtectionCheckerAnswersDto(
     entity: PublicProtectionCheckerEntity,
   ) = PublicProtectionCheckerAnswersDto(
-    supervisionRequired = entity.supervisionRequired,
-    controlMeasuresSuitable = entity.controlMeasuresSuitable,
-    practicalSupportSufficient = entity.practicalSupportSufficient,
+    risk = entity.risk,
+    otherMeasures = entity.otherMeasures,
+    enhancedSupervision = entity.enhancedSupervision,
   )
 }
