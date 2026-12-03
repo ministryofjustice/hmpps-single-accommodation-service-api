@@ -19,6 +19,7 @@ fun buildCaseEntity(
   assignedToSurname: String? = null,
   assignedToUsername: String? = null,
   archived: Boolean = false,
+  lastRefreshedAt: Instant? = null,
   accommodationSummariesDto: AccommodationSummariesDto? = null,
   customise: (CaseEntity.() -> Unit)? = null,
 ) = CaseEntity(
@@ -33,6 +34,7 @@ fun buildCaseEntity(
   assignedToSurname = assignedToSurname,
   assignedToUsername = assignedToUsername,
   archived = archived,
+  lastRefreshedAt = lastRefreshedAt,
   currentAccommodation = accommodationSummariesDto?.currentAccommodation,
   nextAccommodation = accommodationSummariesDto?.nextAccommodation,
   accommodationStatus = accommodationSummariesDto?.caseAccommodationStatus,

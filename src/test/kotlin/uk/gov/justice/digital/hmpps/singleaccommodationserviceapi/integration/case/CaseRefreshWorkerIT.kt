@@ -136,6 +136,7 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
 
     val refreshedCase = caseRepository.findByCrn(crn)!!
     assertThat(refreshedCase.tierScore).isEqualTo("A")
+    assertThat(refreshedCase.lastRefreshedAt).isEqualTo(now)
     assertThat(caseRefreshRequestRepository.findAll()).isEmpty()
     sasWiremock.verify(1, getRequestedFor(urlPathEqualTo("/v3/crn/$crn/tier")))
     sasWiremock.verify(1, getRequestedFor(urlPathEqualTo("/person/probation/$crn")))
@@ -181,6 +182,7 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
 
     val unchangedCase = caseRepository.findByCrn(crn)!!
     assertThat(unchangedCase.tierScore).isEqualTo("A")
+    assertThat(unchangedCase.lastRefreshedAt).isNull()
     assertThat(caseRefreshRequestRepository.findAll()).hasSize(1)
     assertThat(result.refreshedCount).isZero()
     assertThat(result.failedCount).isEqualTo(1)

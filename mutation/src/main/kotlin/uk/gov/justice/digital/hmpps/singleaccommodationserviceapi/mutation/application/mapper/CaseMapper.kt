@@ -29,6 +29,7 @@ class CaseMapper {
     assignedToForename = entity.assignedToForename,
     assignedToSurname = entity.assignedToSurname,
     assignedToUsername = entity.assignedToUsername,
+    lastRefreshedAt = entity.lastRefreshedAt,
   )
 
   fun create(snapshot: CaseAggregate.CaseSnapshot, crn: String, prisonNumber: String?): CaseEntity {
@@ -47,6 +48,7 @@ class CaseMapper {
       assignedToForename = snapshot.assignedToForename,
       assignedToSurname = snapshot.assignedToSurname,
       assignedToUsername = snapshot.assignedToUsername,
+      lastRefreshedAt = snapshot.lastRefreshedAt,
     )
     entity.addIdentifiers(buildIdentifiers(crn = crn, prisonNumber = prisonNumber))
     return entity
@@ -70,6 +72,7 @@ class CaseMapper {
     entity.assignedToForename = snapshot.assignedToForename
     entity.assignedToSurname = snapshot.assignedToSurname
     entity.assignedToUsername = snapshot.assignedToUsername
+    entity.lastRefreshedAt = snapshot.lastRefreshedAt
 
     identifiers?.let { entity.addIdentifiers(it) }
 

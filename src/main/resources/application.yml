@@ -111,6 +111,9 @@ case-refresh:
   queue-monitor:
     cron: "0 * * * * *" #runs every minute, all day, so the overnight backlog is visible.
     zone: Europe/London
+  health-monitor:
+    cron: "0 0 * * * *" #runs hourly, all day. Case freshness changes over days
+    zone: Europe/London
 
 inbox-events:
   cleanup:
@@ -155,4 +158,7 @@ shedlock:
     lock-at-least-for: PT1S
   case-refresh-queue-monitor:
     lock-at-most-for: PT50S
+    lock-at-least-for: PT5S
+  case-refresh-health-monitor:
+    lock-at-most-for: PT5M
     lock-at-least-for: PT5S

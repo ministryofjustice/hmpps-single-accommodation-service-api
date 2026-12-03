@@ -31,6 +31,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRefreshRequestRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.mapper.CaseMapper
+import java.time.Clock
+import java.time.Instant
 
 @Service
 class CaseRefreshCompletionService(
@@ -40,6 +42,7 @@ class CaseRefreshCompletionService(
   private val lifecycle: CaseRefreshRequestLifecycleService,
   private val caseSnapshotAssembler: CaseSnapshotAssembler,
   private val caseMapper: CaseMapper,
+  private val clock: Clock,
 ) {
 
   @Transactional
@@ -58,8 +61,9 @@ class CaseRefreshCompletionService(
 
       else -> {
         val aggregate = caseMapper.toAggregate(entity = caseEntity)
-        val snapshot = caseSnapshotAssembler.upsertCase(aggregate, projection).snapshot()
-        caseRepository.save(caseMapper.merge(caseEntity, snapshot))
+        caseSnapshotAssembler.upsertCase(aggregate, projection)
+        aggregate.markCaseAsRefreshed(Instant.now(clock))
+        caseRepository.save(caseMapper.merge(caseEntity, aggregate.snapshot()))
 
         if (request.generation == claim.generation) {
           caseRefreshRequestRepository.delete(request)

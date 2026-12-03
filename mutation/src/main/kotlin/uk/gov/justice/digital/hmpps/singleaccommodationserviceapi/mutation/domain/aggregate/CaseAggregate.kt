@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.doma
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.CaseAccommodationStatus
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -20,6 +21,7 @@ class CaseAggregate private constructor(
   private var assignedToForename: String? = null,
   private var assignedToSurname: String? = null,
   private var assignedToUsername: String? = null,
+  private var lastRefreshedAt: Instant? = null,
 ) {
 
   fun upsertCase(
@@ -67,6 +69,7 @@ class CaseAggregate private constructor(
       assignedToForename: String? = null,
       assignedToSurname: String? = null,
       assignedToUsername: String? = null,
+      lastRefreshedAt: Instant? = null,
     ) = CaseAggregate(
       id = id,
       tierScore = tierScore,
@@ -82,6 +85,7 @@ class CaseAggregate private constructor(
       assignedToForename = assignedToForename,
       assignedToSurname = assignedToSurname,
       assignedToUsername = assignedToUsername,
+      lastRefreshedAt = lastRefreshedAt,
     )
 
     fun hydrateNew(
@@ -106,6 +110,10 @@ class CaseAggregate private constructor(
     hasSyncedCprProposedAccommodation = true
   }
 
+  fun markCaseAsRefreshed(refreshedAt: Instant) {
+    lastRefreshedAt = refreshedAt
+  }
+
   data class CaseSnapshot(
     val id: UUID,
     val tierScore: String?,
@@ -121,6 +129,7 @@ class CaseAggregate private constructor(
     val assignedToForename: String?,
     val assignedToSurname: String?,
     val assignedToUsername: String?,
+    val lastRefreshedAt: Instant?,
   )
 
   fun snapshot() = CaseSnapshot(
@@ -138,5 +147,6 @@ class CaseAggregate private constructor(
     assignedToForename,
     assignedToSurname,
     assignedToUsername,
+    lastRefreshedAt,
   )
 }
