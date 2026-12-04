@@ -64,6 +64,14 @@ class EligibilityRulesGraphGenerationTest {
             )
             val data = JsonMapper.builder().build().readTree(json)
             val trees = data["trees"].associateBy { it["name"].asText() }
+            assertThat(data["statuses"]["CAS1_NOT_STARTED"].has("actionType")).isFalse()
+            val outcomes = trees.values
+              .flatMap { it["nodes"].toList() }
+              .flatMap { node -> listOf(node["onPass"], node["onFail"]) }
+              .filterNot { it.isNull }
+              .flatMap { it["outcomes"].toList() }
+            assertThat(outcomes).isNotEmpty
+            assertThat(outcomes.any { it.has("action") }).isFalse()
             assertThat(trees.getValue("CAS1")["description"].asText())
               .isEqualTo(
                 "Works out whether the person is eligible for an Approved Premises (CAS1) placement and where they " +

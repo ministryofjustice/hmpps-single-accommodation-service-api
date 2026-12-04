@@ -84,7 +84,6 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
         "text" to status.uiStatusName,
         "linkText" to status.link?.text,
         "upcoming" to status.isUpcoming,
-        "actionType" to status.proposedAction?.name,
       )
     },
     "trees" to graphs.sortedBy { it.treeName }.map { graph ->
@@ -140,7 +139,6 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
 
   private fun outcomeJson(result: ServiceResultSpec): Map<String, Any?> = mapOf(
     "status" to result.serviceStatus.name,
-    "action" to result.serviceStatus.proposedAction?.let { "${it.name} (${result.serviceStatus.service.name})" },
     "linkType" to result.serviceStatus.link?.type?.name,
     "blockingReason" to result.serviceStatus.blockingStatusReason?.name,
     "failureReasons" to result.failureReasons.map { it.name },
@@ -362,7 +360,8 @@ __STATUS_CARD_PREVIEW__
     try {
       return statusActionPreview(outcome);
     } catch (error) {
-      if (error.message === 'Missing UI action label: ' + meta.actionType) {
+      if (error.message.startsWith('Missing UI action label: ') ||
+          error.message === 'Missing UI action mapping: ' + outcome.status) {
         return '<p class="card-action"><b>Action:</b> Not implemented in the UI.</p>';
       }
       throw error;
