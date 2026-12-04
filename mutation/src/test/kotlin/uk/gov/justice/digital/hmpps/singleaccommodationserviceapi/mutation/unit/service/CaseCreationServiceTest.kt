@@ -29,7 +29,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.appli
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseSnapshotAssembler
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseToCreate
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -55,6 +58,8 @@ class CaseCreationServiceTest {
 
     private val caseMapper = CaseMapper()
 
+    private val now = Instant.parse("2026-11-18T10:00:00Z")
+
     private val tierFailure = UpstreamFailure(
       callKey = GET_TIER_V3,
       type = FailureType.UPSTREAM_HTTP_ERROR,
@@ -72,6 +77,7 @@ class CaseCreationServiceTest {
         caseMapper = caseMapper,
         entityManager = entityManager,
         caseRefreshRequestService = caseRefreshRequestService,
+        clock = Clock.fixed(now, ZoneOffset.UTC),
       )
     }
 
@@ -181,6 +187,7 @@ class CaseCreationServiceTest {
         assertThat(entity.dateOfBirth).isNull()
         assertThat(entity.latestCrn()).isEqualTo("A111111")
         assertThat(entity.latestPrisonNumber()).isEqualTo("A1234BC")
+        assertThat(entity.lastRefreshedAt).isNull()
       }
 
       @Test
@@ -317,6 +324,27 @@ class CaseCreationServiceTest {
         val failingEntity = entities.single { it.latestCrn() == failing.crn }
         verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(failingEntity.id) }
         verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(any()) }
+      }
+
+      @Test
+      fun `sets the last refreshed time only for cases saved without upstream failures`() {
+        val failing = CaseToCreate(crn = "A111111", prisonNumber = "A1234BC")
+        val healthy = CaseToCreate(crn = "B222222", prisonNumber = "B1234BC")
+
+        every { caseRepository.findUnpersistedCrns(any()) } returns listOf(failing.crn, healthy.crn)
+        every {
+          caseOrchestrationService.getCurrentCaseResults(
+            cases = listOf(failing, healthy),
+          )
+        } returns mapOf(
+          failing.crn to orchestrationResult(failing.crn, upstreamFailures = listOf(tierFailure)),
+          healthy.crn to orchestrationResult(healthy.crn),
+        )
+
+        caseCreationService.saveUnpersistedCases(listOf(failing, healthy))
+
+        assertThat(saved.single { it.latestCrn() == failing.crn }.lastRefreshedAt).isNull()
+        assertThat(saved.single { it.latestCrn() == healthy.crn }.lastRefreshedAt).isEqualTo(now)
       }
 
       @Test

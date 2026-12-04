@@ -13,6 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.IdentifierType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.mapper.CaseMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.aggregate.CaseAggregate
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -31,6 +32,7 @@ class CaseMapperTest {
       assignedToForename = "Firstname",
       assignedToSurname = "Surname",
       assignedToUsername = "user1",
+      lastRefreshedAt = Instant.parse("2026-11-18T10:00:00Z"),
     )
     val caseAggregate = caseMapper.toAggregate(caseEntity)
     val snapshot = caseAggregate.snapshot()
@@ -46,6 +48,7 @@ class CaseMapperTest {
       { assertThat(snapshot.assignedToForename).isEqualTo("Firstname") },
       { assertThat(snapshot.assignedToSurname).isEqualTo("Surname") },
       { assertThat(snapshot.assignedToUsername).isEqualTo("user1") },
+      { assertThat(snapshot.lastRefreshedAt).isEqualTo(Instant.parse("2026-11-18T10:00:00Z")) },
     )
   }
 
@@ -150,6 +153,7 @@ class CaseMapperTest {
       assignedToUsername = "user1",
     )
     caseAggregate.markCaseAsSyncedWithCprProposedAccommodation()
+    caseAggregate.markCaseAsRefreshed(Instant.parse("2026-11-18T10:00:00Z"))
 
     val mergedEntity = caseMapper.merge(
       entity = caseEntity,
@@ -167,6 +171,7 @@ class CaseMapperTest {
       },
       { assertThat(mergedEntity.tierScore).isEqualTo("A3S") },
       { assertThat(mergedEntity.hasSyncedCprProposedAccommodation).isTrue() },
+      { assertThat(mergedEntity.lastRefreshedAt).isEqualTo(Instant.parse("2026-11-18T10:00:00Z")) },
       { assertThat(mergedEntity.firstName).isEqualTo("Updated") },
       { assertThat(mergedEntity.lastName).isEqualTo("Person") },
       { assertThat(mergedEntity.dateOfBirth).isEqualTo(dateOfBirth) },
@@ -257,6 +262,7 @@ class CaseMapperTest {
       assignedToUsername = "Second.User",
     )
     caseAggregate.markCaseAsSyncedWithCprProposedAccommodation()
+    caseAggregate.markCaseAsRefreshed(Instant.parse("2026-11-18T10:00:00Z"))
 
     val crn = UUID.randomUUID().toString()
 
@@ -279,6 +285,7 @@ class CaseMapperTest {
       },
       { assertThat(mergedEntity.tierScore).isEqualTo("A3S") },
       { assertThat(mergedEntity.hasSyncedCprProposedAccommodation).isTrue() },
+      { assertThat(mergedEntity.lastRefreshedAt).isEqualTo(Instant.parse("2026-11-18T10:00:00Z")) },
       { assertThat(mergedEntity.firstName).isEqualTo("First") },
       { assertThat(mergedEntity.lastName).isEqualTo("Last") },
       { assertThat(mergedEntity.dateOfBirth).isEqualTo(dateOfBirth) },

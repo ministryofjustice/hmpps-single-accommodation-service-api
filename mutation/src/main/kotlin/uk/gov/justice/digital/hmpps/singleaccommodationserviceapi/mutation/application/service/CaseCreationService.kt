@@ -9,6 +9,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.mapper.CaseMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.aggregate.CaseAggregate
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
 @Service
@@ -19,6 +21,7 @@ class CaseCreationService(
   private val caseMapper: CaseMapper,
   private val entityManager: EntityManager,
   private val caseRefreshRequestService: CaseRefreshRequestService,
+  private val clock: Clock,
 ) {
   private val log = LoggerFactory.getLogger(javaClass)
 
@@ -56,6 +59,9 @@ class CaseCreationService(
       val result = caseResults.getValue(caseToCreate.crn)
       val aggregate = CaseAggregate.hydrateNew()
       caseSnapshotAssembler.upsertCase(aggregate, result.data)
+      if (result.upstreamFailures.isEmpty()) {
+        aggregate.markCaseAsRefreshed(Instant.now(clock))
+      }
       val entity = caseMapper.create(
         snapshot = aggregate.snapshot(),
         crn = caseToCreate.crn,

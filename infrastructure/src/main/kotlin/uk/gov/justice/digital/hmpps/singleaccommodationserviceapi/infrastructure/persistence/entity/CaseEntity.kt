@@ -16,6 +16,7 @@ import org.hibernate.type.SqlTypes
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AssignedToDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.CaseAccommodationStatus
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -53,6 +54,8 @@ class CaseEntity(
   var assignedToForename: String? = null,
   var assignedToSurname: String? = null,
   var assignedToUsername: String? = null,
+
+  var lastRefreshedAt: Instant? = null,
 
   @OneToMany(
     mappedBy = "caseEntity",
