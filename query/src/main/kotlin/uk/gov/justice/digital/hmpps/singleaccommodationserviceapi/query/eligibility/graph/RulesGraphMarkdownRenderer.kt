@@ -340,9 +340,9 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 internal fun updaterAnchor(updater: ContextUpdaterInfo): String {
   val raw = if (updater.name == "constant") {
     val result = updater.outcomes.values.firstOrNull()
-    val action = result?.serviceStatus?.proposedAction?.name ?: "no-action"
+    val status = result?.serviceStatus?.name ?: "no-status"
     val link = result?.serviceStatus?.link?.text ?: "no-link"
-    "${updater.name}-${updater.description}-$action-$link"
+    "${updater.name}-${updater.description}-$status-$link"
   } else {
     updater.name
   }
