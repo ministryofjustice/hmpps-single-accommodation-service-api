@@ -256,7 +256,7 @@ flowchart TD
   CAS2_AWAITING_DECISION["<b>Awaiting decision</b>"]
   PASS_if_the_CAS2_assessment_status_is__Offer_declined_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Offer declined'</div>")
   PASS_if_the_person_is_eligible("<div style='text-align:left'>FAIL if the person is under 18 years old
-FAIL if the person's tier is not A, B, C, D, E, F or G
+FAIL if the person's tier is not B or C
 FAIL if the person has sexual offence registrations</div>")
   PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date("<div style='text-align:left'>PASS if the person is not in prison, or is in prison with no release date</div>")
   PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community("<div style='text-align:left'>FAIL if the person is in CAS3
@@ -392,7 +392,7 @@ FAIL if the person is in the community</div>")
 
 **PASS if the person is eligible** (RuleSet) `PersonEligibleRuleSet`
 - [`Under18Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Under18Rule.kt): FAIL if the person is under 18 years old
-- [`TierNotAToGRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToGRule.kt): FAIL if the person's tier is not A, B, C, D, E, F or G
+- [`TierNotBToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotBToCRule.kt): FAIL if the person's tier is not B or C
 - [`HasSexualOffenceRegistrationsRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/HasSexualOffenceRegistrationsRule.kt): FAIL if the person has sexual offence registrations
 
 
@@ -943,7 +943,7 @@ FAIL if practical support sufficient</div>")
 | PpcSupervisionRequiredRule | FAIL if supervision required | PASS if Public Protection not required | PPC |
 | TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1 |
 | TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1 |
-| TierNotAToGRule | FAIL if the person's tier is not A, B, C, D, E, F or G | PASS if the person is eligible | CAS2 |
+| TierNotBToCRule | FAIL if the person's tier is not B or C | PASS if the person is eligible | CAS2 |
 | Under18Rule | FAIL if the person is under 18 years old | PASS if the person is eligible | CAS2 |
 
 ## Context updater catalogue

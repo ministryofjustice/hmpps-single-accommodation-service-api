@@ -103,8 +103,8 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
   }
 
   private fun String?.expandTierScore() = when (this) {
-    "A-G" -> listOf("A", "B", "C", "D", "E", "F", "G")
-    "MISSING-OR-NOT-SUPERVISED" -> listOf("MISSING", "NOT_SUPERVISED")
+    "B-C" -> listOf("B", "C")
+    "NOT-B-OR-C" -> listOf("A", "D", "E", "F", "G", "MISSING", "NOT_SUPERVISED")
     else -> listOf(this)
   }
 
@@ -258,7 +258,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
           isCas2 = !s.isEligible,
         ),
         dob = LocalDate.now(clock).minusYears(18),
-        tierScore = "A",
+        tierScore = "B",
         sexualOffenceRegistrations = null,
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
       )

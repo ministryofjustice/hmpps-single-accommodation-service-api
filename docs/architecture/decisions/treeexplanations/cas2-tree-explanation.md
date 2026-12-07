@@ -76,7 +76,7 @@ Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_N
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|
 | 1 | Person is 18 or over (not recorded passes) | `dob`, today | `UNDER_18` |
-| 1 | Tier is A–G (not recorded, `MISSING` or `NOT_SUPERVISED` fails) | `tierScore` | `INVALID_TIER` |
+| 1 | Tier is B or C (all other tiers and unrecorded tiers fail) | `tierScore` | `INVALID_TIER` |
 | 1 | No sexual offence registrations | `sexualOffenceRegistrations` | `SEXUAL_OFFENCE_REGISTRATIONS_PRESENT` |
 | 2 | Not in prison without a release date | `currentAccommodationTypeEntity.isPrison`, `currentAccommodation.endDate` | `IN_PRISON_NO_RELEASE_DATE` |
 | 3 | Not in CAS3 accommodation | `currentAccommodationTypeEntity.isCas3` | `IN_CAS3_ACCOMMODATION` |
@@ -89,7 +89,7 @@ Checks with the same order number are rules in the same ruleset. All of them are
 
 **Why:**
 
-- **Person first.** Age, tier and sexual offence registrations are about the person, not their situation, so they are grouped together and reported together. A missing date of birth passes, so a missing record never excludes someone on age. A missing tier fails, because only a recorded A–G tier passes.
+- **Person first.** Age, tier and sexual offence registrations are about the person, not their situation, so they are grouped together and reported together. A missing date of birth passes, so a missing record never excludes someone on age. A missing tier fails, because only tier B or C passes.
 - **Prison without a release date.** Someone in prison with no end date has no known point at which they need accommodation, so the tree reports that rather than offering CAS2. This check runs before the accommodation-type check, so a prison case without a date sees this specific reason.
 - **Current accommodation.** After the prison check, only people in prison or in CAS1 accommodation can pass. CAS2, CAS3 and community accommodation each give their own reason. An unknown accommodation type is treated as community and fails.
 - **Next accommodation.** If a next accommodation is already recorded, CAS2 is not offered.
@@ -133,7 +133,7 @@ Checks with the same order number are rules in the same ruleset. All of them are
 
 The scenario CSVs use a reference date of 01/01/2025, so the 15-day boundary is 16/01/2025. An end date of 17/01/2025 is one day outside it and gives an action start date of 02/01/2025. Every row in `cas2-eligibility-scenarios.csv` has no CAS2 application, and `testCaseId` values repeat once per ROSH level, so those examples also give the ROSH level.
 
-"Eligible" in `cas2-application-scenarios.csv` means aged exactly 18, tier A, no sexual offence registrations, ROSH LOW, no next accommodation and in CAS1 accommodation (`A02`). "Ineligible" means the same, but the accommodation is also flagged as CAS2, so Stage 3 fails with `IN_CAS2_ACCOMMODATION`.
+"Eligible" in `cas2-application-scenarios.csv` means aged exactly 18, tier B, no sexual offence registrations, ROSH LOW, no next accommodation and in CAS1 accommodation (`A02`). "Ineligible" means the same, but the accommodation is also flagged as CAS2, so Stage 3 fails with `IN_CAS2_ACCOMMODATION`.
 
 | Scenario | Inputs | Path | Status |
 |---|---|---|---|
@@ -149,15 +149,15 @@ The scenario CSVs use a reference date of 01/01/2025, so the 15-day boundary is 
 | application #20 | Eligible, submitted, `offerDeclined` | Closed → `OFFER_DECLINED_OR_WITHDRAWN` → eligible | `CAS2_OFFER_DECLINED_OR_WITHDRAWN` |
 | application #47 | Eligible, submitted, `withdrawn`, ends 16/01/2025 | Closed → `WITHDRAWN` → eligible → exactly 15 days | `CAS2_WITHDRAWN` |
 | application #55 | Eligible, submitted, `cancelled`, ends 17/01/2025 | Closed → `CANCELLED` → eligible → too early | `CAS2_UPCOMING` |
-| eligibility #57 (ROSH `LOW`) | `HMP`, ends 16/01/2025, tier A–G, date of birth unknown, no registrations, no next accommodation | No application → `NOT_STARTED` → Stage 3 passes → exactly 15 days | `CAS2_NOT_STARTED` |
+| eligibility #57 (ROSH `LOW`) | `HMP`, ends 16/01/2025, tier B or C, date of birth unknown, no registrations, no next accommodation | No application → `NOT_STARTED` → Stage 3 passes → exactly 15 days | `CAS2_NOT_STARTED` |
 | eligibility #61 (ROSH `LOW`) | As #57, but ends 17/01/2025 | As above, but too early | `CAS2_UPCOMING` |
-| eligibility #53 (ROSH `LOW`) | `HMP`, no end date, tier A–G | Person passes → in prison without a release date | `CAS2_NOT_ELIGIBLE` (`IN_PRISON_NO_RELEASE_DATE`) |
+| eligibility #53 (ROSH `LOW`) | `HMP`, no end date, tier B or C | Person passes → in prison without a release date | `CAS2_NOT_ELIGIBLE` (`IN_PRISON_NO_RELEASE_DATE`) |
 | eligibility #133 (ROSH `LOW`) | Under 18, tier `MISSING`/`NOT_SUPERVISED`, sexual offence registrations, no accommodation recorded | Person ruleset fails on all three rules; accommodation never checked | `CAS2_NOT_ELIGIBLE` (`UNDER_18`, `INVALID_TIER`, `SEXUAL_OFFENCE_REGISTRATIONS_PRESENT`) |
 | eligibility #85 (ROSH `LOW`) | `A02`, ends 16/01/2025, tier not recorded | Missing tier fails | `CAS2_NOT_ELIGIBLE` (`INVALID_TIER`) |
-| eligibility #5 (ROSH `LOW`) | `A01A`, no end date, tier A–G | Not prison, CAS1, CAS2 or CAS3 | `CAS2_NOT_ELIGIBLE` (`IN_COMMUNITY`) |
-| eligibility #29 (ROSH `LOW`) | `A10` or `A11`, no end date, tier A–G | In CAS2 accommodation | `CAS2_NOT_ELIGIBLE` (`IN_CAS2_ACCOMMODATION`) |
+| eligibility #5 (ROSH `LOW`) | `A01A`, no end date, tier B or C | Not prison, CAS1, CAS2 or CAS3 | `CAS2_NOT_ELIGIBLE` (`IN_COMMUNITY`) |
+| eligibility #29 (ROSH `LOW`) | `A10` or `A11`, no end date, tier B or C | In CAS2 accommodation | `CAS2_NOT_ELIGIBLE` (`IN_CAS2_ACCOMMODATION`) |
 | eligibility #250 (no ROSH) | `HMP`, ends 16/01/2025, next accommodation recorded | Next accommodation is checked before ROSH | `CAS2_NOT_ELIGIBLE` (`HAS_NEXT_ACCOMMODATION`) |
-| eligibility #17 (no ROSH) | `A02`, no end date, tier A–G, no next accommodation | Every earlier check passes → no ROSH level | `CAS2_NOT_ELIGIBLE` (`HAS_NO_ROSH_LEVEL`) |
+| eligibility #17 (no ROSH) | `A02`, no end date, tier B or C, no next accommodation | Every earlier check passes → no ROSH level | `CAS2_NOT_ELIGIBLE` (`HAS_NO_ROSH_LEVEL`) |
 
 ## Inputs that determine the outcome
 
@@ -170,7 +170,7 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 | `markedAsArrived` | `cas2Application.application.submittedApplication.markedAsArrived` (`TRUE` records an arrival) |
 | `isEligible` | Shorthand for a passing (`TRUE`) or failing (`FALSE`) set of Stage 3 inputs; `FALSE` flags the current accommodation as CAS2 |
 | `u18` | `dob` (`TRUE` is one day short of 18, `FALSE` is exactly 18, blank means not recorded) |
-| `tierScore` | `tierScore` (`A-G` expands to each tier A to G; `MISSING-OR-NOT-SUPERVISED` expands to `MISSING` and `NOT_SUPERVISED`) |
+| `tierScore` | `tierScore` (`B-C` expands to B and C; `NOT-B-OR-C` expands to A, D, E, F, G, `MISSING` and `NOT_SUPERVISED`) |
 | `hasSexualOffenceRegistrations` | `sexualOffenceRegistrations` |
 | `currentAccommodationType` | `currentAccommodation.type` and `currentAccommodationTypeEntity` (`HMP` is a prison, `A02` is CAS1, `A10`/`A11` are CAS2, `A17` is CAS3, anything else such as `A01A` is community; blank means no current accommodation) |
 | `currentAccommodationEndDate` | `currentAccommodation.endDate` |
@@ -188,7 +188,7 @@ The table below lists every value the scenarios in `cas2-eligibility-scenarios.c
 | `u18` | `cas2-eligibility-scenarios.csv` | _(blank)_, `FALSE`, `TRUE` |
 | `currentAccommodationType` | `cas2-eligibility-scenarios.csv` | _(blank)_, `A01A`, `A02`, `A10-A11`, `A17`, `HMP` |
 | `currentAccommodationEndDate` | `cas2-eligibility-scenarios.csv`<br>`cas2-application-scenarios.csv` | _(blank)_, `16/01/2025`, `17/01/2025` |
-| `tierScore` | `cas2-eligibility-scenarios.csv` | _(blank)_, `A-G`, `MISSING-OR-NOT-SUPERVISED` |
+| `tierScore` | `cas2-eligibility-scenarios.csv` | _(blank)_, `B-C`, `NOT-B-OR-C` |
 | `hasSexualOffenceRegistrations` | `cas2-eligibility-scenarios.csv` | `FALSE`, `TRUE` |
 | `isEligible` | `cas2-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `submittedAt` | `cas2-application-scenarios.csv` | _(blank)_, `01/01/2025` |
