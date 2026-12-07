@@ -9,7 +9,6 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.data.repository.findByIdOrNull
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildProposedAccommodationEntity
@@ -21,6 +20,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.proposedaccommodation.ProposedAccommodationQueryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.proposedaccommodation.ProposedAccommodationTransformer.toAccommodationDetail
 import java.time.Instant
+import java.util.Optional
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -182,8 +182,9 @@ class ProposedAccommodationQueryServiceTest {
       )
       val userEntity = buildUserEntity(id = createdByUserId)
       every { proposedAccommodationRepository.findByIdAndCrn(id, crn) } returns proposedAccommodationEntity
-      every { userRepository.findByIdOrNull(createdByUserId) } returns userEntity
-      every { accommodationTypeRepository.findByIdOrNull(accommodationTypeEntity.id) } returns accommodationTypeEntity
+      every { userRepository.findById(createdByUserId) } returns Optional.of(userEntity)
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns
+        Optional.of(accommodationTypeEntity)
 
       val result = service.getProposedAccommodation(crn, id)
 

@@ -10,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.data.repository.findByIdOrNull
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AssignedToDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AuditRecordType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DtrStatus
@@ -35,6 +34,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytore
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.MutableClock
 import java.time.Instant
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.DtrStatus as EntityDtrStatus
 
@@ -104,8 +104,9 @@ class DutyToReferQueryServiceTest {
         name = "Test Local Authority",
       )
       every { dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId) } returns dtrEntity
-      every { userRepository.findByIdOrNull(createdByUserId) } returns userEntity
-      every { localAuthorityAreaRepository.findByIdOrNull(localAuthorityAreaId) } returns localAuthorityAreaEntity
+      every { userRepository.findById(createdByUserId) } returns Optional.of(userEntity)
+      every { localAuthorityAreaRepository.findById(localAuthorityAreaId) } returns
+        Optional.of(localAuthorityAreaEntity)
 
       val result = service.getDutyToRefer(caseEntity, crn)!!
 
@@ -294,8 +295,9 @@ class DutyToReferQueryServiceTest {
 
       every { dutyToReferRepository.findByIdAndCrn(id, crn) } returns dtrEntity
       every { dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId) } returns dtrEntity
-      every { userRepository.findByIdOrNull(createdByUserId) } returns userEntity
-      every { localAuthorityAreaRepository.findByIdOrNull(localAuthorityAreaId) } returns localAuthorityAreaEntity
+      every { userRepository.findById(createdByUserId) } returns Optional.of(userEntity)
+      every { localAuthorityAreaRepository.findById(localAuthorityAreaId) } returns
+        Optional.of(localAuthorityAreaEntity)
 
       val result = service.getDutyToRefer(crn, id)
 
@@ -323,8 +325,8 @@ class DutyToReferQueryServiceTest {
 
       every { dutyToReferRepository.findByIdAndCrn(id, crn) } returns dtrEntity
       every { dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId) } returns dtrEntity
-      every { userRepository.findByIdOrNull(any()) } returns buildUserEntity()
-      every { localAuthorityAreaRepository.findByIdOrNull(any()) } returns buildLocalAuthorityAreaEntity()
+      every { userRepository.findById(any()) } returns Optional.of(buildUserEntity())
+      every { localAuthorityAreaRepository.findById(any()) } returns Optional.of(buildLocalAuthorityAreaEntity())
 
       assertThat(service.getDutyToRefer(crn, id).active).isFalse()
     }
@@ -341,8 +343,8 @@ class DutyToReferQueryServiceTest {
 
       every { dutyToReferRepository.findByIdAndCrn(id, crn) } returns dtrEntity
       every { dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId) } returns dtrEntity
-      every { userRepository.findByIdOrNull(any()) } returns buildUserEntity()
-      every { localAuthorityAreaRepository.findByIdOrNull(any()) } returns buildLocalAuthorityAreaEntity()
+      every { userRepository.findById(any()) } returns Optional.of(buildUserEntity())
+      every { localAuthorityAreaRepository.findById(any()) } returns Optional.of(buildLocalAuthorityAreaEntity())
 
       assertThat(service.getDutyToRefer(crn, id).active).isFalse()
     }
@@ -365,8 +367,8 @@ class DutyToReferQueryServiceTest {
 
       every { dutyToReferRepository.findByIdAndCrn(id, crn) } returns dtrEntity
       every { dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId) } returns newerDtr
-      every { userRepository.findByIdOrNull(any()) } returns buildUserEntity()
-      every { localAuthorityAreaRepository.findByIdOrNull(any()) } returns buildLocalAuthorityAreaEntity()
+      every { userRepository.findById(any()) } returns Optional.of(buildUserEntity())
+      every { localAuthorityAreaRepository.findById(any()) } returns Optional.of(buildLocalAuthorityAreaEntity())
 
       assertThat(service.getDutyToRefer(crn, id).active).isFalse()
     }
@@ -730,7 +732,7 @@ class DutyToReferQueryServiceTest {
     @Test
     fun `should return DTR event details with CRN and frontend view URL`() {
       val dtrEntity = buildDutyToReferEntity(caseId = caseId)
-      every { dutyToReferRepository.findByIdOrNull(dtrEntity.id) } returns dtrEntity
+      every { dutyToReferRepository.findById(dtrEntity.id) } returns Optional.of(dtrEntity)
       every { caseRepository.findLatestCrnByCaseIdIncludingArchived(caseId) } returns crn
 
       val result = service.getEventDetailsDto(dtrEntity.id)
@@ -744,7 +746,7 @@ class DutyToReferQueryServiceTest {
     fun `should throw NotFoundException when DTR not found`() {
       val id = UUID.randomUUID()
 
-      every { dutyToReferRepository.findByIdOrNull(id) } returns null
+      every { dutyToReferRepository.findById(id) } returns Optional.empty()
 
       assertThatThrownBy { service.getEventDetailsDto(id) }
         .isInstanceOf(NotFoundException::class.java)
