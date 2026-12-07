@@ -89,6 +89,9 @@ shedlock:
   case-refresh-health-monitor:
     lock-at-most-for: 3s
     lock-at-least-for: 1ms
+  case-refresh-completion-monitor:
+    lock-at-most-for: 3s
+    lock-at-least-for: 1ms
 
 event:
   details-url:
@@ -104,6 +107,9 @@ case-refresh:
     initial-backoff: 1m
     max-backoff: 5m
     abandoned-claim-timeout: 10m
+  completion-monitor:
+    cron: "*/15 * * * * *"
+    zone: UTC
 redis:
   port: 6381
 

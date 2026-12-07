@@ -120,24 +120,32 @@ class CaseRefreshRequestService(
   fun recordFailure(
     claim: Claim,
     failure: CaseRefreshFailure,
-  ): FailureDisposition = when (val request = findOwnedRequest(claim)) {
-    null -> FailureDisposition.IGNORED_STALE_CLAIM
+  ): FailureDisposition = recordFailureWithOutcome(claim, failure).disposition
+
+  @Transactional
+  fun recordFailureWithOutcome(
+    claim: Claim,
+    failure: CaseRefreshFailure,
+  ): FailureRecordingOutcome = when (val request = findOwnedRequest(claim)) {
+    null ->
+      FailureDisposition.IGNORED_STALE_CLAIM
+        .asOutcome()
 
     else -> {
       if (request.generation != claim.generation) {
         lifecycleService.releaseForNewerGeneration(request)
-        FailureDisposition.HANDLED
+        FailureDisposition.HANDLED.asOutcome()
       } else {
         val failedAt = Instant.now(clock)
         when (val decision = retryPolicy.decide(failure, request.attemptCount, failedAt)) {
           is CaseRefreshRetryDecision.RetryAt -> {
             lifecycleService.scheduleRetry(request, failure.category, failure.detail, decision.nextAttemptAt)
-            FailureDisposition.HANDLED
+            FailureDisposition.HANDLED.asOutcome(willRetry = true)
           }
 
           CaseRefreshRetryDecision.FailPermanently -> {
             lifecycleService.failPermanently(request, failure.category, failure.detail, failedAt)
-            FailureDisposition.HANDLED
+            FailureDisposition.HANDLED.asOutcome(willRetry = false)
           }
         }
       }
@@ -168,4 +176,14 @@ class CaseRefreshRequestService(
     HANDLED,
     IGNORED_STALE_CLAIM,
   }
+
+  data class FailureRecordingOutcome(
+    val disposition: FailureDisposition,
+    val willRetry: Boolean?,
+  )
+
+  private fun FailureDisposition.asOutcome(willRetry: Boolean? = null) = FailureRecordingOutcome(
+    disposition = this,
+    willRetry = willRetry,
+  )
 }

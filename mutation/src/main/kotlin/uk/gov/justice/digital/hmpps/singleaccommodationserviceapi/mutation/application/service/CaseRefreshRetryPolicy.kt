@@ -25,6 +25,7 @@ class CaseRefreshProperties(
 data class CaseRefreshFailure(
   val category: CaseRefreshFailureCategory,
   val detail: String,
+  val upstreamCallKeys: List<String> = emptyList(),
 )
 
 sealed interface CaseRefreshRetryDecision {
@@ -71,6 +72,7 @@ class CaseRefreshFailureClassifier {
       detail = failures.joinToString(separator = "; ") {
         "${it.callKey}: ${it.errorDetail.message}"
       }.take(MAX_FAILURE_DETAIL_LENGTH),
+      upstreamCallKeys = failures.map { it.callKey }.distinct(),
     )
   }
 

@@ -4,6 +4,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshFailureCategory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.processor.CaseRefreshCompletionMonitor
+import java.time.Duration
 
 @Service
 class CaseRefreshProcessor(
@@ -12,19 +14,60 @@ class CaseRefreshProcessor(
   private val caseRefreshCompletionService: CaseRefreshCompletionService,
   private val caseRefreshRequestService: CaseRefreshRequestService,
   private val failureClassifier: CaseRefreshFailureClassifier,
+  private val caseRefreshCompletionMonitor: CaseRefreshCompletionMonitor,
 ) {
   private val log = LoggerFactory.getLogger(javaClass)
 
-  fun process(claim: CaseRefreshRequestService.Claim): Result = when (val loadOutcome = loadProjection(claim)) {
-    is LoadOutcome.Loaded -> complete(claim, loadOutcome.projection)
-    is LoadOutcome.Failed -> when (loadOutcome.failure.category) {
-      CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND -> handleMissingCorePersonRecord(claim)
-      else -> recordFailure(claim, loadOutcome.failure)
-    }
-    LoadOutcome.CaseNotFound -> {
-      // the case was archived/deleted before processing; drop the request so it isn't reclaimed repeatedly
-      caseRefreshRequestService.deleteOwnedRequest(claim)
-      Result.CaseNotFound
+  @Suppress("TooGenericExceptionCaught")
+  fun process(claim: CaseRefreshRequestService.Claim): Result {
+    val telemetry = CompletionTelemetry()
+    return try {
+      val (loadOutcome, loadDuration) = measureDuration { loadProjection(claim) }
+      telemetry.loadDuration = loadDuration
+
+      when (loadOutcome) {
+        is LoadOutcome.Loaded -> {
+          val (result, completeDuration) = measureDuration { complete(claim, loadOutcome.projection, telemetry) }
+          telemetry.completeDuration = completeDuration
+          telemetry.result = result
+          result
+        }
+
+        is LoadOutcome.Failed -> {
+          telemetry.failure = loadOutcome.failure
+          val result = when (loadOutcome.failure.category) {
+            CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND -> {
+              telemetry.willRetry = false
+              handleMissingCorePersonRecord(claim)
+            }
+            else -> recordFailure(claim, loadOutcome.failure, telemetry)
+          }
+          telemetry.result = result
+          result
+        }
+
+        LoadOutcome.CaseNotFound -> {
+          // the case was archived/deleted before processing; drop the request so it isn't reclaimed repeatedly
+          caseRefreshRequestService.deleteOwnedRequest(claim)
+          telemetry.result = Result.CaseNotFound
+          Result.CaseNotFound
+        }
+      }
+    } catch (exception: Exception) {
+      telemetry.result = Result.Failed
+      telemetry.failure = telemetry.failure ?: failureClassifier.unexpected(exception)
+      throw exception
+    } finally {
+      caseRefreshCompletionMonitor.publishCompleted(
+        CaseRefreshCompletionMonitor.Completion(
+          claim = claim,
+          outcome = telemetry.result.toMonitorOutcome(),
+          failure = telemetry.failure,
+          willRetry = telemetry.willRetry,
+          loadDuration = telemetry.loadDuration,
+          transactionDuration = telemetry.completeDuration,
+        ),
+      )
     }
   }
 
@@ -60,6 +103,7 @@ class CaseRefreshProcessor(
   private fun complete(
     claim: CaseRefreshRequestService.Claim,
     projection: CaseMutationOrchestrationDto,
+    telemetry: CompletionTelemetry,
   ): Result = try {
     when (caseRefreshCompletionService.completeRefresh(claim, projection)) {
       CaseRefreshCompletionService.Result.APPLIED -> Result.Refreshed
@@ -68,7 +112,9 @@ class CaseRefreshProcessor(
     }
   } catch (exception: Exception) {
     log.error("Unexpected error completing Case projection refresh [caseId={}]", claim.caseId, exception)
-    recordFailure(claim, failureClassifier.unexpected(exception))
+    val failure = failureClassifier.unexpected(exception)
+    telemetry.failure = failure
+    recordFailure(claim, failure, telemetry)
   }
 
   private fun handleMissingCorePersonRecord(claim: CaseRefreshRequestService.Claim): Result = when (
@@ -84,9 +130,14 @@ class CaseRefreshProcessor(
   private fun recordFailure(
     claim: CaseRefreshRequestService.Claim,
     failure: CaseRefreshFailure,
-  ): Result = when (caseRefreshRequestService.recordFailure(claim, failure)) {
-    CaseRefreshRequestService.FailureDisposition.HANDLED -> Result.Failed
-    CaseRefreshRequestService.FailureDisposition.IGNORED_STALE_CLAIM -> Result.IgnoredStaleClaim
+    telemetry: CompletionTelemetry,
+  ): Result {
+    val outcome = caseRefreshRequestService.recordFailureWithOutcome(claim, failure)
+    telemetry.willRetry = outcome.willRetry
+    return when (outcome.disposition) {
+      CaseRefreshRequestService.FailureDisposition.HANDLED -> Result.Failed
+      CaseRefreshRequestService.FailureDisposition.IGNORED_STALE_CLAIM -> Result.IgnoredStaleClaim
+    }
   }
 
   sealed interface Result {
@@ -100,5 +151,27 @@ class CaseRefreshProcessor(
     data class Loaded(val projection: CaseMutationOrchestrationDto) : LoadOutcome
     data class Failed(val failure: CaseRefreshFailure) : LoadOutcome
     data object CaseNotFound : LoadOutcome
+  }
+
+  private data class CompletionTelemetry(
+    var result: Result? = null,
+    var failure: CaseRefreshFailure? = null,
+    var willRetry: Boolean? = null,
+    var loadDuration: Duration = Duration.ZERO,
+    var completeDuration: Duration = Duration.ZERO,
+  )
+
+  private fun Result?.toMonitorOutcome(): CaseRefreshCompletionMonitor.Outcome = when (this) {
+    Result.Refreshed -> CaseRefreshCompletionMonitor.Outcome.REFRESHED
+    Result.Failed -> CaseRefreshCompletionMonitor.Outcome.FAILED
+    Result.IgnoredStaleClaim -> CaseRefreshCompletionMonitor.Outcome.IGNORED_STALE_CLAIM
+    Result.CaseNotFound -> CaseRefreshCompletionMonitor.Outcome.CASE_NOT_FOUND
+    null -> CaseRefreshCompletionMonitor.Outcome.UNKNOWN
+  }
+
+  private fun <T> measureDuration(block: () -> T): Pair<T, Duration> {
+    val startedAt = System.nanoTime()
+    val result = block()
+    return result to Duration.ofNanos(System.nanoTime() - startedAt)
   }
 }

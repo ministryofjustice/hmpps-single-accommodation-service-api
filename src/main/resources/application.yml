@@ -114,6 +114,9 @@ case-refresh:
   health-monitor:
     cron: "0 0 * * * *" #runs hourly, all day. Case freshness changes over days
     zone: Europe/London
+  completion-monitor:
+    cron: "0 */10 * * * *" #runs every 10 minutes to show monitor liveness
+    zone: Europe/London
 
 inbox-events:
   cleanup:
@@ -161,4 +164,7 @@ shedlock:
     lock-at-least-for: PT5S
   case-refresh-health-monitor:
     lock-at-most-for: PT5M
+    lock-at-least-for: PT5S
+  case-refresh-completion-monitor:
+    lock-at-most-for: PT2M
     lock-at-least-for: PT5S

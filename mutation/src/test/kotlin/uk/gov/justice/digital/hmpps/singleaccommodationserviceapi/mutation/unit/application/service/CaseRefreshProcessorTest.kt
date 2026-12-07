@@ -8,6 +8,7 @@ import io.mockk.just
 import io.mockk.runs
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.http.HttpStatus
@@ -28,6 +29,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.appli
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshFailureClassifier
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshProcessor
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.processor.CaseRefreshCompletionMonitor
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -49,10 +52,20 @@ class CaseRefreshProcessorTest {
   @MockK
   lateinit var failureClassifier: CaseRefreshFailureClassifier
 
+  @MockK
+  lateinit var caseRefreshCompletionMonitor: CaseRefreshCompletionMonitor
+
   @InjectMockKs
   lateinit var processor: CaseRefreshProcessor
 
   private val now = Instant.parse("2026-07-20T10:00:00Z")
+  private val completions = mutableListOf<CaseRefreshCompletionMonitor.Completion>()
+
+  @BeforeEach
+  fun setUp() {
+    completions.clear()
+    every { caseRefreshCompletionMonitor.publishCompleted(capture(completions)) } just runs
+  }
 
   @Test
   fun `removes owned request when case was archived before it was enqueued`() {
@@ -104,7 +117,7 @@ class CaseRefreshProcessorTest {
 
     assertThat(result).isEqualTo(CaseRefreshProcessor.Result.CaseNotFound)
     verify(exactly = 1) { caseRefreshRequestService.deleteOwnedRequestOrReleaseForNewerGeneration(claim) }
-    verify(exactly = 0) { caseRefreshRequestService.recordFailure(any(), any()) }
+    verify(exactly = 0) { caseRefreshRequestService.recordFailureWithOutcome(any(), any()) }
   }
 
   @Test
@@ -144,18 +157,110 @@ class CaseRefreshProcessorTest {
 
     assertThat(result).isEqualTo(CaseRefreshProcessor.Result.IgnoredStaleClaim)
     verify(exactly = 1) { caseRefreshRequestService.deleteOwnedRequestOrReleaseForNewerGeneration(claim) }
-    verify(exactly = 0) { caseRefreshRequestService.recordFailure(any(), any()) }
+    verify(exactly = 0) { caseRefreshRequestService.recordFailureWithOutcome(any(), any()) }
   }
 
-  private fun claim() = CaseRefreshRequestService.Claim(
+  @Test
+  fun `emits completion event with queue and timing metrics after a successful refresh`() {
+    val claim = claim(
+      requestedAt = now.minusSeconds(45),
+      nextAttemptAt = now.minusSeconds(20),
+      attemptCount = 1,
+    )
+    val caseEntity = buildCaseEntity { withCrn("X12345") }
+    val projection = CaseMutationOrchestrationDto(
+      crn = "X12345",
+      cpr = null,
+      tier = null,
+      prisoner = null,
+      cas1Residence = null,
+      cas3CurrentPremises = null,
+      cas1Application = null,
+      cas3Application = null,
+      case = null,
+    )
+    every { caseRepository.findWithIdentifiersById(claim.caseId) } returns caseEntity
+    every { caseOrchestrationService.getCurrentCaseResult("X12345", any()) } returns OrchestrationResultDto(
+      data = projection,
+      upstreamFailures = emptyList(),
+    )
+    every {
+      caseRefreshCompletionService.completeRefresh(claim, projection)
+    } returns CaseRefreshCompletionService.Result.APPLIED
+
+    val result = processor.process(claim)
+
+    assertThat(result).isEqualTo(CaseRefreshProcessor.Result.Refreshed)
+    val completion = completions.single()
+    assertThat(completion.outcome).isEqualTo(CaseRefreshCompletionMonitor.Outcome.REFRESHED)
+    assertThat(completion.claim).isEqualTo(claim)
+    assertThat(completion.failure).isNull()
+    assertThat(completion.willRetry).isNull()
+    assertThat(completion.loadDuration).isGreaterThanOrEqualTo(Duration.ZERO)
+    assertThat(completion.transactionDuration).isGreaterThanOrEqualTo(Duration.ZERO)
+  }
+
+  @Test
+  fun `emits failure details including failed calls and retry intent`() {
+    val claim = claim(attemptCount = 2)
+    val caseEntity = buildCaseEntity { withCrn("X12345") }
+    every { caseRepository.findWithIdentifiersById(claim.caseId) } returns caseEntity
+    every { caseOrchestrationService.getCurrentCaseResult("X12345", any()) } returns OrchestrationResultDto(
+      data = CaseMutationOrchestrationDto(
+        crn = "X12345",
+        cpr = null,
+        tier = null,
+        prisoner = null,
+        cas1Residence = null,
+        cas3CurrentPremises = null,
+        cas1Application = null,
+        cas3Application = null,
+        case = null,
+      ),
+      upstreamFailures = listOf(
+        UpstreamFailure(
+          callKey = ApiCallKeys.GET_TIER_V3,
+          type = FailureType.UPSTREAM_HTTP_ERROR,
+          errorDetail = ErrorDetail(HttpStatus.INTERNAL_SERVER_ERROR, "500"),
+        ),
+      ),
+    )
+    val failure = CaseRefreshFailure(
+      category = CaseRefreshFailureCategory.UPSTREAM_SERVER_ERROR,
+      detail = "getTierV3ByCrn: 500",
+      upstreamCallKeys = listOf(ApiCallKeys.GET_TIER_V3),
+    )
+    every { failureClassifier.classify(any()) } returns failure
+    every {
+      caseRefreshRequestService.recordFailureWithOutcome(claim, failure)
+    } returns CaseRefreshRequestService.FailureRecordingOutcome(
+      disposition = CaseRefreshRequestService.FailureDisposition.HANDLED,
+      willRetry = true,
+    )
+
+    val result = processor.process(claim)
+
+    assertThat(result).isEqualTo(CaseRefreshProcessor.Result.Failed)
+    val completion = completions.single()
+    assertThat(completion.outcome).isEqualTo(CaseRefreshCompletionMonitor.Outcome.FAILED)
+    assertThat(completion.failure).isEqualTo(failure)
+    assertThat(completion.willRetry).isTrue()
+    verify(exactly = 1) { caseRefreshRequestService.recordFailureWithOutcome(claim, failure) }
+  }
+
+  private fun claim(
+    requestedAt: Instant = now,
+    nextAttemptAt: Instant? = now,
+    attemptCount: Int = 0,
+  ) = CaseRefreshRequestService.Claim(
     caseId = UUID.randomUUID(),
     generation = 1L,
     claimId = UUID.randomUUID(),
     priority = CaseRefreshPriority.BULK,
-    requestedAt = now,
-    nextAttemptAt = now,
+    requestedAt = requestedAt,
+    nextAttemptAt = nextAttemptAt,
     claimedAt = now,
-    attemptCount = 0,
+    attemptCount = attemptCount,
     reclaimedAbandoned = false,
   )
 }
