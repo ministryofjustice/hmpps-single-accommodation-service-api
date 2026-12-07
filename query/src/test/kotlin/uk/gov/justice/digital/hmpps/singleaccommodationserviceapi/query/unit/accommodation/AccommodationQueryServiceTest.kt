@@ -10,7 +10,6 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.springframework.data.repository.findByIdOrNull
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AccommodationSummariesDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.exception.NotFoundException
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationAddressDetails
@@ -54,6 +53,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.accommod
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildAccommodationOrchestrationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildUpstreamFailure
 import java.time.LocalDate
+import java.util.Optional
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -758,14 +758,14 @@ class AccommodationQueryServiceTest {
       )
       val case = buildCaseEntity(id = caseId)
 
-      every { proposedAccommodationRepository.findByIdOrNull(id) } returns proposedAccommodationEntity
+      every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
-      every { accommodationTypeRepository.findByIdOrNull(accommodationTypeEntity.id) } returns accommodationTypeEntity
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns Optional.of(accommodationTypeEntity)
       every {
-        accommodationStatusRepository.findByIdOrNull(
+        accommodationStatusRepository.findById(
           accommodationStatusEntity.id,
         )
-      } returns accommodationStatusEntity
+      } returns Optional.of(accommodationStatusEntity)
 
       val result = accommodationQueryService.getAccommodation(id)
 
@@ -795,9 +795,9 @@ class AccommodationQueryServiceTest {
       )
       val case = buildCaseEntity(id = caseId)
 
-      every { proposedAccommodationRepository.findByIdOrNull(id) } returns proposedAccommodationEntity
+      every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
-      every { accommodationTypeRepository.findByIdOrNull(accommodationTypeEntity.id) } returns accommodationTypeEntity
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns Optional.of(accommodationTypeEntity)
 
       val result = accommodationQueryService.getAccommodation(id)
 
@@ -812,13 +812,13 @@ class AccommodationQueryServiceTest {
       assertThat(result.type!!.code).isEqualTo(accommodationTypeEntity.code)
 
       verify(exactly = 0) {
-        accommodationStatusRepository.findByIdOrNull(any())
+        accommodationStatusRepository.findById(any())
       }
     }
 
     @Test
     fun `should throw NotFoundException when not found`() {
-      every { proposedAccommodationRepository.findByIdOrNull(id) } returns null
+      every { proposedAccommodationRepository.findById(id) } returns Optional.empty()
 
       assertThatThrownBy { accommodationQueryService.getAccommodation(id) }
         .isInstanceOf(NotFoundException::class.java)
@@ -837,7 +837,7 @@ class AccommodationQueryServiceTest {
         accommodationStatusEntity = accommodationStatusEntity,
       )
 
-      every { proposedAccommodationRepository.findByIdOrNull(id) } returns proposedAccommodationEntity
+      every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns null
 
       assertThatThrownBy { accommodationQueryService.getAccommodation(id) }
@@ -858,9 +858,9 @@ class AccommodationQueryServiceTest {
       )
       val case = buildCaseEntity(id = caseId)
 
-      every { proposedAccommodationRepository.findByIdOrNull(id) } returns proposedAccommodationEntity
+      every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
-      every { accommodationTypeRepository.findByIdOrNull(accommodationTypeEntity.id) } returns null
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns Optional.empty()
 
       assertThatThrownBy { accommodationQueryService.getAccommodation(id) }
         .isInstanceOf(NotFoundException::class.java)
@@ -880,10 +880,10 @@ class AccommodationQueryServiceTest {
       )
       val case = buildCaseEntity(id = caseId)
 
-      every { proposedAccommodationRepository.findByIdOrNull(id) } returns proposedAccommodationEntity
+      every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
-      every { accommodationTypeRepository.findByIdOrNull(accommodationTypeEntity.id) } returns accommodationTypeEntity
-      every { accommodationStatusRepository.findByIdOrNull(accommodationStatusEntity.id) } returns null
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns Optional.of(accommodationTypeEntity)
+      every { accommodationStatusRepository.findById(accommodationStatusEntity.id) } returns Optional.empty()
 
       assertThatThrownBy { accommodationQueryService.getAccommodation(id) }
         .isInstanceOf(NotFoundException::class.java)
