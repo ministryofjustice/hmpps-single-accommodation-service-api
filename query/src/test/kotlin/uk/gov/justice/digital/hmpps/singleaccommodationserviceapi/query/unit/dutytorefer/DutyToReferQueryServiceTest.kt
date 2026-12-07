@@ -105,7 +105,8 @@ class DutyToReferQueryServiceTest {
       )
       every { dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId) } returns dtrEntity
       every { userRepository.findById(createdByUserId) } returns Optional.of(userEntity)
-      every { localAuthorityAreaRepository.findById(localAuthorityAreaId) } returns Optional.of(localAuthorityAreaEntity)
+      every { localAuthorityAreaRepository.findById(localAuthorityAreaId) } returns
+        Optional.of(localAuthorityAreaEntity)
 
       val result = service.getDutyToRefer(caseEntity, crn)!!
 
@@ -295,7 +296,8 @@ class DutyToReferQueryServiceTest {
       every { dutyToReferRepository.findByIdAndCrn(id, crn) } returns dtrEntity
       every { dutyToReferRepository.findFirstByCaseIdOrderByCreatedAtDesc(caseId) } returns dtrEntity
       every { userRepository.findById(createdByUserId) } returns Optional.of(userEntity)
-      every { localAuthorityAreaRepository.findById(localAuthorityAreaId) } returns Optional.of(localAuthorityAreaEntity)
+      every { localAuthorityAreaRepository.findById(localAuthorityAreaId) } returns
+        Optional.of(localAuthorityAreaEntity)
 
       val result = service.getDutyToRefer(crn, id)
 

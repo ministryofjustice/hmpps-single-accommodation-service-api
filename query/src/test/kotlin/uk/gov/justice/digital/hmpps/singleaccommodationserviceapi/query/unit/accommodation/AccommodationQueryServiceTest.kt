@@ -760,7 +760,8 @@ class AccommodationQueryServiceTest {
 
       every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
-      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns Optional.of(accommodationTypeEntity)
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns
+        Optional.of(accommodationTypeEntity)
       every {
         accommodationStatusRepository.findById(
           accommodationStatusEntity.id,
@@ -797,7 +798,8 @@ class AccommodationQueryServiceTest {
 
       every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
-      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns Optional.of(accommodationTypeEntity)
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns
+        Optional.of(accommodationTypeEntity)
 
       val result = accommodationQueryService.getAccommodation(id)
 
@@ -882,7 +884,8 @@ class AccommodationQueryServiceTest {
 
       every { proposedAccommodationRepository.findById(id) } returns Optional.of(proposedAccommodationEntity)
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
-      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns Optional.of(accommodationTypeEntity)
+      every { accommodationTypeRepository.findById(accommodationTypeEntity.id) } returns
+        Optional.of(accommodationTypeEntity)
       every { accommodationStatusRepository.findById(accommodationStatusEntity.id) } returns Optional.empty()
 
       assertThatThrownBy { accommodationQueryService.getAccommodation(id) }
