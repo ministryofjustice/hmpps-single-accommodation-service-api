@@ -61,7 +61,8 @@ object ProposedAccommodationMapper {
     proposedAccommodationEntity.accommodationStatusId = accommodationStatusEntity?.id
     proposedAccommodationEntity.verificationStatus = EntityVerificationStatus.valueOf(snapshot.verificationStatus.name)
     proposedAccommodationEntity.verificationReason = snapshot.verificationReason
-    proposedAccommodationEntity.nextAccommodationStatus = EntityNextAccommodationStatus.valueOf(snapshot.nextAccommodationStatus.name)
+    proposedAccommodationEntity.nextAccommodationStatus =
+      EntityNextAccommodationStatus.valueOf(snapshot.nextAccommodationStatus.name)
     proposedAccommodationEntity.startDate = snapshot.startDate
     proposedAccommodationEntity.endDate = snapshot.endDate
     proposedAccommodationEntity.typeVerified = snapshot.typeVerified
@@ -80,9 +81,13 @@ object ProposedAccommodationMapper {
     return proposedAccommodationEntity
   }
 
-  private fun convertEmptyAddressFieldToToNull(addressField: String?) = addressField?.let { addressField.ifEmpty { null } }
+  private fun convertEmptyAddressFieldToToNull(addressField: String?) = addressField?.let {
+    addressField.ifEmpty { null }
+  }
 
-  fun ProposedAccommodationEntity.addMissingNotes(snapshotNotes: List<ProposedAccommodationAggregate.ProposedAccommodationNoteSnapshot>) {
+  fun ProposedAccommodationEntity.addMissingNotes(
+    snapshotNotes: List<ProposedAccommodationAggregate.ProposedAccommodationNoteSnapshot>,
+  ) {
     val existingIds = this.notes.map { it.id }.toSet()
     val missingNotes = snapshotNotes
       .filter { it.id !in existingIds }
@@ -121,7 +126,9 @@ object ProposedAccommodationMapper {
     },
     verificationStatus = VerificationStatus.valueOf(proposedAccommodationEntity.verificationStatus!!.name),
     verificationReason = proposedAccommodationEntity.verificationReason,
-    nextAccommodationStatus = NextAccommodationStatus.valueOf(proposedAccommodationEntity.nextAccommodationStatus!!.name),
+    nextAccommodationStatus = NextAccommodationStatus.valueOf(
+      proposedAccommodationEntity.nextAccommodationStatus!!.name,
+    ),
     address = AccommodationAddressDetails(
       postcode = proposedAccommodationEntity.postcode,
       subBuildingName = proposedAccommodationEntity.subBuildingName,

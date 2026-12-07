@@ -38,7 +38,15 @@ class CaseTransformerTest {
 
   @Test
   fun `returns UserAccess of UNKNOWN when case is missing`() {
-    val result = toCaseDto(crn = crn, case = null, cpr = null, tier = null, sexualOffenceRegistrations = null, userAccess = null, inUsersCustomList = false)
+    val result = toCaseDto(
+      crn = crn,
+      case = null,
+      cpr = null,
+      tier = null,
+      sexualOffenceRegistrations = null,
+      userAccess = null,
+      inUsersCustomList = false,
+    )
 
     assertThat(result.crn).isEqualTo(crn)
     assertUserAccess(result, UserAccess.UNKNOWN)
@@ -46,7 +54,15 @@ class CaseTransformerTest {
 
   @Test
   fun `returns UserAccess FULL when user has full access`() {
-    val result = toCaseDto(crn = crn, case = buildCase(crn = crn), cpr = null, tier = null, sexualOffenceRegistrations = null, userAccess = UserAccess.FULL, inUsersCustomList = false)
+    val result = toCaseDto(
+      crn = crn,
+      case = buildCase(crn = crn),
+      cpr = null,
+      tier = null,
+      sexualOffenceRegistrations = null,
+      userAccess = UserAccess.FULL,
+      inUsersCustomList = false,
+    )
 
     assertThat(result.crn).isEqualTo(crn)
     assertUserAccess(result, UserAccess.FULL)
@@ -72,7 +88,15 @@ class CaseTransformerTest {
   @EnumSource(UserAccess::class, names = ["LIMITED", "UNKNOWN"])
   @NullSource
   fun `returns UserAccess of LIMITED when user does not have full access`(userAccess: UserAccess?) {
-    val result = toCaseDto(crn = crn, case = buildCase(crn = crn), cpr = null, tier = null, sexualOffenceRegistrations = null, userAccess = userAccess, inUsersCustomList = false)
+    val result = toCaseDto(
+      crn = crn,
+      case = buildCase(crn = crn),
+      cpr = null,
+      tier = null,
+      sexualOffenceRegistrations = null,
+      userAccess = userAccess,
+      inUsersCustomList = false,
+    )
 
     assertThat(result.crn).isEqualTo(crn)
     assertUserAccess(result, UserAccess.LIMITED, limitedAccess = true)
@@ -252,10 +276,11 @@ class CaseTransformerTest {
       caseAccommodationStatus = CaseAccommodationStatus.TRANSIENT,
       caseAccommodationStatusDate = LocalDate.now(),
     )
-    val caseEntity = buildCaseEntity(roshLevelCode = RiskLevel.HIGH.code, accommodationSummariesDto = accommodationSummaries) {
-      withCrn(crn)
-      withPrisonNumber("A1234AA")
-    }
+    val caseEntity =
+      buildCaseEntity(roshLevelCode = RiskLevel.HIGH.code, accommodationSummariesDto = accommodationSummaries) {
+        withCrn(crn)
+        withPrisonNumber("A1234AA")
+      }
     val assignedTo = AssignedToDto(forename = "Staff", surname = "Member", username = "staff.member")
 
     val result = toCaseDto(
@@ -299,7 +324,15 @@ class CaseTransformerTest {
       inUsersCustomList = false,
     )
 
-    assertThat(result).isEqualTo(CaseDto(crn = crn, userAccess = UserAccess.FULL, limitedAccess = null, teamCode = "TeamX", inUsersCustomList = false))
+    assertThat(result).isEqualTo(
+      CaseDto(
+        crn = crn,
+        userAccess = UserAccess.FULL,
+        limitedAccess = null,
+        teamCode = "TeamX",
+        inUsersCustomList = false,
+      ),
+    )
   }
 
   @Test

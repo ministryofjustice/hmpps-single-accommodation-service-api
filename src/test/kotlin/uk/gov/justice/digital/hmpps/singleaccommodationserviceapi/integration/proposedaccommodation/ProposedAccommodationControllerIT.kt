@@ -74,6 +74,7 @@ import java.util.UUID
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.NextAccommodationStatus as EntityNextAccommodationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.VerificationStatus as EntityVerificationStatus
 
+@Suppress("LargeClass")
 class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
 
   @Autowired
@@ -152,6 +153,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Nested
+  @Suppress("LargeClass")
   inner class GetProposedAccommodation {
 
     @Test
@@ -189,6 +191,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should get proposed-accommodations sorted by createdAt descending`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -280,7 +283,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(firstAccommodation.id.toString()).isEqualTo("0c7375b0-ca97-417c-bb8c-b47be5efce9e")
       assertThat(firstAccommodation.crn).isEqualTo("X371199")
       assertThat(firstAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(firstAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(firstAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(firstAccommodation.verificationStatus).isEqualTo(VerificationStatus.FAILED)
       assertThat(firstAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.NO)
       assertThat(firstAccommodation.address.postcode).isEqualTo("G5 6HI")
@@ -299,7 +303,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(secondAccommodation.id.toString()).isEqualTo("5d6fbf32-fc5d-4380-b99d-fcc2ebc7b52d")
       assertThat(secondAccommodation.crn).isEqualTo("X371199")
       assertThat(secondAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(secondAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(secondAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(secondAccommodation.verificationStatus).isEqualTo(VerificationStatus.NOT_CHECKED_YET)
       assertThat(secondAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.TO_BE_DECIDED)
       assertThat(secondAccommodation.address.postcode).isEqualTo("D3 4EF")
@@ -318,7 +323,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(thirdAccommodation.id.toString()).isEqualTo("3f86f7c2-6968-467a-ac0a-f83f6a78506e")
       assertThat(thirdAccommodation.crn).isEqualTo("X371199")
       assertThat(thirdAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(thirdAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(thirdAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(thirdAccommodation.verificationStatus).isEqualTo(VerificationStatus.PASSED)
       assertThat(thirdAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.YES)
       assertThat(thirdAccommodation.address.postcode).isEqualTo("A1 2BC")
@@ -337,7 +343,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(fourthAccommodation.id.toString()).isEqualTo("39ff1627-9001-4517-bbba-efa7360c87cd")
       assertThat(fourthAccommodation.crn).isEqualTo("X371199")
       assertThat(fourthAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(fourthAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(fourthAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(fourthAccommodation.verificationStatus).isEqualTo(null)
       assertThat(fourthAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.NO)
       assertThat(fourthAccommodation.address.postcode).isEqualTo("V2 9FR")
@@ -354,6 +361,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
+    @Suppress("LongMethod", "MaxLineLength")
     fun `should exclude FAILED proposed-accommodations sorted by createdAt descending with excludeVerificationFailed=true`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -446,7 +454,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(firstAccommodation.id.toString()).isEqualTo("0c7375b0-ca97-417c-bb8c-b47be5efce9e")
       assertThat(firstAccommodation.crn).isEqualTo("X371199")
       assertThat(firstAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(firstAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(firstAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(firstAccommodation.verificationStatus).isEqualTo(VerificationStatus.NOT_CHECKED_YET)
       assertThat(firstAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.NO)
       assertThat(firstAccommodation.address.postcode).isEqualTo("G5 6HI")
@@ -465,7 +474,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(secondAccommodation.id.toString()).isEqualTo("3f86f7c2-6968-467a-ac0a-f83f6a78506e")
       assertThat(secondAccommodation.crn).isEqualTo("X371199")
       assertThat(secondAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(secondAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(secondAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(secondAccommodation.verificationStatus).isEqualTo(VerificationStatus.PASSED)
       assertThat(secondAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.YES)
       assertThat(secondAccommodation.address.postcode).isEqualTo("A1 2BC")
@@ -484,7 +494,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(thirdAccommodation.id.toString()).isEqualTo("39ff1627-9001-4517-bbba-efa7360c87cd")
       assertThat(thirdAccommodation.crn).isEqualTo("X371199")
       assertThat(thirdAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(thirdAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(thirdAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(thirdAccommodation.verificationStatus).isEqualTo(null)
       assertThat(thirdAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.NO)
       assertThat(thirdAccommodation.address.postcode).isEqualTo("V2 9FR")
@@ -501,6 +512,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should get all proposed-accommodations sorted by createdAt descending with excludeVerificationFailed=false`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -593,7 +605,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(firstAccommodation.id.toString()).isEqualTo("0c7375b0-ca97-417c-bb8c-b47be5efce9e")
       assertThat(firstAccommodation.crn).isEqualTo("X371199")
       assertThat(firstAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(firstAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(firstAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(firstAccommodation.verificationStatus).isEqualTo(VerificationStatus.FAILED)
       assertThat(firstAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.NO)
       assertThat(firstAccommodation.address.postcode).isEqualTo("G5 6HI")
@@ -612,7 +625,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(secondAccommodation.id.toString()).isEqualTo("5d6fbf32-fc5d-4380-b99d-fcc2ebc7b52d")
       assertThat(secondAccommodation.crn).isEqualTo("X371199")
       assertThat(secondAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(secondAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(secondAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(secondAccommodation.verificationStatus).isEqualTo(VerificationStatus.NOT_CHECKED_YET)
       assertThat(secondAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.TO_BE_DECIDED)
       assertThat(secondAccommodation.address.postcode).isEqualTo("D3 4EF")
@@ -631,7 +645,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(thirdAccommodation.id.toString()).isEqualTo("3f86f7c2-6968-467a-ac0a-f83f6a78506e")
       assertThat(thirdAccommodation.crn).isEqualTo("X371199")
       assertThat(thirdAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(thirdAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(thirdAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(thirdAccommodation.verificationStatus).isEqualTo(VerificationStatus.PASSED)
       assertThat(thirdAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.YES)
       assertThat(thirdAccommodation.address.postcode).isEqualTo("A1 2BC")
@@ -650,7 +665,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(fourthAccommodation.id.toString()).isEqualTo("39ff1627-9001-4517-bbba-efa7360c87cd")
       assertThat(fourthAccommodation.crn).isEqualTo("X371199")
       assertThat(fourthAccommodation.accommodationType?.code).isEqualTo("A07B")
-      assertThat(fourthAccommodation.accommodationType?.description).isEqualTo("Living in the home of a friend, family member or partner: settled")
+      assertThat(fourthAccommodation.accommodationType?.description)
+        .isEqualTo("Living in the home of a friend, family member or partner: settled")
       assertThat(fourthAccommodation.verificationStatus).isEqualTo(null)
       assertThat(fourthAccommodation.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.NO)
       assertThat(fourthAccommodation.address.postcode).isEqualTo("V2 9FR")
@@ -667,6 +683,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should exclude unconfirmed proposed-accommodations sorted by createdAt descending with confirmedOnly=true`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -782,6 +799,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should get all proposed-accommodations sorted by createdAt descending with confirmedOnly=false`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -908,6 +926,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
+    @Suppress("MaxLineLength")
     fun `should create 'Confirmed' proposed-accommodation and POST to CPR and not publish sas-address-updated event and persist to database with cprAddressId`() {
       cacheHelper.cacheValueByCrn(
         crn,
@@ -983,7 +1002,11 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       ),
       contacts = emptyList(),
     )
-    CorePersonRecordStubs.postAddress(crn, request = expectedCprRequestBody, response = buildProbationCreateAddressResponse(crn, cprAddressId))
+    CorePersonRecordStubs.postAddress(
+      crn,
+      request = expectedCprRequestBody,
+      response = buildProbationCreateAddressResponse(crn, cprAddressId),
+    )
     val createProposedAccommodationResponseBody = webTestClient.post().uri("/cases/$crn/proposed-accommodations")
       .contentType(MediaType.APPLICATION_JSON)
       .bodyValue(
@@ -1013,6 +1036,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should create 'Unconfirmed' proposed-accommodation and NOT POST to CPR and not publish sas-address-updated event and persists to database without cprAddressId or status`() {
     cacheHelper.cacheValueByCrn(
       crn,
@@ -1111,6 +1135,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should receive 5xx Error for create proposed-accommodation when current accommodation has 5xx upstream failure`() {
     val currentAccommodation5xxWireMockedCrn = "X123"
     CorePersonRecordStubs.getCorePersonRecordServerErrorResponse(crn = currentAccommodation5xxWireMockedCrn)
@@ -1139,6 +1164,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should receive NOT_FOUND Error for create proposed-accommodation when current accommodation has NOT_FOUND upstream failure`() {
     val currentAccommodation4xxWireMockedCrn = "X123"
     CorePersonRecordStubs.getCorePersonRecordNotFoundResponse(crn = currentAccommodation4xxWireMockedCrn)
@@ -1157,6 +1183,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should update 'Unconfirmed' proposed-accommodation to be 'Confirmed' and so POST to CPR and not publish sas-address-updated event and persist to database with cprAddressId and status`() {
     cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
     val existingEntity = proposedAccommodationRepository.save(
@@ -1202,7 +1229,11 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       ),
       contacts = emptyList(),
     )
-    CorePersonRecordStubs.postAddress(crn, request = expectedCprRequestBody, response = buildProbationCreateAddressResponse(crn, cprAddressId))
+    CorePersonRecordStubs.postAddress(
+      crn,
+      request = expectedCprRequestBody,
+      response = buildProbationCreateAddressResponse(crn, cprAddressId),
+    )
 
     val result = webTestClient.put().uri("/cases/$crn/proposed-accommodations/${existingEntity.id}")
       .contentType(MediaType.APPLICATION_JSON)
@@ -1268,6 +1299,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
 
   @Test
   @EnableMessageProcessing
+  @Suppress("MaxLineLength")
   fun `should update address details on 'Confirmed' proposed-accommodation and so should publish sas-address-updated event and should not POST to CPR`() {
     cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
     cacheHelper.assertCacheEntryExists(crn, GET_CORE_PERSON_RECORD_BY_CRN)
@@ -1288,6 +1320,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
 
   @Test
   @EnableMessageProcessing
+  @Suppress("MaxLineLength")
   fun `should update accommodation type on 'Confirmed' proposed-accommodation and so should publish sas-address-updated event and should not POST to CPR`() {
     cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
     val proposedAccommodationPersistedResult = shouldUpdateConfirmedProposedAccommodation(
@@ -1303,6 +1336,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     cacheHelper.assertCacheEntryEvicted(crn, GET_CORE_PERSON_RECORD_BY_CRN)
   }
 
+  @Suppress("LongMethod")
   private fun shouldUpdateConfirmedProposedAccommodation(
     existingBuildingName: String,
     newBuildingName: String,
@@ -1312,7 +1346,9 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     val existingEntity = proposedAccommodationRepository.save(
       buildProposedAccommodationEntity(
         cprAddressId = cprAddressId,
-        accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(existingAccommodationTypeCode.name)!!,
+        accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(
+          existingAccommodationTypeCode.name,
+        )!!,
         accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue("PR")!!,
         subBuildingName = "test sub building name",
         buildingName = existingBuildingName,
@@ -1357,17 +1393,20 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       .returnResult().responseBody!!
 
     val proposedAccommodationPersistedResult = proposedAccommodationRepository.findAll().first()
-    val expectedAccommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(newAccommodationTypeCode.name)!!
+    val expectedAccommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(newAccommodationTypeCode.name)!!
     val expectedAccommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue("PR")!!
 
     assertThat(proposedAccommodationPersistedResult.buildingName).isEqualTo(newBuildingName)
     assertThat(proposedAccommodationPersistedResult.postcode).isEqualTo("test postcode")
     assertThat(proposedAccommodationPersistedResult.cprAddressId).isEqualTo(cprAddressId)
     assertThat(proposedAccommodationPersistedResult.accommodationTypeId).isEqualTo(expectedAccommodationTypeEntity.id)
-    assertThat(proposedAccommodationPersistedResult.accommodationStatusId).isEqualTo(expectedAccommodationStatusEntity.id)
+    assertThat(proposedAccommodationPersistedResult.accommodationStatusId)
+      .isEqualTo(expectedAccommodationStatusEntity.id)
     assertThat(proposedAccommodationPersistedResult.verificationStatus).isEqualTo(EntityVerificationStatus.PASSED)
     assertThat(proposedAccommodationPersistedResult.verificationReason).isEqualTo("Verification passed")
-    assertThat(proposedAccommodationPersistedResult.nextAccommodationStatus).isEqualTo(EntityNextAccommodationStatus.YES)
+    assertThat(proposedAccommodationPersistedResult.nextAccommodationStatus)
+      .isEqualTo(EntityNextAccommodationStatus.YES)
     assertThat(proposedAccommodationPersistedResult.accommodationSource).isEqualTo(AccommodationSource.SAS)
     assertThat(proposedAccommodationPersistedResult.typeVerified).isFalse()
     assertThat(proposedAccommodationPersistedResult.noFixedAbode).isFalse()
@@ -1427,6 +1466,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
 
   @Test
   @EnableMessageProcessing
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should downgrade 'Confirmed' proposed-accommodation to 'Unconfirmed' and so should publish sas-address-deleted event and should not POST to CPR`() {
     cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
     val confirmedStatus = EntityNextAccommodationStatus.YES
@@ -1674,6 +1714,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should return proposed accommodation timeline when 'Confirmed' proposed accommodation is created, then a note is added, and then the proposed accommodation is updated a couple of times`() {
     val firstAccommodationType = accommodationTypeRepository.findByCodeAndActiveIsTrue("A07A")!!
     val secondAccommodationType = accommodationTypeRepository.findByCodeAndActiveIsTrue("A01A")!!
@@ -1800,7 +1841,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  fun `should show only the verification reason change in the timeline when the reason is changed and the verification status is not`() {
+  fun `should show only the verification reason change in the timeline when status is unchanged`() {
     val accommodationTypeCode = "A01A"
     val createdProposedAccommodation = webTestClient.post()
       .uri("/cases/{crn}/proposed-accommodations", crn)
@@ -1881,7 +1922,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       .withDeliusUserJwt()
       .exchangeSuccessfully()
 
-    var proposedAccommodationPersistedResult = proposedAccommodationRepository.findAllWithNotesByCrnOrderByCreatedAtDesc(crn).first()
+    var proposedAccommodationPersistedResult =
+      proposedAccommodationRepository.findAllWithNotesByCrnOrderByCreatedAtDesc(crn).first()
     assertThat(proposedAccommodationPersistedResult.notes.first().note).isEqualTo(note1Value)
 
     webTestClient.post().uri("/cases/$crn/proposed-accommodations/${existingEntity.id}/notes")
@@ -1894,8 +1936,11 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       .withDeliusUserJwt()
       .exchangeSuccessfully()
 
-    proposedAccommodationPersistedResult = proposedAccommodationRepository.findAllWithNotesByCrnOrderByCreatedAtDesc(crn).first()
-    val sortedNotes: List<ProposedAccommodationNoteEntity> = proposedAccommodationPersistedResult.notes.sortedByDescending { it.createdAt }
+    proposedAccommodationPersistedResult = proposedAccommodationRepository.findAllWithNotesByCrnOrderByCreatedAtDesc(
+      crn,
+    ).first()
+    val sortedNotes: List<ProposedAccommodationNoteEntity> =
+      proposedAccommodationPersistedResult.notes.sortedByDescending { it.createdAt }
     assertThat(sortedNotes.first().note).isEqualTo(note2Value)
     assertThat(sortedNotes[1].note).isEqualTo(note1Value)
   }
@@ -1990,6 +2035,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   inner class PostProposedAccommodationArrival {
     @Test
     @EnableMessageProcessing
+    @Suppress("LongMethod", "MaxLineLength")
     fun `should arrive a 'Confirmed' proposed-accommodation and publish a sas-address-person-arrived event and transition database record appropriately`() {
       cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
       val accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(AddressUsageCode.A07B.name)!!
@@ -2013,7 +2059,9 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
           endDate = LocalDate.now().minusDays(10),
           verificationStatus = EntityVerificationStatus.PASSED,
           nextAccommodationStatus = EntityNextAccommodationStatus.YES,
-          accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(AddressStatusCode.PR.name)!!,
+          accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(
+            AddressStatusCode.PR.name,
+          )!!,
           name = null,
           subBuildingName = address.subBuildingName,
           buildingName = address.buildingName,
@@ -2064,7 +2112,8 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
       assertThat(proposedAccommodationUpdatedResult.accommodationSource).isEqualTo(AccommodationSource.SAS)
       assertThat(proposedAccommodationUpdatedResult.accommodationTypeId).isEqualTo(accommodationTypeEntity.id)
       assertThat(proposedAccommodationUpdatedResult.verificationStatus).isEqualTo(EntityVerificationStatus.PASSED)
-      assertThat(proposedAccommodationUpdatedResult.nextAccommodationStatus).isEqualTo(EntityNextAccommodationStatus.YES)
+      assertThat(proposedAccommodationUpdatedResult.nextAccommodationStatus)
+        .isEqualTo(EntityNextAccommodationStatus.YES)
       assertThat(proposedAccommodationUpdatedResult.noFixedAbode).isFalse()
       assertThat(proposedAccommodationUpdatedResult.postcode).isEqualTo(address.postcode)
       assertThat(proposedAccommodationUpdatedResult.subBuildingName).isEqualTo(address.subBuildingName)
@@ -2084,6 +2133,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
+    @Suppress("MaxLineLength")
     fun `should NOT arrive an 'Unconfirmed' proposed-accommodation and NOT publish a sas-address-person-arrived event`() {
       cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
       val accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(AddressUsageCode.A07B.name)!!
@@ -2141,6 +2191,7 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
 
     @Test
     @EnableMessageProcessing
+    @Suppress("LongMethod", "MaxLineLength")
     fun `should arrive a 'Unconfirmed' proposed-accommodation and publish event and transition database record appropriately when WITHOUT_VERIFICATION`() {
       cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
       val accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(AddressUsageCode.A07B.name)!!
@@ -2164,7 +2215,9 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
           endDate = LocalDate.now().minusDays(10),
           verificationStatus = EntityVerificationStatus.PASSED,
           nextAccommodationStatus = EntityNextAccommodationStatus.NO,
-          accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(AddressStatusCode.PR.name)!!,
+          accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(
+            AddressStatusCode.PR.name,
+          )!!,
           name = null,
           subBuildingName = address.subBuildingName,
           buildingName = address.buildingName,
@@ -2259,7 +2312,9 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
           endDate = LocalDate.now().minusDays(10),
           verificationStatus = EntityVerificationStatus.FAILED,
           nextAccommodationStatus = EntityNextAccommodationStatus.NO,
-          accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(AddressStatusCode.PR.name)!!,
+          accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(
+            AddressStatusCode.PR.name,
+          )!!,
           name = null,
           subBuildingName = address.subBuildingName,
           buildingName = address.buildingName,

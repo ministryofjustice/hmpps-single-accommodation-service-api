@@ -12,6 +12,7 @@ plugins {
 
 detekt {
   config.setFrom("detekt/detekt.yml")
+  buildUponDefaultConfig = true
 }
 
 dependencies {
@@ -282,6 +283,7 @@ subprojects {
 
   detekt {
     config.setFrom("../detekt/detekt.yml")
+    buildUponDefaultConfig = true
   }
 
   tasks.withType<Test> {

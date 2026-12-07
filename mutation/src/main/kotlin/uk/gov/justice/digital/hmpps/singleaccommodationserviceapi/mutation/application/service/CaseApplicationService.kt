@@ -32,7 +32,8 @@ class CaseApplicationService(
 
   fun createValidatedCases(crns: List<String>) {
     val distinctCrns = crns.distinct()
-    val unpersistedCrns = caseRepository.findUnpersistedCrns(distinctCrns.toTypedArray()).sortedBy { distinctCrns.indexOf(it) }
+    val unpersistedCrns =
+      caseRepository.findUnpersistedCrns(distinctCrns.toTypedArray()).sortedBy { distinctCrns.indexOf(it) }
     val caseSummariesByCrn = validateUnpersistedCrns(unpersistedCrns)
 
     val casesToCreate = distinctCrns.map { crn ->
@@ -52,7 +53,7 @@ class CaseApplicationService(
   }
 
   private fun saveCases(casesToCreate: List<CaseToCreate>, saveChunk: (List<CaseToCreate>) -> Unit) {
-    casesToCreate.chunked(25).forEach {
+    casesToCreate.chunked(SAVE_CHUNK_SIZE).forEach {
       saveChunkWithRetry(chunk = it, saveChunk)
     }
   }
@@ -86,7 +87,14 @@ class CaseApplicationService(
     }
   }
 
-  private fun List<CrnToPrisonNumber>.toCasesToCreate() = map { CaseToCreate(crn = it.crn, prisonNumber = it.prisonNumber) }
+  private fun List<CrnToPrisonNumber>.toCasesToCreate(): List<CaseToCreate> {
+    val cases = map { CaseToCreate(crn = it.crn, prisonNumber = it.prisonNumber) }
+    return cases
+  }
+
+  private companion object {
+    const val SAVE_CHUNK_SIZE = 25
+  }
 }
 
 data class CrnToPrisonNumber(val crn: String, val prisonNumber: String?)

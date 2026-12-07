@@ -35,6 +35,7 @@ class CprProbationAddressCreatedHandler(
     return cprAddressId
   }
 
+  @Suppress("ReturnCount")
   override fun handle(inboxEvent: InboxEventHandler.InboxEvent): InboxEventHandler.Result {
     val crn = inboxEventHelper.findCrn(inboxEvent)
     val caseEntity = caseRepository.findByCrn(crn) ?: return InboxEventHandler.Result.IGNORED

@@ -58,7 +58,9 @@ object ExternalReferralMapper {
     )
   }
 
-  fun toAggregate(entity: ExternalReferralEntity): ExternalReferralAggregate = ExternalReferralAggregate.hydrateExisting(
+  fun toAggregate(
+    entity: ExternalReferralEntity,
+  ): ExternalReferralAggregate = ExternalReferralAggregate.hydrateExisting(
     id = entity.id,
     caseId = entity.caseId,
     crn = entity.crn,

@@ -103,8 +103,13 @@ class HmppsDomainEventBuilderTest {
   }
 
   @ParameterizedTest
-  @EnumSource(value = SingleAccommodationServiceDomainEventType::class, names = ["SAS_DUTY_TO_REFER_UPDATED", "SAS_DUTY_TO_REFER_CREATED"])
-  fun `duty to refer events have duty to refer url and empty additional information`(type: SingleAccommodationServiceDomainEventType) {
+  @EnumSource(
+    value = SingleAccommodationServiceDomainEventType::class,
+    names = ["SAS_DUTY_TO_REFER_UPDATED", "SAS_DUTY_TO_REFER_CREATED"],
+  )
+  fun `duty to refer events have duty to refer url and empty additional information`(
+    type: SingleAccommodationServiceDomainEventType,
+  ) {
     val entity = outboxEvent(type)
     val result = builder.build(entity, type)
 

@@ -10,7 +10,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas1MoreInfoRequestedRule : Rule {
-  override val description = "FAIL if the CAS1 application status is '${Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION.statusLabel}'"
+  override val description =
+    "FAIL if the CAS1 application status is '${Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
     val isFail = data.cas1Application?.application?.status == Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION

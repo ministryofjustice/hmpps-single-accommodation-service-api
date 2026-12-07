@@ -68,6 +68,7 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
 
   @ParameterizedTest
   @EnumSource(value = AddressStatusCode::class, names = ["PR", "PR1"])
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should create a new proposed accommodation record when CRN matches a case, address status is PR and SAS does NOT already have a matching record`(
     proposedAddressStatusCode: AddressStatusCode,
   ) {
@@ -125,14 +126,16 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
     assertThat(newlyCreatedProposedAccommodation?.accommodationStatusId).isEqualTo(
       accommodationStatusRepository.findByCodeAndActiveIsTrue(proposedAddressStatusCode.name)!!.id,
     )
-    assertThat(newlyCreatedProposedAccommodation?.startDate).isEqualTo(newlyCreatedAddressInCpr.startDate?.let(LocalDate::parse))
+    assertThat(newlyCreatedProposedAccommodation?.startDate)
+      .isEqualTo(newlyCreatedAddressInCpr.startDate?.let(LocalDate::parse))
     assertThat(newlyCreatedProposedAccommodation?.endDate).isNull()
     assertThat(newlyCreatedProposedAccommodation?.postcode).isEqualTo(newlyCreatedAddressInCpr.postcode)
     assertThat(newlyCreatedProposedAccommodation?.subBuildingName).isEqualTo(newlyCreatedAddressInCpr.subBuildingName)
     assertThat(newlyCreatedProposedAccommodation?.buildingName).isEqualTo(newlyCreatedAddressInCpr.buildingName)
     assertThat(newlyCreatedProposedAccommodation?.buildingNumber).isEqualTo(newlyCreatedAddressInCpr.buildingNumber)
     assertThat(newlyCreatedProposedAccommodation?.thoroughfareName).isEqualTo(newlyCreatedAddressInCpr.thoroughfareName)
-    assertThat(newlyCreatedProposedAccommodation?.dependentLocality).isEqualTo(newlyCreatedAddressInCpr.dependentLocality)
+    assertThat(newlyCreatedProposedAccommodation?.dependentLocality)
+      .isEqualTo(newlyCreatedAddressInCpr.dependentLocality)
     assertThat(newlyCreatedProposedAccommodation?.postTown).isEqualTo(newlyCreatedAddressInCpr.postTown)
     assertThat(newlyCreatedProposedAccommodation?.county).isEqualTo(newlyCreatedAddressInCpr.county)
     assertThat(newlyCreatedProposedAccommodation?.country).isNull()
@@ -145,7 +148,8 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
     // around the save) or the SAS system user (the security context under which the inbox event is processed),
     // depending on Hibernate flush timing - so we only assert it is one of these two expected system users.
     assertThat(newlyCreatedProposedAccommodation?.createdByUserId).isIn(userIdOfDeliusSyncUser, userIdOfSasSystemUser)
-    assertThat(newlyCreatedProposedAccommodation?.lastUpdatedByUserId).isIn(userIdOfDeliusSyncUser, userIdOfSasSystemUser)
+    assertThat(newlyCreatedProposedAccommodation?.lastUpdatedByUserId)
+      .isIn(userIdOfDeliusSyncUser, userIdOfSasSystemUser)
 
     testInboxEventHelper.assertInboxEvent(
       personIdentifier = TestPersonIdentifier.forCrn(crn),
@@ -157,6 +161,7 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should update the existing matching record for idempotency when SAS already has a record for the created address`() {
     val startDate = LocalDate.now(ZoneOffset.UTC).minusDays(20)
     val sasOriginProposedAccommodationEntity = buildProposedAccommodationEntity(
@@ -236,7 +241,8 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
       )
     }
 
-    val latestProposedAccommodation = proposedAccommodationRepository.findByIdOrNull(sasOriginProposedAccommodationEntity.id)
+    val latestProposedAccommodation =
+      proposedAccommodationRepository.findByIdOrNull(sasOriginProposedAccommodationEntity.id)
     assertThat(latestProposedAccommodation).isNotNull
     assertThat(latestProposedAccommodation?.id).isEqualTo(sasOriginProposedAccommodationEntity.id)
     assertThat(latestProposedAccommodation?.caseId).isEqualTo(caseEntity.id)
@@ -249,21 +255,30 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
     assertThat(latestProposedAccommodation?.accommodationStatusId).isEqualTo(newAccommodationStatus.id)
     assertThat(latestProposedAccommodation?.verificationStatus).isEqualTo(VerificationStatus.PASSED)
     assertThat(latestProposedAccommodation?.nextAccommodationStatus).isEqualTo(NextAccommodationStatus.YES)
-    assertThat(latestProposedAccommodation?.startDate).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.startDate?.let(LocalDate::parse))
-    assertThat(latestProposedAccommodation?.endDate).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.endDate?.let(LocalDate::parse))
+    assertThat(latestProposedAccommodation?.startDate)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.startDate?.let(LocalDate::parse))
+    assertThat(latestProposedAccommodation?.endDate)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.endDate?.let(LocalDate::parse))
     assertThat(latestProposedAccommodation?.postcode).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.postcode)
-    assertThat(latestProposedAccommodation?.subBuildingName).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.subBuildingName)
-    assertThat(latestProposedAccommodation?.buildingName).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingName)
-    assertThat(latestProposedAccommodation?.buildingNumber).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingNumber)
-    assertThat(latestProposedAccommodation?.thoroughfareName).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.thoroughfareName)
-    assertThat(latestProposedAccommodation?.dependentLocality).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.dependentLocality)
+    assertThat(latestProposedAccommodation?.subBuildingName)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.subBuildingName)
+    assertThat(latestProposedAccommodation?.buildingName)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingName)
+    assertThat(latestProposedAccommodation?.buildingNumber)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.buildingNumber)
+    assertThat(latestProposedAccommodation?.thoroughfareName)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.thoroughfareName)
+    assertThat(latestProposedAccommodation?.dependentLocality)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.dependentLocality)
     assertThat(latestProposedAccommodation?.postTown).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.postTown)
     assertThat(latestProposedAccommodation?.county).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.county)
     assertThat(latestProposedAccommodation?.country).isNull()
     assertThat(latestProposedAccommodation?.uprn).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.uprn)
     assertThat(latestProposedAccommodation?.accommodationSource).isEqualTo(AccommodationSource.SAS)
-    assertThat(latestProposedAccommodation?.noFixedAbode).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.noFixedAbode)
-    assertThat(latestProposedAccommodation?.typeVerified).isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.typeVerified)
+    assertThat(latestProposedAccommodation?.noFixedAbode)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.noFixedAbode)
+    assertThat(latestProposedAccommodation?.typeVerified)
+      .isEqualTo(equivalentRecordInCprWithUpdatesOnAllFields.typeVerified)
     assertThat(latestProposedAccommodation?.deleted).isFalse()
     assertThat(latestProposedAccommodation?.createdByUserId).isEqualTo(userIdOfTestDataSetupUser)
     assertThat(latestProposedAccommodation?.lastUpdatedByUserId).isEqualTo(userIdOfSasSystemUser)
@@ -279,6 +294,7 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should ignore incoming HMPPS CPR_PROBATION_ADDRESS_CREATED domain event when the CRN does NOT match a SAS case`() {
     val unmatchedCrn = UUID.randomUUID().toString()
 
@@ -301,6 +317,7 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should ignore incoming HMPPS CPR_PROBATION_ADDRESS_CREATED domain event when the address status is NOT PR or PR1 and SAS does NOT have a matching record`() {
     val mainAddressInCpr = buildCanonicalAddress(
       cprAddressId = cprAddressId,
@@ -333,7 +350,10 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
     verify(caseRefreshRequestService, times(1)).requestLiveRefresh(caseEntity.id)
   }
 
-  private fun eventDetailUrl(cprAddressId: UUID, eventCrn: String = crn) = "${sasWiremock.baseUrl()}/person/probation/$eventCrn/address/$cprAddressId"
+  private fun eventDetailUrl(
+    cprAddressId: UUID,
+    eventCrn: String = crn,
+  ) = "${sasWiremock.baseUrl()}/person/probation/$eventCrn/address/$cprAddressId"
 
   private fun publishCprProbationAddressCreatedEvent(cprAddressId: UUID, crnOverride: String? = null) {
     val eventCrn = crnOverride ?: crn

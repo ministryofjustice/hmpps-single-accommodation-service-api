@@ -50,7 +50,11 @@ class CorePersonRecordEventPactTest {
   @Pact(consumer = CONSUMER, provider = PROVIDER)
   fun probationAddressCreated(builder: PactBuilder): V4Pact = event(builder, CPR_PROBATION_ADDRESS_CREATED) { body ->
     body.stringType("description", "A probation address has been created for a person")
-    body.stringMatcher("detailUrl", "^https?://[^/\\s]+/person/probation/$CRN_PATTERN/address/$UUID_PATTERN$", addressDetailUrl)
+    body.stringMatcher(
+      "detailUrl",
+      "^https?://[^/\\s]+/person/probation/$CRN_PATTERN/address/$UUID_PATTERN$",
+      addressDetailUrl,
+    )
     personReference(body, "CRN")
     addressInformation(body)
   }
@@ -58,7 +62,11 @@ class CorePersonRecordEventPactTest {
   @Pact(consumer = CONSUMER, provider = PROVIDER)
   fun probationAddressUpdated(builder: PactBuilder): V4Pact = event(builder, CPR_PROBATION_ADDRESS_UPDATED) { body ->
     body.stringType("description", "A probation address has been updated for a person")
-    body.stringMatcher("detailUrl", "^https?://[^/\\s]+/person/probation/$CRN_PATTERN/address/$UUID_PATTERN$", addressDetailUrl)
+    body.stringMatcher(
+      "detailUrl",
+      "^https?://[^/\\s]+/person/probation/$CRN_PATTERN/address/$UUID_PATTERN$",
+      addressDetailUrl,
+    )
     personReference(body, "CRN")
     addressInformation(body)
   }
@@ -168,7 +176,7 @@ class CorePersonRecordEventPactTest {
         body.numberValue("version", 1)
         body.stringMatcher(
           "occurredAt",
-          "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$",
+          """^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$""",
           occurredAt,
         )
         content(body)

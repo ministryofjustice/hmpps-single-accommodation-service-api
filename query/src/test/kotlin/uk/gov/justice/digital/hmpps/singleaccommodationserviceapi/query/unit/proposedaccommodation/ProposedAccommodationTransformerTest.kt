@@ -55,7 +55,8 @@ class ProposedAccommodationTransformerTest {
         createdAt = createdAt,
       )
 
-      val result = ProposedAccommodationTransformer.toAccommodationDetail(entity, accommodationTypeEntity, crn, createdBy)
+      val result =
+        ProposedAccommodationTransformer.toAccommodationDetail(entity, accommodationTypeEntity, crn, createdBy)
 
       assertThat(result.id).isEqualTo(id)
       assertThat(result.crn).isEqualTo(crn)
@@ -88,7 +89,8 @@ class ProposedAccommodationTransformerTest {
         uprn = null,
       )
 
-      val result = ProposedAccommodationTransformer.toAccommodationDetail(entity, accommodationTypeEntity = null, crn, createdBy)
+      val result =
+        ProposedAccommodationTransformer.toAccommodationDetail(entity, accommodationTypeEntity = null, crn, createdBy)
 
       assertThat(result.crn).isEqualTo(crn)
       assertThat(result.verificationStatus).isNull()

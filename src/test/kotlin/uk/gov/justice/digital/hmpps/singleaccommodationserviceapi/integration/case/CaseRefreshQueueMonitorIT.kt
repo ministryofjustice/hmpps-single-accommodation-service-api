@@ -55,12 +55,36 @@ class CaseRefreshQueueMonitorIT : IntegrationTestBase() {
 
   @Test
   fun `counts refresh requests by status and priority`() {
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.PENDING, nextAttemptAt = now.minusSeconds(10))
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.PENDING, nextAttemptAt = now.plusSeconds(60))
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.PROCESSING, claimedAt = now.minusSeconds(30))
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.PROCESSING, claimedAt = now.minusSeconds(3600))
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.FAILED, failureCategory = CaseRefreshFailureCategory.UPSTREAM_SERVER_ERROR)
-    saveRequest(priority = CaseRefreshPriority.BULK, status = CaseRefreshRequestStatus.PENDING, nextAttemptAt = now.minusSeconds(10))
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.PENDING,
+      nextAttemptAt = now.minusSeconds(10),
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.PENDING,
+      nextAttemptAt = now.plusSeconds(60),
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.PROCESSING,
+      claimedAt = now.minusSeconds(30),
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.PROCESSING,
+      claimedAt = now.minusSeconds(3600),
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.FAILED,
+      failureCategory = CaseRefreshFailureCategory.UPSTREAM_SERVER_ERROR,
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.BULK,
+      status = CaseRefreshRequestStatus.PENDING,
+      nextAttemptAt = now.minusSeconds(10),
+    )
     saveRequest(priority = CaseRefreshPriority.BULK, status = CaseRefreshRequestStatus.PENDING, nextAttemptAt = now)
 
     caseRefreshQueueMonitor.publishQueueStats()
@@ -87,10 +111,30 @@ class CaseRefreshQueueMonitorIT : IntegrationTestBase() {
 
   @Test
   fun `reports the oldest due wait and age for each priority`() {
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.PENDING, requestedAt = now.minusSeconds(600), nextAttemptAt = now.minusSeconds(120))
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.PENDING, requestedAt = now.minusSeconds(60), nextAttemptAt = now.minusSeconds(30))
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.PENDING, requestedAt = now.minusSeconds(3600), nextAttemptAt = now.plusSeconds(60))
-    saveRequest(priority = CaseRefreshPriority.BULK, status = CaseRefreshRequestStatus.PENDING, requestedAt = now.minusSeconds(3600), nextAttemptAt = now.plusSeconds(60))
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.PENDING,
+      requestedAt = now.minusSeconds(600),
+      nextAttemptAt = now.minusSeconds(120),
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.PENDING,
+      requestedAt = now.minusSeconds(60),
+      nextAttemptAt = now.minusSeconds(30),
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.PENDING,
+      requestedAt = now.minusSeconds(3600),
+      nextAttemptAt = now.plusSeconds(60),
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.BULK,
+      status = CaseRefreshRequestStatus.PENDING,
+      requestedAt = now.minusSeconds(3600),
+      nextAttemptAt = now.plusSeconds(60),
+    )
 
     caseRefreshQueueMonitor.publishQueueStats()
 
@@ -102,10 +146,26 @@ class CaseRefreshQueueMonitorIT : IntegrationTestBase() {
 
   @Test
   fun `counts failed refresh requests by failure category`() {
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.FAILED, failureCategory = CaseRefreshFailureCategory.UPSTREAM_TIMEOUT)
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.FAILED, failureCategory = CaseRefreshFailureCategory.UPSTREAM_TIMEOUT)
-    saveRequest(priority = CaseRefreshPriority.LIVE, status = CaseRefreshRequestStatus.FAILED, failureCategory = CaseRefreshFailureCategory.CURRENT_TIER_NOT_FOUND)
-    saveRequest(priority = CaseRefreshPriority.BULK, status = CaseRefreshRequestStatus.FAILED, failureCategory = CaseRefreshFailureCategory.UPSTREAM_CLIENT_ERROR)
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.FAILED,
+      failureCategory = CaseRefreshFailureCategory.UPSTREAM_TIMEOUT,
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.FAILED,
+      failureCategory = CaseRefreshFailureCategory.UPSTREAM_TIMEOUT,
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.LIVE,
+      status = CaseRefreshRequestStatus.FAILED,
+      failureCategory = CaseRefreshFailureCategory.CURRENT_TIER_NOT_FOUND,
+    )
+    saveRequest(
+      priority = CaseRefreshPriority.BULK,
+      status = CaseRefreshRequestStatus.FAILED,
+      failureCategory = CaseRefreshFailureCategory.UPSTREAM_CLIENT_ERROR,
+    )
 
     caseRefreshQueueMonitor.publishQueueStats()
 

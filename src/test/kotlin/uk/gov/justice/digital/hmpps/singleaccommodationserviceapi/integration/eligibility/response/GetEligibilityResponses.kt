@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.e
 
 import java.util.UUID
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityResponse(
   crn: String,
   cas1ApplicationId: UUID,
@@ -250,6 +251,7 @@ fun expectedGetEligibilityResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityUpstreamFailuresResponse(
   crn: String,
   upstreamUrl: String,
@@ -354,6 +356,7 @@ fun expectedGetEligibilityUpstreamFailuresResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityResponseTierNotFound(
   crn: String,
   cas1ApplicationId: UUID,
@@ -558,6 +561,7 @@ fun expectedGetEligibilityResponseTierNotFound(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityResponseCannotStartYet(
   crn: String,
   cas3ApplicationId: UUID,
@@ -688,6 +692,7 @@ fun expectedGetEligibilityResponseCannotStartYet(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2Response(
   crn: String,
   cas1CreatedAt: String,
@@ -913,6 +918,7 @@ fun expectedGetEligibilityV2Response(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2Cas3BlockedResponse(
   crn: String,
   cas3CreatedAt: String,
@@ -1020,6 +1026,7 @@ fun expectedGetEligibilityV2Cas3BlockedResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2TierNotFoundResponse(
   crn: String,
   cas1CreatedAt: String,
@@ -1203,6 +1210,7 @@ fun expectedGetEligibilityV2TierNotFoundResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2TierErrorResponse(
   crn: String,
   wireMockBaseUrl: String,
@@ -1292,6 +1300,7 @@ fun expectedGetEligibilityV2TierErrorResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2FailureReasonResponse(
   crn: String,
   cas3CreatedAt: String,
@@ -1443,6 +1452,7 @@ fun expectedGetEligibilityV2FailureReasonResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2NoPrisonerResponse(
   crn: String,
   cas3CreatedAt: String,
@@ -1552,6 +1562,7 @@ fun expectedGetEligibilityV2NoPrisonerResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2ApplicationsNotFoundResponse(
   crn: String,
   wireMockBaseUrl: String,
@@ -1655,6 +1666,7 @@ fun expectedGetEligibilityV2ApplicationsNotFoundResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2ApplicationsNoContentResponse(
   crn: String,
   crsUrl: String,
@@ -1745,6 +1757,7 @@ fun expectedGetEligibilityV2ApplicationsNoContentResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetEligibilityV2PremisesNotFoundResponse(
   crn: String,
   wireMockBaseUrl: String,

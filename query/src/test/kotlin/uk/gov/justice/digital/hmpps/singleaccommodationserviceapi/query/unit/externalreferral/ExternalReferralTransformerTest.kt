@@ -104,7 +104,8 @@ class ExternalReferralTransformerTest {
       )
 
       assertThat(result.outcomeNote).isEqualTo("An outcome note")
-      assertThat(ExternalReferralTransformer.toSubmission(entity, buildUserEntity()).outcomeNote).isEqualTo("An outcome note")
+      assertThat(ExternalReferralTransformer.toSubmission(entity, buildUserEntity()).outcomeNote)
+        .isEqualTo("An outcome note")
     }
 
     @Test
@@ -147,7 +148,9 @@ class ExternalReferralTransformerTest {
 
     @ParameterizedTest
     @EnumSource(EntityExternalReferralWithdrawalReason::class)
-    fun `should map all ExternalReferralWithdrawalReason values correctly`(entityWithdrawalReason: EntityExternalReferralWithdrawalReason) {
+    fun `should map all ExternalReferralWithdrawalReason values correctly`(
+      entityWithdrawalReason: EntityExternalReferralWithdrawalReason,
+    ) {
       val result = ExternalReferralTransformer.toWithdrawalReason(entityWithdrawalReason)
       assertThat(result?.name).isEqualTo(entityWithdrawalReason.name)
     }

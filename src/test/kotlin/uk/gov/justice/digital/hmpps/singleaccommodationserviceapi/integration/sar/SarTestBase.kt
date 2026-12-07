@@ -69,7 +69,8 @@ class SarTestBase : IntegrationTestBase() {
     databaseUtils.truncate(*DatabaseUtils.SasTables.entries.toTypedArray())
   }
 
-  // TODO: remove
+  // Remove once no longer needed
+  @Suppress("ProtectedMemberInFinalClass")
   protected fun createCase(crn: String, nomsNumber: String, id: UUID = UUID.randomUUID()): CaseEntity {
     val case = buildCaseEntity(id = id)
     case.caseIdentifiers.clear()
@@ -78,7 +79,8 @@ class SarTestBase : IntegrationTestBase() {
     return caseRepository.save(case)
   }
 
-  // TODO: remove
+  // Remove once no longer needed
+  @Suppress("ProtectedMemberInFinalClass")
   protected fun fixUpdatedAndCreatedTimestamps(table: DatabaseUtils.SasTables, id: UUID, timestamp: Timestamp) {
     jdbcTemplate.update(
       "update ${table.tableName} set created_at = ?, last_updated_at = ? where id = ?",

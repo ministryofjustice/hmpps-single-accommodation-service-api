@@ -15,7 +15,8 @@ class Cas2MoreInformationRequestedRuleSet(
     notMoreInformationRequested,
   )
 
-  override val name: String = "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.MORE_INFO_REQUESTED.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.MORE_INFO_REQUESTED.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

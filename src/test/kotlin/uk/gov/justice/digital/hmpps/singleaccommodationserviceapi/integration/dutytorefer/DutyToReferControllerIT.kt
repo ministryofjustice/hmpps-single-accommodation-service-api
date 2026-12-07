@@ -43,6 +43,7 @@ import java.util.UUID
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.DtrStatus as EntityDtrStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.OutcomeReason as EntityOutcomeReason
 
+@Suppress("LargeClass")
 class DutyToReferControllerIT : DomainEventIntegrationTestBase() {
 
   @Autowired
@@ -205,7 +206,8 @@ class DutyToReferControllerIT : DomainEventIntegrationTestBase() {
       eventType = SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_CREATED,
     )
 
-    val message = waitForMessage(persistedRecord.id, SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_CREATED)
+    val message =
+      waitForMessage(persistedRecord.id, SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_CREATED)
     assertThatJson(message.payload).matchesExpectedJson(expectedDutyToReferCreatedDomainEventJson(persistedRecord.id))
   }
 
@@ -911,6 +913,7 @@ class DutyToReferControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should return DTR timeline when it is created, a note is added, and it is updated twice`() {
     val initialLocalAuthorityArea = localAuthorityArea
     val updatedLocalAuthorityArea = localAuthorityAreaRepository.findAllByActiveIsTrueOrderByName().last()
@@ -1257,7 +1260,11 @@ class DutyToReferControllerIT : DomainEventIntegrationTestBase() {
     assertThat(updatedRecord.outcomeNote).isEqualTo(outcomeNoteText)
   }
 
-  private fun waitForMessage(aggregateId: UUID, eventType: SingleAccommodationServiceDomainEventType = SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_UPDATED): OutboxEventEntity = outboxEventHelper.waitForMessage(
+  private fun waitForMessage(
+    aggregateId: UUID,
+    eventType: SingleAccommodationServiceDomainEventType =
+      SingleAccommodationServiceDomainEventType.SAS_DUTY_TO_REFER_UPDATED,
+  ): OutboxEventEntity = outboxEventHelper.waitForMessage(
     aggregateId = aggregateId,
     aggregateType = "DutyToRefer",
     eventType = eventType,

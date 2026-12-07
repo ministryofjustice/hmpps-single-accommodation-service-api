@@ -39,7 +39,8 @@ class OutboxEventPublisher(
   private val log = LoggerFactory.getLogger(this::class.java)
 
   private val domainTopic by lazy {
-    hmppsQueueService.findByTopicId("hmpps-domain-event-topic") ?: throw MissingTopicException("hmpps-domain-event-topic topic not found")
+    hmppsQueueService.findByTopicId("hmpps-domain-event-topic")
+      ?: throw MissingTopicException("hmpps-domain-event-topic topic not found")
   }
 
   @Scheduled(fixedRateString = $$"${scheduling.fixed-delay}")
@@ -58,7 +59,11 @@ class OutboxEventPublisher(
       log.debug("Publishing Event [{}]", it.id)
       val eventType = SingleAccommodationServiceDomainEventType.from(it.domainEventType)!!
       val publishResult = publishHmppsDomainEvent(outboxEventEntity = it, eventType)
-      log.info("Emitted SNS event (Message Id: ${publishResult.messageId()}, Sequence Id: ${publishResult.sequenceNumber()}) for Outbox Event: ${it.id} of type: $eventType")
+      log.info(
+        "Emitted SNS event (Message Id: ${publishResult.messageId()}, " +
+          "Sequence Id: ${publishResult.sequenceNumber()}) " +
+          "for Outbox Event: ${it.id} of type: $eventType",
+      )
       it.processedStatus = ProcessedStatus.PROCESSED
       outboxEventRepository.save(it)
     }

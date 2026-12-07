@@ -163,7 +163,7 @@ private fun expectedCreateTimelineEntry(
   submissionNote: String? = null,
 ): String {
   val submissionNoteChange = submissionNote?.let {
-    ",{\"field\":\"submissionNote\",\"value\":\"$it\",\"oldValue\":null}"
+    """,{"field":"submissionNote","value":"$it","oldValue":null}"""
   }.orEmpty()
   return """
 {

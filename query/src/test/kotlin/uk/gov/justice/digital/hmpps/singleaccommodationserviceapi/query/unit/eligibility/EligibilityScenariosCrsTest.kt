@@ -35,7 +35,9 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
           sex = row["sex"]?.takeIf { it.isNotBlank() }?.let { SexCode.valueOf(it) },
           hasNextAccommodation = row["hasNextAccommodation"]!!,
           currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-          currentAccommodationSettledType = row["currentAccommodationSettledType"]?.takeIf { it.isNotBlank() }?.let { AccommodationSettledType.valueOf(it) },
+          currentAccommodationSettledType = row[
+            "currentAccommodationSettledType",
+          ]?.takeIf { it.isNotBlank() }?.let { AccommodationSettledType.valueOf(it) },
           crsStatus = row["crsStatus"]?.let { CrsReferralStatus.valueOf(it) },
           expectedCrsStatus = row["expectedCrsStatus"]?.let { ServiceStatusV2.valueOf(it) },
           expectedCrsUrl = row["expectedCrsUrl"]?.takeIf { it.isNotBlank() },
@@ -92,7 +94,10 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(crsTree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedCrsStatus}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedCrsStatus}",
+        )
         .isEqualTo(s.expectedCrsStatus)
 
       assertThat(result.actionStartDate).isEqualTo(
@@ -106,7 +111,10 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
       val expectedUrl = if (s.expectedCrsUrl == "CRS_UI_URL") CRS_UI_URL else null
       assertThat(result.url).isEqualTo(expectedUrl)
       assertThat(result.failureReasons)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: ${s.expectedFailureReasons}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+            "reasons: ${s.expectedFailureReasons}",
+        )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
     }
   }

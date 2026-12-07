@@ -7,8 +7,10 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.transaction.annotation.Transactional
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.IdentifierType
+import java.time.Instant
 import java.util.UUID
 
+@Suppress("TooManyFunctions") // Spring Data repository: one declaration per query
 interface CaseRepository : JpaRepository<CaseEntity, UUID> {
 
   @Query(
@@ -118,6 +120,22 @@ WHERE NOT EXISTS (
   )
   fun findLatestCrnByCaseIdIncludingArchived(caseId: UUID): String?
 
+  // native query so archived cases are excluded explicitly
+  @Query(
+    nativeQuery = true,
+    value = """
+      SELECT count(*) AS "cases",
+             count(*) FILTER (WHERE last_refreshed_at IS NULL) AS "neverRefreshed",
+             count(*) FILTER (WHERE last_refreshed_at >= :oneDayAgo) AS "refreshedWithin1Day",
+             count(*) FILTER (WHERE last_refreshed_at < :oneDayAgo AND last_refreshed_at >= :sevenDaysAgo) AS "refreshed1To7DaysAgo",
+             count(*) FILTER (WHERE last_refreshed_at < :sevenDaysAgo) AS "refreshedOver7DaysAgo",
+             cast(COALESCE(EXTRACT(EPOCH FROM (cast(:now as timestamptz) - min(last_refreshed_at))), 0) as double precision) AS "oldestRefreshAgeSeconds"
+      FROM sas_case
+      WHERE archived = false
+    """,
+  )
+  fun findCaseFreshness(now: Instant, oneDayAgo: Instant, sevenDaysAgo: Instant): CaseFreshnessRow
+
   fun findByCrn(crn: String) = findByIdentifier(crn, IdentifierType.CRN)
   fun findByPrisonNumber(prisonNumber: String) = findByIdentifier(prisonNumber, IdentifierType.PRISON_NUMBER)
 
@@ -139,4 +157,13 @@ WHERE NOT EXISTS (
         .map { it.identifier to entity }
     }
     .toMap()
+}
+
+interface CaseFreshnessRow {
+  fun getCases(): Long
+  fun getNeverRefreshed(): Long
+  fun getRefreshedWithin1Day(): Long
+  fun getRefreshed1To7DaysAgo(): Long
+  fun getRefreshedOver7DaysAgo(): Long
+  fun getOldestRefreshAgeSeconds(): Double
 }

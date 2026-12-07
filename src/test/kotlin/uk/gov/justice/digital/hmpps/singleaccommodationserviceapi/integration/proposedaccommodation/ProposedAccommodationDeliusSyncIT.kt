@@ -60,7 +60,10 @@ import java.util.UUID
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.NextAccommodationStatus as EntityNextAccommodationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.VerificationStatus as EntityVerificationStatus
 
+private typealias ProposedAccommodationAndCprAddress = Pair<ProposedAccommodationEntity, CanonicalAddress>
+
 @EnableMessageProcessing
+@Suppress("LargeClass")
 class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
 
   @Autowired
@@ -92,10 +95,13 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should get empty list when get proposed-accommodations by crn when there are two 'Confirmed' SAS Proposed Accommodations only with no postcodes - no sync required`() {
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = true) { withCrn(crn) })
-    val olderEntityAccommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07A.name)!!
-    val accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(code = AddressStatusCode.PR.name)!!
+    val olderEntityAccommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07A.name)!!
+    val accommodationStatusEntity =
+      accommodationStatusRepository.findByCodeAndActiveIsTrue(code = AddressStatusCode.PR.name)!!
 
     createAndSaveProposedAccommodation(
       caseEntity = caseEntity,
@@ -112,7 +118,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
       accommodationStatusEntity = accommodationStatusEntity,
       accommodationTypeEntity = olderEntityAccommodationTypeEntity,
     )
-    val newerEntityAccommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07B.name)!!
+    val newerEntityAccommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07B.name)!!
     createAndSaveProposedAccommodation(
       caseEntity = caseEntity,
       cprAddressId = UUID.randomUUID(),
@@ -141,10 +148,13 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should get empty list when get proposed-accommodations by crn when there are two 'Confirmed' SAS Proposed Accommodations only with end dates in the past or today - no sync required`() {
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = true) { withCrn(crn) })
-    val olderEntityAccommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07A.name)!!
-    val accommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(code = AddressStatusCode.PR.name)!!
+    val olderEntityAccommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07A.name)!!
+    val accommodationStatusEntity =
+      accommodationStatusRepository.findByCodeAndActiveIsTrue(code = AddressStatusCode.PR.name)!!
 
     createAndSaveProposedAccommodation(
       caseEntity = caseEntity,
@@ -162,7 +172,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
       accommodationStatusEntity = accommodationStatusEntity,
       accommodationTypeEntity = olderEntityAccommodationTypeEntity,
     )
-    val newerEntityAccommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07B.name)!!
+    val newerEntityAccommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07B.name)!!
     createAndSaveProposedAccommodation(
       caseEntity = caseEntity,
       cprAddressId = UUID.randomUUID(),
@@ -192,9 +203,11 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod", "MaxLineLength")
   fun `should get proposed-accommodations by crn when there are two 'Unconfirmed' SAS Proposed Accommodations only - no sync required`() {
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = true) { withCrn(crn) })
-    val olderEntityAccommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07A.name)!!
+    val olderEntityAccommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07A.name)!!
     val olderEntity = createAndSaveProposedAccommodation(
       caseEntity = caseEntity,
       cprAddressId = null,
@@ -210,7 +223,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
       accommodationStatusEntity = null,
       accommodationTypeEntity = olderEntityAccommodationTypeEntity,
     )
-    val newerEntityAccommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07B.name)!!
+    val newerEntityAccommodationTypeEntity =
+      accommodationTypeRepository.findByCodeAndActiveIsTrue(code = AddressUsageCode.A07B.name)!!
     val newerEntity = createAndSaveProposedAccommodation(
       caseEntity = caseEntity,
       cprAddressId = UUID.randomUUID(),
@@ -254,6 +268,7 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should NOT insert Delius origin 'Main' accommodation record as should only insert Delius origin 'Proposed' accommodation records`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -279,6 +294,7 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should insert Delius origin 'Proposed' accommodation record with all data when does not exist in SAS database`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -292,6 +308,7 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should NOT insert Delius origin 'Proposed' accommodation record when the accommodation type is a non-Probation type`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -327,10 +344,12 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should sync all data on SAS 'Proposed' accommodation record when someone has changed all the data on the 'Proposed' accommodation record in nDelius`() {
-    val (response, updatedRecord, updatedAccommodationTypeEntity) = shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
-      deliusRecordAddressStatusCode = AddressStatusCode.PR1,
-    )
+    val (response, updatedRecord, updatedAccommodationTypeEntity) =
+      shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
+        deliusRecordAddressStatusCode = AddressStatusCode.PR1,
+      )
     assertThatJson(response).matchesExpectedJson(
       expectedGetProposedAccommodationsResponse(
         expectedId = updatedRecord.id,
@@ -343,7 +362,9 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
         expectedPostTown = updatedRecord.postTown!!,
         expectedCounty = updatedRecord.county!!,
         expectedUprn = updatedRecord.uprn!!,
-        expectedAccommodationTypeEntity = accommodationTypeRepository.findByIdOrNull(updatedAccommodationTypeEntity!!.id)!!,
+        expectedAccommodationTypeEntity = accommodationTypeRepository.findByIdOrNull(
+          updatedAccommodationTypeEntity!!.id,
+        )!!,
         expectedVerificationStatus = VerificationStatus.PASSED,
         expectedNextAccommodationStatus = NextAccommodationStatus.YES,
         expectedCreatedAt = updatedRecord.createdAt!!.truncatedTo(ChronoUnit.SECONDS).toString(),
@@ -355,23 +376,27 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
 
   @Test
   fun `should sync all data on SAS 'Proposed' accommodation record when someone updates accommodation type to null`() {
-    val (_, updatedRecord, _) = shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
-      deliusRecordAddressStatusCode = AddressStatusCode.PR,
-      deliusRecordAccommodationTypeCode = null,
-    )
+    val (_, updatedRecord, _) =
+      shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
+        deliusRecordAddressStatusCode = AddressStatusCode.PR,
+        deliusRecordAccommodationTypeCode = null,
+      )
     assertThat(updatedRecord.accommodationTypeId).isNull()
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should sync all data on SAS 'Proposed' accommodation record when someone has transitioned the 'Proposed' accommodation record in nDelius to be the 'Main' accommodation record`() {
-    val (response, _, _) = shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
-      deliusRecordAddressStatusCode = AddressStatusCode.M,
-    )
+    val (response, _, _) =
+      shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
+        deliusRecordAddressStatusCode = AddressStatusCode.M,
+      )
     assertThatJson(response).matchesExpectedJson(
       expectedGetProposedAccommodationsEmptyResponse(),
     )
   }
 
+  @Suppress("LongMethod")
   private fun shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
     deliusRecordAddressStatusCode: AddressStatusCode,
     deliusRecordAccommodationTypeCode: AddressUsageCode? = AddressUsageCode.A07A,
@@ -405,7 +430,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     )
     proposedAccommodationRepository.save(sasOriginProposedAccommodationEntity)
 
-    // publish CPR accommodation update event and mock event-callback response which gives updated data across all fields
+    // publish CPR accommodation update event and mock event-callback response which gives updated data across all
+    // fields
     val updatedStartDate = startDate.minusDays(10)
     val updatedEndDate = updatedStartDate.plusDays(22)
     val equivalentRecordInDeliusWithUpdatesOnAllFields = buildCanonicalAddress(
@@ -467,7 +493,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     assertThat(results).hasSize(1)
 
     val updatedRecord = results.firstOrNull { it.accommodationSource == AccommodationSource.SAS }
-    val updatedAccommodationStatusEntity = accommodationStatusRepository.findByCodeAndActiveIsTrue(deliusRecordAddressStatusCode.name)!!
+    val updatedAccommodationStatusEntity =
+      accommodationStatusRepository.findByCodeAndActiveIsTrue(deliusRecordAddressStatusCode.name)!!
     val updatedAccommodationTypeEntity = deliusRecordAccommodationTypeCode?.let {
       accommodationTypeRepository.findByCodeAndActiveIsTrue(AddressUsageCode.A07A.name)!!
     }
@@ -485,8 +512,10 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     assertThat(updatedRecord.subBuildingName).isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.subBuildingName)
     assertThat(updatedRecord.buildingName).isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.buildingName)
     assertThat(updatedRecord.buildingNumber).isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.buildingNumber)
-    assertThat(updatedRecord.thoroughfareName).isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.thoroughfareName)
-    assertThat(updatedRecord.dependentLocality).isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.dependentLocality)
+    assertThat(updatedRecord.thoroughfareName)
+      .isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.thoroughfareName)
+    assertThat(updatedRecord.dependentLocality)
+      .isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.dependentLocality)
     assertThat(updatedRecord.postTown).isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.postTown)
     assertThat(updatedRecord.county).isEqualTo(equivalentRecordInDeliusWithUpdatesOnAllFields.county)
     assertThat(updatedRecord.country).isNull()
@@ -503,10 +532,12 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should sync SAS record when there are some further updates in Delius even after SAS updates the record`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
-    val (deliusSyncedRecord, deliusOriginProposedAccommodation) = shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberUpdate(crn)
+    val (deliusSyncedRecord, deliusOriginProposedAccommodation) =
+      shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberUpdate(crn)
     val originalDeliusSyncBuildingNumber = "15"
     assertThat(deliusSyncedRecord.buildingNumber).isEqualTo(originalDeliusSyncBuildingNumber)
 
@@ -515,7 +546,9 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
       .contentType(MediaType.APPLICATION_JSON)
       .bodyValue(
         proposedAddressesRequestBody(
-          accommodationTypeCode = accommodationTypeRepository.findByIdOrNull(deliusSyncedRecord.accommodationTypeId!!)!!.code,
+          accommodationTypeCode = accommodationTypeRepository.findByIdOrNull(
+            deliusSyncedRecord.accommodationTypeId!!,
+          )!!.code,
           verificationStatus = VerificationStatus.PASSED.name,
           nextAccommodationStatus = NextAccommodationStatus.YES.name,
           subBuildingName = deliusSyncedRecord.subBuildingName,
@@ -543,7 +576,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     assertThat(updatedRecord!!.buildingNumber).isEqualTo(sasUpdatedBuildingNumber)
     assertThat(updatedRecord.subBuildingName).isEqualTo(deliusSyncedRecord.subBuildingName)
 
-    // publish CPR accommodation update event and mock event-callback response which gives us another building number change for the address
+    // publish CPR accommodation update event and mock event-callback response which gives us another building number
+    // change for the address
     val latestDeliusUpdatedBuildingNumber = "200"
     publishAccommodationUpdateOnBuildingNumberChangeAndWaitUntilEntityUpdated(
       crn = crn,
@@ -579,7 +613,9 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
         expectedPostTown = deliusOriginProposedAccommodation.postTown!!,
         expectedCounty = deliusOriginProposedAccommodation.county!!,
         expectedUprn = deliusOriginProposedAccommodation.uprn!!,
-        expectedAccommodationTypeEntity = accommodationTypeRepository.findByIdOrNull(updatedRecord.accommodationTypeId!!)!!,
+        expectedAccommodationTypeEntity = accommodationTypeRepository.findByIdOrNull(
+          updatedRecord.accommodationTypeId!!,
+        )!!,
         expectedVerificationStatus = VerificationStatus.PASSED,
         expectedNextAccommodationStatus = NextAccommodationStatus.YES,
         expectedCreatedAt = updatedRecord.createdAt!!.truncatedTo(ChronoUnit.SECONDS).toString(),
@@ -597,14 +633,15 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     deliusOriginProposedAccommodationStartDate: LocalDate,
     deliusOriginProposedAccommodationEndDate: LocalDate,
   ): Triple<CanonicalAddress, CanonicalAddress, ProposedAccommodationEntity> {
-    val (currentPrisonAccommodation, deliusOriginProposedAccommodation) = mockCurrentPrisonAccommodationAndDeliusOriginAccommodation(
-      crn,
-      deliusOriginAddressStatusCode = AddressStatusCode.PR1,
-      deliusOriginProposedAccommodationTypeCode,
-      deliusOriginProposedAccommodationStartDate,
-      deliusOriginProposedAccommodationEndDate,
-      deliusProposedAccommodationBuildingNumber,
-    )
+    val (currentPrisonAccommodation, deliusOriginProposedAccommodation) =
+      mockCurrentPrisonAccommodationAndDeliusOriginAccommodation(
+        crn,
+        deliusOriginAddressStatusCode = AddressStatusCode.PR1,
+        deliusOriginProposedAccommodationTypeCode,
+        deliusOriginProposedAccommodationStartDate,
+        deliusOriginProposedAccommodationEndDate,
+        deliusProposedAccommodationBuildingNumber,
+      )
 
     val response = webTestClient.get().uri("/cases/{crn}/proposed-accommodations", crn)
       .withDeliusUserJwt()
@@ -644,6 +681,7 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     return Triple(currentPrisonAccommodation, deliusOriginProposedAccommodation, deliusSyncedRecord)
   }
 
+  @Suppress("LongMethod")
   private fun mockCurrentPrisonAccommodationAndDeliusOriginAccommodation(
     crn: String,
     deliusOriginAddressStatusCode: AddressStatusCode,
@@ -726,6 +764,7 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     return currentPrisonAccommodation to deliusOriginProposedAccommodation
   }
 
+  @Suppress("LongMethod")
   private fun shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherUpdate(
     crn: String,
     updatedBuildingNumberInDelius: String,
@@ -754,10 +793,13 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
 
     if (updatedTypeCode != null) {
       assertThat(deliusSyncedRecord.accommodationTypeId)
-        .isEqualTo(accommodationTypeRepository.findByCodeAndActiveIsTrue(deliusOriginProposedAccommodationTypeCode.name)!!.id)
+        .isEqualTo(
+          accommodationTypeRepository.findByCodeAndActiveIsTrue(deliusOriginProposedAccommodationTypeCode.name)!!.id,
+        )
     }
 
-    // publish CPR accommodation update event and mock event-callback response which gives us a change made in nDelius for same "Delius origin" record (different type and building number in address)
+    // publish CPR accommodation update event and mock event-callback response which gives us a change made in nDelius
+    // for same "Delius origin" record (different type and building number in address)
     publishAccommodationUpdateOnBuildingNumberChangeAndWaitUntilEntityUpdated(
       crn = crn,
       currentCanonicalAddress = deliusOriginProposedAccommodation,
@@ -766,7 +808,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
       entityToUpdate = deliusSyncedRecord,
     )
 
-    // get proposed-accommodations and ensure the latest Delius updated is synchronised to our original db record and the correct response is returned with the change
+    // get proposed-accommodations and ensure the latest Delius updated is synchronised to our original db record and
+    // the correct response is returned with the change
     val response: String = webTestClient.get().uri("/cases/{crn}/proposed-accommodations", crn)
       .withDeliusUserJwt()
       .exchangeSuccessfully()
@@ -813,18 +856,23 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     return Pair(deliusSyncedRecord, deliusOriginProposedAccommodation)
   }
 
-  private fun shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberUpdate(crn: String): Pair<ProposedAccommodationEntity, CanonicalAddress> = shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherUpdate(
+  private fun shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberUpdate(
+    crn: String,
+  ): ProposedAccommodationAndCprAddress = shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherUpdate(
     crn = crn,
     updatedBuildingNumberInDelius = "15",
   )
 
-  private fun shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberAndTypeUpdate(crn: String): Pair<ProposedAccommodationEntity, CanonicalAddress> = shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherUpdate(
+  private fun shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberAndTypeUpdate(
+    crn: String,
+  ): ProposedAccommodationAndCprAddress = shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherUpdate(
     crn = crn,
     updatedBuildingNumberInDelius = "15",
     updatedTypeCode = AddressUsageCode.A04,
   )
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should return expected proposed accommodation timeline for Delius Origin records and show further Delius update`() {
     val crn = "X12345"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -844,17 +892,20 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should return expected proposed accommodation timeline for Delius Origin records and show further Delius updates`() {
     val crn = "X12345"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
-    val (deliusSyncedRecord, _) = shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberAndTypeUpdate(crn)
+    val (deliusSyncedRecord, _) =
+      shouldInsertUnknownDeliusOriginRecordAndThenSyncFurtherBuildingNumberAndTypeUpdate(crn)
 
-    val response = webTestClient.get().uri("/cases/{crn}/proposed-accommodations/{id}/timeline", crn, deliusSyncedRecord.id)
-      .withDeliusUserJwt()
-      .exchangeSuccessfully()
-      .expectBody(object : ParameterizedTypeReference<ApiResponseDto<List<AuditRecordDto>>>() {})
-      .returnResult()
-      .responseBody!!
+    val response =
+      webTestClient.get().uri("/cases/{crn}/proposed-accommodations/{id}/timeline", crn, deliusSyncedRecord.id)
+        .withDeliusUserJwt()
+        .exchangeSuccessfully()
+        .expectBody(object : ParameterizedTypeReference<ApiResponseDto<List<AuditRecordDto>>>() {})
+        .returnResult()
+        .responseBody!!
 
     val expectedResponse = ApiResponseDto(
       data = listOf(
@@ -864,7 +915,11 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
           authorDetails = AssignedToDto(forename = "nDelius", surname = "user", username = "SAS_SYSTEM_USER"),
           commitDate = null,
           changes = listOf(
-            FieldChange(field = "accommodationTypeDescription", value = "Supported housing (with support services)", oldValue = "Living in the home of a friend, family member or partner: transient"),
+            FieldChange(
+              field = "accommodationTypeDescription",
+              value = "Supported housing (with support services)",
+              oldValue = "Living in the home of a friend, family member or partner: transient",
+            ),
             FieldChange(field = "buildingNumber", value = "15", oldValue = "11"),
           ),
         ),
@@ -876,7 +931,11 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
           changes = listOf(
             FieldChange(field = "id", value = deliusSyncedRecord.id.toString(), oldValue = null),
             FieldChange(field = "caseId", value = caseEntity.id.toString(), oldValue = null),
-            FieldChange(field = "accommodationTypeDescription", value = "Living in the home of a friend, family member or partner: transient", oldValue = null),
+            FieldChange(
+              field = "accommodationTypeDescription",
+              value = "Living in the home of a friend, family member or partner: transient",
+              oldValue = null,
+            ),
             FieldChange(field = "verificationStatus", value = "PASSED", oldValue = null),
             FieldChange(field = "nextAccommodationStatus", value = "YES", oldValue = null),
             FieldChange(field = "postcode", value = "Delius postcode", oldValue = null),
@@ -897,6 +956,7 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should return expected proposed accommodation timeline for Delius Origin record with further Delius update and the final SAS update also`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -910,7 +970,9 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
       .contentType(MediaType.APPLICATION_JSON)
       .bodyValue(
         proposedAddressesRequestBody(
-          accommodationTypeCode = accommodationTypeRepository.findByIdOrNull(deliusSyncedRecord.accommodationTypeId!!)!!.code,
+          accommodationTypeCode = accommodationTypeRepository.findByIdOrNull(
+            deliusSyncedRecord.accommodationTypeId!!,
+          )!!.code,
           verificationStatus = VerificationStatus.PASSED.name,
           nextAccommodationStatus = NextAccommodationStatus.YES.name,
           subBuildingName = deliusSyncedRecord.subBuildingName,
@@ -973,7 +1035,8 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
       proposedAccommodationRepository.save(resultingProposedAccommodationEntity)
     }
 
-    webTestClient.get().uri("/cases/{crn}/proposed-accommodations/{id}/timeline", crn, resultingProposedAccommodationEntity.id)
+    webTestClient.get()
+      .uri("/cases/{crn}/proposed-accommodations/{id}/timeline", crn, resultingProposedAccommodationEntity.id)
       .withDeliusUserJwt()
       .exchangeSuccessfully()
       .expectBody<String>()
@@ -1071,7 +1134,10 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
     }
   }
 
-  private fun eventDetailUrl(crn: String, cprAddressId: UUID) = "${sasWiremock.baseUrl()}/person/probation/$crn/address/$cprAddressId"
+  private fun eventDetailUrl(
+    crn: String,
+    cprAddressId: UUID,
+  ) = "${sasWiremock.baseUrl()}/person/probation/$crn/address/$cprAddressId"
 
   private fun publishCprProbationAddressUpdatedEvent(crn: String, cprAddressId: UUID) {
     val eventType = "core-person-record.probation.address.updated"

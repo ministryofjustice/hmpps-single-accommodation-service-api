@@ -30,7 +30,9 @@ class CrsUpcomingContextUpdater : ContextUpdater() {
 
     return outcome(
       key = key,
-      actionStartDate = context.data.currentAccommodation!!.endDate!!.minusWeeks(12),
+      actionStartDate = context.data.currentAccommodation!!.endDate!!.minusWeeks(ACTION_START_WEEKS_BEFORE_END),
     )
   }
 }
+
+private const val ACTION_START_WEEKS_BEFORE_END = 12L

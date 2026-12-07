@@ -19,7 +19,14 @@ class SasSarIntegrationTestHelper(
   val objectMapper: ObjectMapper = JsonMapper.builder().configure(SORT_PROPERTIES_ALPHABETICALLY, true).build(),
 ) {
 
-  fun <T> requestSarData(prn: String?, crn: String?, fromDate: LocalDate?, toDate: LocalDate?, webTestClient: WebTestClient, responseType: Class<T>): T {
+  fun <T> requestSarData(
+    prn: String?,
+    crn: String?,
+    fromDate: LocalDate?,
+    toDate: LocalDate?,
+    webTestClient: WebTestClient,
+    responseType: Class<T>,
+  ): T {
     val response = webTestClient.get().uri {
       it.path("/subject-access-request")
         .queryParamIfPresent("prn", Optional.ofNullable(prn))
@@ -52,5 +59,12 @@ class SasSarIntegrationTestHelper(
     roles: List<String> = listOf(),
     scopes: List<String> = listOf("read"),
     // To set the authSource we need to copy code from the library.
-  ): (HttpHeaders) -> Unit = jwtAuthHelper.setAuthorisationHeader(username = username, scope = scopes, roles = roles, authSource = AuthSource.DELIUS)
+  ): (
+    HttpHeaders,
+  ) -> Unit = jwtAuthHelper.setAuthorisationHeader(
+    username = username,
+    scope = scopes,
+    roles = roles,
+    authSource = AuthSource.DELIUS,
+  )
 }

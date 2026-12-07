@@ -121,7 +121,11 @@ class InboxEventDispatcherTest {
     val secondTypeEvent = buildPendingInboxEventEntity(eventType = "test.event2")
     val thirdTypeEvent = buildPendingInboxEventEntity(eventType = "test.event3")
 
-    every { inboxEventService.findPendingOldestFirst(10) } returns listOf(firstTypeEvent, secondTypeEvent, thirdTypeEvent)
+    every {
+      inboxEventService.findPendingOldestFirst(
+        10,
+      )
+    } returns listOf(firstTypeEvent, secondTypeEvent, thirdTypeEvent)
 
     val handler = MockEventHandler(
       supportedEventTypes = setOf("test.event1", "test.event2", "test.event3"),
@@ -228,7 +232,11 @@ class InboxEventDispatcherTest {
 
     verify { userContextService.setUserContextAsSasSystemUser() }
     verify { inboxEventService.updateInboxEventStatusAndSave(event, ProcessedStatus.FAILED) }
-    verify { sentryService.captureErrorMessage("Unexpected error dispatching event [inboxEventId=${event.id}, eventType=${event.eventType}]") }
+    verify {
+      sentryService.captureErrorMessage(
+        "Unexpected error dispatching event [inboxEventId=${event.id}, eventType=${event.eventType}]",
+      )
+    }
     verify { userContextService.clearContext() }
   }
 
@@ -265,7 +273,8 @@ class InboxEventDispatcherTest {
     verify { sentryService.captureException(capture(raisedExceptionSlot)) }
     verify { userContextService.clearContext() }
 
-    assertThat(raisedExceptionSlot.captured.message).isEqualTo("Unexpected error dispatching event [inboxEventId=${event.id}, eventType=${event.eventType}]")
+    assertThat(raisedExceptionSlot.captured.message)
+      .isEqualTo("Unexpected error dispatching event [inboxEventId=${event.id}, eventType=${event.eventType}]")
     assertThat(raisedExceptionSlot.captured.cause).isEqualTo(exception)
   }
 

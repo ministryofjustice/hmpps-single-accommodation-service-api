@@ -71,7 +71,9 @@ class Cas1EligibilityTreeProvider(
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Approved Premises",
-    description = "Works out whether the person is eligible for an Approved Premises (CAS1) placement and where they are in the process, from application and assessment through to placement request and status.",
+    description =
+    "Works out whether the person is eligible for an Approved Premises (CAS1) placement and where they are in the " +
+      "process, from application and assessment through to placement request and status.",
     displayOrder = 1,
   )
 
@@ -82,6 +84,7 @@ class Cas1EligibilityTreeProvider(
     currentResult = null,
   )
 
+  @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
     val notEligible = builder.notEligible(ServiceType.CAS1)

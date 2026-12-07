@@ -21,7 +21,9 @@ private const val PRISON_ACCOMMODATION_TYPE_CODE = "HMP"
 
 object AccommodationTransformer {
 
-  fun getAccommodationStatus(currentAccommodation: AccommodationSummaryDto?): AccommodationStatusDto? = if (PRISON_ACCOMMODATION_TYPE_CODE == currentAccommodation?.type?.code) {
+  fun getAccommodationStatus(
+    currentAccommodation: AccommodationSummaryDto?,
+  ): AccommodationStatusDto? = if (PRISON_ACCOMMODATION_TYPE_CODE == currentAccommodation?.type?.code) {
     AccommodationStatusDto(
       code = AddressStatusCode.PR1.name,
       description = AddressStatusCode.PR1.description,

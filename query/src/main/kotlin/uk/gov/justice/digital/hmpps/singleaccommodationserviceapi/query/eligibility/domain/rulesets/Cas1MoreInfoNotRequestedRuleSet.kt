@@ -15,7 +15,8 @@ class Cas1MoreInfoNotRequestedRuleSet(
     moreInfoRequested,
   )
 
-  override val name: String = "PASS if the CAS1 application status is not '${Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS1 application status is not '${Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

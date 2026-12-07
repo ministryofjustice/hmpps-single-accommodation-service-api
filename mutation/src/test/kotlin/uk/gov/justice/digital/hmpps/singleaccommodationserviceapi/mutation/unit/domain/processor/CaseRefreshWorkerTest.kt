@@ -206,7 +206,8 @@ class CaseRefreshWorkerTest {
 
   @Test
   fun `marks the run as full when it claims the maximum number of requests`() {
-    every { caseRefreshRequestService.claimPending(any(), any()) } returns List(properties.maxRequestsPerRun) { claim() }
+    val claims = List(properties.maxRequestsPerRun) { claim() }
+    every { caseRefreshRequestService.claimPending(any(), any()) } returns claims
     every { caseRefreshProcessor.process(any()) } returns CaseRefreshProcessor.Result.Refreshed
 
     caseRefreshWorker.process()

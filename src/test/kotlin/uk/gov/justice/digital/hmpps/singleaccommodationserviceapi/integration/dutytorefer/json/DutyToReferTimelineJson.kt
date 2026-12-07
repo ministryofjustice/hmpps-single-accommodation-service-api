@@ -60,6 +60,7 @@ fun expectedGetDutyToReferTimelineResponse(
 }
 """.trimIndent()
 
+@Suppress("LongMethod")
 fun expectedGetDutyToReferTimelineResponse(
   dutyToReferId: UUID,
   caseId: UUID,

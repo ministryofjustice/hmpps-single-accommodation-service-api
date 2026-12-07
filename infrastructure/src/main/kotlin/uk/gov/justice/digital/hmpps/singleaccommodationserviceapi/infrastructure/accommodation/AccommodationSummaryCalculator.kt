@@ -22,6 +22,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import java.time.LocalDate
 import java.util.UUID
 
+@Suppress("TooManyFunctions") // cohesive set of small calculation helpers
 @Service
 class AccommodationSummaryCalculator(
   private val accommodationTypeRepository: AccommodationTypeRepository,
@@ -68,7 +69,8 @@ class AccommodationSummaryCalculator(
       currentAccommodation = currentAccommodation,
     )
     val caseAccommodationStatus = calculateCaseAccommodationStatus(currentAccommodation, nextAccommodation)
-    val caseAccommodationStatusDate = calculateCaseAccommodationStatusDate(caseAccommodationStatus, currentAccommodation, nextAccommodation, addresses)
+    val caseAccommodationStatusDate =
+      calculateCaseAccommodationStatusDate(caseAccommodationStatus, currentAccommodation, nextAccommodation, addresses)
 
     return AccommodationSummariesDto(
       caseAccommodationStatus = caseAccommodationStatus,
@@ -90,7 +92,8 @@ class AccommodationSummaryCalculator(
     addresses
       ?.firstOrNull { it.status.code == AddressStatusCode.M.name }?.let { mainAddress ->
         when {
-          isAddressWithUsageCode(mainAddress, AddressUsageCode.A02) && postcodesMatch(cas1Residence?.premises?.postcode, mainAddress.postcode) ->
+          isAddressWithUsageCode(mainAddress, AddressUsageCode.A02) &&
+            postcodesMatch(cas1Residence?.premises?.postcode, mainAddress.postcode) ->
             toAccommodationSummary(
               crn,
               startDate = cas1Residence?.canonicalArrivalDate,
@@ -98,7 +101,8 @@ class AccommodationSummaryCalculator(
               address = mainAddress,
             )
 
-          isAddressWithUsageCode(mainAddress, AddressUsageCode.A17) && postcodesMatch(cas3CurrentPremises?.postcode, mainAddress.postcode) ->
+          isAddressWithUsageCode(mainAddress, AddressUsageCode.A17) &&
+            postcodesMatch(cas3CurrentPremises?.postcode, mainAddress.postcode) ->
             toAccommodationSummary(
               crn,
               startDate = cas3CurrentPremises?.startDate,
@@ -120,9 +124,11 @@ class AccommodationSummaryCalculator(
    *
    * Otherwise, if there is a CONFIRMED CAS3 address (i.e. not arrived), return it.
    *
-   * Otherwise, return any Proposed (PR) or Proposed for Resettlement Address (PR1) from CPR where a postcode is defined and there is no end date. If there are multiple such addresses, one is picked indeterminately
+   * Otherwise, return any Proposed (PR) or Proposed for Resettlement Address (PR1) from CPR where a postcode is
+   * defined and there is no end date. If there are multiple such addresses, one is picked indeterminately
    *
-   * This approach is required because PR/PR1 addresses do not have dates. From prison a CRN would goto a CAS1 or a CAS3. From CAS1 they would goto CAS3 or other accommodation type (i.e. PR/PR1 in CPR).
+   * This approach is required because PR/PR1 addresses do not have dates. From prison a CRN would goto a CAS1 or a
+   * CAS3. From CAS1 they would goto CAS3 or other accommodation type (i.e. PR/PR1 in CPR).
    *
    * this documentation is duplicated on the `/cases/{crn}/accommodations/next` API
    */
@@ -186,7 +192,12 @@ class AccommodationSummaryCalculator(
       val proposedAccommodationId = address.cprAddressId
         .let { proposedAccommodationRepository.findByCprAddressId(UUID.fromString(it)) }
         ?.id
-      toAccommodationSummary(crn, address = address, maskDates = true, proposedAccommodationId = proposedAccommodationId)
+      toAccommodationSummary(
+        crn,
+        address = address,
+        maskDates = true,
+        proposedAccommodationId = proposedAccommodationId,
+      )
     }
 
   fun calculateCaseAccommodationStatus(
@@ -211,16 +222,26 @@ class AccommodationSummaryCalculator(
         ?.mapNotNull { it.endDate?.let(LocalDate::parse) }
         ?.maxOrNull()
 
-    CaseAccommodationStatus.SETTLED -> nextAccommodation?.startDate ?: if (isSettledType(currentAccommodation)) currentAccommodation?.startDate else null
-    CaseAccommodationStatus.TRANSIENT if isTransientNotHomelessType(currentAccommodation) -> currentAccommodation?.startDate
-    CaseAccommodationStatus.TRANSIENT if !isTransientNotHomelessType(currentAccommodation) -> nextAccommodation?.startDate
+    CaseAccommodationStatus.SETTLED ->
+      nextAccommodation?.startDate
+        ?: if (isSettledType(currentAccommodation)) currentAccommodation?.startDate else null
+    CaseAccommodationStatus.TRANSIENT if isTransientNotHomelessType(currentAccommodation) ->
+      currentAccommodation?.startDate
+    CaseAccommodationStatus.TRANSIENT if !isTransientNotHomelessType(currentAccommodation) ->
+      nextAccommodation?.startDate
     CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE -> currentAccommodation?.endDate
     else -> null
   }
 
-  private fun postcodesMatch(postcode1: String?, postcode2: String?) = postcode1?.filterNot(Char::isWhitespace).equals(postcode2?.filterNot(Char::isWhitespace), ignoreCase = true)
+  private fun postcodesMatch(postcode1: String?, postcode2: String?) = postcode1?.filterNot(Char::isWhitespace).equals(
+    postcode2?.filterNot(Char::isWhitespace),
+    ignoreCase = true,
+  )
 
-  private fun isAddressWithUsageCode(address: CanonicalAddress, usageCode: AddressUsageCode): Boolean = address.usages.find { it.usageCode.code == usageCode.name && it.isActive } != null
+  private fun isAddressWithUsageCode(
+    address: CanonicalAddress,
+    usageCode: AddressUsageCode,
+  ): Boolean = address.usages.find { it.usageCode.code == usageCode.name && it.isActive } != null
 
   private fun isNoFixedAbode(
     currentAccommodation: AccommodationSummaryDto?,
@@ -233,8 +254,15 @@ class AccommodationSummaryCalculator(
   ) = isSettledType(nextAccommodation) ||
     (isSettledType(currentAccommodation) && !currentAccommodation.hasEndDate() && nextAccommodation == null)
 
-  private fun isTransient(currentAccommodation: AccommodationSummaryDto?, nextAccommodation: AccommodationSummaryDto?) = isTransientNotHomelessType(nextAccommodation) ||
-    (isTransientNotHomelessType(currentAccommodation) && !currentAccommodation.hasEndDate() && nextAccommodation == null)
+  private fun isTransient(
+    currentAccommodation: AccommodationSummaryDto?,
+    nextAccommodation: AccommodationSummaryDto?,
+  ) = isTransientNotHomelessType(nextAccommodation) ||
+    (
+      isTransientNotHomelessType(currentAccommodation) &&
+        !currentAccommodation.hasEndDate() &&
+        nextAccommodation == null
+      )
 
   private fun isRiskOfNoFixedAbode(
     currentAccommodation: AccommodationSummaryDto?,
@@ -245,7 +273,9 @@ class AccommodationSummaryCalculator(
 
   private fun AccommodationSummaryDto?.hasEndDate(): Boolean = this?.endDate != null
   private fun isMissingOrHomeless(dto: AccommodationSummaryDto?): Boolean = dto == null || isHomelessType(dto)
-  private fun isMissingHomelessOrUnknown(dto: AccommodationSummaryDto?): Boolean = dto == null || isHomelessType(dto) || isUnknownType(dto)
+  private fun isMissingHomelessOrUnknown(dto: AccommodationSummaryDto?): Boolean = dto == null ||
+    isHomelessType(dto) ||
+    isUnknownType(dto)
   private fun isUnknownType(dto: AccommodationSummaryDto?): Boolean = dto != null &&
     !isHomelessType(dto) &&
     !isSettledType(dto) &&
@@ -253,5 +283,7 @@ class AccommodationSummaryCalculator(
 
   private fun isSettledType(dto: AccommodationSummaryDto?) = dto?.type?.code in settledAccommodationTypeCodes
   private fun isHomelessType(dto: AccommodationSummaryDto?) = dto?.type?.code in homelessAccommodationTypeCodes
-  private fun isTransientNotHomelessType(dto: AccommodationSummaryDto?) = dto?.type?.code in transientNotHomelessAccommodationTypeCodes
+  private fun isTransientNotHomelessType(
+    dto: AccommodationSummaryDto?,
+  ) = dto?.type?.code in transientNotHomelessAccommodationTypeCodes
 }

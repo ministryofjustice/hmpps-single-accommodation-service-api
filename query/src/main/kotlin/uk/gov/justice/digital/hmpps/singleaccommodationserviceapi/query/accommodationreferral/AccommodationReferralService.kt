@@ -27,14 +27,15 @@ class AccommodationReferralService(
     val dtrs = dutyToReferQueryService.getDutyToReferHistory(caseEntity, crn)
     val externalReferrals = externalReferralQueryService.getExternalReferralHistory(caseEntity, crn)
 
-    val allReferrals = AccommodationReferralTransformer.transformReferrals(orchestrationDto.data, dtrs, externalReferrals)
-      .filterNot {
-        when (it.type) {
-          DTR -> it.status == PENDING
-          else -> it.status == PENDING || it.status == ACCEPTED
+    val allReferrals =
+      AccommodationReferralTransformer.transformReferrals(orchestrationDto.data, dtrs, externalReferrals)
+        .filterNot {
+          when (it.type) {
+            DTR -> it.status == PENDING
+            else -> it.status == PENDING || it.status == ACCEPTED
+          }
         }
-      }
-      .sortedByDescending { it.date }
+        .sortedByDescending { it.date }
     return toApiResponseDto(
       data = allReferrals,
       upstreamFailures = orchestrationDto.upstreamFailures,

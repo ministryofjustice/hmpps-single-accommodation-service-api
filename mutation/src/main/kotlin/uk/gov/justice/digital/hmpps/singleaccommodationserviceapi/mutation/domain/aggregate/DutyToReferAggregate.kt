@@ -33,6 +33,7 @@ private val NOT_ACCEPTED_OUTCOME_REASONS = setOf(
   OutcomeReason.REJECTED_FOR_ANOTHER_REASON,
 )
 
+@Suppress("TooManyFunctions") // aggregate with intention-revealing mutators and validators
 class DutyToReferAggregate private constructor(
   private val id: UUID,
   private val caseId: UUID,
@@ -229,6 +230,7 @@ class DutyToReferAggregate private constructor(
     }
   }
 
+  @Suppress("ThrowsCount")
   private fun validateStatusTransition(newStatus: DtrStatus) {
     when (this.status) {
       null -> if (newStatus != DtrStatus.SUBMITTED) throw DutyToReferInvalidStatusException()
@@ -239,6 +241,7 @@ class DutyToReferAggregate private constructor(
   }
 
   // validate against all withdrawal related fields for incoming change
+  @Suppress("ThrowsCount")
   private fun validateWithdrawal(newStatus: DtrStatus, reason: WithdrawalReason?, reasonOther: String?) {
     when {
       // if status is not WITHDRAWN
@@ -251,7 +254,9 @@ class DutyToReferAggregate private constructor(
       // withdrawal - free text reason validation
       reason == WithdrawalReason.OTHER -> {
         if (reasonOther.isNullOrBlank()) throw DutyToReferWithdrawalReasonRequiredException()
-        if (reasonOther.length > WITHDRAWAL_REASON_OTHER_MAX_LENGTH) throw DutyToReferWithdrawalReasonOtherGreaterThanMaxLengthException()
+        if (reasonOther.length > WITHDRAWAL_REASON_OTHER_MAX_LENGTH) {
+          throw DutyToReferWithdrawalReasonOtherGreaterThanMaxLengthException()
+        }
       }
       // Non-OTHER reason enum provided — validate no free text reason is provided
       reasonOther != null -> throw DutyToReferWithdrawalReasonNotApplicableException()
@@ -259,11 +264,18 @@ class DutyToReferAggregate private constructor(
   }
 
   // validate the outcome reason and note for incoming change
-  private fun validateOutcome(newStatus: DtrStatus, outcomeReason: OutcomeReason?, outcomeNote: String?, previousStatus: DtrStatus?, prevOutcomeReason: OutcomeReason?) {
+  private fun validateOutcome(
+    newStatus: DtrStatus,
+    outcomeReason: OutcomeReason?,
+    outcomeNote: String?,
+    previousStatus: DtrStatus?,
+    prevOutcomeReason: OutcomeReason?,
+  ) {
     when (newStatus) {
       DtrStatus.WITHDRAWN -> when (previousStatus) {
         DtrStatus.ACCEPTED -> validateOutcomeReasonUnchanged(outcomeReason, prevOutcomeReason, ACCEPTED_OUTCOME_REASONS)
-        DtrStatus.NOT_ACCEPTED -> validateOutcomeReasonUnchanged(outcomeReason, prevOutcomeReason, NOT_ACCEPTED_OUTCOME_REASONS)
+        DtrStatus.NOT_ACCEPTED ->
+          validateOutcomeReasonUnchanged(outcomeReason, prevOutcomeReason, NOT_ACCEPTED_OUTCOME_REASONS)
         else -> validateNoOutcome(outcomeReason, outcomeNote)
       }
 
@@ -313,7 +325,9 @@ class DutyToReferAggregate private constructor(
     }
   }
 
-  fun pullDomainEvents(): List<SingleAccommodationServiceDomainEvent> = domainEvents.toList().also { domainEvents.clear() }
+  fun pullDomainEvents(): List<SingleAccommodationServiceDomainEvent> = domainEvents.toList().also {
+    domainEvents.clear()
+  }
 
   fun snapshot() = DutyToReferSnapshot(
     id = id,

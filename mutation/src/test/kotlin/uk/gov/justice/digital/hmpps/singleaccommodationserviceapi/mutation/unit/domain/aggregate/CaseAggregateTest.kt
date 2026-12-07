@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.CaseAccommodationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.aggregate.CaseAggregate
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -27,6 +28,7 @@ class CaseAggregateTest {
       assignedToForename = "Firstname",
       assignedToSurname = "Surname",
       assignedToUsername = "user1",
+      lastRefreshedAt = Instant.parse("2026-11-18T10:00:00Z"),
     )
 
     assertThat(hydrated.snapshot()).satisfies(
@@ -41,6 +43,7 @@ class CaseAggregateTest {
         assertThat(it.assignedToForename).isEqualTo("Firstname")
         assertThat(it.assignedToSurname).isEqualTo("Surname")
         assertThat(it.assignedToUsername).isEqualTo("user1")
+        assertThat(it.lastRefreshedAt).isEqualTo(Instant.parse("2026-11-18T10:00:00Z"))
       },
     )
   }
@@ -58,6 +61,7 @@ class CaseAggregateTest {
     assertThat(newAggregate.snapshot().assignedToForename).isNull()
     assertThat(newAggregate.snapshot().assignedToSurname).isNull()
     assertThat(newAggregate.snapshot().assignedToUsername).isNull()
+    assertThat(newAggregate.snapshot().lastRefreshedAt).isNull()
   }
 
   @Test
@@ -69,6 +73,17 @@ class CaseAggregateTest {
     aggregate.markCaseAsSyncedWithCprProposedAccommodation()
 
     assertThat(aggregate.snapshot().hasSyncedCprProposedAccommodation).isTrue()
+  }
+
+  @Test
+  fun `markCaseAsRefreshed() should set lastRefreshedAt`() {
+    val aggregate = CaseAggregate.hydrateNew()
+
+    assertThat(aggregate.snapshot().lastRefreshedAt).isNull()
+
+    aggregate.markCaseAsRefreshed(Instant.parse("2026-11-18T10:00:00Z"))
+
+    assertThat(aggregate.snapshot().lastRefreshedAt).isEqualTo(Instant.parse("2026-11-18T10:00:00Z"))
   }
 
   @Test

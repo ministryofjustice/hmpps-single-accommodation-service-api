@@ -22,6 +22,8 @@ class AdminBulkLoadCasesService(
 ) {
   private val log = LoggerFactory.getLogger(javaClass)
 
+  // Per-team resilience boundary: a failure loading one team must not abort the remaining teams
+  @Suppress("TooGenericExceptionCaught")
   fun bulkLoadCases(teamCodes: List<String>, dryRun: Boolean): ApiResponseDto<BulkLoadCasesResultDto> {
     val normalizedTeamCodes = teamCodes.map { it.trim().uppercase() }
       .filter(String::isNotEmpty)
@@ -65,6 +67,7 @@ class AdminBulkLoadCasesService(
     }
   }
 
+  @Suppress("ReturnCount")
   private fun loadTeam(teamCode: String, dryRun: Boolean): TeamLoadResult {
     if (!dryRun) {
       onboardedTeamRepository.createOnboardedTeam(teamCode.uppercase())

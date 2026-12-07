@@ -10,13 +10,16 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import java.time.Duration
 import java.time.Instant
 
+private val DEFAULT_MAX_BACKOFF: Duration = Duration.ofMinutes(30)
+private val DEFAULT_ABANDONED_CLAIM_TIMEOUT: Duration = Duration.ofMinutes(10)
+
 @ConfigurationProperties(prefix = "case-refresh.worker")
 class CaseRefreshProperties(
   var maxRequestsPerRun: Int = 10,
   var maxAttempts: Int = 3,
   var initialBackoff: Duration = Duration.ofMinutes(1),
-  var maxBackoff: Duration = Duration.ofMinutes(30),
-  var abandonedClaimTimeout: Duration = Duration.ofMinutes(10),
+  var maxBackoff: Duration = DEFAULT_MAX_BACKOFF,
+  var abandonedClaimTimeout: Duration = DEFAULT_ABANDONED_CLAIM_TIMEOUT,
 )
 
 data class CaseRefreshFailure(
@@ -59,9 +62,10 @@ class CaseRefreshFailureClassifier {
     require(failures.isNotEmpty()) { "At least one upstream failure is required" }
 
     val classifiedFailures = failures.map(::classify)
-    val selectedFailure = classifiedFailures.firstOrNull { it.category == CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND }
-      ?: classifiedFailures.firstOrNull { !it.category.isRetryable() }
-      ?: classifiedFailures.first()
+    val selectedFailure =
+      classifiedFailures.firstOrNull { it.category == CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND }
+        ?: classifiedFailures.firstOrNull { !it.category.isRetryable() }
+        ?: classifiedFailures.first()
 
     return selectedFailure.copy(
       detail = failures.joinToString(separator = "; ") {

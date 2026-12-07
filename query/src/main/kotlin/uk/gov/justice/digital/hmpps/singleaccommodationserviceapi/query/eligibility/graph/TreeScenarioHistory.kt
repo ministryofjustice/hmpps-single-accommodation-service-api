@@ -21,8 +21,9 @@ fun loadScenarioChangeDates(repository: Path, treeNames: Set<String>): Map<Strin
   }
   return treeNames.mapNotNull { tree ->
     val prefix = tree.lowercase(Locale.ROOT)
-    val files = scenarioFiles.filter { it == "$prefix-eligibility-scenarios.csv" || it == "$prefix-application-scenarios.csv" }
-      .sorted()
+    val files =
+      scenarioFiles.filter { it == "$prefix-eligibility-scenarios.csv" || it == "$prefix-application-scenarios.csv" }
+        .sorted()
     if (files.isEmpty()) return@mapNotNull null
     val dates = files.map { file ->
       val path = "query/src/test/resources/$file"

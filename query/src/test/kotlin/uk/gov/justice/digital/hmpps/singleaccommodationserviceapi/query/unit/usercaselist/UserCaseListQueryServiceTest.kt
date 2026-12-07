@@ -90,14 +90,20 @@ class UserCaseListQueryServiceTest {
       clock = clock,
     )
     every { userService.authorizeAndRetrieveUser() } returns user
-    every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(any(), CaseListType.CUSTOM) } returns emptyList()
+    every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(any(), CaseListType.CUSTOM) } returns
+      emptyList()
     every { userCaseListEntryRepository.findCustomListCrnsBySasUserId(any()) } returns emptySet()
     every { limitedAccessService.throwIfUserAccessFailed(any()) } just runs
   }
 
   @Test
   fun `returns an empty list without loading cases or checking access when the user has no custom case list`() {
-    every { userCaseListEntryRepository.findAllBySasUserIdAndListType(user.id, CaseListType.CUSTOM) } returns emptyList()
+    every {
+      userCaseListEntryRepository.findAllBySasUserIdAndListType(
+        user.id,
+        CaseListType.CUSTOM,
+      )
+    } returns emptyList()
 
     val result = userCaseListQueryService.getUserCaseList()
 
@@ -141,7 +147,8 @@ class UserCaseListQueryServiceTest {
     assertThat(caseDto.riskLevel).isEqualTo(RiskLevel.HIGH)
     assertThat(caseDto.userAccess).isEqualTo(UserAccess.FULL)
     assertThat(caseDto.limitedAccess).isFalse()
-    assertThat(caseDto.assignedTo).isEqualTo(AssignedToDto(forename = "Probation", surname = "Practitioner", username = "DELIUS_USER"))
+    assertThat(caseDto.assignedTo)
+      .isEqualTo(AssignedToDto(forename = "Probation", surname = "Practitioner", username = "DELIUS_USER"))
     assertThat(caseDto.pncReference).isNull()
     assertThat(caseDto.accommodationSummaries).isEqualTo(accommodationSummaries)
     assertThat(caseDto.teamCode).isEqualTo(caseSummary.manager.team.code)
@@ -159,9 +166,21 @@ class UserCaseListQueryServiceTest {
   @Test
   fun `sets limited access flag from the user access exclusion and restriction fields`() {
     stubCases(
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A111111") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("B222222") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("C333333") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("A111111") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("B222222") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("C333333") },
     )
     stubAccess(accessible = listOf("A111111"), excluded = listOf("B222222"), restricted = listOf("C333333"))
 
@@ -172,17 +191,35 @@ class UserCaseListQueryServiceTest {
 
   @Test
   fun `returns a limited case dto for a case missing from user access`() {
-    stubCases(buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A123456") })
+    stubCases(
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("A123456") },
+    )
     stubAccess(accessible = emptyList(), caseSummaries = emptyList())
 
     assertThat(userCaseListQueryService.getUserCaseList().data.single())
-      .isEqualTo(CaseDto(crn = "A123456", userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = true))
+      .isEqualTo(
+        CaseDto(crn = "A123456", userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = true),
+      )
   }
 
   @Test
   fun `returns the cases as limited cases with an upstream failure when the case summaries call fails`() {
-    stubCases(buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A123456") })
-    stubAccess(accessible = emptyList(), caseSummaries = emptyList(), upstreamFailures = listOf(buildUpstreamFailure(callKey = POST_CASE_SUMMARIES)))
+    stubCases(
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("A123456") },
+    )
+    stubAccess(
+      accessible = emptyList(),
+      caseSummaries = emptyList(),
+      upstreamFailures = listOf(buildUpstreamFailure(callKey = POST_CASE_SUMMARIES)),
+    )
 
     val result = userCaseListQueryService.getUserCaseList()
 
@@ -195,12 +232,27 @@ class UserCaseListQueryServiceTest {
   @Test
   fun `throws an upstream failure exception when the access check fails`() {
     val failure = buildUpstreamFailure(callKey = GET_USER_ACCESS + 0)
-    stubCases(buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A123456") })
-    every { userCaseListOrchestrationService.getCaseAccessAndSummaries(user.username, any()) } returns OrchestrationResultDto(
+    stubCases(
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("A123456") },
+    )
+    every {
+      userCaseListOrchestrationService.getCaseAccessAndSummaries(
+        user.username,
+        any(),
+      )
+    } returns OrchestrationResultDto(
       data = buildUserCaseListOrchestrationDto(),
       upstreamFailures = listOf(failure),
     )
-    every { limitedAccessService.throwIfUserAccessFailed(listOf(failure)) } throws UpstreamFailureException(toUpstreamFailureDto(failure))
+    every {
+      limitedAccessService.throwIfUserAccessFailed(
+        listOf(failure),
+      )
+    } throws UpstreamFailureException(toUpstreamFailureDto(failure))
 
     assertThatThrownBy { userCaseListQueryService.getUserCaseList() }
       .isInstanceOf(UpstreamFailureException::class.java)
@@ -208,22 +260,54 @@ class UserCaseListQueryServiceTest {
 
   @Test
   fun `checks access and requests case summaries for the logged in user against every crn in the custom case list`() {
-    stubCases(buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A123456") }, buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("B654321") })
+    stubCases(
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("A123456") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("B654321") },
+    )
     stubAccess(accessible = listOf("A123456", "B654321"))
 
     userCaseListQueryService.getUserCaseList()
 
     verify {
-      userCaseListOrchestrationService.getCaseAccessAndSummaries(DELIUS_USERNAME, match { it.toSet() == setOf("A123456", "B654321") })
+      userCaseListOrchestrationService.getCaseAccessAndSummaries(
+        DELIUS_USERNAME,
+        match { it.toSet() == setOf("A123456", "B654321") },
+      )
     }
   }
 
   @Test
   fun `returns cases the user is excluded or restricted from as limited cases with only the crn`() {
     stubCases(
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, firstName = "Joe", lastName = "Bloggs") { withCrn("A123456") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, firstName = "Jane", lastName = "Doe") { withCrn("B654321") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, firstName = "John", lastName = "Smith") { withCrn("C111111") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        firstName = "Joe",
+        lastName = "Bloggs",
+      ) { withCrn("A123456") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        firstName = "Jane",
+        lastName = "Doe",
+      ) { withCrn("B654321") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        firstName = "John",
+        lastName = "Smith",
+      ) { withCrn("C111111") },
     )
     stubAccess(accessible = listOf("A123456"), excluded = listOf("B654321"), restricted = listOf("C111111"))
 
@@ -231,8 +315,20 @@ class UserCaseListQueryServiceTest {
 
     val limitedCases = result.data.filter { it.crn in listOf("B654321", "C111111") }
     assertThat(limitedCases).containsExactlyInAnyOrder(
-      CaseDto(crn = "B654321", userAccess = UserAccess.LIMITED, limitedAccess = true, teamCode = null, inUsersCustomList = true),
-      CaseDto(crn = "C111111", userAccess = UserAccess.LIMITED, limitedAccess = true, teamCode = null, inUsersCustomList = true),
+      CaseDto(
+        crn = "B654321",
+        userAccess = UserAccess.LIMITED,
+        limitedAccess = true,
+        teamCode = null,
+        inUsersCustomList = true,
+      ),
+      CaseDto(
+        crn = "C111111",
+        userAccess = UserAccess.LIMITED,
+        limitedAccess = true,
+        teamCode = null,
+        inUsersCustomList = true,
+      ),
     )
     assertThat(result.data.single { it.crn == "A123456" }.userAccess).isEqualTo(UserAccess.FULL)
     assertThat(result.data.single { it.crn == "A123456" }.inUsersCustomList).isTrue()
@@ -241,10 +337,30 @@ class UserCaseListQueryServiceTest {
   @Test
   fun `sorts limited cases to the top followed by accessible cases in the standard case list ordering`() {
     stubCases(
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Settled", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("A111111") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Risk", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE)) { withCrn("B222222") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("C333333") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("D444444") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "Settled",
+        accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+      ) { withCrn("A111111") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "Risk",
+        accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE),
+      ) { withCrn("B222222") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("C333333") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("D444444") },
     )
     stubAccess(accessible = listOf("A111111", "B222222"), excluded = listOf("D444444"), restricted = listOf("C333333"))
 
@@ -255,8 +371,23 @@ class UserCaseListQueryServiceTest {
 
   @Test
   fun `includes partially populated cases with blank fields in the standard case list ordering`() {
-    val partial = buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, tierScore = null, firstName = "Aaron", lastName = "Aardvark") { withCrn("A111111") }
-    val populated = buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, firstName = "Zed", lastName = "Zebra") { withCrn("B222222") }
+    val partial =
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        tierScore = null,
+        firstName = "Aaron",
+        lastName = "Aardvark",
+      ) { withCrn("A111111") }
+    val populated =
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        firstName = "Zed",
+        lastName = "Zebra",
+      ) { withCrn("B222222") }
     stubCases(populated, partial)
     stubAccess(accessible = listOf("A111111", "B222222"))
 
@@ -269,10 +400,34 @@ class UserCaseListQueryServiceTest {
   @Test
   fun `sorts refreshed cases using the standard case list ordering`() {
     stubCases(
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Settled", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("A111111") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Risk", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE)) { withCrn("B222222") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "None", accommodationSummariesDto = null) { withCrn("C333333") },
-      buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Nfa", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.NO_FIXED_ABODE)) { withCrn("D444444") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "Settled",
+        accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+      ) { withCrn("A111111") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "Risk",
+        accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE),
+      ) { withCrn("B222222") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "None",
+        accommodationSummariesDto = null,
+      ) { withCrn("C333333") },
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "Nfa",
+        accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.NO_FIXED_ABODE),
+      ) { withCrn("D444444") },
     )
     stubAccess(accessible = listOf("A111111", "B222222", "C333333", "D444444"))
 
@@ -282,17 +437,61 @@ class UserCaseListQueryServiceTest {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `sorts search history newest first and preserves custom membership for full and limited access cases`() {
-    val settled = buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Settled", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("A111111") }
-    val risk = buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Risk", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE)) { withCrn("B222222") }
-    val restricted = buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("C333333") }
+    val settled =
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "Settled",
+        accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+      ) { withCrn("A111111") }
+    val risk =
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+        lastName = "Risk",
+        accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE),
+      ) { withCrn("B222222") }
+    val restricted =
+      buildCaseEntity(
+        assignedToForename = "Probation",
+        assignedToSurname = "Practitioner",
+        assignedToUsername = DELIUS_USERNAME,
+      ) { withCrn("C333333") }
     val now = clock.instant()
-    every { userCaseListEntryRepository.findAllBySasUserIdAndListType(user.id, CaseListType.SEARCH_HISTORY) } returns listOf(
-      buildUserCaseListEntryEntity(sasUserId = user.id, sasCaseId = risk.id, listType = CaseListType.SEARCH_HISTORY, lastUpdatedAt = now.minusSeconds(120)),
-      buildUserCaseListEntryEntity(sasUserId = user.id, sasCaseId = settled.id, listType = CaseListType.SEARCH_HISTORY, lastUpdatedAt = now),
-      buildUserCaseListEntryEntity(sasUserId = user.id, sasCaseId = restricted.id, listType = CaseListType.SEARCH_HISTORY, lastUpdatedAt = now.minusSeconds(60)),
+    every {
+      userCaseListEntryRepository.findAllBySasUserIdAndListType(
+        user.id,
+        CaseListType.SEARCH_HISTORY,
+      )
+    } returns listOf(
+      buildUserCaseListEntryEntity(
+        sasUserId = user.id,
+        sasCaseId = risk.id,
+        listType = CaseListType.SEARCH_HISTORY,
+        lastUpdatedAt = now.minusSeconds(120),
+      ),
+      buildUserCaseListEntryEntity(
+        sasUserId = user.id,
+        sasCaseId = settled.id,
+        listType = CaseListType.SEARCH_HISTORY,
+        lastUpdatedAt = now,
+      ),
+      buildUserCaseListEntryEntity(
+        sasUserId = user.id,
+        sasCaseId = restricted.id,
+        listType = CaseListType.SEARCH_HISTORY,
+        lastUpdatedAt = now.minusSeconds(60),
+      ),
     )
-    every { caseRepository.findAllWithIdentifiersByIdIn(listOf(risk.id, settled.id, restricted.id)) } returns listOf(restricted, risk, settled)
+    every {
+      caseRepository.findAllWithIdentifiersByIdIn(
+        listOf(risk.id, settled.id, restricted.id),
+      )
+    } returns listOf(restricted, risk, settled)
     every { userCaseListEntryRepository.findCustomListCrnsBySasUserId(user.id) } returns setOf("A111111", "C333333")
     stubAccess(accessible = listOf("A111111", "B222222"), restricted = listOf("C333333"))
 
@@ -302,12 +501,19 @@ class UserCaseListQueryServiceTest {
     assertThat(result.data.associate { it.crn to it.inUsersCustomList })
       .isEqualTo(mapOf("A111111" to true, "C333333" to true, "B222222" to false))
     assertThat(result.data.single { it.crn == "C333333" })
-      .isEqualTo(CaseDto(crn = "C333333", userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = true))
+      .isEqualTo(
+        CaseDto(crn = "C333333", userAccess = UserAccess.LIMITED, limitedAccess = true, inUsersCustomList = true),
+      )
   }
 
   @Test
   fun `returns the crns in the users custom case list without checking access`() {
-    every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(user.id, CaseListType.CUSTOM) } returns listOf(
+    every {
+      userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(
+        user.id,
+        CaseListType.CUSTOM,
+      )
+    } returns listOf(
       userCaseListCrn("A111111"),
       userCaseListCrn("B222222"),
     )
@@ -321,7 +527,12 @@ class UserCaseListQueryServiceTest {
   @Test
   fun `returns the crns in the users custom case list ordered by crn regardless of last updated at`() {
     val now = Instant.parse("2026-10-01T00:00:00Z")
-    every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(user.id, CaseListType.CUSTOM) } returns listOf(
+    every {
+      userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(
+        user.id,
+        CaseListType.CUSTOM,
+      )
+    } returns listOf(
       userCaseListCrn("C333333", lastUpdatedAt = now),
       userCaseListCrn("A111111", lastUpdatedAt = now.minusSeconds(60)),
       userCaseListCrn("B222222", lastUpdatedAt = now.plusSeconds(60)),
@@ -335,7 +546,12 @@ class UserCaseListQueryServiceTest {
   @Test
   fun `returns the crns in the users search history ordered by most recently updated then by crn`() {
     val now = Instant.parse("2026-10-01T00:00:00Z")
-    every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(user.id, CaseListType.SEARCH_HISTORY) } returns listOf(
+    every {
+      userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(
+        user.id,
+        CaseListType.SEARCH_HISTORY,
+      )
+    } returns listOf(
       userCaseListCrn("A111111", lastUpdatedAt = now.minusSeconds(60)),
       userCaseListCrn("D444444", lastUpdatedAt = now),
       userCaseListCrn("B222222", lastUpdatedAt = now.plusSeconds(60)),
@@ -347,7 +563,10 @@ class UserCaseListQueryServiceTest {
     assertThat(result.data).containsExactly("B222222", "C333333", "D444444", "A111111")
   }
 
-  private fun userCaseListCrn(crn: String, lastUpdatedAt: Instant = Instant.parse("2026-10-01T00:00:00Z")) = object : UserCaseListCrn {
+  private fun userCaseListCrn(
+    crn: String,
+    lastUpdatedAt: Instant = Instant.parse("2026-10-01T00:00:00Z"),
+  ) = object : UserCaseListCrn {
     override val crn = crn
     override val lastUpdatedAt = lastUpdatedAt
   }
@@ -357,7 +576,10 @@ class UserCaseListQueryServiceTest {
     private val highRisk = RiskLevel.HIGH.code
     private val lowRisk = RiskLevel.LOW.code
 
-    private fun summary(crn: String, teamCode: String = DEFAULT_TEAM_CODE) = buildCaseSummary(crn = crn, manager = buildManager(buildTeam(code = teamCode)))
+    private fun summary(
+      crn: String,
+      teamCode: String = DEFAULT_TEAM_CODE,
+    ) = buildCaseSummary(crn = crn, manager = buildManager(buildTeam(code = teamCode)))
 
     private fun crns(
       searchTerm: String? = null,
@@ -372,8 +594,16 @@ class UserCaseListQueryServiceTest {
     @Test
     fun `does not filter by assignee when no team code is provided`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER") { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+        ) { withCrn("B222222") },
         buildCaseEntity { withCrn("C333333") },
       )
       stubAccess(accessible = listOf("A111111", "B222222", "C333333"))
@@ -384,9 +614,21 @@ class UserCaseListQueryServiceTest {
     @Test
     fun `filters by team code using the team on the case summary, regardless of assignee`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER") { withCrn("B222222") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("C333333") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+        ) { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+        ) { withCrn("C333333") },
       )
       stubAccess(
         accessible = listOf("A111111", "B222222", "C333333"),
@@ -404,8 +646,16 @@ class UserCaseListQueryServiceTest {
     @Test
     fun `does not filter by team when team code is blank`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME) { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER") { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+        ) { withCrn("B222222") },
       )
       stubAccess(accessible = listOf("A111111", "B222222"))
 
@@ -415,9 +665,24 @@ class UserCaseListQueryServiceTest {
     @Test
     fun `filters by risk level`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, roshLevelCode = highRisk) { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, roshLevelCode = lowRisk) { withCrn("B222222") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, roshLevelCode = null) { withCrn("C333333") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          roshLevelCode = highRisk,
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          roshLevelCode = lowRisk,
+        ) { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          roshLevelCode = null,
+        ) { withCrn("C333333") },
       )
       stubAccess(accessible = listOf("A111111", "B222222", "C333333"))
 
@@ -428,8 +693,20 @@ class UserCaseListQueryServiceTest {
     @Test
     fun `filters by crn and by name search terms ignoring case`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, firstName = "Joe", lastName = "Bloggs") { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, firstName = "Jane", lastName = "Doe") { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          firstName = "Joe",
+          lastName = "Bloggs",
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          firstName = "Jane",
+          lastName = "Doe",
+        ) { withCrn("B222222") },
       )
       stubAccess(accessible = listOf("A111111", "B222222"))
 
@@ -443,9 +720,24 @@ class UserCaseListQueryServiceTest {
     @Test
     fun `filters by people type using the accommodation status`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.TRANSIENT)) { withCrn("B222222") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, accommodationSummariesDto = null) { withCrn("C333333") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.TRANSIENT),
+        ) { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          accommodationSummariesDto = null,
+        ) { withCrn("C333333") },
       )
       stubAccess(accessible = listOf("A111111", "B222222", "C333333"))
 
@@ -455,13 +747,49 @@ class UserCaseListQueryServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `combines all filters`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER", firstName = "Alice", roshLevelCode = highRisk, accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER", firstName = "Alice", roshLevelCode = lowRisk, accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("B222222") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER", firstName = "Bob", roshLevelCode = highRisk, accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("C333333") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER", firstName = "Alice", roshLevelCode = highRisk, accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.TRANSIENT)) { withCrn("D444444") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = "OTHER.USER", firstName = "Alice", roshLevelCode = highRisk, accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("E555555") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+          firstName = "Alice",
+          roshLevelCode = highRisk,
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+          firstName = "Alice",
+          roshLevelCode = lowRisk,
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+        ) { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+          firstName = "Bob",
+          roshLevelCode = highRisk,
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+        ) { withCrn("C333333") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+          firstName = "Alice",
+          roshLevelCode = highRisk,
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.TRANSIENT),
+        ) { withCrn("D444444") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = "OTHER.USER",
+          firstName = "Alice",
+          roshLevelCode = highRisk,
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+        ) { withCrn("E555555") },
       )
       stubAccess(
         accessible = listOf("A111111", "B222222", "C333333", "D444444", "E555555"),
@@ -475,16 +803,39 @@ class UserCaseListQueryServiceTest {
       )
 
       assertThat(
-        crns(searchTerm = "alice", riskLevel = RiskLevel.HIGH, teamCode = DEFAULT_TEAM_CODE, peopleType = PeopleType.HOUSED),
+        crns(
+          searchTerm = "alice",
+          riskLevel = RiskLevel.HIGH,
+          teamCode = DEFAULT_TEAM_CODE,
+          peopleType = PeopleType.HOUSED,
+        ),
       ).containsExactly("A111111")
     }
 
     @Test
     fun `sorts the filtered cases using the standard case list ordering`() {
       stubCases(
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Settled", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED)) { withCrn("A111111") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Risk", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE)) { withCrn("B222222") },
-        buildCaseEntity(assignedToForename = "Probation", assignedToSurname = "Practitioner", assignedToUsername = DELIUS_USERNAME, lastName = "Nfa", accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.NO_FIXED_ABODE)) { withCrn("C333333") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          lastName = "Settled",
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.SETTLED),
+        ) { withCrn("A111111") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          lastName = "Risk",
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.RISK_OF_NO_FIXED_ABODE),
+        ) { withCrn("B222222") },
+        buildCaseEntity(
+          assignedToForename = "Probation",
+          assignedToSurname = "Practitioner",
+          assignedToUsername = DELIUS_USERNAME,
+          lastName = "Nfa",
+          accommodationSummariesDto = buildAccommodationSummariesDto(CaseAccommodationStatus.NO_FIXED_ABODE),
+        ) { withCrn("C333333") },
       )
       stubAccess(accessible = listOf("A111111", "B222222", "C333333"))
 
@@ -498,7 +849,8 @@ class UserCaseListQueryServiceTest {
     every { caseRepository.findAllWithIdentifiersByIdIn(cases.map { it.id }) } returns cases.toList()
     every { userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(user.id, CaseListType.CUSTOM) } returns
       cases.map { userCaseListCrn(it.latestCrn()) }
-    every { userCaseListEntryRepository.findCustomListCrnsBySasUserId(user.id) } returns cases.map { it.latestCrn() }.toSet()
+    every { userCaseListEntryRepository.findCustomListCrnsBySasUserId(user.id) } returns
+      cases.map { it.latestCrn() }.toSet()
   }
 
   private fun stubAccess(
@@ -512,7 +864,12 @@ class UserCaseListQueryServiceTest {
       excluded.map { CaseAccess(crn = it, userExcluded = true, userRestricted = false) } +
       restricted.map { CaseAccess(crn = it, userExcluded = false, userRestricted = true) }
 
-    every { userCaseListOrchestrationService.getCaseAccessAndSummaries(user.username, any()) } returns OrchestrationResultDto(
+    every {
+      userCaseListOrchestrationService.getCaseAccessAndSummaries(
+        user.username,
+        any(),
+      )
+    } returns OrchestrationResultDto(
       data = buildUserCaseListOrchestrationDto(caseAccess = caseAccess, caseSummaries = caseSummaries),
       upstreamFailures = upstreamFailures,
     )

@@ -15,7 +15,8 @@ class Cas1ActivePlacementRuleSet(
     placementNotActive,
   )
 
-  override val name: String = "PASS if the CAS1 placement status is '${Cas1PlacementStatus.ARRIVED.statusLabel}' or '${Cas1PlacementStatus.UPCOMING.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS1 placement status is '${Cas1PlacementStatus.ARRIVED.statusLabel}' or '${Cas1PlacementStatus.UPCOMING.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

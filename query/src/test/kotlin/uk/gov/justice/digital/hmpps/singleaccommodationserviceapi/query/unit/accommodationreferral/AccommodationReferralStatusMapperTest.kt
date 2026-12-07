@@ -102,7 +102,8 @@ class AccommodationReferralStatusMapperTest {
       placementStatus = Cas1SpaceBookingStatus.CANCELLED,
       referredBy = buildDeliusUserDto(),
     )
-    assertThat(AccommodationReferralStatusMapper.toStatus(bookingReferral)).isEqualTo(AccommodationReferralStatus.CANCELLED)
+    assertThat(AccommodationReferralStatusMapper.toStatus(bookingReferral))
+      .isEqualTo(AccommodationReferralStatus.CANCELLED)
 
     val placementRequestReferral = buildReferralHistory(
       applicationStatus = ApprovedPremisesApplicationStatus.EXPIRED,
@@ -110,7 +111,8 @@ class AccommodationReferralStatusMapperTest {
       placementStatus = null,
       referredBy = buildDeliusUserDto(),
     )
-    assertThat(AccommodationReferralStatusMapper.toStatus(placementRequestReferral)).isEqualTo(AccommodationReferralStatus.REQUEST_REJECTED)
+    assertThat(AccommodationReferralStatusMapper.toStatus(placementRequestReferral))
+      .isEqualTo(AccommodationReferralStatus.REQUEST_REJECTED)
 
     val applicationStatusReferral = buildReferralHistory(
       applicationStatus = ApprovedPremisesApplicationStatus.EXPIRED,
@@ -118,7 +120,8 @@ class AccommodationReferralStatusMapperTest {
       placementStatus = null,
       referredBy = buildDeliusUserDto(),
     )
-    assertThat(AccommodationReferralStatusMapper.toStatus(applicationStatusReferral)).isEqualTo(AccommodationReferralStatus.EXPIRED)
+    assertThat(AccommodationReferralStatusMapper.toStatus(applicationStatusReferral))
+      .isEqualTo(AccommodationReferralStatus.EXPIRED)
   }
 
   @ParameterizedTest

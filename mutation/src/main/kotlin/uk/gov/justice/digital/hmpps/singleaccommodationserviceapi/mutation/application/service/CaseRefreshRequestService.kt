@@ -8,6 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshRequestEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshRequestStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRefreshRequestRepository
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.telemetry.TelemetryService
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -18,6 +19,7 @@ class CaseRefreshRequestService(
   private val caseRefreshRequestRepository: CaseRefreshRequestRepository,
   private val lifecycleService: CaseRefreshRequestLifecycleService,
   private val retryPolicy: CaseRefreshRetryPolicy,
+  private val telemetryService: TelemetryService,
   private val clock: Clock,
 ) {
 
@@ -32,6 +34,7 @@ class CaseRefreshRequestService(
       requestedAt = Instant.now(clock),
       resetExistingAttempts = false,
     )
+    trackRequestsReceived(CaseRefreshPriority.LIVE, caseIdCount = 1)
   }
 
   @Transactional
@@ -49,10 +52,13 @@ class CaseRefreshRequestService(
     } else {
       caseRefreshRequestRepository.insertBulkRequests(distinctCaseIds, CaseRefreshPriority.BULK, requestedAt)
     }
+    trackRequestsReceived(CaseRefreshPriority.BULK, caseIdCount = distinctCaseIds.size)
   }
 
   @Transactional
-  fun replayFailedRequests(): Int = caseRefreshRequestRepository.replayFailedRequests(nextAttemptAt = Instant.now(clock))
+  fun replayFailedRequests(): Int = caseRefreshRequestRepository.replayFailedRequests(
+    nextAttemptAt = Instant.now(clock),
+  )
 
   @Transactional
   fun claimPending(maxRequests: Int, abandonedClaimTimeout: Duration): List<Claim> {
@@ -95,7 +101,9 @@ class CaseRefreshRequestService(
   }
 
   @Transactional
-  fun deleteOwnedRequestOrReleaseForNewerGeneration(claim: Claim): FailureDisposition = when (val request = findOwnedRequest(claim)) {
+  fun deleteOwnedRequestOrReleaseForNewerGeneration(
+    claim: Claim,
+  ): FailureDisposition = when (val request = findOwnedRequest(claim)) {
     null -> FailureDisposition.IGNORED_STALE_CLAIM
 
     else -> {
@@ -134,6 +142,14 @@ class CaseRefreshRequestService(
         }
       }
     }
+  }
+
+  private fun trackRequestsReceived(priority: CaseRefreshPriority, caseIdCount: Int) {
+    telemetryService.trackEvent(
+      name = "CaseRefreshRequestsReceived",
+      properties = mapOf("priority" to priority.name),
+      measurements = mapOf("caseIds" to caseIdCount.toDouble()),
+    )
   }
 
   data class Claim(

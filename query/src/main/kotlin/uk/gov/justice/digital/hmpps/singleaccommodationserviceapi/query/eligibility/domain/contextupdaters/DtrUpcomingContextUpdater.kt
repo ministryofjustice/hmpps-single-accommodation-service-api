@@ -19,6 +19,8 @@ class DtrUpcomingContextUpdater : ContextUpdater() {
 
   override fun toServiceResult(context: EvaluationContext) = outcome(
     key = upcoming,
-    actionStartDate = context.data.currentAccommodation!!.endDate!!.minusWeeks(8),
+    actionStartDate = context.data.currentAccommodation!!.endDate!!.minusWeeks(ACTION_START_WEEKS_BEFORE_END),
   )
 }
+
+private const val ACTION_START_WEEKS_BEFORE_END = 8L

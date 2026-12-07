@@ -62,7 +62,11 @@ object ExternalReferralTransformer {
     outcomeNote = entity.outcomeNote,
   )
 
-  fun toStatus(status: EntityExternalReferralStatus): ExternalReferralStatus = ExternalReferralStatus.valueOf(status.name)
+  fun toStatus(status: EntityExternalReferralStatus): ExternalReferralStatus = ExternalReferralStatus.valueOf(
+    status.name,
+  )
 
-  fun toWithdrawalReason(withdrawalReason: EntityExternalReferralWithdrawalReason?): ExternalReferralWithdrawalReason? = withdrawalReason?.let { ExternalReferralWithdrawalReason.valueOf(it.name) }
+  fun toWithdrawalReason(
+    withdrawalReason: EntityExternalReferralWithdrawalReason?,
+  ): ExternalReferralWithdrawalReason? = withdrawalReason?.let { ExternalReferralWithdrawalReason.valueOf(it.name) }
 }

@@ -106,7 +106,11 @@ class AccommodationSummaryCalculatorTest {
 
   @BeforeEach
   fun setup() {
-    every { accommodationTypeRepository.findAllBySettledTypeAndActiveIsTrue(AccommodationSettledType.TRANSIENT) } returns
+    every {
+      accommodationTypeRepository.findAllBySettledTypeAndActiveIsTrue(
+        AccommodationSettledType.TRANSIENT,
+      )
+    } returns
       listOf(buildAccommodationTypeEntity(code = "A03", settledType = AccommodationSettledType.TRANSIENT))
     every { accommodationTypeRepository.findAllBySettledTypeAndActiveIsTrue(AccommodationSettledType.SETTLED) } returns
       listOf(buildAccommodationTypeEntity(code = "A01A", settledType = AccommodationSettledType.SETTLED))
@@ -171,7 +175,10 @@ class AccommodationSummaryCalculatorTest {
         status = CanonicalAddressStatus(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
         usages = listOf(
           CanonicalAddressUsage(
-            usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A02.name, description = AddressUsageCode.A02.description),
+            usageCode = CanonicalAddressUsageCode(
+              code = AddressUsageCode.A02.name,
+              description = AddressUsageCode.A02.description,
+            ),
             isActive = true,
           ),
         ),
@@ -201,8 +208,14 @@ class AccommodationSummaryCalculatorTest {
           country = mainAddress.countryCode,
           uprn = mainAddress.uprn,
         ),
-        status = buildAccommodationStatusDto(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
-        type = buildAccommodationTypeDto(code = AddressUsageCode.A02.name, description = AddressUsageCode.A02.description),
+        status = buildAccommodationStatusDto(
+          code = AddressStatusCode.M.name,
+          description = AddressStatusCode.M.description,
+        ),
+        type = buildAccommodationTypeDto(
+          code = AddressUsageCode.A02.name,
+          description = AddressUsageCode.A02.description,
+        ),
       )
 
       assertThat(result).isEqualTo(expectedResult)
@@ -221,7 +234,10 @@ class AccommodationSummaryCalculatorTest {
         status = CanonicalAddressStatus(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
         usages = listOf(
           CanonicalAddressUsage(
-            usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A02.name, description = AddressUsageCode.A02.description),
+            usageCode = CanonicalAddressUsageCode(
+              code = AddressUsageCode.A02.name,
+              description = AddressUsageCode.A02.description,
+            ),
             isActive = true,
           ),
         ),
@@ -251,8 +267,14 @@ class AccommodationSummaryCalculatorTest {
           country = mainAddress.countryCode,
           uprn = mainAddress.uprn,
         ),
-        status = buildAccommodationStatusDto(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
-        type = buildAccommodationTypeDto(code = AddressUsageCode.A02.name, description = AddressUsageCode.A02.description),
+        status = buildAccommodationStatusDto(
+          code = AddressStatusCode.M.name,
+          description = AddressStatusCode.M.description,
+        ),
+        type = buildAccommodationTypeDto(
+          code = AddressUsageCode.A02.name,
+          description = AddressUsageCode.A02.description,
+        ),
       )
 
       assertThat(result).isEqualTo(expectedResult)
@@ -270,7 +292,10 @@ class AccommodationSummaryCalculatorTest {
         status = CanonicalAddressStatus(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
         usages = listOf(
           CanonicalAddressUsage(
-            usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A17.name, description = AddressUsageCode.A17.description),
+            usageCode = CanonicalAddressUsageCode(
+              code = AddressUsageCode.A17.name,
+              description = AddressUsageCode.A17.description,
+            ),
             isActive = true,
           ),
         ),
@@ -300,8 +325,14 @@ class AccommodationSummaryCalculatorTest {
           country = mainAddress.countryCode,
           uprn = mainAddress.uprn,
         ),
-        status = buildAccommodationStatusDto(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
-        type = buildAccommodationTypeDto(code = AddressUsageCode.A17.name, description = AddressUsageCode.A17.description),
+        status = buildAccommodationStatusDto(
+          code = AddressStatusCode.M.name,
+          description = AddressStatusCode.M.description,
+        ),
+        type = buildAccommodationTypeDto(
+          code = AddressUsageCode.A17.name,
+          description = AddressUsageCode.A17.description,
+        ),
       )
 
       assertThat(result).isEqualTo(expectedResult)
@@ -318,7 +349,10 @@ class AccommodationSummaryCalculatorTest {
         status = CanonicalAddressStatus(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
         usages = listOf(
           CanonicalAddressUsage(
-            usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A17.name, description = AddressUsageCode.A17.description),
+            usageCode = CanonicalAddressUsageCode(
+              code = AddressUsageCode.A17.name,
+              description = AddressUsageCode.A17.description,
+            ),
             isActive = true,
           ),
         ),
@@ -348,8 +382,14 @@ class AccommodationSummaryCalculatorTest {
           country = mainAddress.countryCode,
           uprn = mainAddress.uprn,
         ),
-        status = buildAccommodationStatusDto(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
-        type = buildAccommodationTypeDto(code = AddressUsageCode.A17.name, description = AddressUsageCode.A17.description),
+        status = buildAccommodationStatusDto(
+          code = AddressStatusCode.M.name,
+          description = AddressStatusCode.M.description,
+        ),
+        type = buildAccommodationTypeDto(
+          code = AddressUsageCode.A17.name,
+          description = AddressUsageCode.A17.description,
+        ),
       )
 
       assertThat(result).isEqualTo(expectedResult)
@@ -383,7 +423,10 @@ class AccommodationSummaryCalculatorTest {
         status = CanonicalAddressStatus(code = AddressStatusCode.M.name, description = AddressStatusCode.M.description),
         usages = listOf(
           CanonicalAddressUsage(
-            usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A01A.name, description = AddressUsageCode.A01A.description),
+            usageCode = CanonicalAddressUsageCode(
+              code = AddressUsageCode.A01A.name,
+              description = AddressUsageCode.A01A.description,
+            ),
             isActive = true,
           ),
         ),
@@ -396,7 +439,10 @@ class AccommodationSummaryCalculatorTest {
         status = CanonicalAddressStatus(code = AddressStatusCode.P.name, description = AddressStatusCode.P.description),
         usages = listOf(
           CanonicalAddressUsage(
-            usageCode = CanonicalAddressUsageCode(code = AddressUsageCode.A07A.name, description = AddressUsageCode.A07A.description),
+            usageCode = CanonicalAddressUsageCode(
+              code = AddressUsageCode.A07A.name,
+              description = AddressUsageCode.A07A.description,
+            ),
             isActive = true,
           ),
         ),
@@ -472,7 +518,11 @@ class AccommodationSummaryCalculatorTest {
               status = Cas1PlacementStatus.UPCOMING,
               canonicalArrivalDate = LocalDate.of(2026, 1, 10),
               canonicalDepartureDate = LocalDate.of(2026, 2, 10),
-              premises = buildCas1ExternalPremisesV2Dto(addressLine1 = "1 Test Street", town = "Testville", postcode = "TE1 1ST"),
+              premises = buildCas1ExternalPremisesV2Dto(
+                addressLine1 = "1 Test Street",
+                town = "Testville",
+                postcode = "TE1 1ST",
+              ),
             ),
           ),
         ),
@@ -600,7 +650,11 @@ class AccommodationSummaryCalculatorTest {
       val proposedAddress = buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "SW1A 1AA", endDate = null)
       val equivalentProposedAccommodationEntity = buildProposedAccommodationEntity()
 
-      every { proposedAccommodationRepository.findByCprAddressId(UUID.fromString(proposedAddress.cprAddressId)) } returns equivalentProposedAccommodationEntity
+      every {
+        proposedAccommodationRepository.findByCprAddressId(
+          UUID.fromString(proposedAddress.cprAddressId),
+        )
+      } returns equivalentProposedAccommodationEntity
 
       val result = calculator.calculateNextAccommodations(
         crn = crn,
@@ -618,7 +672,8 @@ class AccommodationSummaryCalculatorTest {
 
     @Test
     fun `is empty when only proposed accommodation has an end date`() {
-      val withEndDate = buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "SW1A 1AA", endDate = "2020-01-01")
+      val withEndDate =
+        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "SW1A 1AA", endDate = "2020-01-01")
 
       val result = calculator.calculateNextAccommodations(
         crn = crn,
@@ -652,7 +707,11 @@ class AccommodationSummaryCalculatorTest {
       val proposedAddress = buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "SW1A 1AA", endDate = null)
       val equivalentProposedAccommodationEntity = buildProposedAccommodationEntity()
 
-      every { proposedAccommodationRepository.findByCprAddressId(UUID.fromString(proposedAddress.cprAddressId)) } returns equivalentProposedAccommodationEntity
+      every {
+        proposedAccommodationRepository.findByCprAddressId(
+          UUID.fromString(proposedAddress.cprAddressId),
+        )
+      } returns equivalentProposedAccommodationEntity
 
       val result = calculator.calculateNextAccommodations(
         crn = crn,
@@ -671,11 +730,20 @@ class AccommodationSummaryCalculatorTest {
     fun `returns CAS1, CAS3 and proposed CPR next accommodations together in that order`() {
       val proposedAddressId = UUID.randomUUID()
       val proposedAccommodationEntity = buildProposedAccommodationEntity(id = proposedAddressId)
-      every { proposedAccommodationRepository.findByCprAddressId(proposedAddressId) } returns proposedAccommodationEntity
+      every {
+        proposedAccommodationRepository.findByCprAddressId(
+          proposedAddressId,
+        )
+      } returns proposedAccommodationEntity
 
       val addresses = listOf(
-        buildAddress(statusCode = AddressStatusCode.M.name, usageCode = AddressUsageCode.A01A.name, postcode = "SW1A 1AA"),
-        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null).copy(cprAddressId = proposedAddressId.toString()),
+        buildAddress(
+          statusCode = AddressStatusCode.M.name,
+          usageCode = AddressUsageCode.A01A.name,
+          postcode = "SW1A 1AA",
+        ),
+        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null)
+          .copy(cprAddressId = proposedAddressId.toString()),
       )
       val cas1Application = buildCas1ApplicationWithPlacement(Cas1PlacementStatus.UPCOMING, postcode = "SW1A 1AB")
       val cas3Application = buildCas3Application(
@@ -711,10 +779,15 @@ class AccommodationSummaryCalculatorTest {
     fun `returns CAS3 and proposed CPR next accommodations when CAS1 is not upcoming`() {
       val proposedAddressId = UUID.randomUUID()
       val proposedAccommodationEntity = buildProposedAccommodationEntity(id = proposedAddressId)
-      every { proposedAccommodationRepository.findByCprAddressId(proposedAddressId) } returns proposedAccommodationEntity
+      every {
+        proposedAccommodationRepository.findByCprAddressId(
+          proposedAddressId,
+        )
+      } returns proposedAccommodationEntity
 
       val addresses = listOf(
-        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null).copy(cprAddressId = proposedAddressId.toString()),
+        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null)
+          .copy(cprAddressId = proposedAddressId.toString()),
       )
       val cas1Application = buildCas1ApplicationWithPlacement(Cas1PlacementStatus.ARRIVED, postcode = "SW1A 1AB")
       val cas3Application = buildCas3Application(
@@ -747,10 +820,15 @@ class AccommodationSummaryCalculatorTest {
     fun `returns CAS1 and proposed CPR next accommodations when CAS3 is not confirmed`() {
       val proposedAddressId = UUID.randomUUID()
       val proposedAccommodationEntity = buildProposedAccommodationEntity(id = proposedAddressId)
-      every { proposedAccommodationRepository.findByCprAddressId(proposedAddressId) } returns proposedAccommodationEntity
+      every {
+        proposedAccommodationRepository.findByCprAddressId(
+          proposedAddressId,
+        )
+      } returns proposedAccommodationEntity
 
       val addresses = listOf(
-        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null).copy(cprAddressId = proposedAddressId.toString()),
+        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null)
+          .copy(cprAddressId = proposedAddressId.toString()),
       )
       val cas1Application = buildCas1ApplicationWithPlacement(Cas1PlacementStatus.UPCOMING, postcode = "SW1A 1AB")
       val cas3Application = buildCas3Application(
@@ -783,10 +861,15 @@ class AccommodationSummaryCalculatorTest {
     fun `returns only the proposed CPR next accommodation when neither CAS1 nor CAS3 apply`() {
       val proposedAddressId = UUID.randomUUID()
       val proposedAccommodationEntity = buildProposedAccommodationEntity(id = proposedAddressId)
-      every { proposedAccommodationRepository.findByCprAddressId(proposedAddressId) } returns proposedAccommodationEntity
+      every {
+        proposedAccommodationRepository.findByCprAddressId(
+          proposedAddressId,
+        )
+      } returns proposedAccommodationEntity
 
       val addresses = listOf(
-        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null).copy(cprAddressId = proposedAddressId.toString()),
+        buildAddress(statusCode = AddressStatusCode.PR.name, postcode = "GL53 8GH", endDate = null)
+          .copy(cprAddressId = proposedAddressId.toString()),
       )
       val cas1Application = buildCas1ApplicationWithPlacement(Cas1PlacementStatus.ARRIVED, postcode = "SW1A 1AB")
       val cas3Application = buildCas3Application(
@@ -830,7 +913,10 @@ class AccommodationSummaryCalculatorTest {
     fun `should return current start date when status is TRANSIENT`() {
       val result = calculator.calculateCaseAccommodationStatusDate(
         caseAccommodationStatus = CaseAccommodationStatus.TRANSIENT,
-        currentAccommodation = buildAccommodationSummaryDto(startDate = LocalDate.now(), type = buildAccommodationTypeDto(code = "A03")),
+        currentAccommodation = buildAccommodationSummaryDto(
+          startDate = LocalDate.now(),
+          type = buildAccommodationTypeDto(code = "A03"),
+        ),
         nextAccommodation = buildAccommodationSummaryDto(startDate = null),
         addresses = null,
       )
@@ -841,7 +927,10 @@ class AccommodationSummaryCalculatorTest {
     fun `should return next start date when status is TRANSIENT and current is not transient`() {
       val result = calculator.calculateCaseAccommodationStatusDate(
         caseAccommodationStatus = CaseAccommodationStatus.TRANSIENT,
-        currentAccommodation = buildAccommodationSummaryDto(startDate = LocalDate.now(), type = buildAccommodationTypeDto(code = "A08")),
+        currentAccommodation = buildAccommodationSummaryDto(
+          startDate = LocalDate.now(),
+          type = buildAccommodationTypeDto(code = "A08"),
+        ),
         nextAccommodation = buildAccommodationSummaryDto(startDate = LocalDate.now().plusDays(1)),
         addresses = null,
       )
@@ -863,7 +952,10 @@ class AccommodationSummaryCalculatorTest {
     fun `should return current settled start date when status is SETTLED and next settled accommodation is null`() {
       val result = calculator.calculateCaseAccommodationStatusDate(
         caseAccommodationStatus = CaseAccommodationStatus.SETTLED,
-        currentAccommodation = buildAccommodationSummaryDto(startDate = LocalDate.now(), type = buildAccommodationTypeDto(code = "A01A")),
+        currentAccommodation = buildAccommodationSummaryDto(
+          startDate = LocalDate.now(),
+          type = buildAccommodationTypeDto(code = "A01A"),
+        ),
         nextAccommodation = null,
         addresses = null,
       )
@@ -889,7 +981,10 @@ class AccommodationSummaryCalculatorTest {
     fun `should return most current start date when status is NO_FIXED_ABODE`() {
       val result = calculator.calculateCaseAccommodationStatusDate(
         caseAccommodationStatus = CaseAccommodationStatus.NO_FIXED_ABODE,
-        currentAccommodation = buildAccommodationSummaryDto(startDate = LocalDate.now(), type = buildAccommodationTypeDto(code = "A08")),
+        currentAccommodation = buildAccommodationSummaryDto(
+          startDate = LocalDate.now(),
+          type = buildAccommodationTypeDto(code = "A08"),
+        ),
         nextAccommodation = null,
         addresses = listOf(
           buildAddress(endDate = LocalDate.now().minusDays(4).toString()),

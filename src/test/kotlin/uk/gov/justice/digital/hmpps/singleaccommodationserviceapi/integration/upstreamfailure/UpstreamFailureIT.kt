@@ -49,7 +49,10 @@ class UpstreamFailureIT : IntegrationTestBase() {
   // normalize non-deterministic parts of the failure response (wiremock ports, HTTP client error messages)
   private fun normalizeResponse(json: String) = json
     .replace(Regex("localhost:\\d+"), "localhost:PORT")
-    .replace(Regex("""(I/O error on GET request for \\?"http://localhost:PORT/[^"\\]+\\??": )[^"]+"""), "$1Request cancelled")
+    .replace(
+      Regex("""(I/O error on GET request for \\?"http://localhost:PORT/[^"\\]+\\??": )[^"]+"""),
+      "$1Request cancelled",
+    )
 
   @Test
   fun `getCase should return ServerError when CPR returns server error`() {

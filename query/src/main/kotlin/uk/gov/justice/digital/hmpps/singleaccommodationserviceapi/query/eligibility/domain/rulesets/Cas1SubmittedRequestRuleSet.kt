@@ -15,7 +15,8 @@ class Cas1SubmittedRequestRuleSet(
     unsubmittedRequest,
   )
 
-  override val name: String = "PASS if the CAS1 request for placement status is not '${Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED.statusLabel}'"
+  override val name: String =
+    "PASS if the CAS1 request for placement status is not '${Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED.statusLabel}'"
 
   override fun getRules(): List<Rule> = rules
 }

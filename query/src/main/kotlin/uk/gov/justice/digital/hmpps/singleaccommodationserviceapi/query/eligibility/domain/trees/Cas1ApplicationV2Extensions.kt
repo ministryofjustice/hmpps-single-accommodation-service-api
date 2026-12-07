@@ -1,3 +1,5 @@
+@file:Suppress("InvalidPackageDeclaration")
+
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
@@ -14,7 +16,10 @@ val Cas1SubmittedApplication.sortedRequestForPlacementHistory: List<Cas1External
 
 /** The pending outcome if there is one, otherwise the most recently updated historic outcome */
 val Cas1ApplicationV2.currentOutcome: Cas1ExternalRequestForPlacementOutcome?
-  get() = submittedApplication?.let { it.upcomingRequestForPlacement ?: it.sortedRequestForPlacementHistory.firstOrNull() }
+  get() =
+    submittedApplication?.let { it.upcomingRequestForPlacement ?: it.sortedRequestForPlacementHistory.firstOrNull() }
 
 val Cas1ApplicationV2.historyExcludingCurrentOutcome: List<Cas1ExternalRequestForPlacementOutcome>
-  get() = submittedApplication?.let { it.sortedRequestForPlacementHistory.filter { outcome -> outcome != currentOutcome } } ?: emptyList()
+  get() =
+    submittedApplication?.let { it.sortedRequestForPlacementHistory.filter { outcome -> outcome != currentOutcome } }
+      ?: emptyList()

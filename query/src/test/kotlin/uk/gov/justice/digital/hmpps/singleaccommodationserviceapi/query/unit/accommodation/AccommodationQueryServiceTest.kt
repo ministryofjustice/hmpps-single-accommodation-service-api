@@ -86,13 +86,19 @@ class AccommodationQueryServiceTest {
   @Nested
   inner class GetAccommodationHistory {
     @Test
+    @Suppress("LongMethod")
     fun `getAccommodationHistory should orchestrate calls and map addresses`() {
       val caseEntity = buildCaseEntity {
         withCrn(crn)
         withPrisonNumber(prisonNumber)
       }
       every { caseRepository.findByCrn(crn) } returns caseEntity
-      every { accommodationOrchestrationService.getCprAndPrisonOrchestration(crn, prisonNumber) } returns OrchestrationResultDto(
+      every {
+        accommodationOrchestrationService.getCprAndPrisonOrchestration(
+          crn,
+          prisonNumber,
+        )
+      } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           cpr = buildCorePersonRecord(
             identifiers = buildIdentifiers(crns = listOf(crn)),
@@ -176,6 +182,7 @@ class AccommodationQueryServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `getAccommodationHistory should orchestrate calls and map addresses and include prison at top if in prison`() {
       val prisoner = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN, prisonName = "A Prison")
       val caseEntity = buildCaseEntity {
@@ -183,7 +190,12 @@ class AccommodationQueryServiceTest {
         withPrisonNumber(prisonNumber)
       }
       every { caseRepository.findByCrn(crn) } returns caseEntity
-      every { accommodationOrchestrationService.getCprAndPrisonOrchestration(crn, prisonNumber) } returns OrchestrationResultDto(
+      every {
+        accommodationOrchestrationService.getCprAndPrisonOrchestration(
+          crn,
+          prisonNumber,
+        )
+      } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           prisoner = prisoner,
           cpr = buildCorePersonRecord(
@@ -270,6 +282,7 @@ class AccommodationQueryServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `getAccommodationHistory should orchestrate calls and map addresses and sort by start date`() {
       val referenceDate = LocalDate.of(2024, 10, 17)
       val prisoner = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN, prisonName = "A Prison")
@@ -278,7 +291,12 @@ class AccommodationQueryServiceTest {
         withPrisonNumber(prisonNumber)
       }
       every { caseRepository.findByCrn(crn) } returns caseEntity
-      every { accommodationOrchestrationService.getCprAndPrisonOrchestration(crn, prisonNumber) } returns OrchestrationResultDto(
+      every {
+        accommodationOrchestrationService.getCprAndPrisonOrchestration(
+          crn,
+          prisonNumber,
+        )
+      } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           prisoner = prisoner,
           cpr = buildCorePersonRecord(
@@ -376,7 +394,12 @@ class AccommodationQueryServiceTest {
         withPrisonNumber(prisonNumber)
       }
       every { caseRepository.findByCrn(crn) } returns caseEntity
-      every { accommodationOrchestrationService.getCprAndPrisonOrchestration(crn, prisonNumber) } returns OrchestrationResultDto(
+      every {
+        accommodationOrchestrationService.getCprAndPrisonOrchestration(
+          crn,
+          prisonNumber,
+        )
+      } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           cpr = null,
         ),
@@ -467,7 +490,12 @@ class AccommodationQueryServiceTest {
         withPrisonNumber(prisonNumber)
       }
       every { caseRepository.findByCrn(crn) } returns caseEntity
-      every { accommodationOrchestrationService.getAccommodationOrchestration(crn, prisonNumber) } returns OrchestrationResultDto(
+      every {
+        accommodationOrchestrationService.getAccommodationOrchestration(
+          crn,
+          prisonNumber,
+        )
+      } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           cpr = null,
         ),
@@ -490,6 +518,7 @@ class AccommodationQueryServiceTest {
   @Nested
   inner class GetAllAccommodations {
     @Test
+    @Suppress("LongMethod")
     fun `getAllAccommodations should orchestrate call and return all accommodations`() {
       val caseEntity = buildCaseEntity {
         withCrn(crn)
@@ -616,9 +645,15 @@ class AccommodationQueryServiceTest {
         ),
       )
       val prisoner = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.OUT)
-      val expectedNextAccommodation = buildAccommodationSummaryDto(crn = crn, address = buildAccommodationAddressDetails(postcode = "SW1A 1AB"))
+      val expectedNextAccommodation =
+        buildAccommodationSummaryDto(crn = crn, address = buildAccommodationAddressDetails(postcode = "SW1A 1AB"))
       every { caseRepository.findByCrn(crn) } returns caseEntity
-      every { accommodationOrchestrationService.getNextAccommodationOrchestration(crn, prisonNumber) } returns OrchestrationResultDto(
+      every {
+        accommodationOrchestrationService.getNextAccommodationOrchestration(
+          crn,
+          prisonNumber,
+        )
+      } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           cpr = cpr,
           cas1Application = cas1Application,
@@ -654,7 +689,12 @@ class AccommodationQueryServiceTest {
         withPrisonNumber(prisonNumber)
       }
       every { caseRepository.findByCrn(crn) } returns caseEntity
-      every { accommodationOrchestrationService.getNextAccommodationOrchestration(crn, prisonNumber) } returns OrchestrationResultDto(
+      every {
+        accommodationOrchestrationService.getNextAccommodationOrchestration(
+          crn,
+          prisonNumber,
+        )
+      } returns OrchestrationResultDto(
         data = buildAccommodationOrchestrationDto(
           cpr = null,
           cas1Application = null,
@@ -721,7 +761,11 @@ class AccommodationQueryServiceTest {
       every { proposedAccommodationRepository.findByIdOrNull(id) } returns proposedAccommodationEntity
       every { caseRepository.findWithIdentifiersById(caseId) } returns case
       every { accommodationTypeRepository.findByIdOrNull(accommodationTypeEntity.id) } returns accommodationTypeEntity
-      every { accommodationStatusRepository.findByIdOrNull(accommodationStatusEntity.id) } returns accommodationStatusEntity
+      every {
+        accommodationStatusRepository.findByIdOrNull(
+          accommodationStatusEntity.id,
+        )
+      } returns accommodationStatusEntity
 
       val result = accommodationQueryService.getAccommodation(id)
 

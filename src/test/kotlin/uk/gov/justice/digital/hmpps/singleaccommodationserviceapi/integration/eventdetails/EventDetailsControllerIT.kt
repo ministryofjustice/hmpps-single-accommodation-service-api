@@ -38,9 +38,30 @@ class EventDetailsControllerIT : IntegrationTestBase() {
   private fun buildCaseWithMultipleIdentifiers(newestCrn: String, archived: Boolean = false): CaseEntity {
     val now = Instant.now()
     return buildCaseEntity(archived = archived) {
-      caseIdentifiers.add(buildCaseIdentifier(caseEntity = this, identifier = newestCrn, identifierType = IdentifierType.CRN, createdAt = now.minusSeconds(60)))
-      caseIdentifiers.add(buildCaseIdentifier(caseEntity = this, identifier = "OLD-${UUID.randomUUID()}", identifierType = IdentifierType.CRN, createdAt = now.minusSeconds(120)))
-      caseIdentifiers.add(buildCaseIdentifier(caseEntity = this, identifier = "PN-${UUID.randomUUID()}", identifierType = IdentifierType.PRISON_NUMBER, createdAt = now))
+      caseIdentifiers.add(
+        buildCaseIdentifier(
+          caseEntity = this,
+          identifier = newestCrn,
+          identifierType = IdentifierType.CRN,
+          createdAt = now.minusSeconds(60),
+        ),
+      )
+      caseIdentifiers.add(
+        buildCaseIdentifier(
+          caseEntity = this,
+          identifier = "OLD-${UUID.randomUUID()}",
+          identifierType = IdentifierType.CRN,
+          createdAt = now.minusSeconds(120),
+        ),
+      )
+      caseIdentifiers.add(
+        buildCaseIdentifier(
+          caseEntity = this,
+          identifier = "PN-${UUID.randomUUID()}",
+          identifierType = IdentifierType.PRISON_NUMBER,
+          createdAt = now,
+        ),
+      )
     }
   }
 

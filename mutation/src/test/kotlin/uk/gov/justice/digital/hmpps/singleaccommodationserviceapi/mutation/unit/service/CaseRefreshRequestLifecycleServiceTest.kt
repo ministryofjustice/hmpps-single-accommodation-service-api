@@ -219,7 +219,14 @@ class CaseRefreshRequestLifecycleServiceTest {
   fun `fail permanently throws when already FAILED`() {
     val request = refreshRequest().apply { status = CaseRefreshRequestStatus.FAILED }
 
-    assertThatThrownBy { lifecycleService.failPermanently(request, CaseRefreshFailureCategory.UPSTREAM_TIMEOUT, "Test", now) }
+    assertThatThrownBy {
+      lifecycleService.failPermanently(
+        request,
+        CaseRefreshFailureCategory.UPSTREAM_TIMEOUT,
+        "Test",
+        now,
+      )
+    }
       .isInstanceOf(IllegalArgumentException::class.java)
       .hasMessageContaining("Cannot fail request with status FAILED")
   }

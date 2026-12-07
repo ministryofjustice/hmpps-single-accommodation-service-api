@@ -84,7 +84,8 @@ class OffenderManagementAllocationChangedHandlerTest {
   @Test
   fun `supports OFFENDER_MANAGEMENT_ALLOCATION_CHANGED event type`() {
     val expectedEventTypes = setOf(eventTypeName)
-    assertThat(offenderManagementAllocationChangedHandler.supportedEventTypes()).containsExactlyElementsOf(expectedEventTypes)
+    assertThat(offenderManagementAllocationChangedHandler.supportedEventTypes())
+      .containsExactlyElementsOf(expectedEventTypes)
   }
 
   @Test
@@ -100,7 +101,8 @@ class OffenderManagementAllocationChangedHandlerTest {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns caseEntity
     every { caseEntity.id } returns caseId
 
-    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.PROCESSED)
     verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(caseId) }
     verify(exactly = 0) { caseApplicationService.createBlankCases(any(), any()) }
   }
@@ -108,30 +110,49 @@ class OffenderManagementAllocationChangedHandlerTest {
   @Test
   fun `should ignore OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when case is unknown and user does not exist`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
-    every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
+    every {
+      inboxEventHelper.toDomainEvent(
+        any(),
+      )
+    } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
     every { userRepository.findByNomisStaffId(staffCode) } returns null
 
-    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.IGNORED)
+    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.IGNORED)
     verify(exactly = 0) { corePersonRecordClient.getByPrisonNumber(any()) }
     verify(exactly = 0) { caseApplicationService.createBlankCases(any(), any()) }
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should create case and process OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when case is unknown and allocated user exists`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
-    every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
+    every {
+      inboxEventHelper.toDomainEvent(
+        any(),
+      )
+    } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
     every { userRepository.findByNomisStaffId(staffCode) } returns mockk<UserEntity>()
     every { corePersonRecordClient.getByPrisonNumber(prisonNumber) } returns CorePersonRecord(
       identifiers = Identifiers(crns = listOf(crn)),
     )
     every { caseRepository.findByCrn(crn) } returns null
 
-    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
-    verify(exactly = 1) { caseApplicationService.createBlankCases(listOf(CrnToPrisonNumber(crn, prisonNumber)), CaseRefreshPriority.LIVE) }
+    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.PROCESSED)
+    verify(
+      exactly = 1,
+    ) {
+      caseApplicationService.createBlankCases(
+        listOf(CrnToPrisonNumber(crn, prisonNumber)),
+        CaseRefreshPriority.LIVE,
+      )
+    }
     verify(exactly = 0) { caseRefreshRequestService.requestLiveRefresh(any()) }
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should create case and process OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when case is unknown and prison is onboarded with no staff code`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
     every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(
@@ -143,18 +164,28 @@ class OffenderManagementAllocationChangedHandlerTest {
     )
     every { caseRepository.findByCrn(crn) } returns null
 
-    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.PROCESSED)
     verify(exactly = 0) { userRepository.findByNomisStaffId(any()) }
-    verify(exactly = 1) { caseApplicationService.createBlankCases(listOf(CrnToPrisonNumber(crn, prisonNumber)), CaseRefreshPriority.LIVE) }
+    verify(
+      exactly = 1,
+    ) {
+      caseApplicationService.createBlankCases(
+        listOf(CrnToPrisonNumber(crn, prisonNumber)),
+        CaseRefreshPriority.LIVE,
+      )
+    }
   }
 
   @Test
-  fun `should refresh case by CRN and process OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when prison number is unknown but CRN is known`() {
+  fun `should refresh case by CRN and process OFFENDER_MANAGEMENT_ALLOCATION_CHANGED when prison number unknown`() {
     val caseId = UUID.randomUUID()
     val caseEntity = mockk<CaseEntity>()
 
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
-    every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
+    every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(
+      prisonId = nonOnboardedPrisonId,
+    )
     every { userRepository.findByNomisStaffId(staffCode) } returns mockk<UserEntity>()
     every { corePersonRecordClient.getByPrisonNumber(prisonNumber) } returns CorePersonRecord(
       identifiers = Identifiers(crns = listOf(crn)),
@@ -162,12 +193,15 @@ class OffenderManagementAllocationChangedHandlerTest {
     every { caseRepository.findByCrn(crn) } returns caseEntity
     every { caseEntity.id } returns caseId
 
-    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.PROCESSED)
+    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(
+      InboxEventHandler.Result.PROCESSED,
+    )
     verify(exactly = 1) { caseRefreshRequestService.requestLiveRefresh(caseId) }
     verify(exactly = 0) { caseApplicationService.createBlankCases(any(), any()) }
   }
 
   @Test
+  @Suppress("MaxLineLength")
   fun `should ignore OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when case is unknown and prison is not onboarded with no staff code`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
     every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(
@@ -175,7 +209,8 @@ class OffenderManagementAllocationChangedHandlerTest {
       staffCode = null,
     )
 
-    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent)).isEqualTo(InboxEventHandler.Result.IGNORED)
+    assertThat(offenderManagementAllocationChangedHandler.handle(inboxEvent))
+      .isEqualTo(InboxEventHandler.Result.IGNORED)
     verify(exactly = 0) { userRepository.findByNomisStaffId(any()) }
     verify(exactly = 0) { corePersonRecordClient.getByPrisonNumber(any()) }
     verify(exactly = 0) { caseApplicationService.createBlankCases(any(), any()) }
@@ -184,7 +219,11 @@ class OffenderManagementAllocationChangedHandlerTest {
   @Test
   fun `should throw when cpr identifiers are missing`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
-    every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
+    every {
+      inboxEventHelper.toDomainEvent(
+        any(),
+      )
+    } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
     every { userRepository.findByNomisStaffId(staffCode) } returns mockk<UserEntity>()
     every { corePersonRecordClient.getByPrisonNumber(prisonNumber) } returns CorePersonRecord(identifiers = null)
 
@@ -198,7 +237,11 @@ class OffenderManagementAllocationChangedHandlerTest {
   @Test
   fun `should throw when cpr response has more than one CRN`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
-    every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
+    every {
+      inboxEventHelper.toDomainEvent(
+        any(),
+      )
+    } returns offenderAllocationChangedEvent(prisonId = nonOnboardedPrisonId)
     every { userRepository.findByNomisStaffId(staffCode) } returns mockk<UserEntity>()
     every { corePersonRecordClient.getByPrisonNumber(prisonNumber) } returns CorePersonRecord(
       identifiers = Identifiers(crns = listOf("X111111", "X222222")),

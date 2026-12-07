@@ -25,7 +25,12 @@ object CaseTransformer {
     userAccess: UserAccess?,
     inUsersCustomList: Boolean,
   ) = when {
-    case == null -> CaseDto(crn = crn, userAccess = UserAccess.UNKNOWN, limitedAccess = null, inUsersCustomList = inUsersCustomList)
+    case == null -> CaseDto(
+      crn = crn,
+      userAccess = UserAccess.UNKNOWN,
+      limitedAccess = null,
+      inUsersCustomList = inUsersCustomList,
+    )
 
     userAccess == UserAccess.FULL -> case.toOrchestratedCaseDto(
       cpr = cpr,
@@ -115,7 +120,12 @@ object CaseTransformer {
     nextAccommodation = nextAccommodation,
   )
 
-  fun toLimitedCaseDto(crn: String, teamCode: String?, assignedTo: AssignedToDto?, inUsersCustomList: Boolean) = CaseDto(
+  fun toLimitedCaseDto(
+    crn: String,
+    teamCode: String?,
+    assignedTo: AssignedToDto?,
+    inUsersCustomList: Boolean,
+  ) = CaseDto(
     crn = crn,
     userAccess = UserAccess.LIMITED,
     limitedAccess = true,

@@ -21,7 +21,9 @@ class Cas1RejectedRequestRuleTest {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(
         currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
-          requestForPlacement = buildCas1RequestForPlacementSummaryV2(status = Cas1RequestForPlacementStatus.REQUEST_REJECTED),
+          requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+            status = Cas1RequestForPlacementStatus.REQUEST_REJECTED,
+          ),
         ),
       ),
     )
@@ -32,7 +34,11 @@ class Cas1RejectedRequestRuleTest {
   }
 
   @ParameterizedTest
-  @EnumSource(value = Cas1RequestForPlacementStatus::class, names = ["REQUEST_REJECTED"], mode = EnumSource.Mode.EXCLUDE)
+  @EnumSource(
+    value = Cas1RequestForPlacementStatus::class,
+    names = ["REQUEST_REJECTED"],
+    mode = EnumSource.Mode.EXCLUDE,
+  )
   fun `request for placement that is not rejected passes`(status: Cas1RequestForPlacementStatus) {
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(

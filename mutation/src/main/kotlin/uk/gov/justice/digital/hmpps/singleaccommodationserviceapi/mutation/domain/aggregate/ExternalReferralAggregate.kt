@@ -168,7 +168,9 @@ class ExternalReferralAggregate private constructor(
     return otherReason
   }
 
-  private fun getExternalReferralStatus(withdrawalReason: ExternalReferralWithdrawalReason): ExternalReferralStatus = when (withdrawalReason) {
+  private fun getExternalReferralStatus(
+    withdrawalReason: ExternalReferralWithdrawalReason,
+  ): ExternalReferralStatus = when (withdrawalReason) {
     in COMPLETED_WITHDRAWAL_REASONS -> ExternalReferralStatus.COMPLETED
     in ARCHIVED_WITHDRAWAL_REASONS -> ExternalReferralStatus.ARCHIVED
     in REJECTED_WITHDRAWAL_REASONS -> ExternalReferralStatus.REJECTED

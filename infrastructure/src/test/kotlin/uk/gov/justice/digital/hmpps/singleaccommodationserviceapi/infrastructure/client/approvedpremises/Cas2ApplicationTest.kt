@@ -94,10 +94,13 @@ class Cas2ApplicationTest {
             markedAsArrived = null,
           )
         }
-        assertThat(thrown).hasMessage("Offer declined reason is required when status is `offerDeclined` and forbidden otherwise")
+        assertThat(thrown).hasMessage(
+          "Offer declined reason is required when status is `offerDeclined` and forbidden otherwise",
+        )
       }
 
-      // this includes the CANCELLED status, which is handled separately from the other statuses as it will fail on the cancellation reason first
+      // this includes the CANCELLED status, which is handled separately from the other statuses as it will fail on
+      // the cancellation reason first
       @Test
       fun `Only an offer declined status requires an offer declined reason - invalid - CANCELLED`() {
         val thrown = catchThrowable {
@@ -137,14 +140,20 @@ class Cas2ApplicationTest {
             markedAsArrived = null,
           )
         }
-        assertThat(thrown).hasMessage("Offer declined reason is required when status is `offerDeclined` and forbidden otherwise")
+        assertThat(thrown).hasMessage(
+          "Offer declined reason is required when status is `offerDeclined` and forbidden otherwise",
+        )
       }
     }
 
     @Nested
     inner class MarkedAsArrivedDateTime {
       @ParameterizedTest
-      @EnumSource(Cas2AssessmentStatus::class, mode = EnumSource.Mode.EXCLUDE, names = ["AWAITING_ARRIVAL", "OFFER_DECLINED", "CANCELLED"])
+      @EnumSource(
+        Cas2AssessmentStatus::class,
+        mode = EnumSource.Mode.EXCLUDE,
+        names = ["AWAITING_ARRIVAL", "OFFER_DECLINED", "CANCELLED"],
+      )
       fun `Only an awaiting arrival status can include a marked as arrived timestamp - invalid`(
         status: Cas2AssessmentStatus,
       ) {

@@ -43,7 +43,9 @@ class CprProbationAddressUpdatedHandler(
     }
     val cprAddressIdString = checkNotNull(getPartitionKey(inboxEvent))
     val cprAddressId = UUID.fromString(cprAddressIdString)
-    val relatedAccommodationEntity = proposedAccommodationRepository.findWithNotesByCprAddressId(cprAddressId) ?: return InboxEventHandler.Result.IGNORED
+    val relatedAccommodationEntity =
+      proposedAccommodationRepository.findWithNotesByCprAddressId(cprAddressId)
+        ?: return InboxEventHandler.Result.IGNORED
 
     log.info("Found CRN in {} event [crn={}]", eventType, crn)
     log.info(

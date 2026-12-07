@@ -12,6 +12,7 @@ import java.io.File
 class EligibilityRulesGraphGenerationTest {
 
   @Test
+  @Suppress("LongMethod")
   fun `standalone graph generation passes all eligibility trees to the renderer`() {
     bootAndGenerate(
       renderPaths = listOf(
@@ -42,7 +43,8 @@ class EligibilityRulesGraphGenerationTest {
               "<h3>How to read this graph</h3>",
               "const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER')",
               "'<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>'",
-              "<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as well as the previous and next rule sets.</li>",
+              "<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as " +
+                "well as the previous and next rule sets.</li>",
               "<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>",
               "<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>",
               "When a node is selected, the panel below shows a link to the corresponding rules in GitHub.",
@@ -51,16 +53,22 @@ class EligibilityRulesGraphGenerationTest {
               ">Copy link to path</button>",
               "<h2>Selected path</h2>",
               "<h3>Rules</h3>",
-              "You can change the selected path by clicking on the &#39;Pass&#39; and &#39;Fail&#39; buttons to the left of the rules.",
+              "You can change the selected path by clicking on the &#39;Pass&#39; and &#39;Fail&#39; buttons to the " +
+                "left of the rules.",
               "(name === 'CAS1' || name === 'CAS3') && tree.fullName ? tree.fullName + ' (' + name + ')'",
               "name === 'CAS2' ? 'Short-term accommodation (CAS2)'",
             )
             assertThat(html).doesNotContain("All trees (home page)", "Click a node to see its rules", "<h2>Trace</h2>")
-            val json = html.substringAfter("<script type=\"application/json\" id=\"graph-data\">").substringBefore("</script>")
+            val json = html.substringAfter("""<script type="application/json" id="graph-data">""").substringBefore(
+              "</script>",
+            )
             val data = JsonMapper.builder().build().readTree(json)
             val trees = data["trees"].associateBy { it["name"].asText() }
             assertThat(trees.getValue("CAS1")["description"].asText())
-              .isEqualTo("Works out whether the person is eligible for an Approved Premises (CAS1) placement and where they are in the process, from application and assessment through to placement request and status.")
+              .isEqualTo(
+                "Works out whether the person is eligible for an Approved Premises (CAS1) placement and where they " +
+                  "are in the process, from application and assessment through to placement request and status.",
+              )
             val cas1Nodes = trees.getValue("CAS1")["nodes"].toList()
             val titles = cas1Nodes.map { it["title"].asText() }
             assertThat(titles).contains(
@@ -91,7 +99,10 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(data["statuses"]["CAS2_NOT_STARTED"]["text"].asText()).isEqualTo("Not started")
             assertThat(trees.getValue("CAS2")["fullName"].asText()).isEqualTo("Short-term accommodation (ISR)")
             assertThat(trees.getValue("CAS2")["description"].asText())
-              .isEqualTo("Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the process, from application through assessment, offer and arrival.")
+              .isEqualTo(
+                "Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the " +
+                  "process, from application through assessment, offer and arrival.",
+              )
             val cas2Nodes = trees.getValue("CAS2")["nodes"].toList()
             val cas2Titles = cas2Nodes.map { it["title"].asText() }
             assertThat(cas2Titles).contains(
@@ -114,14 +125,18 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Withdrawn'",
               "Set current status to 'Not submitted'",
             )
-            val cas2Updater = cas2Nodes.single { it["title"].asText() == "Set current status to 'Offer declined or withdrawn'" }
+            val cas2Updater =
+              cas2Nodes.single { it["title"].asText() == "Set current status to 'Offer declined or withdrawn'" }
             assertThat(
               cas2Nodes.flatMap { listOf(it["onPass"], it["onFail"]) }
                 .filterNot { it.isNull }.map { it["description"].asText() },
             ).contains(cas2Updater["title"].asText())
             assertThat(trees.getValue("CAS3")["fullName"].asText()).isEqualTo("Temporary accommodation")
             assertThat(trees.getValue("CAS3")["description"].asText())
-              .isEqualTo("Works out whether the person is eligible for CAS3 temporary accommodation and tracks the referral, assessment and bedspace booking status.")
+              .isEqualTo(
+                "Works out whether the person is eligible for CAS3 temporary accommodation and tracks the referral, " +
+                  "assessment and bedspace booking status.",
+              )
             val cas3Nodes = trees.getValue("CAS3")["nodes"].toList()
             val cas3Titles = cas3Nodes.map { it["title"].asText() }
             assertThat(cas3Titles).contains(
@@ -137,7 +152,8 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Not submitted'",
               "Set current status to 'Rejected'",
             )
-            val notArrived = cas3Nodes.single { it["title"].asText() == "PASS if the CAS3 booking status is 'Not arrived'" }
+            val notArrived =
+              cas3Nodes.single { it["title"].asText() == "PASS if the CAS3 booking status is 'Not arrived'" }
             assertThat(notArrived["label"].asText()).isEqualTo(notArrived["title"].asText())
             assertThat(notArrived["rules"].single()["description"].asText()).contains("'Not arrived'")
             val cas3Updater = cas3Nodes.single { it["title"].asText() == "Set current status to 'Rejected'" }
@@ -150,7 +166,10 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(trees.getValue("PA")["fullName"].asText()).isEqualTo("Proposed accommodation")
             assertThat(trees.getValue("PPC")["fullName"].asText()).isEqualTo("Public protection checker")
             assertThat(trees.getValue("PPC")["description"].asText())
-              .isEqualTo("Reports whether the public protection checker has been completed and whether a protection need was identified.")
+              .isEqualTo(
+                "Reports whether the public protection checker has been completed and whether a protection need was " +
+                  "identified.",
+              )
             graphs.forEach { graph -> assertThat(trees.getValue(graph.treeName)["fullName"].isTextual).isTrue() }
             ""
           },

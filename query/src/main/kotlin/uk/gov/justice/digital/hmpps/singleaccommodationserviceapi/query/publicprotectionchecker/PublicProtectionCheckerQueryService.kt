@@ -11,8 +11,8 @@ class PublicProtectionCheckerQueryService(
   private val publicProtectionCheckerTransformer: PublicProtectionCheckerTransformer,
 ) {
 
-  fun getAnswers(caseEntity: CaseEntity): PublicProtectionCheckerAnswersDto? = publicProtectionCheckerRepository.findFirstBySasCaseIdOrderByCreatedAtDesc(caseEntity.id)
-    ?.let { ppcEntity ->
-      publicProtectionCheckerTransformer.toPublicProtectionCheckerAnswersDto(ppcEntity)
-    }
+  fun getAnswers(caseEntity: CaseEntity): PublicProtectionCheckerAnswersDto? {
+    val ppcEntity = publicProtectionCheckerRepository.findFirstBySasCaseIdOrderByCreatedAtDesc(caseEntity.id)
+    return ppcEntity?.let { publicProtectionCheckerTransformer.toPublicProtectionCheckerAnswersDto(it) }
+  }
 }

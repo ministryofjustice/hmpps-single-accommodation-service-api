@@ -10,7 +10,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas1PlacementNotActiveRule : Rule {
-  override val description = "FAIL if the CAS1 placement status is not '${Cas1PlacementStatus.ARRIVED.statusLabel}' or '${Cas1PlacementStatus.UPCOMING.statusLabel}'"
+  override val description =
+    "FAIL if the CAS1 placement status is not '${Cas1PlacementStatus.ARRIVED.statusLabel}' or '${Cas1PlacementStatus.UPCOMING.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {
     val activeStatuses = listOf(

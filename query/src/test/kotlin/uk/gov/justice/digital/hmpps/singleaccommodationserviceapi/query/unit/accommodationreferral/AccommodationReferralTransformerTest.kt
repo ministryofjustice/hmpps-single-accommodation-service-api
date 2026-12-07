@@ -21,6 +21,7 @@ import java.time.LocalDate
 
 class AccommodationReferralTransformerTest {
   @Test
+  @Suppress("LongMethod")
   fun `should transform orchestration dto to list of accommodation referral dtos`() {
     val orchestrationDto = buildAccommodationReferralOrchestrationDto()
 
@@ -122,7 +123,12 @@ class AccommodationReferralTransformerTest {
       withdrawalReason = "DuplicatePlacementRequest",
       referredBy = buildDeliusUserDto(),
     )
-    val orchestrationDto = buildAccommodationReferralOrchestrationDto(cas1Referrals = listOf(referral), cas2Referrals = emptyList(), cas3Referrals = emptyList())
+    val orchestrationDto =
+      buildAccommodationReferralOrchestrationDto(
+        cas1Referrals = listOf(referral),
+        cas2Referrals = emptyList(),
+        cas3Referrals = emptyList(),
+      )
 
     val result = AccommodationReferralTransformer.transformReferrals(
       orchestrationDto,
@@ -136,7 +142,12 @@ class AccommodationReferralTransformerTest {
 
   @Test
   fun `should transform external referral to accommodation referral dto`() {
-    val orchestrationDto = buildAccommodationReferralOrchestrationDto(cas1Referrals = emptyList(), cas2Referrals = emptyList(), cas3Referrals = emptyList())
+    val orchestrationDto =
+      buildAccommodationReferralOrchestrationDto(
+        cas1Referrals = emptyList(),
+        cas2Referrals = emptyList(),
+        cas3Referrals = emptyList(),
+      )
     val externalReferral = buildExternalReferralDto(
       status = ExternalReferralStatus.ARCHIVED,
       submission = buildExternalReferralSubmissionDto(
@@ -169,7 +180,8 @@ class AccommodationReferralTransformerTest {
     assertThat(externalReferralResult.placementAddress).isNull()
     assertThat(externalReferralResult.placementStatus).isNull()
     assertThat(externalReferralResult.uiUrl).isNull()
-    assertThat(externalReferralResult.referredBy).isEqualTo(buildStaffDetailDto(name = "Joe Bloggs", username = "JBLOGGS"))
+    assertThat(externalReferralResult.referredBy)
+      .isEqualTo(buildStaffDetailDto(name = "Joe Bloggs", username = "JBLOGGS"))
     assertThat(externalReferralResult.withdrawalReason).isEqualTo(ExternalReferralWithdrawalReason.ANOTHER_REASON.name)
     assertThat(externalReferralResult.otherReason).isEqualTo("Some other reason")
     assertThat(externalReferralResult.withdrawalNote).isEqualTo("Some note")

@@ -35,9 +35,13 @@ class DomainDataFactory(
       cas3CurrentPremises = eligibilityOrchestrationDto.cas3CurrentPremises,
     )
 
-    val staffNameMarkedAsArrived = eligibilityOrchestrationDto.cas2Application?.submittedApplication?.markedAsArrived?.let { userService.getStaffNameFromUsername(it.arrivedByUsername) }
+    val staffNameMarkedAsArrived =
+      eligibilityOrchestrationDto.cas2Application?.submittedApplication?.markedAsArrived?.let {
+        userService.getStaffNameFromUsername(it.arrivedByUsername)
+      }
 
-    val currentAccommodationTypeEntity = accommodationTypeRepository.findAll().find { it.code == currentAccommodation?.type?.code }
+    val currentAccommodationTypeEntity =
+      accommodationTypeRepository.findAll().find { it.code == currentAccommodation?.type?.code }
 
     val nextAccommodations = accommodationSummaryCalculator.calculateNextAccommodations(
       crn,

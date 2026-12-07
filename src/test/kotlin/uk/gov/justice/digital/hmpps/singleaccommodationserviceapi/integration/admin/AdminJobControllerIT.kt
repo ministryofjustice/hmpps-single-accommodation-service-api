@@ -476,7 +476,8 @@ class AdminJobControllerIT : IntegrationTestBase() {
     fun `should replay all failed requests and leave pending or processing requests unchanged`() {
       val requests = listOf(
         CaseRefreshRequestStatus.FAILED to "getCorePersonRecordByCrn: 404 Not Found",
-        CaseRefreshRequestStatus.FAILED to "Upstream failures: [getCorePersonRecordByCrn: 404 Not Found, getTier: 500 Internal Server Error]",
+        CaseRefreshRequestStatus.FAILED to
+          "Upstream failures: [getCorePersonRecordByCrn: 404 Not Found, getTier: 500 Internal Server Error]",
         CaseRefreshRequestStatus.PENDING to "getCorePersonRecordByCrn: 404 Not Found",
         CaseRefreshRequestStatus.PROCESSING to "getCorePersonRecordByCrn: 404 Not Found",
         CaseRefreshRequestStatus.FAILED to "getCorePersonRecordByCrn: 500 Internal Server Error",
@@ -713,5 +714,7 @@ class AdminJobControllerIT : IntegrationTestBase() {
     .expectApiResponse<BulkLoadCasesResultDto>()
     .data
 
-  private fun bulkRefreshAllCasesRequestBody(dryRun: Boolean? = null): String = dryRun?.let { """{"dryRun": $it}""" } ?: "{}"
+  private fun bulkRefreshAllCasesRequestBody(dryRun: Boolean? = null): String = dryRun?.let {
+    """{"dryRun": $it}"""
+  } ?: "{}"
 }

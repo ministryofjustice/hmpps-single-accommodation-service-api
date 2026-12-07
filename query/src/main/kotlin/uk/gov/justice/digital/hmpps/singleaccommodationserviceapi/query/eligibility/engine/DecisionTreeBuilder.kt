@@ -27,7 +27,9 @@ class DecisionTreeBuilder(
   )
 
   /** Creates a terminal outcome node that returns a fixed ServiceResult. */
-  fun outcome(result: ServiceResultV2) = OutcomeNode(name = result.serviceStatus.uiStatusName, key = result.serviceStatus.name) { _ -> result }
+  fun outcome(
+    result: ServiceResultV2,
+  ) = OutcomeNode(name = result.serviceStatus.uiStatusName, key = result.serviceStatus.name) { _ -> result }
 
   /** Creates a terminal outcome node that returns the current context's ServiceResult. */
   fun confirmed() = OutcomeNode(name = "Current status", key = "confirmed") { ctx ->
@@ -55,10 +57,14 @@ class DecisionTreeBuilder(
 
   /** Creates a terminal outcome node for NOT_ELIGIBLE status */
   fun notEligible(service: ServiceType) = toNotEligibleServiceStatus(service).let { status ->
-    OutcomeNode(name = status.uiStatusName, key = status.name) { ctx -> toNotEligibleServiceResult(service, ctx.currentResult?.failureReasons ?: ctx.failureReasons) }
+    OutcomeNode(name = status.uiStatusName, key = status.name) { ctx ->
+      toNotEligibleServiceResult(service, ctx.currentResult?.failureReasons ?: ctx.failureReasons)
+    }
   }
 
   fun notRequired(service: ServiceType) = toNotRequiredServiceStatus(service).let { status ->
-    OutcomeNode(name = status.uiStatusName, key = status.name) { ctx -> toNotRequiredServiceResult(service, ctx.currentResult?.failureReasons ?: ctx.failureReasons) }
+    OutcomeNode(name = status.uiStatusName, key = status.name) { ctx ->
+      toNotRequiredServiceResult(service, ctx.currentResult?.failureReasons ?: ctx.failureReasons)
+    }
   }
 }

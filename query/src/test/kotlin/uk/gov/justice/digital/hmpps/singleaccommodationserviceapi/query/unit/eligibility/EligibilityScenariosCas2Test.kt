@@ -109,6 +109,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should calculate eligibility for cas2 for all scenarios`() {
     val scenarios = loadCas2EligibilityScenarios()
 
@@ -167,7 +168,10 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(cas2Tree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedCas2Status}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedCas2Status}",
+        )
         .isEqualTo(s.expectedCas2Status)
 
       assertThat(result.actionStartDate).isEqualTo(
@@ -186,12 +190,16 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
       assertThat(result.url).isEqualTo(expectedUrl)
 
       assertThat(result.failureReasons)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: ${s.expectedFailureReasons}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+            "reasons: ${s.expectedFailureReasons}",
+        )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
     }
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should calculate application for cas2 for all scenarios`() {
     val scenarios = loadCas2ApplicationScenarios()
     runScenarios(scenarios) { s ->
@@ -258,7 +266,10 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(cas2Tree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedCas2Status}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedCas2Status}",
+        )
         .isEqualTo(s.expectedCas2Status)
 
       assertThat(result.actionStartDate).isEqualTo(

@@ -130,7 +130,8 @@ class ExternalReferralApplicationServiceTest {
         crn = crn,
         createdByUserId = createdByUserId,
       )
-      val createdByUser = buildUserEntity(id = createdByUserId, forename = "Jane", surname = "Doe", username = "jane.doe")
+      val createdByUser =
+        buildUserEntity(id = createdByUserId, forename = "Jane", surname = "Doe", username = "jane.doe")
 
       every { externalReferralRepository.findByIdAndCrn(referralId, crn) } returns referral
       every { userService.findUserByUserId(createdByUserId) } returns createdByUser
@@ -177,7 +178,8 @@ class ExternalReferralApplicationServiceTest {
   inner class WithdrawalExternalReferral {
     private val referralId = UUID.randomUUID()
     private val createdByUserId = UUID.randomUUID()
-    private val createdByUser = buildUserEntity(id = createdByUserId, forename = "Jane", surname = "Doe", username = "jane.doe")
+    private val createdByUser =
+      buildUserEntity(id = createdByUserId, forename = "Jane", surname = "Doe", username = "jane.doe")
 
     @BeforeEach
     fun setup() {
@@ -284,7 +286,8 @@ class ExternalReferralApplicationServiceTest {
       referralId,
       ExternalReferralWithdrawalDto(
         withdrawalReason = withdrawalReason,
-        otherReason = "Some other reason".takeIf { withdrawalReason == ExternalReferralWithdrawalReason.ANOTHER_REASON },
+        otherReason = "Some other reason"
+          .takeIf { withdrawalReason == ExternalReferralWithdrawalReason.ANOTHER_REASON },
       ),
     )
 

@@ -86,6 +86,9 @@ shedlock:
   case-refresh-queue-monitor:
     lock-at-most-for: 3s
     lock-at-least-for: 1ms
+  case-refresh-health-monitor:
+    lock-at-most-for: 3s
+    lock-at-least-for: 1ms
 
 event:
   details-url:

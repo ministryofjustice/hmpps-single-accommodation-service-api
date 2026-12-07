@@ -103,6 +103,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should calculate application for cas3 for all scenarios`() {
     val scenarios = loadCas3ApplicationScenarios()
 
@@ -167,7 +168,10 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(cas3Tree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedCas3Status}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedCas3Status}",
+        )
         .isEqualTo(s.expectedCas3Status)
 
       assertThat(result.actionStartDate).isEqualTo(
@@ -190,6 +194,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   }
 
   @Test
+  @Suppress("LongMethod")
   fun `should calculate eligibility for cas3 for all scenarios`() {
     val scenarios = loadCas3EligibilityScenarios()
 
@@ -249,7 +254,10 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
       val result = eligibilityService.evaluate(cas3Tree, data)
 
       assertThat(result.serviceStatus)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service Status: ${s.expectedCas3Status}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+            "Status: ${s.expectedCas3Status}",
+        )
         .isEqualTo(s.expectedCas3Status)
 
       assertThat(result.actionStartDate).isEqualTo(
@@ -268,7 +276,10 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
       }
       assertThat(result.url).isEqualTo(expectedUrl)
       assertThat(result.failureReasons)
-        .withFailMessage("${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: ${s.expectedFailureReasons}")
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+            "reasons: ${s.expectedFailureReasons}",
+        )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
     }
   }

@@ -29,7 +29,9 @@ class SentryRequestContextInterceptor : HandlerInterceptor {
     return true
   }
 
-  private fun HttpServletRequest.getPathPattern() = getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE) as? String
+  private fun HttpServletRequest.getPathPattern() = getAttribute(
+    HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE,
+  ) as? String
 }
 
 @Profile("!local & !test")

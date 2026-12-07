@@ -158,7 +158,11 @@ class DutyToReferQueryServiceTest {
         dutyToReferRepository.findByCaseIdAndStatusInOrderByCreatedAtDesc(caseId, capture(statusSlot))
       } returns listOf(acceptedDtr)
       every { userRepository.findAllById(setOf(createdByUserId)) } returns listOf(userEntity)
-      every { localAuthorityAreaRepository.findAllById(setOf(localAuthorityAreaId)) } returns listOf(localAuthorityAreaEntity)
+      every {
+        localAuthorityAreaRepository.findAllById(
+          setOf(localAuthorityAreaId),
+        )
+      } returns listOf(localAuthorityAreaEntity)
 
       val result = service.getDutyToReferHistory(caseEntity, crn)
 
@@ -468,6 +472,7 @@ class DutyToReferQueryServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod", "MaxLineLength")
     fun `should show correct local authority for in between updates when LA does not change and when LA is then updated later`() {
       val initialLa = buildLocalAuthorityAreaEntity(id = UUID.randomUUID(), name = "Cherwell")
       val firstLa = buildLocalAuthorityAreaEntity(id = UUID.randomUUID(), name = "Oxford")
@@ -622,6 +627,7 @@ class DutyToReferQueryServiceTest {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should merge multiple notes from different authors with audit history sorted descending`() {
       val localAuthorityAreaId = UUID.randomUUID()
       val user1Id = UUID.randomUUID()

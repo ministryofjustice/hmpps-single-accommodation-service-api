@@ -32,7 +32,9 @@ class Cas2NotPresentRuleTest {
   @Test
   fun `application present without submission passes`() {
     val result = rule.evaluate(
-      buildDomainData(cas2Application = buildCas2ApplicationDomainData(buildCas2Application(submittedApplication = null))),
+      buildDomainData(
+        cas2Application = buildCas2ApplicationDomainData(buildCas2Application(submittedApplication = null)),
+      ),
     )
 
     assertThat(result).isEqualTo(RuleResult(description, RuleStatus.PASS))
