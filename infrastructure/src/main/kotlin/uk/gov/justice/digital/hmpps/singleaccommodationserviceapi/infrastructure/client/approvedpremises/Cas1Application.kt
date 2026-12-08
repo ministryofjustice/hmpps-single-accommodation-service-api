@@ -16,6 +16,11 @@ data class Cas1CaseSummary(
     outcome.pendingArrivalDate() >= today
   }
 
+  fun getUpcomingPlacement() = this.requestForPlacements
+    .mapNotNull { it.placement }
+    .filter { it.status == Cas1PlacementStatus.UPCOMING }
+    .minByOrNull { it.expectedArrivalDate }
+
   fun getUpcomingRequestForPlacement(today: LocalDate) = this.getPendingArrivals(today)
     .minByOrNull { it.pendingArrivalDate() }
 }

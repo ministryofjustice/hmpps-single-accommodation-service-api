@@ -52,12 +52,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
-import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
-import java.time.ZoneOffset
 import java.util.UUID
 
 @ExtendWith(MockKExtension::class)
@@ -81,8 +78,6 @@ class DomainDataFactoryTest {
   @MockK
   lateinit var cas1DomainDataFactory: Cas1ApplicationDomainDataFactory
 
-  private val clock = Clock.fixed(Instant.parse("2026-01-10T12:00:00Z"), ZoneOffset.UTC)
-
   lateinit var factory: DomainDataFactory
 
   @BeforeEach
@@ -99,7 +94,6 @@ class DomainDataFactoryTest {
       userService,
       publicProtectionCheckerQueryService,
       cas1DomainDataFactory,
-      clock,
     )
   }
 
@@ -169,7 +163,7 @@ class DomainDataFactoryTest {
         buildAccommodationSummaryDto(endDate = endDate, type = buildAccommodationTypeDto(code = "A02"))
       val accommodationTypeEntity = buildAccommodationTypeEntity(isPrison = true, code = "A02")
       val otherAccommodationTypeEntity = buildAccommodationTypeEntity(isPrison = false, code = "A03")
-      val requestForPlacement = null
+      val cas1UpcomingPlacement = null
 
       every { accommodationTypeRepository.findAll() } returns listOf(
         otherAccommodationTypeEntity,
@@ -182,7 +176,7 @@ class DomainDataFactoryTest {
         accommodationSummaryCalculator.calculateNextAccommodations(
           crn,
           cpr.addresses,
-          requestForPlacement,
+          cas1UpcomingPlacement,
           cas3Application,
           currentAccommodation,
         )

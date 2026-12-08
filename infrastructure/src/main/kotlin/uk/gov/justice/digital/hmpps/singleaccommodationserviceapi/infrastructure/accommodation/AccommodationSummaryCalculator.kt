@@ -5,8 +5,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ac
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.CaseAccommodationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.accommodation.AccommodationTransformer.toAccommodationSummary
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ExternalRequestForPlacementOutcome
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingPremises
@@ -50,7 +48,7 @@ class AccommodationSummaryCalculator(
     prisoner: Prisoner?,
     cas1Residence: Cas1PlacementV2?,
     cas3CurrentPremises: Cas3BookingPremises?,
-    cas1UpcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome?,
+    cas1UpcomingPlacement: Cas1PlacementV2?,
     cas3Application: Cas3Application?,
   ): AccommodationSummariesDto {
     val currentAccommodation = calculateCurrentAccommodation(
@@ -64,7 +62,7 @@ class AccommodationSummaryCalculator(
     val nextAccommodation = calculateNextAccommodation(
       crn = crn,
       addresses = addresses,
-      cas1UpcomingRequestForPlacement = cas1UpcomingRequestForPlacement,
+      cas1UpcomingPlacement = cas1UpcomingPlacement,
       cas3Application = cas3Application,
       currentAccommodation = currentAccommodation,
     )
@@ -135,13 +133,13 @@ class AccommodationSummaryCalculator(
   fun calculateNextAccommodation(
     crn: String,
     addresses: List<CanonicalAddress>?,
-    cas1UpcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome?,
+    cas1UpcomingPlacement: Cas1PlacementV2?,
     cas3Application: Cas3Application?,
     currentAccommodation: AccommodationSummaryDto?,
   ) = calculateNextAccommodations(
     crn,
     addresses,
-    cas1UpcomingRequestForPlacement,
+    cas1UpcomingPlacement,
     cas3Application,
     currentAccommodation,
   ).firstOrNull()
@@ -149,12 +147,11 @@ class AccommodationSummaryCalculator(
   fun calculateNextAccommodations(
     crn: String,
     addresses: List<CanonicalAddress>?,
-    cas1UpcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome?,
+    cas1UpcomingPlacement: Cas1PlacementV2?,
     cas3Application: Cas3Application?,
     currentAccommodation: AccommodationSummaryDto?,
   ): List<AccommodationSummaryDto> {
-    val cas1NextAccommodation = cas1UpcomingRequestForPlacement?.placement
-      ?.takeIf { it.status == Cas1PlacementStatus.UPCOMING }
+    val cas1NextAccommodation = cas1UpcomingPlacement
       ?.let { toAccommodationSummary(crn, placement = it, currentAccommodation) }
 
     return calculateNextAccommodations(crn, addresses, cas1NextAccommodation, cas3Application, currentAccommodation)

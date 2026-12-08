@@ -161,4 +161,32 @@ class Cas1CaseSummaryTest {
       assertThat(buildCas1CaseSummary().getUpcomingRequestForPlacement(today)).isNull()
     }
   }
+
+  @Nested
+  inner class GetUpcomingPlacement {
+    @Test
+    fun `is the upcoming placement with the earliest expected arrival date`() {
+      val later = placementOutcome(Cas1PlacementStatus.UPCOMING, today.plusDays(10))
+      val earliest = placementOutcome(Cas1PlacementStatus.UPCOMING, today.plusDays(2))
+      val arrived = placementOutcome(Cas1PlacementStatus.ARRIVED, today.minusDays(1))
+      val request = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today.plusDays(1))
+      val summary = summaryWithApplicationsFor(later, arrived, earliest, request)
+
+      assertThat(summary.getUpcomingPlacement()).isEqualTo(earliest.placement)
+    }
+
+    @Test
+    fun `is null when there are no upcoming placements`() {
+      val arrived = placementOutcome(Cas1PlacementStatus.ARRIVED, today.minusDays(1))
+      val request = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today.plusDays(1))
+      val summary = summaryWithApplicationsFor(arrived, request)
+
+      assertThat(summary.getUpcomingPlacement()).isNull()
+    }
+
+    @Test
+    fun `is null when there are no requests for placement`() {
+      assertThat(buildCas1CaseSummary().getUpcomingPlacement()).isNull()
+    }
+  }
 }
