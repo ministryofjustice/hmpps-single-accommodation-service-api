@@ -220,6 +220,28 @@ class Cas1ApplicationDomainDataFactoryTest {
     }
 
     @Test
+    fun `an outcome with a pending arrival of today is upcoming`() {
+      val application = buildCas1ApplicationV2()
+      val arrivingToday = outcome(
+        application.id,
+        requestStatus = Cas1RequestForPlacementStatus.AWAITING_MATCH,
+        updated = now.minusDays(1),
+        arrival = today,
+      )
+      val historic = outcome(application.id, updated = now, arrival = today.minusDays(1))
+
+      val result = factory.buildCas1ApplicationDomainData(
+        buildCas1CaseSummary(
+          applications = listOf(application),
+          requestForPlacements = listOf(historic, arrivingToday),
+        ),
+      )
+
+      assertThat(result.currentOutcome).isEqualTo(arrivingToday)
+      assertThat(result.historyExcludingCurrentOutcome).containsExactly(historic)
+    }
+
+    @Test
     fun `an outcome with a pending arrival in the past is treated as history`() {
       val application = buildCas1ApplicationV2()
       val stale = outcome(

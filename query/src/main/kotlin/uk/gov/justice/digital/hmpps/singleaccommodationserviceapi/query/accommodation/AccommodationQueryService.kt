@@ -19,8 +19,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.ProposedAccommodationRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.shared.ApiResponseTransformer.toApiResponseDto
-import java.time.Clock
-import java.time.LocalDate
 import java.util.UUID
 
 @Service
@@ -31,7 +29,6 @@ class AccommodationQueryService(
   private val accommodationTypeRepository: AccommodationTypeRepository,
   private val accommodationStatusRepository: AccommodationStatusRepository,
   private val caseRepository: CaseRepository,
-  private val clock: Clock,
 ) {
   private val excludedAddressStatuses = setOf(AddressStatusCode.PR.name, AddressStatusCode.PR1.name)
 
@@ -66,10 +63,9 @@ class AccommodationQueryService(
   private fun getAccommodationSummaries(crn: String): Pair<AccommodationSummariesDto, List<UpstreamFailure>> {
     val prisonNumber = getPrisonNumber(crn)
     val orchestrationResult = accommodationOrchestrationService.getNextAccommodationOrchestration(crn, prisonNumber)
-    val today = LocalDate.now(clock)
 
-    val cas1UpcomingRequestForPlacement =
-      orchestrationResult.data.cas1CaseSummary?.getUpcomingRequestForPlacement(today)
+    val cas1UpcomingPlacement =
+      orchestrationResult.data.cas1CaseSummary?.getUpcomingPlacement()
 
     val accommodationSummaries = accommodationSummaryCalculator.calculateAccommodationSummaries(
       crn = crn,
@@ -78,7 +74,7 @@ class AccommodationQueryService(
       cas1Residence = orchestrationResult.data.cas1CaseSummary?.residence,
       cas3CurrentPremises = orchestrationResult.data.cas3CurrentPremises,
       cas3Application = orchestrationResult.data.cas3Application,
-      cas1UpcomingRequestForPlacement = cas1UpcomingRequestForPlacement,
+      cas1UpcomingPlacement = cas1UpcomingPlacement,
     )
     return accommodationSummaries to orchestrationResult.upstreamFailures
   }

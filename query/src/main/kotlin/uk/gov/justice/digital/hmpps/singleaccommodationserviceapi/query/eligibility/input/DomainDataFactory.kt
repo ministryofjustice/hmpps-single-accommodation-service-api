@@ -8,8 +8,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.security.UserService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytorefer.DutyToReferQueryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
-import java.time.Clock
-import java.time.LocalDate
 
 @Service
 class DomainDataFactory(
@@ -19,7 +17,6 @@ class DomainDataFactory(
   private val userService: UserService,
   private val publicProtectionCheckerQueryService: PublicProtectionCheckerQueryService,
   private val cas1DomainDataFactory: Cas1ApplicationDomainDataFactory,
-  private val clock: Clock,
 ) {
 
   fun buildDomainData(
@@ -49,17 +46,15 @@ class DomainDataFactory(
     val currentAccommodationTypeEntity =
       accommodationTypeRepository.findAll().find { it.code == currentAccommodation?.type?.code }
 
-    val today = LocalDate.now(clock)
-
-    val cas1UpcomingRequestForPlacement =
-      eligibilityOrchestrationDto.cas1CaseSummary?.getUpcomingRequestForPlacement(today)
+    val cas1UpcomingPlacement =
+      eligibilityOrchestrationDto.cas1CaseSummary?.getUpcomingPlacement()
 
     val nextAccommodations = accommodationSummaryCalculator.calculateNextAccommodations(
       crn,
       addresses = eligibilityOrchestrationDto.cpr?.addresses,
       cas3Application = eligibilityOrchestrationDto.cas3Application,
       currentAccommodation = currentAccommodation,
-      cas1UpcomingRequestForPlacement = cas1UpcomingRequestForPlacement,
+      cas1UpcomingPlacement = cas1UpcomingPlacement,
     )
 
     val suitableCrsReferral = eligibilityOrchestrationDto.commissionedRehabilitativeServices

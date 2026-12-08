@@ -53,10 +53,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.accommod
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.accommodation.AccommodationQueryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildAccommodationOrchestrationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildUpstreamFailure
-import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.util.Optional
 import java.util.UUID
 
@@ -81,7 +78,6 @@ class AccommodationQueryServiceTest {
   lateinit var caseRepository: CaseRepository
 
   private val today = LocalDate.of(2026, 1, 10)
-  private val clock = Clock.fixed(Instant.parse("2026-01-10T12:00:00Z"), ZoneOffset.UTC)
 
   lateinit var accommodationQueryService: AccommodationQueryService
 
@@ -98,7 +94,6 @@ class AccommodationQueryServiceTest {
       accommodationTypeRepository,
       accommodationStatusRepository,
       caseRepository,
-      clock,
     )
   }
 
@@ -692,7 +687,7 @@ class AccommodationQueryServiceTest {
           cas1Residence = null,
           cas3CurrentPremises = null,
           cas3Application = cas3Application,
-          cas1UpcomingRequestForPlacement = requestForPlacement,
+          cas1UpcomingPlacement = requestForPlacement.placement,
         )
       } returns AccommodationSummariesDto(
         currentAccommodation = null,
@@ -743,7 +738,7 @@ class AccommodationQueryServiceTest {
           cas1Residence = null,
           cas3CurrentPremises = null,
           cas3Application = null,
-          cas1UpcomingRequestForPlacement = null,
+          cas1UpcomingPlacement = null,
         )
       } returns AccommodationSummariesDto(currentAccommodation = null, nextAccommodation = null)
 
