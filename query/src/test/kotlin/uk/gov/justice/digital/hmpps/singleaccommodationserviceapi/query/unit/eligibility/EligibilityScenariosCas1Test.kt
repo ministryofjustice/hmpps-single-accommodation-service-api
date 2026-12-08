@@ -229,7 +229,17 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
       val expectedUrl = when (s.expectedCas1Url) {
         null -> null
         "/applications/start" -> CAS1_APPLICATION_START_URL
-        "/applications/{applicationId}" -> (currentOutcomeApplication ?: activeApplication)?.uiUrl
+        "/applications/{applicationId}" -> {
+          val linksToExpiredOutcome = s.expectedCas1Status in listOf(
+            ServiceStatusV2.CAS1_ARRIVED,
+            ServiceStatusV2.CAS1_PLACEMENT_REQUEST_SUBMITTED,
+            ServiceStatusV2.CAS1_PLACEMENT_BOOKED,
+          )
+          currentOutcomeApplication
+            ?.takeIf { !s.isCurrentOutcomeStatusExpired || linksToExpiredOutcome }
+            ?.uiUrl
+            ?: activeApplication?.uiUrl
+        }
         else -> error("Unexpected CAS1 application URL: ${s.expectedCas1Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)

@@ -1,6 +1,6 @@
 # How the CAS3 rules graph determines a status
 
-Date: 2026-11-25
+Date: 2026-12-09
 
 ## Purpose
 
@@ -56,7 +56,7 @@ Stage 2 runs only when there is no booking status. The checks run in this order:
 | 1 | Assessment status is `CLOSED` | `cas3Application.submittedApplication.assessmentStatus` | set provisional `CAS3_NOT_STARTED_NEW`, go to Stage 3 |
 | 2 | Assessment status is `REJECTED`, **or** there is no assessment status and the application status is `REJECTED` | `assessmentStatus`, `cas3Application.applicationStatus` | set provisional `CAS3_REJECTED`, go to Stage 3 |
 | 3 | The application has been submitted (a submitted application exists) | `cas3Application.submittedApplication` | `CAS3_SUBMITTED` |
-| 4 | A CAS3 application exists (so it is `IN_PROGRESS`) | `cas3Application` | set provisional `CAS3_NOT_SUBMITTED`, go to Stage 3 |
+| 4 | A CAS3 application exists (so it is an `IN_PROGRESS` draft) | `cas3Application` | `CAS3_NOT_SUBMITTED` |
 | 5 | No CAS3 application | | set provisional `CAS3_NOT_STARTED`, go to Stage 3 |
 
 A CAS3 application has a submitted application for every status except `IN_PROGRESS`, so check 3 passes for `SUBMITTED`, `REQUESTED_FURTHER_INFORMATION` and `REJECTED` applications that reach it.
@@ -66,11 +66,12 @@ A CAS3 application has a submitted application for every status except `IN_PROGR
 - **Closed or rejected referrals are checked before "submitted".** Both mean the existing referral cannot progress, so the practitioner needs to start a new one. Checking them first stops a dead referral from being shown as `CAS3_SUBMITTED`.
 - **Assessment status is always prioritised before application status.** The assessment is the later stage of a referral, so whenever an assessment status exists it decides the outcome and the application status is ignored. The application status is used only when there is no assessment. For example, an application with status `REJECTED` but an `IN_REVIEW` assessment is shown as `CAS3_SUBMITTED` (scenario 12).
 - **Submitted referrals are not re-checked for eligibility.** `CAS3_SUBMITTED` ends evaluation immediately, so live work is not hidden behind `CAS3_NOT_ELIGIBLE`.
-- **Every provisional status means "do something new".** That might be starting, continuing or re-referring. Asking someone to do that is only correct if they are eligible, can start, and the timing is right. Stages 3 to 5 decide that.
+- **A draft is treated as in-flight work.** An `IN_PROGRESS` application ends evaluation with `CAS3_NOT_SUBMITTED`, so the practitioner is shown a link to finish it. Eligibility, the DTR and CRS checks and timing are not checked (application scenarios 2 and 1377).
+- **Every provisional status means "do something new".** That might be starting or re-referring. Asking someone to do that is only correct if they are eligible, can start, and the timing is right. Stages 3 to 5 decide that.
 
 ### Stage 3: is the person eligible for CAS3?
 
-Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW`, `CAS3_NOT_SUBMITTED` or `CAS3_REJECTED`. The checks run in this order, and the first failure returns `CAS3_NOT_ELIGIBLE`:
+Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW` or `CAS3_REJECTED`. The checks run in this order, and the first failure returns `CAS3_NOT_ELIGIBLE`:
 
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|
@@ -106,7 +107,7 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 - **Prerequisites after eligibility.** These checks only matter for someone who is eligible. They tell the practitioner which prerequisite is missing before a CAS3 referral can start.
 - **Both failures are reported together.** Because the DTR and CRS checks run in the same ruleset, the practitioner sees everything that is missing in one go rather than one item at a time.
 - **The status depends on sex.** For male people, the CRS-related statuses are the `_ACCOMMODATION` variants. There is no male-specific variant for a DTR-only failure, so both branches return `CAS3_CANNOT_START_YET_SUBMIT_DTR`. Unknown sex follows the non-male branch.
-- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_NOT_SUBMITTED` and `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 1357).
+- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 1357).
 
 ### Stage 5: is it too early to act?
 
@@ -118,7 +119,7 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 **Why:**
 
 - **Timing is checked last.** Timing only matters for someone who is eligible and can start a referral. An ineligible person should see "not eligible", and someone missing a DTR or CRS referral should see what to submit, not "come back later".
-- **It also applies to rejected, closed and unsubmitted referrals.** The practitioner is not expected to (re)refer yet, so `CAS3_UPCOMING` replaces the provisional status. It also tells them when to come back.
+- **It also applies to rejected and closed referrals.** The practitioner is not expected to re-refer yet, so `CAS3_UPCOMING` replaces the provisional status. It also tells them when to come back. A draft never reaches this stage, so it is never shown as `CAS3_UPCOMING`.
 - **Missing end date counts as within 15 days.** This is a fail-open choice: the practitioner is shown the action rather than told to wait indefinitely.
 
 ## Status summary
@@ -131,11 +132,11 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 | `CAS3_NOT_ARRIVED` | Booking `NOT_MINUS_ARRIVED` (Stage 1) |
 | `CAS3_BOOKING_CANCELLED` | Any other active booking status, in practice `CANCELLED` (Stage 1) |
 | `CAS3_SUBMITTED` | No booking, assessment not `CLOSED` or rejected, application submitted (Stage 2) |
+| `CAS3_NOT_SUBMITTED` | No booking, application `IN_PROGRESS` (draft) (Stage 2); eligibility, DTR, CRS and timing are not checked |
 | `CAS3_NOT_STARTED_NEW` | Booking `DEPARTED` or `CLOSED`, or no booking and assessment `CLOSED`; passes Stages 3 to 5 |
 | `CAS3_REJECTED` | No booking and the referral was rejected; passes Stages 3 to 5 |
-| `CAS3_NOT_SUBMITTED` | Application `IN_PROGRESS`; passes Stages 3 to 5 |
 | `CAS3_NOT_STARTED` | No CAS3 application; passes Stages 3 to 5 |
-| `CAS3_UPCOMING` | Would be one of the previous four, but the end date is more than 15 days away |
+| `CAS3_UPCOMING` | Would be one of the previous three, but the end date is more than 15 days away |
 | `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION` | Would be one of the provisional statuses or `CAS3_UPCOMING`, but the DTR and CRS checks both failed and sex is `M` |
 | `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS` | As above, but sex is not `M` or not recorded |
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` | Would be one of the provisional statuses or `CAS3_UPCOMING`, but only the CRS check failed and sex is `M` |
@@ -156,7 +157,9 @@ In `cas3-eligibility-scenarios.csv`, there is no CAS3 application, so the provis
 | application #376 | Eligible, started, no application, no end date | No booking → no application → `NOT_STARTED` → Stages 3 to 5 pass | `CAS3_NOT_STARTED` |
 | application #876 | As #376, ends 16/01/2025 | As above; end date exactly 15 days away | `CAS3_NOT_STARTED` |
 | application #1376 | As #376, ends 17/01/2025 | As above, but the end date is 16 days away | `CAS3_UPCOMING` |
-| application #377 | Eligible, started, application `IN_PROGRESS` | Not submitted → `NOT_SUBMITTED` → Stages 3 to 5 pass | `CAS3_NOT_SUBMITTED` |
+| application #377 | Eligible, started, application `IN_PROGRESS` | Draft → not submitted | `CAS3_NOT_SUBMITTED` |
+| application #2 | Ineligible, not started, application `IN_PROGRESS` | Draft → not submitted; eligibility and CRS not checked | `CAS3_NOT_SUBMITTED` |
+| application #1377 | As #377, ends 17/01/2025 | Draft → not submitted; timing not checked | `CAS3_NOT_SUBMITTED` |
 | application #378 | Eligible, started, application `REJECTED`, no assessment | No assessment and application rejected → `REJECTED` → Stages 3 to 5 pass | `CAS3_REJECTED` |
 | application #485 | Eligible, started, application `SUBMITTED`, assessment `REJECTED` | Assessment rejected → `REJECTED` → Stages 3 to 5 pass | `CAS3_REJECTED` |
 | application #12 | Ineligible, not started, application `REJECTED`, assessment `IN_REVIEW` | Assessment present and not rejected → submitted; eligibility not checked | `CAS3_SUBMITTED` |

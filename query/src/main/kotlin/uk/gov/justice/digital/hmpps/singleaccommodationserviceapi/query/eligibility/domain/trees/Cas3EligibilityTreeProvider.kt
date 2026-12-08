@@ -8,7 +8,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3CannotStartNotMaleContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3NotStartedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3NotStartedNewContextUpdater
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3NotSubmittedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3RejectedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3UpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas3ActiveBookingRuleSet
@@ -45,7 +44,6 @@ class Cas3EligibilityTreeProvider(
   private val cas3NotRejectedRuleSet: Cas3NotRejectedRuleSet,
   private val cas3AssessmentNotClosedRuleSet: Cas3AssessmentNotClosedRuleSet,
   private val cas3NotStartedContextUpdater: Cas3NotStartedContextUpdater,
-  private val cas3NotSubmittedContextUpdater: Cas3NotSubmittedContextUpdater,
   private val cas3RejectedContextUpdater: Cas3RejectedContextUpdater,
   private val cas3NotStartedNewContextUpdater: Cas3NotStartedNewContextUpdater,
   private val cas3ConfirmedBookingRuleSet: Cas3ConfirmedBookingRuleSet,
@@ -100,6 +98,9 @@ class Cas3EligibilityTreeProvider(
     )
     val submitted = builder.outcome(
       ServiceResultV2(ServiceStatusV2.CAS3_SUBMITTED),
+    )
+    val notSubmitted = builder.outcome(
+      ServiceResultV2(ServiceStatusV2.CAS3_NOT_SUBMITTED),
     )
 
     val leavingWithin15DaysRuleSetNode = builder
@@ -164,7 +165,7 @@ class Cas3EligibilityTreeProvider(
 
     val cas3PresentRuleSetNode = builder
       .ruleSet(cas3PresentRuleSet)
-      .onPass(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnPass(cas3NotSubmittedContextUpdater)
+      .onPass(notSubmitted)
       .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(
         cas3NotStartedContextUpdater,
       )

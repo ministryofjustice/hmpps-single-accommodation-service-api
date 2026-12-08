@@ -1,6 +1,6 @@
 # How the CAS2 rules graph determines a status
 
-Date: 2026-12-08
+Date: 2026-12-09
 
 ## Purpose
 
@@ -26,10 +26,10 @@ The tree has four stages. Each stage only runs if the previous stage did not pro
 | Check | Data read | Result |
 |---|---|---|
 | No CAS2 application | `cas2Application` | set provisional `CAS2_NOT_STARTED`, go to Stage 3 |
-| Application exists but has not been submitted | `cas2Application.application.submittedApplication.submittedAt` | set provisional `CAS2_NOT_SUBMITTED`, go to Stage 3 |
+| Application exists but has not been submitted (a draft) | `cas2Application.application.submittedApplication.submittedAt` | `CAS2_NOT_SUBMITTED` |
 | Application submitted | | go to Stage 2 |
 
-**Why first:** whether there is a submitted application decides which kind of status is possible. A submitted application has live or finished work at CAS2, which Stage 2 describes. With no application, or an unsubmitted one, the practitioner needs to start or finish an application, but only if the person is eligible. Stage 3 decides that.
+**Why first:** whether there is an application, and whether it has been submitted, decides which kind of status is possible. A submitted application has live or finished work at CAS2, which Stage 2 describes. A draft is treated as in-flight work: the practitioner has already started it, so they are shown `CAS2_NOT_SUBMITTED` and a link to finish it, without eligibility or timing being checked (application scenarios 1 and 53). With no application, the practitioner needs to start one, but only if the person is eligible. Stage 3 decides that.
 
 ### Stage 2: what has the assessment reached?
 
@@ -71,7 +71,7 @@ First, the tree checks whether the assessor has set a status at all:
 
 ### Stage 3: is the person eligible for CAS2?
 
-Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_NOT_SUBMITTED`, `CAS2_OFFER_DECLINED_OR_WITHDRAWN`, `CAS2_CANCELLED` or `CAS2_WITHDRAWN`. The rulesets run in this order, and the first failing ruleset returns `CAS2_NOT_ELIGIBLE`:
+Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_OFFER_DECLINED_OR_WITHDRAWN`, `CAS2_CANCELLED` or `CAS2_WITHDRAWN`. The rulesets run in this order, and the first failing ruleset returns `CAS2_NOT_ELIGIBLE`:
 
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Checks with the same order number are rules in the same ruleset. All of them are
 **Why:**
 
 - **Timing is checked last.** Timing only matters for someone who is eligible and needs to act. An ineligible person should see "not eligible", not "come back later".
-- **It applies to every provisional status.** Not started, not submitted, offer declined, cancelled and withdrawn all mean the practitioner would start or finish an application. If that is not due yet, `CAS2_UPCOMING` replaces the provisional status and tells them when to come back.
+- **It applies to every provisional status.** Not started, offer declined, cancelled and withdrawn all mean the practitioner would start a new application. If that is not due yet, `CAS2_UPCOMING` replaces the provisional status and tells them when to come back. A draft never reaches this stage, so it is never shown as `CAS2_UPCOMING`.
 - **Missing end date counts as within 15 days.** This is a fail-open choice: the practitioner is shown the action rather than told to wait. A person in prison without an end date never reaches this stage, because Stage 3 has already returned `IN_PRISON_NO_RELEASE_DATE`.
 
 ## Status summary
@@ -121,13 +121,13 @@ Checks with the same order number are rules in the same ruleset. All of them are
 | `CAS2_MORE_INFORMATION_NEEDED` | Submitted, assessment `MORE_INFO_REQUESTED`, not marked as arrived |
 | `CAS2_AWAITING_DECISION` | Submitted, assessment `AWAITING_DECISION`, not marked as arrived |
 | `CAS2_SUBMITTED` | Submitted, no assessment status yet |
+| `CAS2_NOT_SUBMITTED` | Application not yet submitted (draft); eligibility and timing are not checked |
 | `CAS2_OFFER_DECLINED_OR_WITHDRAWN` | Assessment `OFFER_DECLINED`, eligible, within 15 days |
 | `CAS2_CANCELLED` | Assessment `CANCELLED`, eligible, within 15 days |
 | `CAS2_WITHDRAWN` | Assessment `WITHDRAWN`, eligible, within 15 days |
-| `CAS2_NOT_SUBMITTED` | Application not yet submitted, eligible, within 15 days |
 | `CAS2_NOT_STARTED` | No application, eligible, within 15 days |
-| `CAS2_UPCOMING` | Would be one of the previous five, but the end date is more than 15 days away |
-| `CAS2_NOT_ELIGIBLE` | Would be one of the five provisional statuses above, but a Stage 3 check failed |
+| `CAS2_UPCOMING` | Would be one of the previous four, but the end date is more than 15 days away |
+| `CAS2_NOT_ELIGIBLE` | Would be one of the four provisional statuses above, but a Stage 3 check failed |
 
 ## Worked examples
 
@@ -137,9 +137,9 @@ The scenario CSVs use a reference date of 01/01/2025, so the 15-day boundary is 
 
 | Scenario | Inputs | Path | Status |
 |---|---|---|---|
-| application #13 | Eligible, not submitted, no end date | Not submitted → `NOT_SUBMITTED` → Stage 3 passes → no end date | `CAS2_NOT_SUBMITTED` |
-| application #1 | Ineligible, not submitted | Not submitted → CAS2 accommodation fails | `CAS2_NOT_ELIGIBLE` |
-| application #53 | Eligible, not submitted, ends 17/01/2025 | Not submitted → eligible → 15 days + 1 day away | `CAS2_UPCOMING` |
+| application #13 | Eligible, not submitted, no end date | Draft → not submitted | `CAS2_NOT_SUBMITTED` |
+| application #1 | Ineligible, not submitted | Draft → not submitted; eligibility not checked | `CAS2_NOT_SUBMITTED` |
+| application #53 | Eligible, not submitted, ends 17/01/2025 | Draft → not submitted; timing not checked | `CAS2_NOT_SUBMITTED` |
 | application #2 | Ineligible, submitted, no assessment status | Submitted, nobody has acted yet; eligibility not checked | `CAS2_SUBMITTED` |
 | application #54 | Eligible, submitted, no assessment status, ends 17/01/2025 | As above; timing not checked | `CAS2_SUBMITTED` |
 | application #10 | Ineligible, submitted, `placeOffered` | Active status → not arrived → place offered; eligibility not checked | `CAS2_PLACE_OFFERED` |

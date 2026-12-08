@@ -15,8 +15,10 @@ Use this file as the default operating guide. Only search the repo when these in
 - Do **not** manually format or reformat code as part of unrelated changes; rely on running `./gradlew ktlintFormat --no-daemon` when formatting is needed.
 - Focus solely on the task you were asked to do, and keep changes as small and targeted as possible.
 
-## Commit messages
-- First line must be 72 characters or fewer
+## Commits, pushes and git state
+- **Never commit or push anything unless the user explicitly asks you to.** Leave changes uncommitted in the working tree.
+- Do not run commands that alter git state (`git stash`, `git reset`, `git checkout -- <file>`, `git rebase`, staging changes, etc.) without asking first.
+- When asked to commit, the first line of the commit message must be 72 characters or fewer.
 
 ## Tooling safety
 - Prefer the edit tool over regex/python rewrites of Kotlin files; regex edits have silently deleted neighbouring functions. Check `git diff` afterwards, and re-grep anchors after `ktlintFormat` since it reflows code.
@@ -88,6 +90,22 @@ Use this file as the default operating guide. Only search the repo when these in
 - Match event types, version and identifier types exactly; use type/regex/UUID matchers for variable values and allow additional identifiers in any order.
 - Coordinate new event contracts with CPR's event verifier: its provider name must match, `@PactVerifyProvider` descriptions must match interaction descriptions, and `@State` callbacks must match `CPR publishes a <eventType> event`.
 - The existing `pactPublish` configuration publishes both contracts using `APP_VERSION` and `GITHUB_BRANCH`; no separate publishing job is needed. If local generated contracts contain stale interactions, regenerate with `./gradlew :infrastructure:clean :infrastructure:pactTest`.
+
+## Eligibility rules engine (decision trees)
+- Trees are wired in `query/.../eligibility/domain/trees/*EligibilityTreeProvider.kt`; rules in `domain/rules/`, rulesets in `domain/rulesets/`, context updaters in `domain/contextupdaters/`. A rule can be shared across trees (for example `Cas1ApplicationInflightRule` and `Cas3ApplicationInflightRule` are also used by the PA tree via `NoActiveCas1OrCas3ApplicationsRuleSet`); grep for usages before changing a rule's status list.
+- Naming: a **rule** is named after what makes it FAIL (`description = "FAIL if …"`); a **ruleset** is named after what PASSES it (`name = "PASS if …"`). Keep file names, descriptions and test names consistent with this when renaming.
+- An **outcome** node ends evaluation; a **context updater** sets a provisional status and evaluation continues through the eligibility and timing checks. Moving a status from a context updater to an outcome (or vice versa) changes which scenarios are eligibility/timing checked.
+- When a tree, rule or ruleset changes, update all of these together:
+  1. Rule/ruleset unit tests under `query/src/test/.../unit/eligibility/domain/` (rename test classes when the rule is renamed; move statuses between pass/fail parameter lists).
+  2. Scenario CSVs in `query/src/test/resources/<tree>-application-scenarios.csv` and `<tree>-eligibility-scenarios.csv`, run by `EligibilityScenarios<Tree>Test`. Update `expected…Status`, the URL column (empty unless the status has a link) and the description ending ("Expect …") where present. Follow the CSV fixture editing rules below.
+  3. `EligibilityRulesGraphGenerationTest` — asserts node titles (for example outcome "Not submitted" vs context updater "Set current status to 'Not submitted'").
+  4. `EligibilityTransformer` / `EligibilityTransformerTest` if application selection or links change.
+  5. Integration expectations in `src/test/.../GetEligibilityResponses.kt` if failure reasons or statuses change.
+  6. Tree explanation docs in `docs/architecture/decisions/treeexplanations/<tree>-tree-explanation.md`: check stage tables, "Why" bullets, the "Stage N is reached only with…" list, the status summary (including "previous N" counts) and worked examples (verify each example row against the CSV). Set `Date:` to today. Check other trees' docs that share changed rules (for example PA).
+  7. Regenerate the graph docs (which embed the explanations): `./gradlew :query:generateEligibilityRulesGraphs --no-daemon`.
+- To diagnose scenario failures, read `query/build/test-results/unitTest/*.xml` (parse with Python `xml.etree`) and group failures by expected → actual status before editing CSVs; explain proposed CSV changes in a table before making them.
+- Focused runs: `./gradlew :query:unitTest --tests '*EligibilityScenariosCas1Test*' --no-daemon -q`; then `./gradlew :query:ktlintFormat :query:detekt --no-daemon` (detekt `MaxLineLength` applies to test files too — wrap long backtick test-name signatures by putting parameters on their own lines).
+- Factory gotchas: `ServiceResultV2` requires `actionStartDate` if and only if the status is upcoming; a CAS3 `IN_PROGRESS` application must have a null `submittedApplication`; `buildRoshLevel` defaults to `VERY_HIGH`.
 
 ## Subject Access Requests
 - SAR functionality is part of this repo: the service aggregates data into a single SAR response and HTML report.

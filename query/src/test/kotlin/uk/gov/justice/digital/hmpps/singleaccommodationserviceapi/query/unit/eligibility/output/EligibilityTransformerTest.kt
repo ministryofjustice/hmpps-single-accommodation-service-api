@@ -689,9 +689,15 @@ class EligibilityTransformerTest {
     )
   }
 
-  private fun cas1ApplicationFor(data: DomainData) = toEligibilityDto(
+  private fun cas1ApplicationFor(
+    data: DomainData,
+    serviceStatus: ServiceStatusV2 = ServiceStatusV2.CAS1_INFO_REQUESTED,
+  ) = toEligibilityDto(
     crn = "FAKECRN1",
-    cas1 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_INFO_REQUESTED),
+    cas1 = buildServiceResultV2(
+      serviceStatus = serviceStatus,
+      actionStartDate = LocalDate.now().takeIf { serviceStatus.isUpcoming },
+    ),
     cas2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED),
     cas3 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED),
     dtr = buildServiceResultV2(serviceStatus = ServiceStatusV2.DTR_NOT_STARTED),
@@ -740,6 +746,63 @@ class EligibilityTransformerTest {
     )
 
     assertThat(cas1ApplicationFor(data)).isNull()
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+    value = ServiceStatusV2::class,
+    names = ["CAS1_ARRIVED", "CAS1_PLACEMENT_REQUEST_SUBMITTED", "CAS1_PLACEMENT_BOOKED"],
+  )
+  fun `cas1 application comes from an expired current outcome for allowed service statuses`(
+    serviceStatus: ServiceStatusV2,
+  ) {
+    val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(
+        activeApplication = buildCas1ApplicationV2(),
+        currentOutcomeApplication = currentOutcomeApplication,
+        currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(applicationId = currentOutcomeApplication.id),
+      ),
+    )
+
+    assertThat(cas1ApplicationFor(data, serviceStatus)!!.id).isEqualTo(currentOutcomeApplication.id)
+  }
+
+  @ParameterizedTest
+  @EnumSource(
+    value = ServiceStatusV2::class,
+    names = ["CAS1_ARRIVED", "CAS1_PLACEMENT_REQUEST_SUBMITTED", "CAS1_PLACEMENT_BOOKED"],
+    mode = EnumSource.Mode.EXCLUDE,
+  )
+  fun `cas1 application falls back to the active application for other service statuses`(
+    serviceStatus: ServiceStatusV2,
+  ) {
+    val activeApplication = buildCas1ApplicationV2()
+    val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(
+        activeApplication = activeApplication,
+        currentOutcomeApplication = currentOutcomeApplication,
+        currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(applicationId = currentOutcomeApplication.id),
+      ),
+    )
+
+    assertThat(cas1ApplicationFor(data, serviceStatus)!!.id).isEqualTo(activeApplication.id)
+  }
+
+  @Test
+  fun `cas1 application is null when the current outcome is expired and there is no active application`() {
+    val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(
+        activeApplication = null,
+        currentOutcomeApplication = currentOutcomeApplication,
+        currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(applicationId = currentOutcomeApplication.id),
+      ),
+    )
+
+    assertThat(cas1ApplicationFor(data, ServiceStatusV2.CAS1_NOT_STARTED)).isNull()
+    assertThat(cas1ApplicationFor(data, ServiceStatusV2.CAS1_ARRIVED)!!.id).isEqualTo(currentOutcomeApplication.id)
   }
 
   @Test

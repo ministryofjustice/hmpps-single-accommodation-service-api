@@ -8,11 +8,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas2NotActiveRule : Rule {
-  override val description = "FAIL if the CAS2 assessment status is not active"
+class Cas2NotInflightRule : Rule {
+  override val description = "FAIL if the CAS2 assessment status is not in-flight"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val activeStatuses = listOf(
+    val inflightStatuses = listOf(
       Cas2AssessmentStatus.MORE_INFO_REQUESTED,
       Cas2AssessmentStatus.AWAITING_DECISION,
       Cas2AssessmentStatus.ON_WAITING_LIST,
@@ -21,7 +21,7 @@ class Cas2NotActiveRule : Rule {
       Cas2AssessmentStatus.AWAITING_ARRIVAL,
     )
 
-    val isFail = data.cas2Application?.application?.submittedApplication?.latestAssessmentStatus !in activeStatuses
+    val isFail = data.cas2Application?.application?.submittedApplication?.latestAssessmentStatus !in inflightStatuses
 
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 

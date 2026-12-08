@@ -1,6 +1,6 @@
 # How the PA rules graph determines a status
 
-Date: 2026-11-25
+Date: 2026-12-09
 
 ## Purpose
 
@@ -30,25 +30,26 @@ The tree has two stages. Stage 2 only runs if Stage 1 did not produce a status.
 
 `nextAccommodations` is calculated before the tree runs, in `AccommodationSummaryCalculator.calculateNextAccommodations`. It combines an `UPCOMING` CAS1 placement, a `CONFIRMED` CAS3 booking, and Core Person Record addresses with a proposed status (`PR` or `PR1`), a postcode and no end date. The rule itself only checks whether the list is empty (`NoNextAccommodationRule`); this ruleset fails without a failure reason.
 
-### Stage 2: is a CAS1 or CAS3 application still active?
+### Stage 2: is a CAS1 or CAS3 application in-flight?
 
 Both rules are evaluated, so both failure reasons can be returned together:
 
 | Check | Data read | Failure reason |
 |---|---|---|
-| CAS1 application status is one of `AWAITING_ASSESSMENT`, `UNALLOCATED_ASSESSMENT`, `ASSESSMENT_IN_PROGRESS`, `AWAITING_PLACEMENT`, `PLACEMENT_ALLOCATED`, `REQUESTED_FURTHER_INFORMATION`, `PENDING_PLACEMENT_REQUEST` | `cas1Application.application.status` | `SUITABLE_CAS1_APPLICATION` |
-| CAS3 application status is `SUBMITTED` or `REQUESTED_FURTHER_INFORMATION` | `cas3Application.applicationStatus` | `SUITABLE_CAS3_APPLICATION` |
+| CAS1 application status is one of `STARTED`, `AWAITING_ASSESSMENT`, `UNALLOCATED_ASSESSMENT`, `ASSESSMENT_IN_PROGRESS`, `AWAITING_PLACEMENT`, `PLACEMENT_ALLOCATED`, `REQUESTED_FURTHER_INFORMATION`, `PENDING_PLACEMENT_REQUEST` | `cas1Application.activeApplication.status` | `SUITABLE_CAS1_APPLICATION` |
+| CAS3 application status is `IN_PROGRESS`, `SUBMITTED` or `REQUESTED_FURTHER_INFORMATION` | `cas3Application.applicationStatus` | `SUITABLE_CAS3_APPLICATION` |
 
 | Outcome of the checks | Result |
 |---|---|
 | Either check fails | `PA_NOT_ELIGIBLE`, with every failure reason from this stage |
 | Both pass | `PA_NOT_STARTED` |
 
-A missing application passes its check, as does any status not listed: for CAS1 that is `STARTED`, `REJECTED`, `INAPPLICABLE`, `WITHDRAWN` and `EXPIRED`; for CAS3 it is `IN_PROGRESS` and `REJECTED`. Only the application status is read; the CAS1 request for placement, CAS1 placement and CAS3 booking are not.
+A missing application passes its check, as does any status not listed: for CAS1 that is `REJECTED`, `INAPPLICABLE`, `WITHDRAWN` and `EXPIRED`; for CAS3 it is `REJECTED`. Only the application status is read; the CAS1 request for placement, CAS1 placement and CAS3 booking are not.
 
 **Why:**
 
-- **An active application already covers the next accommodation.** If CAS1 or CAS3 is still assessing or placing the person, the tree does not ask the practitioner to add a proposed address as well; it returns `PA_NOT_ELIGIBLE` and says which application is responsible.
+- **An in-flight application already covers the next accommodation.** If CAS1 or CAS3 is still assessing or placing the person, the tree does not ask the practitioner to add a proposed address as well; it returns `PA_NOT_ELIGIBLE` and says which application is responsible.
+- **Drafts count as in-flight.** A draft CAS1 (`STARTED`) or CAS3 (`IN_PROGRESS`) application is work the practitioner has already started, so it blocks PA in the same way as a submitted application. This matches the CAS1 and CAS3 trees, which treat drafts as in-flight.
 - **All reasons are reported.** Both rules sit in one ruleset, so a person with both applications active gets both reasons (scenario 2) rather than only the first.
 - **Otherwise, start proposing.** With no next accommodation and no active application, `PA_NOT_STARTED` is returned. Its proposed action is `ADD_AND_CONFIRM_PROPOSED_ADDRESS`.
 
@@ -57,8 +58,8 @@ A missing application passes its check, as does any status not listed: for CAS1 
 | Status | Reached when |
 |---|---|
 | `PA_COMPLETED` | At least one next accommodation exists (Stage 1) |
-| `PA_NOT_ELIGIBLE` | No next accommodation, and a CAS1 and/or CAS3 application is active (Stage 2) |
-| `PA_NOT_STARTED` | No next accommodation, and neither application is active (Stage 2) |
+| `PA_NOT_ELIGIBLE` | No next accommodation, and a CAS1 and/or CAS3 application is in-flight, including drafts (Stage 2) |
+| `PA_NOT_STARTED` | No next accommodation, and neither application is in-flight (Stage 2) |
 
 `PA_UPSTREAM_ERROR` is never returned by the tree. It is set outside the tree by `EligibilityTransformer.toFailedEligibilityDto` when the eligibility data cannot be built.
 

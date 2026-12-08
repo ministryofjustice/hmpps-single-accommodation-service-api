@@ -9,40 +9,45 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3LatestBooking
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3ApplicationActiveRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3ApplicationInflightRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import java.util.UUID
 
-class Cas3ApplicationActiveRuleTest {
-  private val description = "FAIL if the CAS3 application is active"
+class Cas3ApplicationInflightRuleTest {
+  private val description = "FAIL if the CAS3 application is in-flight"
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(
     value = Cas3ApplicationStatus::class,
     names = [
+      "IN_PROGRESS",
       "SUBMITTED",
       "REQUESTED_FURTHER_INFORMATION",
     ],
   )
-  fun `application is suitable so rule fails`(status: Cas3ApplicationStatus) {
+  fun `in-flight application status fails`(status: Cas3ApplicationStatus) {
     val cas3Application = buildCas3Application(
       id = UUID.randomUUID(),
       applicationStatus = status,
-      submittedApplication = buildCas3SubmittedApplication(
-        assessmentStatus = null,
-        latestBooking = buildCas3LatestBooking(
-          status = null,
-        ),
-      ),
+      submittedApplication = if (status == Cas3ApplicationStatus.IN_PROGRESS) {
+        null
+      } else {
+        buildCas3SubmittedApplication(
+          assessmentStatus = null,
+          latestBooking = buildCas3LatestBooking(
+            status = null,
+          ),
+        )
+      },
     )
 
     val data = buildDomainData(
       cas3Application = cas3Application,
     )
 
-    val result = Cas3ApplicationActiveRule().evaluate(data)
+    val result = Cas3ApplicationInflightRule().evaluate(data)
 
     assertThat(result).isEqualTo(
       RuleResult(
@@ -58,10 +63,9 @@ class Cas3ApplicationActiveRuleTest {
     value = Cas3ApplicationStatus::class,
     names = [
       "REJECTED",
-      "IN_PROGRESS",
     ],
   )
-  fun `application does not have a suitable status so rule passes`(status: Cas3ApplicationStatus) {
+  fun `non in-flight application status passes`(status: Cas3ApplicationStatus) {
     val cas3Application = buildCas3Application(
       id = UUID.randomUUID(),
       applicationStatus = status,
@@ -81,7 +85,7 @@ class Cas3ApplicationActiveRuleTest {
       cas3Application = cas3Application,
     )
 
-    val result = Cas3ApplicationActiveRule().evaluate(data)
+    val result = Cas3ApplicationInflightRule().evaluate(data)
 
     assertThat(result).isEqualTo(
       RuleResult(
@@ -97,7 +101,7 @@ class Cas3ApplicationActiveRuleTest {
       cas3Application = null,
     )
 
-    val result = Cas3ApplicationActiveRule().evaluate(data)
+    val result = Cas3ApplicationInflightRule().evaluate(data)
 
     assertThat(result).isEqualTo(
       RuleResult(

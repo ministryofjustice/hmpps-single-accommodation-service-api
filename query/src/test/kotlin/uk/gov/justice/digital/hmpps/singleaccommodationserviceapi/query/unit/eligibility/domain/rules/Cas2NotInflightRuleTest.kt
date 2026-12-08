@@ -7,15 +7,15 @@ import org.junit.jupiter.params.provider.EnumSource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2SubmittedApplicationSummary
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotActiveRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotInflightRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 
-class Cas2NotActiveRuleTest {
-  private val rule = Cas2NotActiveRule()
-  private val description = "FAIL if the CAS2 assessment status is not active"
+class Cas2NotInflightRuleTest {
+  private val rule = Cas2NotInflightRule()
+  private val description = "FAIL if the CAS2 assessment status is not in-flight"
 
   @ParameterizedTest
   @EnumSource(
@@ -29,7 +29,7 @@ class Cas2NotActiveRuleTest {
       "AWAITING_ARRIVAL",
     ],
   )
-  fun `active assessment passes`(status: Cas2AssessmentStatus) {
+  fun `in-flight assessment passes`(status: Cas2AssessmentStatus) {
     val result = rule.evaluate(
       buildDomainData(
         cas2Application = buildCas2ApplicationDomainData(
@@ -56,7 +56,7 @@ class Cas2NotActiveRuleTest {
     ],
     mode = EnumSource.Mode.EXCLUDE,
   )
-  fun `inactive assessment fails`(status: Cas2AssessmentStatus) {
+  fun `non in-flight assessment fails`(status: Cas2AssessmentStatus) {
     val result = rule.evaluate(
       buildDomainData(
         cas2Application = buildCas2ApplicationDomainData(

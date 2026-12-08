@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.ApprovedPremisesCachingService
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1UrlTemplates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2UrlTemplates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3UrlTemplates
@@ -37,6 +38,14 @@ class DeeplinkResolverTest {
 
   @Nested
   inner class Cas1 {
+    private val draftWithExpiredOutcome = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(
+        activeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.STARTED, uiUrl = "/draft"),
+        currentOutcomeApplication = buildCas1ApplicationV2(status = Cas1ApplicationStatus.EXPIRED, uiUrl = "/expired"),
+        currentOutcome = null,
+      ),
+    )
+
     @Test
     fun `CAS1_START_APPLICATION resolves to the application start url template`() {
       val result = resolver.resolve(
@@ -113,6 +122,26 @@ class DeeplinkResolverTest {
       )
 
       assertThat(result.url).isEqualTo(cas1ApplicationViewUrl)
+    }
+
+    @Test
+    fun `CAS1_NOT_SUBMITTED resolves to the active draft when the current outcome application has expired`() {
+      val result = resolver.resolve(
+        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED),
+        draftWithExpiredOutcome,
+      )
+
+      assertThat(result.url).isEqualTo("/draft")
+    }
+
+    @Test
+    fun `CAS1_PLACEMENT_REQUEST_SUBMITTED resolves to the expired current outcome application`() {
+      val result = resolver.resolve(
+        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_REQUEST_SUBMITTED),
+        draftWithExpiredOutcome,
+      )
+
+      assertThat(result.url).isEqualTo("/expired")
     }
 
     @Test

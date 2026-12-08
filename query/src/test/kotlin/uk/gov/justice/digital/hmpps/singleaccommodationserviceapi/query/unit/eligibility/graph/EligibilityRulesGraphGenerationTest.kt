@@ -92,7 +92,7 @@ class EligibilityRulesGraphGenerationTest {
               "PASS if the CAS1 application status is not 'Pending placement request'",
               "PASS if the CAS1 application status is not 'Requested further information'",
               "Set current status to 'Application rejected'",
-              "Set current status to 'Not submitted'",
+              "Not submitted",
               "Set current status to 'Not started'",
             )
             assertThat(titles.count { it == "Placement request not started" }).isEqualTo(2)
@@ -131,7 +131,7 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Offer declined or withdrawn'",
               "Set current status to 'Cancelled'",
               "Set current status to 'Withdrawn'",
-              "Set current status to 'Not submitted'",
+              "Not submitted",
             )
             val cas2Updater =
               cas2Nodes.single { it["title"].asText() == "Set current status to 'Offer declined or withdrawn'" }
@@ -157,7 +157,7 @@ class EligibilityRulesGraphGenerationTest {
               "Not eligible",
               "PASS if the CAS3 booking status is 'Not arrived'",
               "Set current status to 'Not started'",
-              "Set current status to 'Not submitted'",
+              "Not submitted",
               "Set current status to 'Rejected'",
             )
             val notArrived =

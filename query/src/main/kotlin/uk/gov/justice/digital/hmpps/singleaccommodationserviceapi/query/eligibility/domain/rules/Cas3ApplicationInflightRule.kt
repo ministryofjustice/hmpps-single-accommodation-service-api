@@ -2,29 +2,25 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas1ApplicationActiveRule : Rule {
-  override val description = "FAIL if the CAS1 application is active"
-  override val failureReason = FailureReason.SUITABLE_CAS1_APPLICATION
+class Cas3ApplicationInflightRule : Rule {
+  override val description = "FAIL if the CAS3 application is in-flight"
+  override val failureReason = FailureReason.SUITABLE_CAS3_APPLICATION
 
   override fun evaluate(data: DomainData): RuleResult {
-    val activeStatuses = listOf(
-      Cas1ApplicationStatus.AWAITING_ASSESSMENT,
-      Cas1ApplicationStatus.UNALLOCATED_ASSESSMENT,
-      Cas1ApplicationStatus.ASSESSMENT_IN_PROGRESS,
-      Cas1ApplicationStatus.AWAITING_PLACEMENT,
-      Cas1ApplicationStatus.PLACEMENT_ALLOCATED,
-      Cas1ApplicationStatus.REQUESTED_FURTHER_INFORMATION,
-      Cas1ApplicationStatus.PENDING_PLACEMENT_REQUEST,
+    val inflightStatuses = listOf(
+      Cas3ApplicationStatus.IN_PROGRESS,
+      Cas3ApplicationStatus.SUBMITTED,
+      Cas3ApplicationStatus.REQUESTED_FURTHER_INFORMATION,
     )
 
-    val isFail = activeStatuses.contains(data.cas1Application?.activeApplication?.status)
+    val isFail = inflightStatuses.contains(data.cas3Application?.applicationStatus)
 
     return RuleResult(
       description = description,
