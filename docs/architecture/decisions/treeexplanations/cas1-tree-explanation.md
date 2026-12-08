@@ -32,15 +32,18 @@ The current outcome can belong to a **different application** from the active on
 
 The tree has four stages. Each stage only runs if the previous stage did not produce a status.
 
-### Stage 1: is a placement already active?
+### Stage 1: is a placement already active, or is a submitted request still live?
 
 | Check | Data read | Result |
 |---|---|---|
 | Placement status is `ARRIVED` | `cas1Application.currentOutcome.placement.status` | `CAS1_ARRIVED` |
 | Placement status is `UPCOMING` | as above | `CAS1_PLACEMENT_BOOKED` |
-| Anything else (including no current outcome or no placement) | | go to Stage 2 |
+| There is no placement and the request for placement status is `REQUEST_SUBMITTED`, `AWAITING_MATCH` or `PLACEMENT_BOOKED` | `cas1Application.currentOutcome.placement`, `.currentOutcome.requestForPlacement.status` | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
+| Anything else (including no current outcome) | | go to Stage 2 |
 
 **Why first:** a person who is in, or booked into, an Approved Premises has a real placement regardless of anything else. The placement's application may since have expired, there may be no active application, or the person may no longer meet the eligibility criteria. Telling the practitioner to start a new application would still be wrong. This is why Stage 1 runs before the active application and expiry checks, and before eligibility.
+
+**Why a submitted request is kept:** a submitted request for placement is still with CAS1 to be matched. The practitioner should see `CAS1_PLACEMENT_REQUEST_SUBMITTED` whether the current outcome belongs to an active or expired application, whether or not there is a newer active application, and regardless of eligibility.
 
 ### Stage 2: what stage has the existing application reached?
 
@@ -49,13 +52,13 @@ First, the tree checks there is an active application, and whether the current o
 | Check | Data read | Result |
 |---|---|---|
 | No active application (no applications, or all are `EXPIRED`) | `cas1Application.activeApplication` | set provisional `CAS1_NOT_STARTED`, go to Stage 3 |
-| The current outcome's application is `EXPIRED` | `cas1Application.currentOutcomeApplication.status` | skip the placement and request for placement checks; go to **Application only** below |
+| The current outcome's application is `EXPIRED` (and Stage 1 did not keep it) | `cas1Application.currentOutcomeApplication.status` | skip the placement and request for placement checks; go to **Application only** below |
 | Otherwise | | continue with **Inactive placement** below |
 
 **Why:**
 
 - **No active application means start again.** The practitioner needs a new application, but only if the person is eligible. Stage 3 decides that. This applies even if an expired application still has an inactive placement or a request for placement.
-- **An expired outcome is ignored.** A request for placement or inactive placement on an expired application is no longer the next action. The active application's status decides the result instead. An `ARRIVED` or `UPCOMING` placement is still honoured in Stage 1.
+- **Other expired outcomes are ignored.** An inactive placement, or a request for placement that is rejected, withdrawn or unsubmitted, on an expired application is no longer the next action. The active application's status decides the result instead. An `ARRIVED` or `UPCOMING` placement, or a submitted request for placement without a placement, is still honoured in Stage 1.
 
 If the current outcome is usable, the tree looks at the most advanced piece of work first: placement, then request for placement, then the active application itself.
 
@@ -135,7 +138,7 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED`, `CAS1_N
 | `CAS1_PLACEMENT_REQUEST_REJECTED` | Request for placement `REQUEST_REJECTED` |
 | `CAS1_PLACEMENT_REQUEST_WITHDRAWN` | Request for placement `REQUEST_WITHDRAWN` |
 | `CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED` | Request for placement `REQUEST_UNSUBMITTED`, or application `PENDING_PLACEMENT_REQUEST` |
-| `CAS1_PLACEMENT_REQUEST_SUBMITTED` | Any other request for placement status |
+| `CAS1_PLACEMENT_REQUEST_SUBMITTED` | A submitted request for placement with no placement (Stage 1), or any other request for placement status (Stage 2) |
 | `CAS1_INFO_REQUESTED` | Application `REQUESTED_FURTHER_INFORMATION` |
 | `CAS1_SUBMITTED` | Any other active application status |
 | `CAS1_APPLICATION_REJECTED` | Application `REJECTED`, eligible, within 28 weeks |
@@ -158,7 +161,10 @@ The scenario CSVs use a reference date of 01/01/2025, so the 28-week boundary is
 | application #1120 | Ineligible, application `AWAITING_PLACEMENT` | Active application, no request or placement; eligibility not checked | `CAS1_SUBMITTED` |
 | application #1249 | Eligible, application `AWAITING_PLACEMENT`, request `PLACEMENT_BOOKED`, placement `DEPARTED` | Outcome not expired → placement checked before request → departed | `CAS1_PLACEMENT_REQUEST_NOT_STARTED` |
 | application #3877 | As #1249, but outcome expired | Outcome expired → placement and request ignored → active application `AWAITING_PLACEMENT` | `CAS1_SUBMITTED` |
-| application #1195 | Eligible, application `AWAITING_PLACEMENT`, request `AWAITING_MATCH`, no placement | Request not rejected, withdrawn or unsubmitted | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
+| application #1195 | Eligible, application `AWAITING_PLACEMENT`, request `AWAITING_MATCH`, no placement | Stage 1 keeps the submitted request before application or eligibility checks | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
+| application #2707 | Eligible, application `STARTED`, outcome expired, request `REQUEST_SUBMITTED`, no placement | Stage 1 keeps the submitted request on the expired application | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
+| application #5101 | Ineligible, no active application, outcome expired, request `AWAITING_MATCH`, no placement | Stage 1 keeps the submitted request before the active application or eligibility checks | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
+| application #3751 | Eligible, application `AWAITING_PLACEMENT`, outcome expired, request `REQUEST_UNSUBMITTED`, no placement | Unsubmitted request is not kept → outcome expired → active application `AWAITING_PLACEMENT` | `CAS1_SUBMITTED` |
 | application #2815 | Eligible, application `STARTED`, outcome expired, request `REQUEST_REJECTED` | Outcome expired → active application not submitted → eligible | `CAS1_NOT_SUBMITTED` |
 | application #5114 | Ineligible, no active application, outcome expired, placement `ARRIVED` | Stage 1 wins before the active application, expiry or eligibility checks | `CAS1_ARRIVED` |
 | application #5081 | Eligible, no active application, outcome expired, placement `NOT_ARRIVED` | Placement not active → no active application → start again | `CAS1_NOT_STARTED` |
