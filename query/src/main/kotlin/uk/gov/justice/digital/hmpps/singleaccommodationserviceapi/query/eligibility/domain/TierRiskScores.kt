@@ -14,17 +14,7 @@ internal object TierRiskScores {
     "D",
   )
 
-  private val singleLetterTiers = setOf(
-    "A",
-    "B",
-    "C",
-    "D",
-    "E",
-    "F",
-    "G",
-  )
-
-  fun isSingleLetterTier(tierScore: String?) = tierScore in singleLetterTiers
+  fun isBOrCTier(tierScore: String?) = tierScore in setOf("B", "C")
 
   fun isHighRiskForMale(tierScore: String?) = tierScore in maleHighRiskTiers
 

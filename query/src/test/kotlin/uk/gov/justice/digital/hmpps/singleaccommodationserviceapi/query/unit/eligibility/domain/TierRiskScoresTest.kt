@@ -35,15 +35,15 @@ class TierRiskScoresTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = ["A", "B", "C", "D", "E", "F", "G"])
-  fun `is-single-letter-tier tiers include A-G tiers`(tierScore: String) {
-    assertThat(TierRiskScores.isSingleLetterTier(tierScore)).isTrue()
+  @ValueSource(strings = ["B", "C"])
+  fun `include B-C tiers`(tierScore: String) {
+    assertThat(TierRiskScores.isBOrCTier(tierScore)).isTrue()
   }
 
   @ParameterizedTest
-  @ValueSource(strings = ["MISSING", "NOT_SUPERVISED"])
+  @ValueSource(strings = ["MISSING", "NOT_SUPERVISED", "A", "D", "E", "F", "G"])
   @NullSource
-  fun `is-single-letter-tier tiers excludes MISSING, NOT_SUPERVISED`(tierScore: String?) {
-    assertThat(TierRiskScores.isSingleLetterTier(tierScore)).isFalse()
+  fun `exclude B-C tiers`(tierScore: String?) {
+    assertThat(TierRiskScores.isBOrCTier(tierScore)).isFalse()
   }
 }

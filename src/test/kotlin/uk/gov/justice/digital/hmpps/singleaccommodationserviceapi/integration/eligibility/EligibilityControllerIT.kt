@@ -185,7 +185,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
     @Test
     @Suppress("LongMethod")
     fun `should get eligibility for crn`() {
-      val tier = buildTier("A")
+      val tier = buildTier("B")
       ProbationIntegrationDeliusStubs.getCaseByCrn(crn, buildCase(crn = crn, nomsNumber = prisonNumber))
       val staff = Cas1Staff(
         name = "Bob",
@@ -348,7 +348,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
 
     @Test
     fun `should get eligibility for cas 3 blocking reason`() {
-      // eligible for CAS2 but not CAS1
+      // Tier E is ineligible for CAS1 and CAS2; CAS3 is blocked by the missing DTR.
       TierStubs.getTierOKResponse(crn, buildTier(tierScore = "E"))
       ProbationIntegrationDeliusStubs.getCaseByCrn(crn, buildCase(crn = crn, nomsNumber = prisonNumber))
 
@@ -527,7 +527,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
     @Test
     fun `should succeed when prisoner search returns 404`() {
       PrisonerSearchStubs.getPrisonerNotFoundResponse(prisonNumber = prisonNumber)
-      TierStubs.getTierOKResponse(crn = crn, buildTier("A"))
+      TierStubs.getTierOKResponse(crn = crn, buildTier("B"))
 
       val entity = buildCaseEntity(id = dutyToReferCaseId) {
         withCrn(crn)
@@ -553,7 +553,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
 
     @Test
     fun `should succeed when case has no prison number`() {
-      TierStubs.getTierOKResponse(crn = crn, buildTier("A"))
+      TierStubs.getTierOKResponse(crn = crn, buildTier("B"))
 
       val entity = buildCaseEntity(id = dutyToReferCaseId) { withCrn(crn) }
       caseRepository.save(entity)

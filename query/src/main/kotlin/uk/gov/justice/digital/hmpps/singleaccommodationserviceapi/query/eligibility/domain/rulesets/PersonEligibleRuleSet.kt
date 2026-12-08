@@ -2,7 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasSexualOffenceRegistrationsRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.TierNotAToGRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.TierNotBToCRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Under18Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
@@ -10,12 +10,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Component
 class PersonEligibleRuleSet(
   under18: Under18Rule,
-  tierNotAToG: TierNotAToGRule,
+  tierNotBToC: TierNotBToCRule,
   hasSexualOffenceRegistrations: HasSexualOffenceRegistrationsRule,
 ) : RuleSet {
   private val rules: List<Rule> = listOf(
     under18,
-    tierNotAToG,
+    tierNotBToC,
     hasSexualOffenceRegistrations,
   )
 
