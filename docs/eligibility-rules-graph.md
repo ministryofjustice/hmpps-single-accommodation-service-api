@@ -268,7 +268,7 @@ FAIL if the person has sexual offence registrations</div>")
 FAIL if the person is in CAS2
 FAIL if the person is in the community</div>")
   PASS_if_the_person_has_no_next_accommodation("<div style='text-align:left'>PASS if the person has no next accommodation</div>")
-  PASS_if_the_person_has_a_ROSH_level("<div style='text-align:left'>PASS if the person has a ROSH level</div>")
+  PASS_if_the_person_has_a__High__ROSH_level("<div style='text-align:left'>PASS if the person has a 'High' ROSH level</div>")
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 15 days of today</div>")
   confirmed["Current status"]
   outcome_Cas2UpcomingContextUpdater["<b>Upcoming</b>"]
@@ -295,9 +295,9 @@ FAIL if the person is in the community</div>")
   PASS_if_the_CAS2_assessment_status_is_active -->|PASS| PASS_if_the_CAS2_arrival_timestamp_is_present
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|PASS| confirmed
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|FAIL| outcome_Cas2UpcomingContextUpdater
-  PASS_if_the_person_has_a_ROSH_level -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today
-  PASS_if_the_person_has_a_ROSH_level -->|FAIL| CAS2_NOT_ELIGIBLE
-  PASS_if_the_person_has_no_next_accommodation -->|PASS| PASS_if_the_person_has_a_ROSH_level
+  PASS_if_the_person_has_a__High__ROSH_level -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today
+  PASS_if_the_person_has_a__High__ROSH_level -->|FAIL| CAS2_NOT_ELIGIBLE
+  PASS_if_the_person_has_no_next_accommodation -->|PASS| PASS_if_the_person_has_a__High__ROSH_level
   PASS_if_the_person_has_no_next_accommodation -->|FAIL| CAS2_NOT_ELIGIBLE
   PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community -->|PASS| PASS_if_the_person_has_no_next_accommodation
   PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community -->|FAIL| CAS2_NOT_ELIGIBLE
@@ -327,7 +327,7 @@ FAIL if the person is in the community</div>")
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_active,PASS_if_the_CAS2_arrival_timestamp_is_present,PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
+  class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_active,PASS_if_the_CAS2_arrival_timestamp_is_present,PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a__High__ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
   class CAS2_ARRIVED,CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_SUBMITTED outcomeNode
   class updater_Cas2OfferDeclinedContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2CancelledContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2WithdrawnContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2NotSubmittedContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2NotStartedContextUpdater_PASS_if_the_person_is_eligible updaterNode
 ```
@@ -415,8 +415,8 @@ FAIL if the person is in the community</div>")
 - [`HasNextAccommodationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/HasNextAccommodationRule.kt): FAIL if the person has a next accommodation
 
 
-**PASS if the person has a ROSH level** (RuleSet) `HasRoshLevelRuleSet`
-- [`NoRoshLevelRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoRoshLevelRule.kt): FAIL if the person has no ROSH level
+**PASS if the person has a 'High' ROSH level** (RuleSet) `HasHighRoshLevelRuleSet`
+- [`NoHighRoshLevelRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoHighRoshLevelRule.kt): FAIL if the person has no 'High' ROSH level
 
 
 **PASS if the leaving date is missing or within 15 days of today** (RuleSet) `LeavingWithin15DaysRuleSet`
@@ -940,8 +940,9 @@ FAIL if practical support sufficient</div>")
 | LeavingOutside28WeeksRule | FAIL if the leaving date is more than 28 weeks from today | PASS if the leaving date is missing or within 28 weeks of today | CAS1 |
 | LeavingOutside8WeeksRule | FAIL if the leaving date is more than 8 weeks from today | PASS if the leaving date is missing or within 8 weeks of today | DTR |
 | MaleRule | FAIL if the person is Male | PASS if the person is not Male | CAS1, CAS3 |
+| NoHighRoshLevelRule | FAIL if the person has no 'High' ROSH level | PASS if the person has a 'High' ROSH level | CAS2 |
 | NoNextAccommodationRule | FAIL if the person has no next accommodation | PASS if the person has a next accommodation | PA |
-| NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS2, CAS3 |
+| NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS3 |
 | PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | PPC |
 | PpcControlMeasuresSuitableRule | FAIL if control measures suitable | PASS if Public Protection not required | PPC |
 | PpcPracticalSupportSufficientRule | FAIL if practical support sufficient | PASS if Public Protection not required | PPC |

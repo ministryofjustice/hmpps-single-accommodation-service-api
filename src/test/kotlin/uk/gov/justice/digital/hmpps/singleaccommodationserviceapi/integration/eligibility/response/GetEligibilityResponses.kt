@@ -790,7 +790,7 @@ fun expectedGetEligibilityV2NoPrisonerResponse(
         "actionStartDate": null,
         "url": null,
         "failureReasons": [
-          "HAS_NO_ROSH_LEVEL"
+          "HAS_NO_HIGH_ROSH_LEVEL"
         ]
       },
       "actionPosition": -1,

@@ -23,7 +23,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2PresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2SubmittedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.CurrentAccommodationNotCas2Cas3OrCommunityRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasRoshLevelRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasHighRoshLevelRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.LeavingWithin15DaysRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotInPrisonWithoutReleaseDateRuleSet
@@ -45,7 +45,7 @@ class Cas2EligibilityTreeProvider(
   private val notInPrisonWithoutReleaseDateRuleSet: NotInPrisonWithoutReleaseDateRuleSet,
   private val currentAccommodationNotCas2Cas3OrCommunityRuleSet: CurrentAccommodationNotCas2Cas3OrCommunityRuleSet,
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
-  private val hasRoshLevelRuleSet: HasRoshLevelRuleSet,
+  private val hasHighRoshLevelRuleSet: HasHighRoshLevelRuleSet,
   private val cas2AwaitingArrivalRuleSet: Cas2AwaitingArrivalRuleSet,
   private val cas2MarkedAsArrivedRuleSet: Cas2MarkedAsArrivedRuleSet,
   private val cas2PlaceOfferedRuleSet: Cas2PlaceOfferedRuleSet,
@@ -115,15 +115,15 @@ class Cas2EligibilityTreeProvider(
       .onFail(confirmed).applyContextUpdaterOnFailure(cas2UpcomingContextUpdater)
       .build()
 
-    val hasRoshLevelRuleSetNode = builder
-      .ruleSet(hasRoshLevelRuleSet)
+    val hasHighRoshLevelRuleSetNode = builder
+      .ruleSet(hasHighRoshLevelRuleSet)
       .onPass(leavingWithin15DaysRuleSetNode)
       .onFail(notEligible)
       .build()
 
     val noNextAccommodationRuleSetNode = builder
       .ruleSet(noNextAccommodationRuleSet)
-      .onPass(hasRoshLevelRuleSetNode)
+      .onPass(hasHighRoshLevelRuleSetNode)
       .onFail(notEligible)
       .build()
 
