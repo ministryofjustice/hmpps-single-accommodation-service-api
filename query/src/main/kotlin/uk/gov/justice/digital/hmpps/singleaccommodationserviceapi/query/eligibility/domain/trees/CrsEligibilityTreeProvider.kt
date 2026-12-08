@@ -51,7 +51,7 @@ class CrsEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notRequired = builder.notRequired(ServiceType.CRS)
+    val notRequired = builder.notRequired(ServiceType.CRS, url)
     val submitted = builder.outcome(
       ServiceResultV2(serviceStatus = ServiceStatusV2.CRS_SUBMITTED, url = url),
     )
