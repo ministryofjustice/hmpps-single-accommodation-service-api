@@ -35,20 +35,24 @@ class CaseRefreshProcessor(
 
         is LoadOutcome.Failed -> {
           telemetry.failure = loadOutcome.failure
-          val result = when (loadOutcome.failure.category) {
-            CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND -> {
-              telemetry.willRetry = false
-              handleMissingCorePersonRecord(claim)
+          val (result, completeDuration) = measureDuration {
+            when (loadOutcome.failure.category) {
+              CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND -> {
+                telemetry.willRetry = false
+                handleMissingCorePersonRecord(claim)
+              }
+              else -> recordFailure(claim, loadOutcome.failure, telemetry)
             }
-            else -> recordFailure(claim, loadOutcome.failure, telemetry)
           }
+          telemetry.completeDuration = completeDuration
           telemetry.result = result
           result
         }
 
         LoadOutcome.CaseNotFound -> {
           // the case was archived/deleted before processing; drop the request so it isn't reclaimed repeatedly
-          caseRefreshRequestService.deleteOwnedRequest(claim)
+          val (_, completeDuration) = measureDuration { caseRefreshRequestService.deleteOwnedRequest(claim) }
+          telemetry.completeDuration = completeDuration
           telemetry.result = Result.CaseNotFound
           Result.CaseNotFound
         }
