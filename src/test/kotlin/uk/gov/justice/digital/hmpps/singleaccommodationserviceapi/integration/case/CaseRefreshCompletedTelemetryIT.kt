@@ -21,7 +21,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-class CaseRefreshCompletionMonitorIT : DomainEventIntegrationTestBase() {
+class CaseRefreshCompletedTelemetryIT : DomainEventIntegrationTestBase() {
 
   @Autowired
   lateinit var caseRefreshWorker: CaseRefreshWorker
@@ -67,7 +67,7 @@ class CaseRefreshCompletionMonitorIT : DomainEventIntegrationTestBase() {
       mapOf(
         "attemptNumber" to 1.0,
         "queueWaitSeconds" to 30.0,
-        "queueAgeSeconds" to 30.0,
+        "endToEndSeconds" to 30.0,
       ),
     )
     assertThat(event.measurements["loadDataMillis"]).isNotNull()
@@ -93,6 +93,7 @@ class CaseRefreshCompletionMonitorIT : DomainEventIntegrationTestBase() {
       ),
     )
     assertThat(event.measurements["attemptNumber"]).isEqualTo(1.0)
+    assertThat(event.measurements["endToEndSeconds"]).isNull()
   }
 
   @Test
@@ -116,5 +117,6 @@ class CaseRefreshCompletionMonitorIT : DomainEventIntegrationTestBase() {
       ),
     )
     assertThat(terminalFailureEvent.measurements["attemptNumber"]).isEqualTo(2.0)
+    assertThat(terminalFailureEvent.measurements["endToEndSeconds"]).isNull()
   }
 }

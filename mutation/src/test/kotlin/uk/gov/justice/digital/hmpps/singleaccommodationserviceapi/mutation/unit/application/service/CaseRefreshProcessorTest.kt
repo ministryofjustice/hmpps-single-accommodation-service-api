@@ -22,6 +22,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshFailureCategory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseRefreshPriority
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.telemetry.TelemetryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseMutationOrchestrationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseMutationOrchestrationService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshCompletionService
@@ -29,7 +30,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.appli
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshFailureClassifier
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshProcessor
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.processor.CaseRefreshCompletionMonitor
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -53,18 +54,24 @@ class CaseRefreshProcessorTest {
   lateinit var failureClassifier: CaseRefreshFailureClassifier
 
   @MockK
-  lateinit var caseRefreshCompletionMonitor: CaseRefreshCompletionMonitor
+  lateinit var telemetryService: TelemetryService
+
+  @MockK
+  lateinit var clock: Clock
 
   @InjectMockKs
   lateinit var processor: CaseRefreshProcessor
 
   private val now = Instant.parse("2026-07-20T10:00:00Z")
-  private val completions = mutableListOf<CaseRefreshCompletionMonitor.Completion>()
+  private val properties = mutableListOf<Map<String, String?>>()
+  private val measurements = mutableListOf<Map<String, Double?>>()
 
   @BeforeEach
   fun setUp() {
-    completions.clear()
-    every { caseRefreshCompletionMonitor.publishCompleted(capture(completions)) } just runs
+    properties.clear()
+    measurements.clear()
+    every { clock.instant() } returns now
+    every { telemetryService.trackEvent(any(), capture(properties), capture(measurements)) } just runs
   }
 
   @Test
@@ -191,13 +198,24 @@ class CaseRefreshProcessorTest {
     val result = processor.process(claim)
 
     assertThat(result).isEqualTo(CaseRefreshProcessor.Result.Refreshed)
-    val completion = completions.single()
-    assertThat(completion.outcome).isEqualTo(CaseRefreshCompletionMonitor.Outcome.REFRESHED)
-    assertThat(completion.claim).isEqualTo(claim)
-    assertThat(completion.failure).isNull()
-    assertThat(completion.willRetry).isNull()
-    assertThat(completion.loadDuration).isGreaterThanOrEqualTo(Duration.ZERO)
-    assertThat(completion.transactionDuration).isGreaterThanOrEqualTo(Duration.ZERO)
+    assertThat(properties.single()).containsAllEntriesOf(
+      mapOf(
+        "outcome" to "REFRESHED",
+        "priority" to CaseRefreshPriority.BULK.name,
+        "reclaimedAbandoned" to "false",
+      ),
+    )
+    assertThat(measurements.single()).containsAllEntriesOf(
+      mapOf(
+        "attemptNumber" to 2.0,
+        "queueWaitSeconds" to 20.0,
+        "endToEndSeconds" to 45.0,
+      ),
+    )
+    assertThat(measurements.single()["loadDataMillis"]).isGreaterThanOrEqualTo(Duration.ZERO.toMillis().toDouble())
+    assertThat(measurements.single()["transactionMillis"]).isGreaterThanOrEqualTo(Duration.ZERO.toMillis().toDouble())
+    assertThat(measurements.single()["processingMillis"]).isGreaterThanOrEqualTo(Duration.ZERO.toMillis().toDouble())
+    verify(exactly = 1) { telemetryService.trackEvent("CaseRefreshCompleted", any(), any()) }
   }
 
   @Test
@@ -241,10 +259,17 @@ class CaseRefreshProcessorTest {
     val result = processor.process(claim)
 
     assertThat(result).isEqualTo(CaseRefreshProcessor.Result.Failed)
-    val completion = completions.single()
-    assertThat(completion.outcome).isEqualTo(CaseRefreshCompletionMonitor.Outcome.FAILED)
-    assertThat(completion.failure).isEqualTo(failure)
-    assertThat(completion.willRetry).isTrue()
+    assertThat(properties.single()).containsAllEntriesOf(
+      mapOf(
+        "outcome" to "FAILED",
+        "failureCategory" to CaseRefreshFailureCategory.UPSTREAM_SERVER_ERROR.name,
+        "failedUpstreamCalls" to ApiCallKeys.GET_TIER_V3,
+        "willRetry" to "true",
+      ),
+    )
+    assertThat(measurements.single()["attemptNumber"]).isEqualTo(3.0)
+    assertThat(measurements.single()["endToEndSeconds"]).isNull()
+    verify(exactly = 1) { telemetryService.trackEvent("CaseRefreshCompleted", any(), any()) }
     verify(exactly = 1) { caseRefreshRequestService.recordFailureWithOutcome(claim, failure) }
   }
 
