@@ -1,6 +1,6 @@
 # How the CRS rules graph determines a status
 
-Date: 2026-11-26
+Date: 2026-12-08
 
 ## Purpose
 
@@ -42,8 +42,8 @@ Both provisional statuses carry the CRS UI URL.
 
 | Order | Check | Data read | Result on failure |
 |---|---|---|---|
-| 1 | Current accommodation is not settled | `currentAccommodationTypeEntity.settledType` | `CRS_NOT_REQUIRED` (`IS_SETTLED`) |
-| 2 | The person has no next accommodation | `nextAccommodations` | `CRS_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`) |
+| 1 | Current accommodation is not settled | `currentAccommodationTypeEntity.settledType` | `CRS_NOT_REQUIRED` (`IS_SETTLED`), with the CRS UI URL |
+| 2 | The person has no next accommodation | `nextAccommodations` | `CRS_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`), with the CRS UI URL |
 
 If both checks pass, evaluation goes to Stage 3.
 
@@ -53,6 +53,7 @@ If both checks pass, evaluation goes to Stage 3.
 - **Only `SETTLED` fails the first check.** A `TRANSIENT` settled type passes, and so does a missing accommodation type (no `currentAccommodationTypeEntity`), so missing data never hides the action.
 - **Any next accommodation fails the second check.** The rule only looks at whether `nextAccommodations` is empty; it does not look at the type or dates of the next accommodation.
 - **Order of the checks.** The first failure wins, so a settled person who also has a next accommodation sees only `IS_SETTLED` (scenario 28).
+- **The not-required result includes the CRS UI URL.** Both checks return the same `CRS_NOT_REQUIRED` result, so the URL is included for both reasons. The UI ignores it when the reason is `HAS_NEXT_ACCOMMODATION`.
 - **After Stage 1.** These checks run only when there is no live referral, so they never hide existing work.
 
 ### Stage 3: is it too early to act?
@@ -73,7 +74,7 @@ If both checks pass, evaluation goes to Stage 3.
 | Status | Reached when |
 |---|---|
 | `CRS_SUBMITTED` | CRS referral status is `LIVE` (Stage 1) |
-| `CRS_NOT_REQUIRED` | No live referral, and the person is settled (`IS_SETTLED`) or has a next accommodation (`HAS_NEXT_ACCOMMODATION`) |
+| `CRS_NOT_REQUIRED` | No live referral, and the person is settled (`IS_SETTLED`) or has a next accommodation (`HAS_NEXT_ACCOMMODATION`); includes the CRS UI URL |
 | `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL` | No live referral, sex `M`, not settled, no next accommodation, within 12 weeks or no end date |
 | `CRS_NOT_STARTED_REFERRAL` | As above, but sex is not `M` or not recorded |
 | `CRS_UPCOMING_ACCOMMODATION_REFERRAL` | Would be `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL`, but the end date is more than 12 weeks away |
@@ -93,9 +94,9 @@ The scenario CSV uses a reference date of 01/01/2025, so the 12-week boundary is
 | crs #5 | Referral `WITHDRAWN`, ends 01/01/2025 | As above | `CRS_NOT_STARTED_REFERRAL` |
 | crs #11 | No referral, no end date | Not live → not settled → no next accommodation → no end date | `CRS_NOT_STARTED_REFERRAL` |
 | crs #20 | Sex `M`, no referral, ends 01/01/2025 | Not live → not settled → no next accommodation → within 12 weeks | `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL` |
-| crs #26 | No referral, `SETTLED` | Not live → settled | `CRS_NOT_REQUIRED` (`IS_SETTLED`) |
-| crs #28 | No referral, `SETTLED`, has next accommodation | Not live → settled; next accommodation not checked | `CRS_NOT_REQUIRED` (`IS_SETTLED`) |
-| crs #13 | No referral, has next accommodation | Not live → not settled → has next accommodation | `CRS_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`) |
+| crs #26 | No referral, `SETTLED` | Not live → settled | `CRS_NOT_REQUIRED` (`IS_SETTLED`), with CRS UI URL |
+| crs #28 | No referral, `SETTLED`, has next accommodation | Not live → settled; next accommodation not checked | `CRS_NOT_REQUIRED` (`IS_SETTLED`), with CRS UI URL |
+| crs #13 | No referral, has next accommodation | Not live → not settled → has next accommodation | `CRS_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`), with CRS UI URL (ignored by the UI) |
 | crs #16 | No referral, ends 01/07/2025 | Not live → not settled → no next accommodation → more than 12 weeks away | `CRS_UPCOMING_REFERRAL` |
 | crs #42 | No referral, `TRANSIENT`, ends 01/07/2025 | `TRANSIENT` passes the settled check → too early | `CRS_UPCOMING_REFERRAL` |
 | crs #19 | Sex `M`, no referral, ends 01/07/2025 | As #16, male | `CRS_UPCOMING_ACCOMMODATION_REFERRAL` |

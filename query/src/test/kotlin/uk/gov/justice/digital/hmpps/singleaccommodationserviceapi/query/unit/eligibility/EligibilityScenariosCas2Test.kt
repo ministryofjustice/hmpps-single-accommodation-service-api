@@ -260,7 +260,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         dob = LocalDate.now(clock).minusYears(18),
         tierScore = "B",
         sexualOffenceRegistrations = null,
-        roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
+        roshLevel = buildRoshLevel(code = RiskLevel.HIGH.code),
       )
 
       val result = eligibilityService.evaluate(cas2Tree, data)

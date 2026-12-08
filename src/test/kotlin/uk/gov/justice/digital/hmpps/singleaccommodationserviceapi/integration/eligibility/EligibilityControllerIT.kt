@@ -49,6 +49,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildDutyToReferEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildIdentifiers
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildPrisoner
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildTier
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.withCrn
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.withPrisonNumber
@@ -187,7 +188,14 @@ class EligibilityControllerIT : IntegrationTestBase() {
     @Suppress("LongMethod")
     fun `should get eligibility for crn`() {
       val tier = buildTier("B")
-      ProbationIntegrationDeliusStubs.getCaseByCrn(crn, buildCase(crn = crn, nomsNumber = prisonNumber))
+      ProbationIntegrationDeliusStubs.getCaseByCrn(
+        crn,
+        buildCase(
+          crn = crn,
+          nomsNumber = prisonNumber,
+          roshLevel = buildRoshLevel(code = "RHRH", description = "High risk"),
+        ),
+      )
       val staff = Cas1Staff(
         name = "Bob",
         username = "Bob123",
