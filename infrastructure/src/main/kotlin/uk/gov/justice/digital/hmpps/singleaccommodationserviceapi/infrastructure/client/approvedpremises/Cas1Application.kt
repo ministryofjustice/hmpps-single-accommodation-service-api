@@ -12,17 +12,10 @@ data class Cas1CaseSummary(
   val residence: Cas1PlacementV2?,
 ) {
 
-  fun getPendingArrivals(today: LocalDate) = this.requestForPlacements.filter { outcome ->
-    outcome.pendingArrivalDate() >= today
-  }
-
   fun getUpcomingPlacement() = this.requestForPlacements
     .mapNotNull { it.placement }
     .filter { it.status == Cas1PlacementStatus.UPCOMING }
     .minByOrNull { it.expectedArrivalDate }
-
-  fun getUpcomingRequestForPlacement(today: LocalDate) = this.getPendingArrivals(today)
-    .minByOrNull { it.pendingArrivalDate() }
 }
 
 data class Cas1ApplicationV2(

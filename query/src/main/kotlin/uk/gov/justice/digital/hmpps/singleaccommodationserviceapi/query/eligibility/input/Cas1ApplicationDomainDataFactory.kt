@@ -29,9 +29,9 @@ class Cas1ApplicationDomainDataFactory(
 
     val today = LocalDate.now(clock)
 
-    val pendingArrivals = cas1CaseSummary.getPendingArrivals(today)
+    val pendingArrivals = cas1CaseSummary.requestForPlacements.filter { it.pendingArrivalDate() >= today }
 
-    val upcoming = cas1CaseSummary.getUpcomingRequestForPlacement(today)
+    val upcoming = pendingArrivals.minByOrNull { it.pendingArrivalDate() }
 
     val history = (cas1CaseSummary.requestForPlacements - pendingArrivals.toSet())
       .sortedByDescending { it.statusLastUpdated }

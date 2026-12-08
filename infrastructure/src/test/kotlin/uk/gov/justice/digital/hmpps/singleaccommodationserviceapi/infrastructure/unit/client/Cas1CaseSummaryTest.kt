@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ExternalRequestForPlacementOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1RequestForPlacementStatus
@@ -24,11 +23,6 @@ class Cas1CaseSummaryTest {
   ) = buildCas1CaseSummary(
     applications = outcomes.map { buildCas1ApplicationV2(id = it.applicationId) },
     requestForPlacements = outcomes.toList(),
-  )
-
-  private fun summaryWithExpiredApplicationFor(outcome: Cas1ExternalRequestForPlacementOutcome) = buildCas1CaseSummary(
-    applications = listOf(buildCas1ApplicationV2(id = outcome.applicationId, status = Cas1ApplicationStatus.EXPIRED)),
-    requestForPlacements = listOf(outcome),
   )
 
   private fun requestOutcome(
@@ -84,81 +78,6 @@ class Cas1CaseSummaryTest {
       )
 
       assertThat(outcome.pendingArrivalDate()).isEqualTo(today.plusDays(5))
-    }
-  }
-
-  @Nested
-  inner class GetPendingArrivals {
-    @Test
-    fun `includes a pending request for an expired application`() {
-      val outcome = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today)
-      val summary = summaryWithExpiredApplicationFor(outcome)
-
-      assertThat(summary.getPendingArrivals(today)).containsExactly(outcome)
-    }
-
-    @Test
-    fun `includes an upcoming placement for an expired application`() {
-      val outcome = placementOutcome(Cas1PlacementStatus.UPCOMING, today)
-      val summary = summaryWithExpiredApplicationFor(outcome)
-
-      assertThat(summary.getPendingArrivals(today)).containsExactly(outcome)
-    }
-
-    @Test
-    fun `includes a pending request whose application is not in the summary`() {
-      val outcome = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today)
-
-      assertThat(buildCas1CaseSummary(requestForPlacements = listOf(outcome)).getPendingArrivals(today))
-        .containsExactly(outcome)
-    }
-
-    @Test
-    fun `includes an arrival date of today but excludes one in the past`() {
-      val todayOutcome = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today)
-      val pastOutcome = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today.minusDays(1))
-      val summary = summaryWithApplicationsFor(todayOutcome, pastOutcome)
-
-      assertThat(summary.getPendingArrivals(today)).containsExactly(todayOutcome)
-    }
-
-    @Test
-    fun `excludes outcomes whose arrival date is in the past`() {
-      val pastRequest = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today.minusDays(1))
-      val pastPlacement = placementOutcome(Cas1PlacementStatus.ARRIVED, today.minusDays(1))
-
-      val summary = summaryWithApplicationsFor(pastRequest, pastPlacement)
-
-      assertThat(summary.getPendingArrivals(today)).isEmpty()
-    }
-  }
-
-  @Nested
-  inner class GetUpcomingRequestForPlacement {
-    @Test
-    fun `is the pending arrival with the earliest arrival date`() {
-      val later = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today.plusDays(10))
-      val earliest = placementOutcome(Cas1PlacementStatus.UPCOMING, today.plusDays(2))
-      val middle = requestOutcome(Cas1RequestForPlacementStatus.REQUEST_SUBMITTED, today.plusDays(5))
-      val past = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today.minusDays(1))
-      val summary = summaryWithApplicationsFor(later, past, earliest, middle)
-
-      assertThat(summary.getUpcomingRequestForPlacement(today)).isEqualTo(earliest)
-    }
-
-    @Test
-    fun `is null when there are no pending arrivals`() {
-      val past = requestOutcome(Cas1RequestForPlacementStatus.AWAITING_MATCH, today.minusDays(1))
-      val arrived = placementOutcome(Cas1PlacementStatus.ARRIVED, today.minusDays(1))
-
-      val summary = summaryWithApplicationsFor(past, arrived)
-
-      assertThat(summary.getUpcomingRequestForPlacement(today)).isNull()
-    }
-
-    @Test
-    fun `is null when there are no requests for placement`() {
-      assertThat(buildCas1CaseSummary().getUpcomingRequestForPlacement(today)).isNull()
     }
   }
 
