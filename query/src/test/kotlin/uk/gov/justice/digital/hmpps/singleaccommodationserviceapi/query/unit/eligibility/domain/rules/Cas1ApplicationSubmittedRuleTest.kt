@@ -49,7 +49,9 @@ class Cas1ApplicationSubmittedRuleTest {
 
   @Test
   fun `missing referral passes`() {
-    val result = Cas1ApplicationSubmittedRule().evaluate(buildDomainData(cas1Application = null))
+    val result = Cas1ApplicationSubmittedRule().evaluate(
+      buildDomainData(cas1Application = buildCas1ApplicationDomainData(activeApplication = null)),
+    )
 
     assertThat(result).isEqualTo(RuleResult(description, RuleStatus.PASS))
   }

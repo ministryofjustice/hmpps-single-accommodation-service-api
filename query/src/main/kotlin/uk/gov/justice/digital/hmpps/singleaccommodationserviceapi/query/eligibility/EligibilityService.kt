@@ -6,8 +6,7 @@ import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ApiResponseDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.EligibilityV2Dto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CURRENT_APPLICATION
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_RESIDENCE
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_1_CASE_SUMMARY
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_2_CURRENT_APPLICATION
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_APPLICATION
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.ApiCallKeys.GET_CAS_3_CURRENT_PREMISES
@@ -22,6 +21,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationService
@@ -56,10 +56,9 @@ class EligibilityService(
     val eligibilityOrchestrationDto = eligibilityOrchestrationService.getData(crn, prisonNumber)
 
     val casCallKeysWith404Failures = setOf(
-      GET_CAS_1_CURRENT_APPLICATION,
+      GET_CAS_1_CASE_SUMMARY,
       GET_CAS_2_CURRENT_APPLICATION,
       GET_CAS_3_CURRENT_APPLICATION,
-      GET_CAS_1_RESIDENCE,
       GET_CAS_3_CURRENT_PREMISES,
     )
 
@@ -123,7 +122,12 @@ class EligibilityService(
       currentAccommodation = null,
       currentAccommodationTypeEntity = null,
       nextAccommodations = emptyList(),
-      cas1Application = null,
+      cas1Application = Cas1ApplicationDomainData(
+        activeApplication = null,
+        currentOutcomeApplication = null,
+        currentOutcome = null,
+        historyExcludingCurrentOutcome = emptyList(),
+      ),
       cas2Application = null,
       cas3Application = null,
       dutyToRefer = null,

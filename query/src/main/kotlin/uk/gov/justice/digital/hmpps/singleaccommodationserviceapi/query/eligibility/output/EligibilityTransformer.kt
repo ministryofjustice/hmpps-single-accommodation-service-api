@@ -59,7 +59,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.cas1.statusLastUpdated
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
@@ -351,18 +350,27 @@ object EligibilityTransformer {
   }
 
   private fun toCas1ApplicationDto(
-    cas1ApplicationDomainData: Cas1ApplicationDomainData?,
-  ) = cas1ApplicationDomainData?.let { (application, currentOutcome) ->
-    Cas1ApplicationDto(
+    cas1ApplicationDomainData: Cas1ApplicationDomainData,
+  ): Cas1ApplicationDto? {
+    val application = cas1ApplicationDomainData.currentOutcomeApplication
+      ?: cas1ApplicationDomainData.activeApplication
+
+    if (application == null) {
+      return null
+    }
+
+    return Cas1ApplicationDto(
       id = application.id,
       applicationStatus = toCas1ApplicationStatus(application.status),
-      requestForPlacementStatus = toCas1RequestForPlacementStatus(currentOutcome?.requestForPlacement?.status),
-      placementStatus = toCas1PlacementStatus(currentOutcome?.placement?.status),
+      requestForPlacementStatus = toCas1RequestForPlacementStatus(
+        cas1ApplicationDomainData.currentOutcome?.requestForPlacement?.status,
+      ),
+      placementStatus = toCas1PlacementStatus(cas1ApplicationDomainData.currentOutcome?.placement?.status),
       uiUrl = application.uiUrl,
       application = toCas1ApplicationSummaryDto(application),
       assessment = toCas1AssessmentSummaryDto(application.submittedApplication?.assessment),
-      requestForPlacement = toRequestForPlacementDto(currentOutcome?.requestForPlacement),
-      placement = toPlacementDto(currentOutcome?.placement),
+      requestForPlacement = toRequestForPlacementDto(cas1ApplicationDomainData.currentOutcome?.requestForPlacement),
+      placement = toPlacementDto(cas1ApplicationDomainData.currentOutcome?.placement),
       placementHistory = toPlacementHistory(cas1ApplicationDomainData.historyExcludingCurrentOutcome),
     )
   }
@@ -503,6 +511,7 @@ object EligibilityTransformer {
     "NoCapacityDueToLostBed" -> WithdrawPlacementRequestReason.NO_CAPACITY_DUE_TO_LOST_BED
     "NoCapacityDueToPlacementPrioritisation" ->
       WithdrawPlacementRequestReason.NO_CAPACITY_DUE_TO_PLACEMENT_PRIORITISATION
+
     "NoCapacity" -> WithdrawPlacementRequestReason.NO_CAPACITY
     "ErrorInPlacementRequest" -> WithdrawPlacementRequestReason.ERROR_IN_PLACEMENT_REQUEST
     "WithdrawnByPP" -> WithdrawPlacementRequestReason.WITHDRAWN_BY_PP

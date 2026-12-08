@@ -64,7 +64,9 @@ class Cas1WithdrawnRequestRuleTest {
 
   @Test
   fun `missing referral passes`() {
-    val result = Cas1WithdrawnRequestRule().evaluate(buildDomainData(cas1Application = null))
+    val result = Cas1WithdrawnRequestRule().evaluate(
+      buildDomainData(cas1Application = buildCas1ApplicationDomainData(activeApplication = null)),
+    )
 
     assertThat(result).isEqualTo(RuleResult(description, RuleStatus.PASS))
   }

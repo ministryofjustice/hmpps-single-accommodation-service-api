@@ -6,6 +6,20 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.util.UUID
 
+data class Cas1CaseSummary(
+  val applications: List<Cas1ApplicationV2>,
+  val requestForPlacements: List<Cas1ExternalRequestForPlacementOutcome>,
+  val residence: Cas1PlacementV2?,
+) {
+
+  fun getPendingArrivals(today: LocalDate) = this.requestForPlacements.filter { outcome ->
+    outcome.pendingArrivalDate() >= today
+  }
+
+  fun getUpcomingRequestForPlacement(today: LocalDate) = this.getPendingArrivals(today)
+    .minByOrNull { it.pendingArrivalDate() }
+}
+
 data class Cas1ApplicationV2(
   val uiUrl: String,
   val id: UUID,
@@ -19,14 +33,16 @@ data class Cas1ApplicationV2(
 data class Cas1SubmittedApplication(
   val submittedAt: OffsetDateTime,
   val assessment: Cas1AssessmentSummary?,
-  val upcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome?,
-  val requestForPlacementHistory: List<Cas1ExternalRequestForPlacementOutcome>,
 )
 
 data class Cas1ExternalRequestForPlacementOutcome(
+  val applicationId: UUID,
   val requestForPlacement: Cas1RequestForPlacementSummaryV2,
   val placement: Cas1PlacementV2?,
-)
+  val statusLastUpdated: LocalDateTime,
+) {
+  fun pendingArrivalDate() = placement?.pendingArrivalDate() ?: requestForPlacement.expectedArrivalDate
+}
 
 data class Cas1RequestForPlacementSummaryV2(
   val status: Cas1RequestForPlacementStatus,
@@ -56,7 +72,9 @@ data class Cas1PlacementV2(
   val expectedDepartureDate: LocalDate,
   val cancellationReason: String?,
   val premises: Cas1ExternalPremisesV2Dto,
-)
+) {
+  fun pendingArrivalDate() = if (status == Cas1PlacementStatus.UPCOMING) expectedArrivalDate else null
+}
 
 data class Cas1ExternalPremisesV2Dto(
   val addressLine1: String,

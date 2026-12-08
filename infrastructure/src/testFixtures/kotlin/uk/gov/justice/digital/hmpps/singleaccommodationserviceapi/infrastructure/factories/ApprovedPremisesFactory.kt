@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructur
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1AssessmentSummary
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ExternalPremisesV2Dto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ExternalRequestForPlacementOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
@@ -206,6 +207,16 @@ fun buildCas3PremisesSummary(
   name = name,
 )
 
+fun buildCas1CaseSummary(
+  applications: List<Cas1ApplicationV2> = emptyList(),
+  requestForPlacements: List<Cas1ExternalRequestForPlacementOutcome> = emptyList(),
+  residence: Cas1PlacementV2? = null,
+) = Cas1CaseSummary(
+  applications = applications,
+  requestForPlacements = requestForPlacements,
+  residence = residence,
+)
+
 fun buildCas1ApplicationV2(
   id: UUID = UUID.randomUUID(),
   status: Cas1ApplicationStatus = Cas1ApplicationStatus.AWAITING_ASSESSMENT,
@@ -227,21 +238,21 @@ fun buildCas1ApplicationV2(
 fun buildCas1SubmittedApplication(
   submittedAt: OffsetDateTime = OffsetDateTime.now(),
   assessment: Cas1AssessmentSummary? = null,
-  upcomingRequestForPlacement: Cas1ExternalRequestForPlacementOutcome? = null,
-  requestForPlacementHistory: List<Cas1ExternalRequestForPlacementOutcome> = emptyList(),
 ) = Cas1SubmittedApplication(
   submittedAt = submittedAt,
   assessment = assessment,
-  upcomingRequestForPlacement = upcomingRequestForPlacement,
-  requestForPlacementHistory = requestForPlacementHistory,
 )
 
 fun buildCas1ExternalRequestForPlacementOutcomeDto(
   requestForPlacement: Cas1RequestForPlacementSummaryV2 = buildCas1RequestForPlacementSummaryV2(),
   placement: Cas1PlacementV2? = null,
+  applicationId: UUID = UUID.randomUUID(),
+  statusLastUpdated: LocalDateTime = LocalDateTime.now(),
 ) = Cas1ExternalRequestForPlacementOutcome(
   requestForPlacement = requestForPlacement,
   placement = placement,
+  applicationId = applicationId,
+  statusLastUpdated = statusLastUpdated,
 )
 
 fun buildCas1RequestForPlacementSummaryV2(

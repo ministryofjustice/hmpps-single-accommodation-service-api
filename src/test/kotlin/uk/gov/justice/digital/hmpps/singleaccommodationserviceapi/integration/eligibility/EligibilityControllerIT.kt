@@ -26,6 +26,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCanonicalAddress
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1AssessmentSummary
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalPremisesV2Dto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
@@ -194,6 +195,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
       )
 
       val cas1RequestForPlacementOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
+        applicationId = cas1ApplicationId,
         requestForPlacement = buildCas1RequestForPlacementSummaryV2(
           status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED,
           decision = "accepted",
@@ -233,7 +235,6 @@ class EligibilityControllerIT : IntegrationTestBase() {
             decision = "accepted",
             rejectionRationale = null,
           ),
-          requestForPlacementHistory = listOf(cas1RequestForPlacementOutcome),
         ),
       )
 
@@ -297,7 +298,13 @@ class EligibilityControllerIT : IntegrationTestBase() {
 
       ApprovedPremisesStubs.getCas3CurrentApplicationOKResponse(crn = crn, response = cas3Application)
       ApprovedPremisesStubs.getCas2CurrentApplicationOKResponse(crn = crn, response = cas2Application)
-      ApprovedPremisesStubs.getCas1CurrentApplicationOKResponse(crn = crn, response = cas1Application)
+      ApprovedPremisesStubs.getCas1CaseSummaryOKResponse(
+        crn = crn,
+        response = buildCas1CaseSummary(
+          applications = listOf(cas1Application),
+          requestForPlacements = listOf(cas1RequestForPlacementOutcome),
+        ),
+      )
 
       TierStubs.getTierOKResponse(crn = crn, tier)
 
@@ -394,25 +401,34 @@ class EligibilityControllerIT : IntegrationTestBase() {
     }
 
     @Test
+    @Suppress("LongMethod")
     fun `should continue evaluation and do not include 404 in upstream failures when tier returns not found`() {
+      val cas1UpcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+        applicationId = cas1ApplicationId,
+        requestForPlacement = buildCas1RequestForPlacementSummaryV2(
+          status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED,
+        ),
+        placement = buildCas1PlacementV2(
+          status = Cas1PlacementStatus.ARRIVED,
+          canonicalArrivalDate = LocalDate.parse("2025-01-01"),
+          canonicalDepartureDate = LocalDate.parse("2025-07-01"),
+        ),
+      )
       val cas1Application = buildCas1ApplicationV2(
         status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED,
         id = cas1ApplicationId,
         uiUrl = cas1ApplicationUiUrl,
         submittedApplication = buildCas1SubmittedApplication(
-          upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            requestForPlacement = buildCas1RequestForPlacementSummaryV2(
-              status = Cas1RequestForPlacementStatus.PLACEMENT_BOOKED,
-            ),
-            placement = buildCas1PlacementV2(
-              status = Cas1PlacementStatus.ARRIVED,
-              canonicalArrivalDate = LocalDate.parse("2025-01-01"),
-              canonicalDepartureDate = LocalDate.parse("2025-07-01"),
-            ),
-          ),
+          submittedAt = OffsetDateTime.now(),
         ),
       )
-      ApprovedPremisesStubs.getCas1CurrentApplicationOKResponse(crn = crn, response = cas1Application)
+      ApprovedPremisesStubs.getCas1CaseSummaryOKResponse(
+        crn = crn,
+        response = buildCas1CaseSummary(
+          applications = listOf(cas1Application),
+          requestForPlacements = listOf(cas1UpcomingRequestForPlacement),
+        ),
+      )
       TierStubs.getTierNotFoundResponse(crn = crn)
 
       val entity = buildCaseEntity(id = dutyToReferCaseId) {
@@ -436,7 +452,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
         .exchangeSuccessfully()
         .expectBody<String>()
         .value {
-          val placement = cas1Application.submittedApplication!!.upcomingRequestForPlacement!!
+          val placement = cas1UpcomingRequestForPlacement
           assertThatJson(it!!).matchesExpectedJson(
             expectedGetEligibilityV2TierNotFoundResponse(
               crn = crn,

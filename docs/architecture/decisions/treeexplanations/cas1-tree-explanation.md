@@ -1,6 +1,6 @@
 # How the CAS1 rules graph determines a status
 
-Date: 2026-11-25
+Date: 2026-12-08
 
 ## Purpose
 
@@ -16,6 +16,18 @@ This document explains how the CAS1 (Approved Premises) tree in the eligibility 
 
 Evaluation always starts at the top and stops at the first outcome it reaches, so **earlier checks take priority over later ones**.
 
+## Which application and placement the tree looks at
+
+A person can have several CAS1 applications, and each can have several requests for placement. Before the tree runs, `Cas1ApplicationDomainDataFactory` picks out three things:
+
+| Field | How it is chosen |
+|---|---|
+| `cas1Application.activeApplication` | The most recently created application that is not `EXPIRED`. Blank if there are none. |
+| `cas1Application.currentOutcome` | The upcoming request for placement if there is one. Otherwise the most recently updated request for placement. Pending arrivals are excluded. |
+| `cas1Application.currentOutcomeApplication` | The application that `currentOutcome` belongs to. |
+
+The current outcome can belong to a **different application** from the active one. For example, an older application can have a booked placement while a newer application is being assessed. The tree reads placement and request-for-placement statuses from `currentOutcome`, and application statuses from `activeApplication`.
+
 ## Evaluation order
 
 The tree has four stages. Each stage only runs if the previous stage did not produce a status.
@@ -26,22 +38,26 @@ The tree has four stages. Each stage only runs if the previous stage did not pro
 |---|---|---|
 | Placement status is `ARRIVED` | `cas1Application.currentOutcome.placement.status` | `CAS1_ARRIVED` |
 | Placement status is `UPCOMING` | as above | `CAS1_PLACEMENT_BOOKED` |
-| Anything else (including no application or no placement) | | go to Stage 2 |
+| Anything else (including no current outcome or no placement) | | go to Stage 2 |
 
-**Why first:** a person who is in, or booked into, an Approved Premises has a real placement regardless of anything else. The application may since have expired, or the person may no longer meet the eligibility criteria, but telling the practitioner to start a new application would be wrong. This is why Stage 1 runs before the application expiry check and before eligibility.
+**Why first:** a person who is in, or booked into, an Approved Premises has a real placement regardless of anything else. The placement's application may since have expired, there may be no active application, or the person may no longer meet the eligibility criteria. Telling the practitioner to start a new application would still be wrong. This is why Stage 1 runs before the active application and expiry checks, and before eligibility.
 
 ### Stage 2: what stage has the existing application reached?
 
-First, the tree checks the application is usable:
+First, the tree checks there is an active application, and whether the current outcome is still usable:
 
 | Check | Data read | Result |
 |---|---|---|
-| No CAS1 application, or status `EXPIRED` | `cas1Application`, `cas1Application.application.status` | set provisional `CAS1_NOT_STARTED`, go to Stage 3 |
-| Otherwise | | continue below |
+| No active application (no applications, or all are `EXPIRED`) | `cas1Application.activeApplication` | set provisional `CAS1_NOT_STARTED`, go to Stage 3 |
+| The current outcome's application is `EXPIRED` | `cas1Application.currentOutcomeApplication.status` | skip the placement and request for placement checks; go to **Application only** below |
+| Otherwise | | continue with **Inactive placement** below |
 
-**Why:** with no application, or an expired one, the practitioner needs to start again, but only if the person is eligible. Stage 3 decides that.
+**Why:**
 
-If the application is usable, the tree looks at the most advanced piece of work first: placement, then request for placement, then the application itself.
+- **No active application means start again.** The practitioner needs a new application, but only if the person is eligible. Stage 3 decides that. This applies even if an expired application still has an inactive placement or a request for placement.
+- **An expired outcome is ignored.** A request for placement or inactive placement on an expired application is no longer the next action. The active application's status decides the result instead. An `ARRIVED` or `UPCOMING` placement is still honoured in Stage 1.
+
+If the current outcome is usable, the tree looks at the most advanced piece of work first: placement, then request for placement, then the active application itself.
 
 **Inactive placement** (`currentOutcome.placement` exists):
 
@@ -60,9 +76,9 @@ If the application is usable, the tree looks at the most advanced piece of work 
 | `REQUEST_UNSUBMITTED` | `CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED` |
 | any other (for example `AWAITING_MATCH`, `PLACEMENT_BOOKED`) | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
 
-**Application only** (no placement and no request for placement):
+**Application only** (no placement and no request for placement, or the current outcome's application has expired). These checks read `activeApplication.status`:
 
-| Application status | Result |
+| Active application status | Result |
 |---|---|
 | `PENDING_PLACEMENT_REQUEST` | `CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED` |
 | `REQUESTED_FURTHER_INFORMATION` | `CAS1_INFO_REQUESTED` |
@@ -74,7 +90,7 @@ If the application is usable, the tree looks at the most advanced piece of work 
 **Why:**
 
 - **Most advanced work first.** The practitioner's next action depends on the furthest point the case has reached. A departed placement means a new placement request is needed, even though the application is still active. That is why placement is checked before request for placement, and request for placement before the application.
-- **Statuses that end here are not re-checked for eligibility.** These are submitted, in-progress applications and requests. CAS1 has already accepted or is assessing the case, and showing `CAS1_NOT_ELIGIBLE` would hide live work. The scenarios prove this: an ineligible person with an `AWAITING_PLACEMENT` application still gets `CAS1_SUBMITTED` (scenario 1122).
+- **Statuses that end here are not re-checked for eligibility.** These are submitted, in-progress applications and requests. CAS1 has already accepted or is assessing the case, and showing `CAS1_NOT_ELIGIBLE` would hide live work. The scenarios prove this: an ineligible person with an `AWAITING_PLACEMENT` application still gets `CAS1_SUBMITTED` (scenario 1120).
 - **Statuses that continue to Stage 3 all mean "do something new".** That might be starting, finishing or re-applying. Asking someone to do that is only correct if they are eligible and the timing is right.
 
 ### Stage 3: is the person eligible for CAS1?
@@ -124,13 +140,13 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED`, `CAS1_N
 | `CAS1_SUBMITTED` | Any other active application status |
 | `CAS1_APPLICATION_REJECTED` | Application `REJECTED`, eligible, within 28 weeks |
 | `CAS1_NOT_SUBMITTED` | Application not yet submitted, eligible, within 28 weeks |
-| `CAS1_NOT_STARTED` | No, expired, inapplicable or withdrawn application; eligible; within 28 weeks |
+| `CAS1_NOT_STARTED` | No active application (none, or all expired), or an inapplicable or withdrawn active application; eligible; within 28 weeks |
 | `CAS1_UPCOMING` | Would be one of the previous three, but the end date is more than 28 weeks away |
 | `CAS1_NOT_ELIGIBLE` | Would be one of the previous four, but a Stage 3 check failed |
 
 ## Worked examples
 
-The scenario CSVs use a reference date of 01/01/2025, so the 28-week boundary is 16/07/2025. "Eligible" in `cas1-application-scenarios.csv` means male, tier A, in CAS1 accommodation and ROSH LOW. "Ineligible" means male, tier D.
+The scenario CSVs use a reference date of 01/01/2025, so the 28-week boundary is 16/07/2025. "Eligible" in `cas1-application-scenarios.csv` means male, tier A, in CAS1 accommodation and ROSH LOW. "Ineligible" means male, tier D. "Outcome expired" means the request for placement belongs to a separate, `EXPIRED` application.
 
 | Scenario | Inputs | Path | Status |
 |---|---|---|---|
@@ -139,11 +155,14 @@ The scenario CSVs use a reference date of 01/01/2025, so the 28-week boundary is
 | application #9 | Eligible, application `STARTED`, ends 17/07/2025 | Not submitted → `NOT_SUBMITTED` → eligible → too early | `CAS1_UPCOMING` |
 | application #1784 | Eligible, application `REJECTED`, ends 16/07/2025 | Rejected → `APPLICATION_REJECTED` → eligible → exactly 28 weeks | `CAS1_APPLICATION_REJECTED` |
 | application #1786 | Ineligible, application `REJECTED` | Rejected → tier D fails for a male | `CAS1_NOT_ELIGIBLE` |
-| application #1122 | Ineligible, application `AWAITING_PLACEMENT` | Active application, no request or placement; eligibility not checked | `CAS1_SUBMITTED` |
-| application #1251 | Eligible, request `PLACEMENT_BOOKED`, placement `DEPARTED` | Placement checked before request → departed | `CAS1_PLACEMENT_REQUEST_NOT_STARTED` |
-| application #1197 | Eligible, request `AWAITING_MATCH`, no placement | Request not rejected, withdrawn or unsubmitted | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
-| application #2470 | Ineligible, application `EXPIRED`, placement `ARRIVED` | Stage 1 wins before expiry or eligibility | `CAS1_ARRIVED` |
-| application #2479 | Eligible, application `EXPIRED`, placement `NOT_ARRIVED` | Placement not active → application expired → start again | `CAS1_NOT_STARTED` |
+| application #1120 | Ineligible, application `AWAITING_PLACEMENT` | Active application, no request or placement; eligibility not checked | `CAS1_SUBMITTED` |
+| application #1249 | Eligible, application `AWAITING_PLACEMENT`, request `PLACEMENT_BOOKED`, placement `DEPARTED` | Outcome not expired → placement checked before request → departed | `CAS1_PLACEMENT_REQUEST_NOT_STARTED` |
+| application #3877 | As #1249, but outcome expired | Outcome expired → placement and request ignored → active application `AWAITING_PLACEMENT` | `CAS1_SUBMITTED` |
+| application #1195 | Eligible, application `AWAITING_PLACEMENT`, request `AWAITING_MATCH`, no placement | Request not rejected, withdrawn or unsubmitted | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
+| application #2815 | Eligible, application `STARTED`, outcome expired, request `REQUEST_REJECTED` | Outcome expired → active application not submitted → eligible | `CAS1_NOT_SUBMITTED` |
+| application #5114 | Ineligible, no active application, outcome expired, placement `ARRIVED` | Stage 1 wins before the active application, expiry or eligibility checks | `CAS1_ARRIVED` |
+| application #5081 | Eligible, no active application, outcome expired, placement `NOT_ARRIVED` | Placement not active → no active application → start again | `CAS1_NOT_STARTED` |
+| application #5117 | As #5081, but ineligible | No active application → tier D fails for a male | `CAS1_NOT_ELIGIBLE` |
 | eligibility | Sex `F`, tier D, accommodation `HMP`, ROSH `HIGH` | Non-male A–D passes → prison → ROSH present | `CAS1_NOT_STARTED` |
 | eligibility | Sex `M`, tier D, accommodation `HMP`, ROSH `HIGH` | Male A–C fails | `CAS1_NOT_ELIGIBLE` (`MALE_NOT_HIGH_RISK_TIER`) |
 | eligibility | Sex `F`, tier A, accommodation `A02`, no ROSH | Tier passes → CAS1 accommodation → no ROSH | `CAS1_NOT_ELIGIBLE` (`HAS_NO_ROSH_LEVEL`) |
@@ -154,8 +173,9 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 
 | Scenario column | `DomainData` field |
 |---|---|
-| `cas1ApplicationStatus` | `cas1Application.application.status` (blank means no application) |
-| `cas1RequestForPlacementStatus` | `cas1Application.currentOutcome.requestForPlacement.status` (blank means none) |
+| `cas1ActiveApplicationStatus` | `cas1Application.activeApplication.status` (blank means no active application) |
+| `isCurrentOutcomeStatusExpired` | `cas1Application.currentOutcomeApplication.status`: `TRUE` means the current outcome belongs to a separate `EXPIRED` application; `FALSE` means it belongs to the active application |
+| `cas1RequestForPlacementStatus` | `cas1Application.currentOutcome.requestForPlacement.status` (blank means no current outcome) |
 | `cas1PlacementStatus` | `cas1Application.currentOutcome.placement.status` (blank means none) |
 | `sex` | `sex` |
 | `tierScore` | `tierScore` (any value outside A–C for male people or A–D otherwise, including `MISSING` and `NOT_SUPERVISED`, fails) |
@@ -176,6 +196,7 @@ The table below lists every value the scenarios in `cas1-eligibility-scenarios.c
 | `sex` | `cas1-eligibility-scenarios.csv` | _(blank)_, `F`, `M`, `N`, `NS` |
 | `tierScore` | `cas1-eligibility-scenarios.csv` | _(blank)_, `A`, `B`, `C`, `D`, `E`, `F`, `G`, `MISSING`, `NOT_SUPERVISED` |
 | `isEligible` | `cas1-application-scenarios.csv` | `FALSE`, `TRUE` |
-| `cas1ApplicationStatus` | `cas1-application-scenarios.csv` | _(blank)_, `ASSESSMENT_IN_PROGRESS`, `AWAITING_ASSESSMENT`, `AWAITING_PLACEMENT`, `EXPIRED`, `INAPPLICABLE`, `PENDING_PLACEMENT_REQUEST`, `PLACEMENT_ALLOCATED`, `REJECTED`, `REQUESTED_FURTHER_INFORMATION`, `STARTED`, `UNALLOCATED_ASSESSMENT`, `WITHDRAWN` |
+| `cas1ActiveApplicationStatus` | `cas1-application-scenarios.csv` | _(blank)_, `ASSESSMENT_IN_PROGRESS`, `AWAITING_ASSESSMENT`, `AWAITING_PLACEMENT`, `INAPPLICABLE`, `PENDING_PLACEMENT_REQUEST`, `PLACEMENT_ALLOCATED`, `REJECTED`, `REQUESTED_FURTHER_INFORMATION`, `STARTED`, `UNALLOCATED_ASSESSMENT`, `WITHDRAWN` |
+| `isCurrentOutcomeStatusExpired` | `cas1-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `cas1RequestForPlacementStatus` | `cas1-application-scenarios.csv` | _(blank)_, `AWAITING_MATCH`, `PLACEMENT_BOOKED`, `REQUEST_REJECTED`, `REQUEST_SUBMITTED`, `REQUEST_UNSUBMITTED`, `REQUEST_WITHDRAWN` |
 | `cas1PlacementStatus` | `cas1-application-scenarios.csv` | _(blank)_, `ARRIVED`, `CANCELLED`, `DEPARTED`, `NOT_ARRIVED`, `UPCOMING` |

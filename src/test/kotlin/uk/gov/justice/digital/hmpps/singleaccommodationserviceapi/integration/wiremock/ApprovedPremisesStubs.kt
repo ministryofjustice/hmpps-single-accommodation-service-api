@@ -10,6 +10,7 @@ import com.github.tomakehurst.wiremock.client.WireMock.serverError
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1UrlTemplates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2Application
@@ -39,10 +40,9 @@ object ApprovedPremisesStubs {
    */
   fun setupDefaultResponses() {
     getCas3CurrentPremisesDefaultNoContentResponse()
-    getCas1ResidenceDefaultNoContentResponse()
+    getCas1CaseSummaryDefaultNoContentResponse()
     getCas2CurrentApplicationDefaultNoContentResponse()
     getCas3CurrentApplicationDefaultNoContentResponse()
-    getCas1CurrentApplicationsDefaultNoContentResponse()
   }
 
   fun getCas1UrlTemplatesOKResponse(cas1ApplicationStart: String = CAS1_APPLICATION_START_URL) {
@@ -80,49 +80,6 @@ object ApprovedPremisesStubs {
     )
   }
 
-  fun getCas1CurrentApplicationsDefaultNoContentResponse() {
-    sasWiremock.stubFor(
-      get(urlPathMatching("""/cas1/external/cases/[^/]+/applications/current"""))
-        .willReturn(noContent()),
-    )
-  }
-
-  fun getCas1ResidenceOKResponse(crn: String, response: Cas1PlacementV2) {
-    sasWiremock.stubFor(
-      get(urlPathEqualTo("/cas1/external/cases/$crn/residence"))
-        .willReturn(okJson(jsonMapper.writeValueAsString(response))),
-    )
-  }
-
-  fun getCas1ResidenceDefaultNoContentResponse() {
-    sasWiremock.stubFor(
-      get(urlPathMatching("""/cas1/external/cases/[^/]+/residence"""))
-        .willReturn(noContent()),
-    )
-  }
-  fun getCas1ResidenceNoContentResponse(crn: String) {
-    sasWiremock.stubFor(
-      get(urlPathEqualTo("/cas1/external/cases/$crn/residence"))
-        .willReturn(noContent()),
-    )
-  }
-
-  fun getCas1ResidenceNotFoundResponse(crn: String) {
-    sasWiremock.stubFor(
-      get(urlPathEqualTo("/cas1/external/cases/$crn/residence"))
-        .willReturn(notFound()),
-    )
-  }
-
-  fun getCas1ResidenceServerErrorResponse(crn: String): String {
-    val path = "/cas1/external/cases/$crn/residence"
-    sasWiremock.stubFor(
-      get(urlPathEqualTo(path))
-        .willReturn(serverError()),
-    )
-    return resolveWireMockUrl(path)
-  }
-
   fun getCas3CurrentPremisesOKResponse(crn: String, response: Cas3BookingPremises) {
     sasWiremock.stubFor(
       get(urlPathEqualTo("/cas3/external/cases/$crn/premises/current"))
@@ -153,12 +110,60 @@ object ApprovedPremisesStubs {
     return resolveWireMockUrl(path)
   }
 
-  fun getCas1CurrentApplicationOKResponse(crn: String, response: Cas1ApplicationV2) {
+  fun getCas1CaseSummaryOKResponse(crn: String, response: Cas1CaseSummary) {
     sasWiremock.stubFor(
-      get(urlPathEqualTo("/cas1/external/cases/$crn/applications/current"))
+      get(urlPathEqualTo("/cas1/external/cases/$crn/summary"))
         .willReturn(okJson(jsonMapper.writeValueAsString(response))),
     )
   }
+
+  fun getCas1CaseSummaryDefaultNoContentResponse() {
+    sasWiremock.stubFor(
+      get(urlPathMatching("""/cas1/external/cases/[^/]+/summary"""))
+        .willReturn(noContent()),
+    )
+  }
+
+  fun getCas1CaseSummaryNoContentResponse(crn: String) {
+    sasWiremock.stubFor(
+      get(urlPathEqualTo("/cas1/external/cases/$crn/summary"))
+        .willReturn(noContent()),
+    )
+  }
+
+  fun getCas1CaseSummaryNotFoundResponse(crn: String) {
+    sasWiremock.stubFor(
+      get(urlPathEqualTo("/cas1/external/cases/$crn/summary"))
+        .willReturn(notFound()),
+    )
+  }
+
+  fun getCas1CaseSummaryServerErrorResponse(crn: String): String {
+    val path = "/cas1/external/cases/$crn/summary"
+    sasWiremock.stubFor(
+      get(urlPathEqualTo(path))
+        .willReturn(serverError()),
+    )
+    return resolveWireMockUrl(path)
+  }
+
+  fun getCas1CurrentApplicationsDefaultNoContentResponse() = getCas1CaseSummaryDefaultNoContentResponse()
+
+  fun getCas1CurrentApplicationOKResponse(crn: String, response: Cas1ApplicationV2) = getCas1CaseSummaryOKResponse(
+    crn,
+    Cas1CaseSummary(listOf(response), emptyList(), null),
+  )
+
+  fun getCas1ResidenceOKResponse(crn: String, response: Cas1PlacementV2) = getCas1CaseSummaryOKResponse(
+    crn,
+    Cas1CaseSummary(emptyList(), emptyList(), response),
+  )
+
+  fun getCas1ResidenceNotFoundResponse(crn: String) = getCas1CaseSummaryNotFoundResponse(crn)
+
+  fun getCas1ResidenceNoContentResponse(crn: String) = getCas1CaseSummaryNoContentResponse(crn)
+
+  fun getCas1ResidenceServerErrorResponse(crn: String): String = getCas1CaseSummaryServerErrorResponse(crn)
 
   fun getCas2CurrentApplicationOKResponse(crn: String, response: Cas2Application) {
     sasWiremock.stubFor(
@@ -168,10 +173,7 @@ object ApprovedPremisesStubs {
   }
 
   fun getCas1CurrentApplicationNotFoundResponse(crn: String) {
-    sasWiremock.stubFor(
-      get(urlPathEqualTo("/cas1/external/cases/$crn/applications/current"))
-        .willReturn(notFound()),
-    )
+    getCas1CaseSummaryNotFoundResponse(crn)
   }
 
   fun getCas2CurrentApplicationNotFoundResponse(crn: String) {
@@ -189,10 +191,7 @@ object ApprovedPremisesStubs {
   }
 
   fun getCas1CurrentApplicationNoContentResponse(crn: String) {
-    sasWiremock.stubFor(
-      get(urlPathEqualTo("/cas1/external/cases/$crn/applications/current"))
-        .willReturn(noContent()),
-    )
+    getCas1CaseSummaryNoContentResponse(crn)
   }
 
   fun getCas2CurrentApplicationNoContentResponse(crn: String) {
@@ -210,10 +209,7 @@ object ApprovedPremisesStubs {
   }
 
   fun getCas1CurrentApplicationServerErrorResponse(crn: String) {
-    sasWiremock.stubFor(
-      get(urlPathEqualTo("/cas1/external/cases/$crn/applications/current"))
-        .willReturn(serverError()),
-    )
+    getCas1CaseSummaryServerErrorResponse(crn)
   }
 
   fun getCas3CurrentApplicationOKResponse(crn: String, response: Cas3Application) {

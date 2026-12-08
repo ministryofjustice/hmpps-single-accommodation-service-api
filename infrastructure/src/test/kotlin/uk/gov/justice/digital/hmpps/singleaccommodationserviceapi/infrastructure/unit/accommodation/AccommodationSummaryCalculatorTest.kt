@@ -31,12 +31,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.probation.AddressUsageCode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.prisonersearch.InOutStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCanonicalAddress
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalPremisesV2Dto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1RequestForPlacementSummaryV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3LatestBooking
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3PremisesSummary
@@ -479,14 +477,10 @@ class AccommodationSummaryCalculatorTest {
     private fun buildCas1ApplicationWithPlacement(
       status: Cas1PlacementStatus,
       postcode: String = "TE1 1ST",
-    ) = buildCas1ApplicationV2(
-      submittedApplication = buildCas1SubmittedApplication(
-        upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-          placement = buildCas1PlacementV2(
-            status = status,
-            premises = buildCas1ExternalPremisesV2Dto(postcode = postcode),
-          ),
-        ),
+    ) = buildCas1ExternalRequestForPlacementOutcomeDto(
+      placement = buildCas1PlacementV2(
+        status = status,
+        premises = buildCas1ExternalPremisesV2Dto(postcode = postcode),
       ),
     )
 
@@ -501,7 +495,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = null,
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1Application,
         cas3Application = null,
         currentAccommodation = nonPrisonCurrentAccommodation,
       )
@@ -511,19 +505,15 @@ class AccommodationSummaryCalculatorTest {
 
     @Test
     fun `returns CAS1 next accommodation from upcoming placement using canonical dates`() {
-      val cas1Application = buildCas1ApplicationV2(
-        submittedApplication = buildCas1SubmittedApplication(
-          upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            placement = buildCas1PlacementV2(
-              status = Cas1PlacementStatus.UPCOMING,
-              canonicalArrivalDate = LocalDate.of(2026, 1, 10),
-              canonicalDepartureDate = LocalDate.of(2026, 2, 10),
-              premises = buildCas1ExternalPremisesV2Dto(
-                addressLine1 = "1 Test Street",
-                town = "Testville",
-                postcode = "TE1 1ST",
-              ),
-            ),
+      val cas1UpcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+        placement = buildCas1PlacementV2(
+          status = Cas1PlacementStatus.UPCOMING,
+          canonicalArrivalDate = LocalDate.of(2026, 1, 10),
+          canonicalDepartureDate = LocalDate.of(2026, 2, 10),
+          premises = buildCas1ExternalPremisesV2Dto(
+            addressLine1 = "1 Test Street",
+            town = "Testville",
+            postcode = "TE1 1ST",
           ),
         ),
       )
@@ -531,7 +521,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = null,
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1UpcomingRequestForPlacement,
         cas3Application = null,
         currentAccommodation = null,
       )
@@ -548,18 +538,14 @@ class AccommodationSummaryCalculatorTest {
 
     @Test
     fun `returns CAS1 next accommodation with PR1 status when current accommodation is prison`() {
-      val cas1Application = buildCas1ApplicationV2(
-        submittedApplication = buildCas1SubmittedApplication(
-          upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            placement = buildCas1PlacementV2(status = Cas1PlacementStatus.UPCOMING),
-          ),
-        ),
+      val cas1Application = buildCas1ExternalRequestForPlacementOutcomeDto(
+        placement = buildCas1PlacementV2(status = Cas1PlacementStatus.UPCOMING),
       )
 
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = null,
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1Application,
         cas3Application = null,
         currentAccommodation = buildAccommodationSummaryDto(crn = crn, type = buildAccommodationTypeDto(code = "HMP")),
       )
@@ -569,27 +555,19 @@ class AccommodationSummaryCalculatorTest {
 
     @Test
     fun `ignores CAS1 upcoming request when placement is missing or not UPCOMING`() {
-      val noPlacement = buildCas1ApplicationV2(
-        submittedApplication = buildCas1SubmittedApplication(
-          upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            requestForPlacement = buildCas1RequestForPlacementSummaryV2(),
-            placement = null,
-          ),
-        ),
+      val noPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
+        requestForPlacement = buildCas1RequestForPlacementSummaryV2(),
+        placement = null,
       )
-      val arrived = buildCas1ApplicationV2(
-        submittedApplication = buildCas1SubmittedApplication(
-          upcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
-            placement = buildCas1PlacementV2(status = Cas1PlacementStatus.ARRIVED),
-          ),
-        ),
+      val arrived = buildCas1ExternalRequestForPlacementOutcomeDto(
+        placement = buildCas1PlacementV2(status = Cas1PlacementStatus.ARRIVED),
       )
 
-      listOf(noPlacement, arrived, buildCas1ApplicationV2(), null).forEach {
+      listOf(noPlacement, arrived, null).forEach {
         val result = calculator.calculateNextAccommodations(
           crn = crn,
           addresses = null,
-          cas1Application = it,
+          cas1UpcomingRequestForPlacement = it,
           cas3Application = null,
           currentAccommodation = null,
         )
@@ -613,7 +591,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = null,
-        cas1Application = null,
+        cas1UpcomingRequestForPlacement = null,
         cas3Application = cas3Application,
         currentAccommodation = null,
       )
@@ -637,7 +615,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = null,
-        cas1Application = null,
+        cas1UpcomingRequestForPlacement = null,
         cas3Application = cas3Application,
         currentAccommodation = null,
       )
@@ -659,7 +637,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = listOf(proposedAddress),
-        cas1Application = null,
+        cas1UpcomingRequestForPlacement = null,
         cas3Application = null,
         currentAccommodation = null,
       )
@@ -678,7 +656,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = listOf(withEndDate),
-        cas1Application = null,
+        cas1UpcomingRequestForPlacement = null,
         cas3Application = null,
         currentAccommodation = null,
       )
@@ -693,7 +671,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = listOf(blankPostcode),
-        cas1Application = null,
+        cas1UpcomingRequestForPlacement = null,
         cas3Application = null,
         currentAccommodation = null,
       )
@@ -716,7 +694,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = listOf(proposedAddress),
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1Application,
         cas3Application = null,
         currentAccommodation = null,
       )
@@ -759,7 +737,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = addresses,
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1Application,
         cas3Application = cas3Application,
         currentAccommodation = null,
       )
@@ -803,7 +781,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = addresses,
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1Application,
         cas3Application = cas3Application,
         currentAccommodation = null,
       )
@@ -844,7 +822,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = addresses,
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1Application,
         cas3Application = cas3Application,
         currentAccommodation = null,
       )
@@ -885,7 +863,7 @@ class AccommodationSummaryCalculatorTest {
       val result = calculator.calculateNextAccommodations(
         crn = crn,
         addresses = addresses,
-        cas1Application = cas1Application,
+        cas1UpcomingRequestForPlacement = cas1Application,
         cas3Application = cas3Application,
         currentAccommodation = null,
       )

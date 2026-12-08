@@ -15,8 +15,8 @@ flowchart TD
   PASS_if_the_CAS1_placement_status_is_not__Arrived_("<div style='text-align:left'>PASS if the CAS1 placement status is not 'Arrived'</div>")
   CAS1_PLACEMENT_BOOKED["<b>Placement booked</b>"]
   CAS1_ARRIVED["<b>Arrived</b>"]
-  PASS_if_there_is_an_unexpired_CAS1_application("<div style='text-align:left'>FAIL if there is no CAS1 application
-FAIL if the CAS1 application status is 'Expired'</div>")
+  PASS_if_there_is_an_active_CAS1_application("<div style='text-align:left'>PASS if there is an active CAS1 application</div>")
+  PASS_if_there_is_an_unexpired_CAS1_request_for_placement("<div style='text-align:left'>PASS if there is an unexpired CAS1 request for placement</div>")
   PASS_if_there_is_a_CAS1_placement("<div style='text-align:left'>PASS if there is a CAS1 placement</div>")
   PASS_if_the_CAS1_placement_status_is_not__Departed_("<div style='text-align:left'>PASS if the CAS1 placement status is not 'Departed'</div>")
   PASS_if_the_CAS1_placement_status_is_not__Cancelled_("<div style='text-align:left'>PASS if the CAS1 placement status is not 'Cancelled'</div>")
@@ -92,16 +92,18 @@ FAIL if the CAS1 application status is 'Expired'</div>")
   PASS_if_the_CAS1_application_is_active -->|FAIL| PASS_if_the_CAS1_application_status_is__Rejected_
   PASS_if_there_is_a_CAS1_request_for_placement_status -->|FAIL| PASS_if_the_CAS1_application_is_active
   PASS_if_there_is_a_CAS1_placement -->|FAIL| PASS_if_there_is_a_CAS1_request_for_placement_status
-  PASS_if_there_is_an_unexpired_CAS1_application -->|PASS| PASS_if_there_is_a_CAS1_placement
-  PASS_if_there_is_an_unexpired_CAS1_application -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male
-  PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_ -->|FAIL| PASS_if_there_is_an_unexpired_CAS1_application
-  linkStyle 0,2,3,5,7,8,10,12,14,15,17,19,20,22,24,26,28,29,32,34,42 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 1,4,6,9,11,13,16,18,21,23,25,27,30,31,36,38,39,40,41,43,44 stroke:#c0392b,stroke-width:2px
+  PASS_if_there_is_an_unexpired_CAS1_request_for_placement -->|PASS| PASS_if_there_is_a_CAS1_placement
+  PASS_if_there_is_an_unexpired_CAS1_request_for_placement -->|FAIL| PASS_if_the_CAS1_application_is_active
+  PASS_if_there_is_an_active_CAS1_application -->|PASS| PASS_if_there_is_an_unexpired_CAS1_request_for_placement
+  PASS_if_there_is_an_active_CAS1_application -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male
+  PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_ -->|FAIL| PASS_if_there_is_an_active_CAS1_application
+  linkStyle 0,2,3,5,7,8,10,12,14,15,17,19,20,22,24,26,28,29,32,34,42,44 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 1,4,6,9,11,13,16,18,21,23,25,27,30,31,36,38,39,40,41,43,45,46 stroke:#c0392b,stroke-width:2px
   linkStyle 33,35,37 stroke:#0088ff,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_,PASS_if_the_CAS1_placement_status_is_not__Arrived_,PASS_if_there_is_an_unexpired_CAS1_application,PASS_if_there_is_a_CAS1_placement,PASS_if_the_CAS1_placement_status_is_not__Departed_,PASS_if_the_CAS1_placement_status_is_not__Cancelled_,PASS_if_there_is_a_CAS1_request_for_placement_status,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_unsubmitted_,PASS_if_the_CAS1_application_is_active,PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_,PASS_if_the_CAS1_application_status_is_not__Requested_further_information_,PASS_if_the_CAS1_application_status_is__Rejected_,PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today,PASS_if_the_person_s_tier_is_A__B_or_C,PASS_if_the_CAS1_application_has_not_been_submitted ruleSetNode
+  class PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_,PASS_if_the_CAS1_placement_status_is_not__Arrived_,PASS_if_there_is_an_active_CAS1_application,PASS_if_there_is_an_unexpired_CAS1_request_for_placement,PASS_if_there_is_a_CAS1_placement,PASS_if_the_CAS1_placement_status_is_not__Departed_,PASS_if_the_CAS1_placement_status_is_not__Cancelled_,PASS_if_there_is_a_CAS1_request_for_placement_status,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_unsubmitted_,PASS_if_the_CAS1_application_is_active,PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_,PASS_if_the_CAS1_application_status_is_not__Requested_further_information_,PASS_if_the_CAS1_application_status_is__Rejected_,PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today,PASS_if_the_person_s_tier_is_A__B_or_C,PASS_if_the_CAS1_application_has_not_been_submitted ruleSetNode
   class CAS1_PLACEMENT_BOOKED,CAS1_ARRIVED,CAS1_NOT_ARRIVED,CAS1_PLACEMENT_CANCELLED,CAS1_PLACEMENT_REQUEST_NOT_STARTED,CAS1_PLACEMENT_REQUEST_SUBMITTED,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,CAS1_PLACEMENT_REQUEST_WITHDRAWN,CAS1_PLACEMENT_REQUEST_REJECTED,CAS1_SUBMITTED,CAS1_INFO_REQUESTED,confirmed,outcome_Cas1UpcomingContextUpdater,CAS1_NOT_ELIGIBLE outcomeNode
   class updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male,updater_Cas1NotSubmittedContextUpdater_PASS_if_the_person_is_not_Male,updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male updaterNode
 ```
@@ -120,10 +122,13 @@ FAIL if the CAS1 application status is 'Expired'</div>")
 
 **Arrived** (Outcome)
 
-**PASS if there is an unexpired CAS1 application** (RuleSet) `Cas1ApplicationPresentAndNotExpiredRuleSet`
-- [`Cas1NoApplicationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoApplicationRule.kt): FAIL if there is no CAS1 application
-- [`Cas1ApplicationExpiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationExpiredRule.kt): FAIL if the CAS1 application status is 'Expired'
+**PASS if there is an active CAS1 application** (RuleSet) `Cas1ActiveApplicationPresentRuleSet`
+- [`Cas1NoActiveApplicationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoActiveApplicationRule.kt): FAIL if there is no active CAS1 application
 - FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
+
+
+**PASS if there is an unexpired CAS1 request for placement** (RuleSet) `Cas1RequestForPlacementNotExpiredRuleSet`
+- [`Cas1RequestForPlacementExpiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1RequestForPlacementExpiredRule.kt): FAIL if the CAS1 request for placement is expired
 
 
 **PASS if there is a CAS1 placement** (RuleSet) `Cas1PlacementRuleSet`
@@ -874,7 +879,6 @@ FAIL if practical support sufficient</div>")
 | Rule | Description | RuleSets | Trees |
 | --- | --- | --- | --- |
 | Cas1ApplicationActiveRule | FAIL if the CAS1 application is active | PASS if the CAS1 application is not active and the CAS3 application is not active | PA |
-| Cas1ApplicationExpiredRule | FAIL if the CAS1 application status is 'Expired' | PASS if there is an unexpired CAS1 application | CAS1 |
 | Cas1ApplicationNotActiveRule | FAIL if the CAS1 application is not active | PASS if the CAS1 application is active | CAS1 |
 | Cas1ApplicationNotRejectedRule | FAIL if the CAS1 application status is not 'Rejected' | PASS if the CAS1 application status is 'Rejected' | CAS1 |
 | Cas1ApplicationSubmittedRule | FAIL if the CAS1 application has been submitted | PASS if the CAS1 application has not been submitted | CAS1 |
@@ -882,12 +886,13 @@ FAIL if practical support sufficient</div>")
 | Cas1CancelledPlacementRule | FAIL if the CAS1 placement status is 'Cancelled' | PASS if the CAS1 placement status is not 'Cancelled' | CAS1 |
 | Cas1DepartedPlacementRule | FAIL if the CAS1 placement status is 'Departed' | PASS if the CAS1 placement status is not 'Departed' | CAS1 |
 | Cas1MoreInfoRequestedRule | FAIL if the CAS1 application status is 'Requested further information' | PASS if the CAS1 application status is not 'Requested further information' | CAS1 |
-| Cas1NoApplicationRule | FAIL if there is no CAS1 application | PASS if there is an unexpired CAS1 application | CAS1 |
+| Cas1NoActiveApplicationRule | FAIL if there is no active CAS1 application | PASS if there is an active CAS1 application | CAS1 |
 | Cas1NoPlacementRule | FAIL if there is no CAS1 placement | PASS if there is a CAS1 placement | CAS1 |
 | Cas1NoRequestForPlacementRule | FAIL if there is no CAS1 request for placement | PASS if there is a CAS1 request for placement status | CAS1 |
 | Cas1PendingPlacementRequestRule | FAIL if the CAS1 application status is 'Pending placement request' | PASS if the CAS1 application status is not 'Pending placement request' | CAS1 |
 | Cas1PlacementNotActiveRule | FAIL if the CAS1 placement status is not 'Arrived' or 'Upcoming' | PASS if the CAS1 placement status is 'Arrived' or 'Upcoming' | CAS1 |
 | Cas1RejectedRequestRule | FAIL if the CAS1 request for placement status is 'Request rejected' | PASS if the CAS1 request for placement status is not 'Request rejected' | CAS1 |
+| Cas1RequestForPlacementExpiredRule | FAIL if the CAS1 request for placement is expired | PASS if there is an unexpired CAS1 request for placement | CAS1 |
 | Cas1UnsubmittedRequestRule | FAIL if the CAS1 request for placement status is 'Request unsubmitted' | PASS if the CAS1 request for placement status is not 'Request unsubmitted' | CAS1 |
 | Cas1WithdrawnRequestRule | FAIL if the CAS1 request for placement status is 'Request withdrawn' | PASS if the CAS1 request for placement status is not 'Request withdrawn' | CAS1 |
 | Cas2NotActiveRule | FAIL if the CAS2 assessment status is not active | PASS if the CAS2 assessment status is active | CAS2 |
@@ -959,7 +964,7 @@ Used by: PASS if the CAS1 application status is 'Rejected' (CAS1) on pass
 
 Set current status to 'Not started'
 
-Used by: PASS if the CAS1 application has not been submitted (CAS1), PASS if there is an unexpired CAS1 application (CAS1) on fail
+Used by: PASS if the CAS1 application has not been submitted (CAS1), PASS if there is an active CAS1 application (CAS1) on fail
 
 Upcoming
 

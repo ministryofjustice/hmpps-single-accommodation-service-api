@@ -3,20 +3,27 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.appl
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.accommodation.AccommodationSummaryCalculator
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.domain.aggregate.CaseAggregate
+import java.time.Clock
+import java.time.LocalDate
 
 @Service
 class CaseSnapshotAssembler(
   private val accommodationSummaryCalculator: AccommodationSummaryCalculator,
+  private val clock: Clock,
 ) {
 
   fun upsertCase(aggregate: CaseAggregate, caseMutationOrchestrationDto: CaseMutationOrchestrationDto): CaseAggregate {
+    val cas1UpcomingRequestForPlacement = caseMutationOrchestrationDto.cas1CaseSummary?.getUpcomingRequestForPlacement(
+      LocalDate.now(clock),
+    )
+
     val accommodationSummaries = accommodationSummaryCalculator.calculateAccommodationSummaries(
       crn = caseMutationOrchestrationDto.crn,
       addresses = caseMutationOrchestrationDto.cpr?.addresses,
       prisoner = caseMutationOrchestrationDto.prisoner,
-      cas1Residence = caseMutationOrchestrationDto.cas1Residence,
+      cas1Residence = caseMutationOrchestrationDto.cas1CaseSummary?.residence,
       cas3CurrentPremises = caseMutationOrchestrationDto.cas3CurrentPremises,
-      cas1Application = caseMutationOrchestrationDto.cas1Application,
+      cas1UpcomingRequestForPlacement = cas1UpcomingRequestForPlacement,
       cas3Application = caseMutationOrchestrationDto.cas3Application,
     )
 

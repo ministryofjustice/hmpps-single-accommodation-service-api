@@ -952,10 +952,10 @@ fun expectedGetEligibilityV2ApplicationsNotFoundResponse(
   },
   "upstreamFailures": [
     {
-      "endpoint": "getCas1CurrentApplication",
+      "endpoint": "getCas1CaseSummary",
       "failureType": "UPSTREAM_HTTP_ERROR",
       "httpResponseStatus": "404 NOT_FOUND",
-      "message": "404 Not Found from GET $wireMockBaseUrl/cas1/external/cases/$crn/applications/current",
+      "message": "404 Not Found from GET $wireMockBaseUrl/cas1/external/cases/$crn/summary",
       "identifier": null
     },
     {
@@ -1147,10 +1147,10 @@ fun expectedGetEligibilityV2PremisesNotFoundResponse(
   },
   "upstreamFailures": [
     {
-      "endpoint": "getCas1ResidentPlacement",
+      "endpoint": "getCas1CaseSummary",
       "failureType": "UPSTREAM_HTTP_ERROR",
       "httpResponseStatus": "404 NOT_FOUND",
-      "message": "404 Not Found from GET $wireMockBaseUrl/cas1/external/cases/$crn/residence",
+      "message": "404 Not Found from GET $wireMockBaseUrl/cas1/external/cases/$crn/summary",
       "identifier": null
     },
     {
