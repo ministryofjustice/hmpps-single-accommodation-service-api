@@ -190,6 +190,7 @@ tasks.register<Test>("updateSarFixtures") {
 }
 
 val guavaDependency = libs.guava
+val classgraphDependency = libs.classgraph
 
 allprojects {
   pluginManager.withPlugin("java") {
@@ -197,6 +198,9 @@ allprojects {
       constraints {
         add("implementation", guavaDependency.get()) {
           because("Fix CVE-2026-102554")
+        }
+        add("implementation", classgraphDependency.get()) {
+          because("Fix CVE-2026-145564")
         }
       }
     }
