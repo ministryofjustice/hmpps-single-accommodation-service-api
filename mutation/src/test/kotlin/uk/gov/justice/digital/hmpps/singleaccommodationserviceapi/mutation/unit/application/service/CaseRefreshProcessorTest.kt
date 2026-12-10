@@ -31,7 +31,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.appli
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshProcessor
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.mutation.application.service.CaseRefreshRequestService
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -124,7 +123,7 @@ class CaseRefreshProcessorTest {
 
     assertThat(result).isEqualTo(CaseRefreshProcessor.Result.CaseNotFound)
     verify(exactly = 1) { caseRefreshRequestService.deleteOwnedRequestOrReleaseForNewerGeneration(claim) }
-    verify(exactly = 0) { caseRefreshRequestService.recordFailureWithOutcome(any(), any()) }
+    verify(exactly = 0) { caseRefreshRequestService.recordFailure(any(), any()) }
   }
 
   @Test
@@ -164,7 +163,7 @@ class CaseRefreshProcessorTest {
 
     assertThat(result).isEqualTo(CaseRefreshProcessor.Result.IgnoredStaleClaim)
     verify(exactly = 1) { caseRefreshRequestService.deleteOwnedRequestOrReleaseForNewerGeneration(claim) }
-    verify(exactly = 0) { caseRefreshRequestService.recordFailureWithOutcome(any(), any()) }
+    verify(exactly = 0) { caseRefreshRequestService.recordFailure(any(), any()) }
   }
 
   @Test
@@ -212,9 +211,9 @@ class CaseRefreshProcessorTest {
         "endToEndSeconds" to 45.0,
       ),
     )
-    assertThat(measurements.single()["loadDataMillis"]).isGreaterThanOrEqualTo(Duration.ZERO.toMillis().toDouble())
-    assertThat(measurements.single()["transactionMillis"]).isGreaterThanOrEqualTo(Duration.ZERO.toMillis().toDouble())
-    assertThat(measurements.single()["processingMillis"]).isGreaterThanOrEqualTo(Duration.ZERO.toMillis().toDouble())
+    assertThat(measurements.single()["loadDataMillis"]).isGreaterThanOrEqualTo(0.0)
+    assertThat(measurements.single()["transactionMillis"]).isGreaterThanOrEqualTo(0.0)
+    assertThat(measurements.single()["processingMillis"]).isGreaterThanOrEqualTo(0.0)
     verify(exactly = 1) { telemetryService.trackEvent("CaseRefreshCompleted", any(), any()) }
   }
 
@@ -250,7 +249,7 @@ class CaseRefreshProcessorTest {
     )
     every { failureClassifier.classify(any()) } returns failure
     every {
-      caseRefreshRequestService.recordFailureWithOutcome(claim, failure)
+      caseRefreshRequestService.recordFailure(claim, failure)
     } returns CaseRefreshRequestService.FailureRecordingOutcome(
       disposition = CaseRefreshRequestService.FailureDisposition.HANDLED,
       willRetry = true,
@@ -270,7 +269,7 @@ class CaseRefreshProcessorTest {
     assertThat(measurements.single()["attemptNumber"]).isEqualTo(3.0)
     assertThat(measurements.single()["endToEndSeconds"]).isNull()
     verify(exactly = 1) { telemetryService.trackEvent("CaseRefreshCompleted", any(), any()) }
-    verify(exactly = 1) { caseRefreshRequestService.recordFailureWithOutcome(claim, failure) }
+    verify(exactly = 1) { caseRefreshRequestService.recordFailure(claim, failure) }
   }
 
   private fun claim(

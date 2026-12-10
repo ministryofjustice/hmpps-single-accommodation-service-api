@@ -120,32 +120,36 @@ class CaseRefreshRequestService(
   fun recordFailure(
     claim: Claim,
     failure: CaseRefreshFailure,
-  ): FailureDisposition = recordFailureWithOutcome(claim, failure).disposition
-
-  @Transactional
-  fun recordFailureWithOutcome(
-    claim: Claim,
-    failure: CaseRefreshFailure,
   ): FailureRecordingOutcome = when (val request = findOwnedRequest(claim)) {
-    null ->
-      FailureDisposition.IGNORED_STALE_CLAIM
-        .asOutcome()
+    null -> FailureRecordingOutcome(
+      disposition = FailureDisposition.IGNORED_STALE_CLAIM,
+      willRetry = null,
+    )
 
     else -> {
       if (request.generation != claim.generation) {
         lifecycleService.releaseForNewerGeneration(request)
-        FailureDisposition.HANDLED.asOutcome()
+        FailureRecordingOutcome(
+          disposition = FailureDisposition.HANDLED,
+          willRetry = null,
+        )
       } else {
         val failedAt = Instant.now(clock)
         when (val decision = retryPolicy.decide(failure, request.attemptCount, failedAt)) {
           is CaseRefreshRetryDecision.RetryAt -> {
             lifecycleService.scheduleRetry(request, failure.category, failure.detail, decision.nextAttemptAt)
-            FailureDisposition.HANDLED.asOutcome(willRetry = true)
+            FailureRecordingOutcome(
+              disposition = FailureDisposition.HANDLED,
+              willRetry = true,
+            )
           }
 
           CaseRefreshRetryDecision.FailPermanently -> {
             lifecycleService.failPermanently(request, failure.category, failure.detail, failedAt)
-            FailureDisposition.HANDLED.asOutcome(willRetry = false)
+            FailureRecordingOutcome(
+              disposition = FailureDisposition.HANDLED,
+              willRetry = false,
+            )
           }
         }
       }
@@ -180,10 +184,5 @@ class CaseRefreshRequestService(
   data class FailureRecordingOutcome(
     val disposition: FailureDisposition,
     val willRetry: Boolean?,
-  )
-
-  private fun FailureDisposition.asOutcome(willRetry: Boolean? = null) = FailureRecordingOutcome(
-    disposition = this,
-    willRetry = willRetry,
   )
 }

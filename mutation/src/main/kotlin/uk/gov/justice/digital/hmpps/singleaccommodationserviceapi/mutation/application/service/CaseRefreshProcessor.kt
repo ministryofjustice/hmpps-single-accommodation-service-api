@@ -21,53 +21,29 @@ class CaseRefreshProcessor(
 ) {
   private val log = LoggerFactory.getLogger(javaClass)
 
-  @Suppress("TooGenericExceptionCaught")
   fun process(claim: CaseRefreshRequestService.Claim): Result {
-    var loadDuration = Duration.ZERO
-    var completeDuration = Duration.ZERO
-    var failure: CaseRefreshFailure? = null
-    var willRetry: Boolean? = null
-    return try {
-      val (loadOutcome, measuredLoadDuration) = measureDuration { loadProjection(claim) }
-      loadDuration = measuredLoadDuration
+    val (loadOutcome, loadDuration) = measureDuration { loadProjection(claim) }
+    val (outcome, completeDuration) = measureDuration { handle(claim, loadOutcome) }
+    trackCompleted(claim, outcome.result, outcome.failure, outcome.willRetry, loadDuration, completeDuration)
+    return outcome.result
+  }
 
-      when (loadOutcome) {
-        is LoadOutcome.Loaded -> {
-          val (completionOutcome, measuredCompleteDuration) = measureDuration {
-            complete(claim, loadOutcome.projection)
-          }
-          val result = completionOutcome.result
-          failure = completionOutcome.failure
-          willRetry = completionOutcome.willRetry
-          completeDuration = measuredCompleteDuration
-          trackCompleted(claim, result, failure, willRetry, loadDuration, completeDuration)
-          result
-        }
+  private fun handle(
+    claim: CaseRefreshRequestService.Claim,
+    loadOutcome: LoadOutcome,
+  ): ProcessOutcome = when (loadOutcome) {
+    is LoadOutcome.Loaded -> complete(claim, loadOutcome.projection)
+    is LoadOutcome.Failed -> when (loadOutcome.failure.category) {
+      CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND ->
+        ProcessOutcome(handleMissingCorePersonRecord(claim), failure = loadOutcome.failure, willRetry = false)
 
-        is LoadOutcome.Failed -> {
-          failure = loadOutcome.failure
-          val result = when (loadOutcome.failure.category) {
-            CaseRefreshFailureCategory.CORE_PERSON_RECORD_NOT_FOUND -> {
-              willRetry = false
-              handleMissingCorePersonRecord(claim)
-            }
-            else -> recordFailure(claim, loadOutcome.failure).also { willRetry = it.willRetry }.result
-          }
-          trackCompleted(claim, result, failure, willRetry, loadDuration, completeDuration)
-          result
-        }
+      else -> recordFailure(claim, loadOutcome.failure)
+    }
 
-        LoadOutcome.CaseNotFound -> {
-          // the case was archived/deleted before processing; drop the request so it isn't reclaimed repeatedly
-          caseRefreshRequestService.deleteOwnedRequest(claim)
-          trackCompleted(claim, Result.CaseNotFound, failure, willRetry, loadDuration, completeDuration)
-          Result.CaseNotFound
-        }
-      }
-    } catch (exception: Exception) {
-      failure = failure ?: failureClassifier.unexpected(exception)
-      trackCompleted(claim, Result.Failed, failure, willRetry, loadDuration, completeDuration)
-      throw exception
+    LoadOutcome.CaseNotFound -> {
+      // the case was archived/deleted before processing; drop the request so it isn't reclaimed repeatedly
+      caseRefreshRequestService.deleteOwnedRequest(claim)
+      ProcessOutcome(Result.CaseNotFound)
     }
   }
 
@@ -103,21 +79,21 @@ class CaseRefreshProcessor(
   private fun complete(
     claim: CaseRefreshRequestService.Claim,
     projection: CaseMutationOrchestrationDto,
-  ): CompletionOutcome = try {
+  ): ProcessOutcome = try {
     val result = when (caseRefreshCompletionService.completeRefresh(claim, projection)) {
       CaseRefreshCompletionService.Result.APPLIED -> Result.Refreshed
       CaseRefreshCompletionService.Result.IGNORED_STALE_CLAIM -> Result.IgnoredStaleClaim
       CaseRefreshCompletionService.Result.IGNORED_CASE_NOT_FOUND -> Result.CaseNotFound
     }
-    CompletionOutcome(result = result)
+    ProcessOutcome(result = result)
   } catch (exception: Exception) {
     log.error("Unexpected error completing Case projection refresh [caseId={}]", claim.caseId, exception)
     val failure = failureClassifier.unexpected(exception)
-    val recordFailureResult = recordFailure(claim, failure)
-    CompletionOutcome(
-      result = recordFailureResult.result,
+    val outcome = recordFailure(claim, failure)
+    ProcessOutcome(
+      result = outcome.result,
       failure = failure,
-      willRetry = recordFailureResult.willRetry,
+      willRetry = outcome.willRetry,
     )
   }
 
@@ -134,13 +110,13 @@ class CaseRefreshProcessor(
   private fun recordFailure(
     claim: CaseRefreshRequestService.Claim,
     failure: CaseRefreshFailure,
-  ): RecordFailureResult {
-    val outcome = caseRefreshRequestService.recordFailureWithOutcome(claim, failure)
+  ): ProcessOutcome {
+    val outcome = caseRefreshRequestService.recordFailure(claim, failure)
     val result = when (outcome.disposition) {
       CaseRefreshRequestService.FailureDisposition.HANDLED -> Result.Failed
       CaseRefreshRequestService.FailureDisposition.IGNORED_STALE_CLAIM -> Result.IgnoredStaleClaim
     }
-    return RecordFailureResult(result = result, willRetry = outcome.willRetry)
+    return ProcessOutcome(result = result, failure = failure, willRetry = outcome.willRetry)
   }
 
   sealed interface Result {
@@ -156,12 +132,7 @@ class CaseRefreshProcessor(
     data object CaseNotFound : LoadOutcome
   }
 
-  private data class RecordFailureResult(
-    val result: Result,
-    val willRetry: Boolean?,
-  )
-
-  private data class CompletionOutcome(
+  private data class ProcessOutcome(
     val result: Result,
     val failure: CaseRefreshFailure? = null,
     val willRetry: Boolean? = null,
@@ -188,7 +159,7 @@ class CaseRefreshProcessor(
         "priority" to claim.priority.name,
         "failureCategory" to failure.takeIf { result == Result.Failed }?.category?.name,
         "failedUpstreamCalls" to failure?.upstreamCallKeys
-          ?.takeIf { it.isNotEmpty() }
+          ?.takeIf { result == Result.Failed && it.isNotEmpty() }
           ?.sorted()
           ?.joinToString(","),
         "willRetry" to willRetry.takeIf { result == Result.Failed }?.toString(),
@@ -212,10 +183,8 @@ class CaseRefreshProcessor(
     Result.CaseNotFound -> "CASE_NOT_FOUND"
   }
 
-  private fun CaseRefreshRequestService.Claim.queueWaitSeconds(): Double {
-    val queuedFrom = nextAttemptAt ?: requestedAt
-    val queueWaitMillis = Duration.between(queuedFrom, claimedAt).toMillis().coerceAtLeast(0L)
-    return queueWaitMillis / MILLIS_PER_SECOND
+  private fun CaseRefreshRequestService.Claim.queueWaitSeconds(): Double? = nextAttemptAt?.let {
+    Duration.between(it, claimedAt).toMillis().coerceAtLeast(0L) / MILLIS_PER_SECOND
   }
 
   private fun endToEndSeconds(claim: CaseRefreshRequestService.Claim, result: Result): Double? {
