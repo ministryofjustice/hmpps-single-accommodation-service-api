@@ -4,11 +4,6 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toNotEligibleServiceResult
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toNotEligibleServiceStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toNotRequiredServiceResult
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toNotRequiredServiceStatus
 
 /**
  * Generic builder for constructing decision trees. Allows declaratively to chain rulesets and outcomes.
@@ -55,20 +50,20 @@ class DecisionTreeBuilder(
     }
   }
 
-  /** Creates a terminal outcome node for NOT_ELIGIBLE status */
-  fun notEligible(service: ServiceType) = toNotEligibleServiceStatus(service).let { status ->
-    OutcomeNode(name = status.uiStatusName, key = status.name) { ctx ->
-      toNotEligibleServiceResult(service, ctx.currentResult?.failureReasons ?: ctx.failureReasons)
-    }
-  }
+  /** Creates a terminal outcome node for a not eligible status, carrying the context's failure reasons */
+  fun notEligible(status: ServiceStatusV2) = failureOutcome(status)
 
-  fun notRequired(service: ServiceType, url: String? = null) = toNotRequiredServiceStatus(service).let { status ->
-    OutcomeNode(name = status.uiStatusName, key = status.name) { ctx ->
-      toNotRequiredServiceResult(
-        service,
-        ctx.currentResult?.failureReasons ?: ctx.failureReasons,
-        url,
-      )
-    }
+  /** Creates a terminal outcome node for a not required status, carrying the context's failure reasons */
+  fun notRequired(status: ServiceStatusV2, url: String? = null) = failureOutcome(status, url)
+
+  private fun failureOutcome(status: ServiceStatusV2, url: String? = null) = OutcomeNode(
+    name = status.uiStatusName,
+    key = status.name,
+  ) { ctx ->
+    ServiceResultV2(
+      serviceStatus = status,
+      url = url,
+      failureReasons = ctx.currentResult?.failureReasons ?: ctx.failureReasons,
+    )
   }
 }

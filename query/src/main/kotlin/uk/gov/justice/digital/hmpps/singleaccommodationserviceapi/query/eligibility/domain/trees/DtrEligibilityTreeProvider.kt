@@ -3,7 +3,6 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.DtrUpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.DtrAcceptedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.DtrNotAcceptedRuleSet
@@ -47,7 +46,7 @@ class DtrEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notRequired = builder.notRequired(ServiceType.DTR)
+    val notRequired = builder.notRequired(ServiceStatusV2.DTR_NOT_REQUIRED)
     val notStarted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.DTR_NOT_STARTED))
     val submitted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.DTR_SUBMITTED))
     val accepted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.DTR_ACCEPTED))

@@ -3,7 +3,6 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcPublicProtectionNotRequiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcRequiredRuleSet
@@ -39,7 +38,7 @@ class PpcEligibilityTreeProvider(
   )
 
   private fun build(): DecisionNode {
-    val notRequired = builder.notRequired(ServiceType.PPC)
+    val notRequired = builder.notRequired(ServiceStatusV2.PPC_NOT_REQUIRED)
     val notStarted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_STARTED))
     val completedPpNotRequired = builder.outcome(
       ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED),

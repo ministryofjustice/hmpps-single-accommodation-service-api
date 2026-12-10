@@ -113,7 +113,7 @@ val treeBuilder = DecisionTreeBuilder(engine)
 val contextUpdater = Cas1ContextUpdater()
 
 val confirmed = treeBuilder.confirmed()
-val notEligible = treeBuilder.notEligible()
+val notEligible = treeBuilder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
 
 // Build from bottom up (last → first)
 val eligibility = treeBuilder
@@ -149,7 +149,7 @@ val customOutcome = treeBuilder.outcome(
 val tree = treeBuilder
     .ruleSet(myRuleSet, myContextUpdater)
     .onPass(customOutcome)
-    .onFail(treeBuilder.notEligible())
+    .onFail(treeBuilder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE))
     .build()
 ```
 
