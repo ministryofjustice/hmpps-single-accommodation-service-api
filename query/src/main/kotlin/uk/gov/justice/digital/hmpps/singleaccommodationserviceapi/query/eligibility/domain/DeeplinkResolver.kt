@@ -17,8 +17,7 @@ class DeeplinkResolver(
     val url = when (result.serviceStatus.link?.type) {
       LinkType.PPC_START_CHECKER -> null
       LinkType.CAS1_START_APPLICATION -> cas1UrlTemplates()?.cas1ApplicationStart
-      LinkType.CAS1_VIEW_APPLICATION ->
-        data.cas1Application?.currentOutcomeApplication?.uiUrl ?: data.cas1Application?.activeApplication?.uiUrl
+      LinkType.CAS1_VIEW_APPLICATION -> data.cas1Application.applicationFor(result.serviceStatus)?.uiUrl
 
       LinkType.CAS2_START_APPLICATION -> cas2UrlTemplates()?.cas2ApplicationStart?.replace("#crn", data.crn)
       LinkType.CAS2_VIEW_APPLICATION -> data.cas2Application?.application?.uiUrl

@@ -1,6 +1,6 @@
 # How the CAS1 rules graph determines a status
 
-Date: 2026-12-08
+Date: 2026-12-09
 
 ## Purpose
 
@@ -23,7 +23,7 @@ A person can have several CAS1 applications, and each can have several requests 
 | Field | How it is chosen |
 |---|---|
 | `cas1Application.activeApplication` | The most recently created application that is not `EXPIRED`. Blank if there are none. |
-| `cas1Application.currentOutcome` | The upcoming request for placement if there is one. Otherwise the most recently updated request for placement. Pending arrivals are excluded. |
+| `cas1Application.currentOutcome` | The request for placement with the earliest pending-arrival date that is today or later, if one exists. Otherwise the most recently updated request for placement without a pending arrival today or later. |
 | `cas1Application.currentOutcomeApplication` | The application that `currentOutcome` belongs to. |
 
 The current outcome can belong to a **different application** from the active one. For example, an older application can have a booked placement while a newer application is being assessed. The tree reads placement and request-for-placement statuses from `currentOutcome`, and application statuses from `activeApplication`.
@@ -32,7 +32,7 @@ The current outcome can belong to a **different application** from the active on
 
 The tree has four stages. Each stage only runs if the previous stage did not produce a status.
 
-### Stage 1: is a placement already active, or is a submitted request still live?
+### Stage 1: is there an active placement or a submitted request without a placement?
 
 | Check | Data read | Result |
 |---|---|---|
@@ -47,12 +47,12 @@ The tree has four stages. Each stage only runs if the previous stage did not pro
 
 ### Stage 2: what stage has the existing application reached?
 
-First, the tree checks there is an active application, and whether the current outcome is still usable:
+First, the tree checks whether there is an active application and whether the current outcome belongs to it:
 
 | Check | Data read | Result |
 |---|---|---|
 | No active application (no applications, or all are `EXPIRED`) | `cas1Application.activeApplication` | set provisional `CAS1_NOT_STARTED`, go to Stage 3 |
-| The current outcome's application is `EXPIRED` (and Stage 1 did not keep it) | `cas1Application.currentOutcomeApplication.status` | skip the placement and request for placement checks; go to **Application only** below |
+| The current outcome's application is `EXPIRED` (and Stage 1 did not keep it) | `cas1Application.currentOutcomeApplication.status` | ignore that outcome's placement and request; use the active application's status in **Application only** below |
 | Otherwise | | continue with **Inactive placement** below |
 
 **Why:**
@@ -77,7 +77,6 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 | `REQUEST_REJECTED` | `CAS1_PLACEMENT_REQUEST_REJECTED` |
 | `REQUEST_WITHDRAWN` | `CAS1_PLACEMENT_REQUEST_WITHDRAWN` |
 | `REQUEST_UNSUBMITTED` | `CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED` |
-| any other (for example `AWAITING_MATCH`, `PLACEMENT_BOOKED`) | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
 
 **Application only** (no placement and no request for placement, or the current outcome's application has expired). These checks read `activeApplication.status`:
 
@@ -86,19 +85,19 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 | `PENDING_PLACEMENT_REQUEST` | `CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED` |
 | `REQUESTED_FURTHER_INFORMATION` | `CAS1_INFO_REQUESTED` |
 | other active statuses (`AWAITING_ASSESSMENT`, `UNALLOCATED_ASSESSMENT`, `ASSESSMENT_IN_PROGRESS`, `AWAITING_PLACEMENT`, `PLACEMENT_ALLOCATED`) | `CAS1_SUBMITTED` |
+| draft status `STARTED` | `CAS1_NOT_SUBMITTED` (terminal outcome; do not check eligibility or timing) |
 | `REJECTED` | set provisional `CAS1_APPLICATION_REJECTED`, go to Stage 3 |
-| not submitted (for example `STARTED`) | set provisional `CAS1_NOT_SUBMITTED`, go to Stage 3 |
 | any other submitted but closed status (`INAPPLICABLE`, `WITHDRAWN`) | set provisional `CAS1_NOT_STARTED`, go to Stage 3 |
 
 **Why:**
 
 - **Most advanced work first.** The practitioner's next action depends on the furthest point the case has reached. A departed placement means a new placement request is needed, even though the application is still active. That is why placement is checked before request for placement, and request for placement before the application.
-- **Statuses that end here are not re-checked for eligibility.** These are submitted, in-progress applications and requests. CAS1 has already accepted or is assessing the case, and showing `CAS1_NOT_ELIGIBLE` would hide live work. The scenarios prove this: an ineligible person with an `AWAITING_PLACEMENT` application still gets `CAS1_SUBMITTED` (scenario 1120).
-- **Statuses that continue to Stage 3 all mean "do something new".** That might be starting, finishing or re-applying. Asking someone to do that is only correct if they are eligible and the timing is right.
+- **In-flight applications and submitted requests are not re-checked for eligibility.** This includes `STARTED` drafts: the practitioner has already begun the application, so the tree returns `CAS1_NOT_SUBMITTED` with a link to continue, even if the person is ineligible or the release date is more than 28 weeks away (scenarios 9 and 10). Submitted applications and placement requests likewise remain visible; an ineligible person with an `AWAITING_PLACEMENT` application still gets `CAS1_SUBMITTED` (scenario 1120).
+- **Statuses that continue to Stage 3 mean "start again".** A rejected, inapplicable or withdrawn application, or no active application, means a new application may be needed. That is only correct if the person is eligible and the timing is right.
 
 ### Stage 3: is the person eligible for CAS1?
 
-Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED`, `CAS1_NOT_SUBMITTED` or `CAS1_APPLICATION_REJECTED`. The checks run in this order, and the first failure returns `CAS1_NOT_ELIGIBLE`:
+Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The checks run in this order, and the first failure returns `CAS1_NOT_ELIGIBLE`:
 
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|
@@ -123,7 +122,7 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED`, `CAS1_N
 **Why:**
 
 - **Timing is checked last.** Timing only matters for someone who is eligible and needs to act. An ineligible person should see "not eligible", not "come back later".
-- **It also applies to rejected and unsubmitted applications.** The practitioner is not expected to (re)apply yet, so `CAS1_UPCOMING` replaces the provisional status. It also tells them when to come back.
+- **It applies to cases that need a new application, including rejected applications.** If the person is eligible but the release date is more than 28 weeks away, `CAS1_UPCOMING` replaces the provisional status and tells them when to come back. A `STARTED` draft never reaches this stage, so it is never shown as `CAS1_UPCOMING`.
 - **Missing end date counts as within 28 weeks.** This is a deliberate fail-open choice: the practitioner is shown the action rather than told to wait indefinitely.
 
 ## Status summary
@@ -138,14 +137,14 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED`, `CAS1_N
 | `CAS1_PLACEMENT_REQUEST_REJECTED` | Request for placement `REQUEST_REJECTED` |
 | `CAS1_PLACEMENT_REQUEST_WITHDRAWN` | Request for placement `REQUEST_WITHDRAWN` |
 | `CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED` | Request for placement `REQUEST_UNSUBMITTED`, or application `PENDING_PLACEMENT_REQUEST` |
-| `CAS1_PLACEMENT_REQUEST_SUBMITTED` | A submitted request for placement with no placement (Stage 1), or any other request for placement status (Stage 2) |
+| `CAS1_PLACEMENT_REQUEST_SUBMITTED` | Request status `REQUEST_SUBMITTED`, `AWAITING_MATCH` or `PLACEMENT_BOOKED` with no placement (Stage 1) |
 | `CAS1_INFO_REQUESTED` | Application `REQUESTED_FURTHER_INFORMATION` |
-| `CAS1_SUBMITTED` | Any other active application status |
+| `CAS1_SUBMITTED` | Any other in-flight submitted application status |
+| `CAS1_NOT_SUBMITTED` | Application `STARTED` (draft); eligibility and timing are not checked |
 | `CAS1_APPLICATION_REJECTED` | Application `REJECTED`, eligible, within 28 weeks |
-| `CAS1_NOT_SUBMITTED` | Application not yet submitted, eligible, within 28 weeks |
-| `CAS1_NOT_STARTED` | No active application (none, or all expired), or an inapplicable or withdrawn active application; eligible; within 28 weeks |
-| `CAS1_UPCOMING` | Would be one of the previous three, but the end date is more than 28 weeks away |
-| `CAS1_NOT_ELIGIBLE` | Would be one of the previous four, but a Stage 3 check failed |
+| `CAS1_NOT_STARTED` | No active application (none, or all expired), or an `INAPPLICABLE` or `WITHDRAWN` active application; eligible; within 28 weeks |
+| `CAS1_UPCOMING` | Would be `CAS1_APPLICATION_REJECTED` or `CAS1_NOT_STARTED`, but the end date is more than 28 weeks away |
+| `CAS1_NOT_ELIGIBLE` | No active application, a `REJECTED` application, or an `INAPPLICABLE`/`WITHDRAWN` application, but a Stage 3 check failed |
 
 ## Worked examples
 
@@ -155,7 +154,8 @@ The scenario CSVs use a reference date of 01/01/2025, so the 28-week boundary is
 |---|---|---|---|
 | application #1 | Eligible, no application, no end date | Stage 1 → no application → `NOT_STARTED` → Stage 3 passes → no end date | `CAS1_NOT_STARTED` |
 | application #3 | Eligible, no application, ends 17/07/2025 | As above, but the end date is 28 weeks + 1 day away | `CAS1_UPCOMING` |
-| application #9 | Eligible, application `STARTED`, ends 17/07/2025 | Not submitted → `NOT_SUBMITTED` → eligible → too early | `CAS1_UPCOMING` |
+| application #9 | Eligible, application `STARTED`, ends 17/07/2025 | Draft is in-flight → not submitted; timing is not checked | `CAS1_NOT_SUBMITTED` |
+| application #10 | Ineligible, application `STARTED`, no end date | Draft is in-flight → not submitted; eligibility is not checked | `CAS1_NOT_SUBMITTED` |
 | application #1784 | Eligible, application `REJECTED`, ends 16/07/2025 | Rejected → `APPLICATION_REJECTED` → eligible → exactly 28 weeks | `CAS1_APPLICATION_REJECTED` |
 | application #1786 | Ineligible, application `REJECTED` | Rejected → tier D fails for a male | `CAS1_NOT_ELIGIBLE` |
 | application #1120 | Ineligible, application `AWAITING_PLACEMENT` | Active application, no request or placement; eligibility not checked | `CAS1_SUBMITTED` |
@@ -165,7 +165,7 @@ The scenario CSVs use a reference date of 01/01/2025, so the 28-week boundary is
 | application #2707 | Eligible, application `STARTED`, outcome expired, request `REQUEST_SUBMITTED`, no placement | Stage 1 keeps the submitted request on the expired application | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
 | application #5101 | Ineligible, no active application, outcome expired, request `AWAITING_MATCH`, no placement | Stage 1 keeps the submitted request before the active application or eligibility checks | `CAS1_PLACEMENT_REQUEST_SUBMITTED` |
 | application #3751 | Eligible, application `AWAITING_PLACEMENT`, outcome expired, request `REQUEST_UNSUBMITTED`, no placement | Unsubmitted request is not kept → outcome expired → active application `AWAITING_PLACEMENT` | `CAS1_SUBMITTED` |
-| application #2815 | Eligible, application `STARTED`, outcome expired, request `REQUEST_REJECTED` | Outcome expired → active application not submitted → eligible | `CAS1_NOT_SUBMITTED` |
+| application #2815 | Eligible, application `STARTED`, outcome expired, request `REQUEST_REJECTED` | Outcome expired → active application is a draft → not submitted; eligibility and timing are not checked | `CAS1_NOT_SUBMITTED` |
 | application #5114 | Ineligible, no active application, outcome expired, placement `ARRIVED` | Stage 1 wins before the active application, expiry or eligibility checks | `CAS1_ARRIVED` |
 | application #5081 | Eligible, no active application, outcome expired, placement `NOT_ARRIVED` | Placement not active → no active application → start again | `CAS1_NOT_STARTED` |
 | application #5117 | As #5081, but ineligible | No active application → tier D fails for a male | `CAS1_NOT_ELIGIBLE` |

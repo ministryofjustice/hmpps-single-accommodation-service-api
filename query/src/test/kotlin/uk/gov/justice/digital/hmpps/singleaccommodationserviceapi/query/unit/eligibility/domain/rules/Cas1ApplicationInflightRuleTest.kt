@@ -1,22 +1,21 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.domain.rules
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1ApplicationNotActiveRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1ApplicationInflightRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import java.util.UUID
 
-class Cas1ApplicationNotActiveRuleTest {
-  private val description = "FAIL if the CAS1 application is not active"
+class Cas1ApplicationInflightRuleTest {
+  private val description = "FAIL if the CAS1 application is in-flight"
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(
@@ -28,46 +27,24 @@ class Cas1ApplicationNotActiveRuleTest {
       "AWAITING_PLACEMENT",
       "REQUESTED_FURTHER_INFORMATION",
       "PENDING_PLACEMENT_REQUEST",
+      "PLACEMENT_ALLOCATED",
+      "STARTED",
     ],
   )
-  fun `application is suitable (but not PLACEMENT_ALLOCATED) so rule passes`(status: Cas1ApplicationStatus) {
+  fun `in-flight application status fails`(status: Cas1ApplicationStatus) {
     val cas1Application = buildCas1ApplicationV2(status = status, id = UUID.randomUUID())
 
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(cas1Application, currentOutcome = null),
     )
 
-    val result = Cas1ApplicationNotActiveRule().evaluate(data)
+    val result = Cas1ApplicationInflightRule().evaluate(data)
 
     assertThat(result).isEqualTo(
       RuleResult(
         description = description,
-        ruleStatus = RuleStatus.PASS,
-      ),
-    )
-  }
-
-  @ParameterizedTest(name = "{0}")
-  @EnumSource(value = Cas1PlacementStatus::class)
-  fun `application is suitable (PLACEMENT_ALLOCATED) so rule passes`(status: Cas1PlacementStatus) {
-    val data = buildDomainData(
-      cas1Application = buildCas1ApplicationDomainData(
-        activeApplication = buildCas1ApplicationV2(
-          status = Cas1ApplicationStatus.PLACEMENT_ALLOCATED,
-          id = UUID.randomUUID(),
-        ),
-        currentOutcome = buildCas1ExternalRequestForPlacementOutcomeDto(
-          placement = buildCas1PlacementV2(status = status),
-        ),
-      ),
-    )
-
-    val result = Cas1ApplicationNotActiveRule().evaluate(data)
-
-    assertThat(result).isEqualTo(
-      RuleResult(
-        description = description,
-        ruleStatus = RuleStatus.PASS,
+        ruleStatus = RuleStatus.FAIL,
+        failureReason = FailureReason.SUITABLE_CAS1_APPLICATION,
       ),
     )
   }
@@ -78,24 +55,39 @@ class Cas1ApplicationNotActiveRuleTest {
     names = [
       "EXPIRED",
       "INAPPLICABLE",
-      "STARTED",
       "REJECTED",
       "WITHDRAWN",
     ],
   )
-  fun `application does not have a suitable status so rule fails`(status: Cas1ApplicationStatus) {
+  fun `non in-flight application status passes`(status: Cas1ApplicationStatus) {
     val cas1Application = buildCas1ApplicationV2(status = status, id = UUID.randomUUID())
 
     val data = buildDomainData(
       cas1Application = buildCas1ApplicationDomainData(cas1Application, currentOutcome = null),
     )
 
-    val result = Cas1ApplicationNotActiveRule().evaluate(data)
+    val result = Cas1ApplicationInflightRule().evaluate(data)
 
     assertThat(result).isEqualTo(
       RuleResult(
         description = description,
-        ruleStatus = RuleStatus.FAIL,
+        ruleStatus = RuleStatus.PASS,
+      ),
+    )
+  }
+
+  @Test
+  fun `application is not present so rule passes`() {
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(activeApplication = null),
+    )
+
+    val result = Cas1ApplicationInflightRule().evaluate(data)
+
+    assertThat(result).isEqualTo(
+      RuleResult(
+        description = description,
+        ruleStatus = RuleStatus.PASS,
       ),
     )
   }

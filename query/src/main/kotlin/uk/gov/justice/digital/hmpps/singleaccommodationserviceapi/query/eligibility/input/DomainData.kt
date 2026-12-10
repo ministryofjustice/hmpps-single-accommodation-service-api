@@ -3,6 +3,8 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DutyToReferDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PublicProtectionCheckerAnswersDto
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ExternalRequestForPlacementOutcome
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2Application
@@ -37,7 +39,19 @@ data class Cas1ApplicationDomainData(
   val currentOutcomeApplication: Cas1ApplicationV2?,
   val currentOutcome: Cas1ExternalRequestForPlacementOutcome?,
   val historyExcludingCurrentOutcome: List<Cas1ExternalRequestForPlacementOutcome>,
-)
+) {
+  fun applicationFor(serviceStatus: ServiceStatusV2): Cas1ApplicationV2? = currentOutcomeApplication
+    ?.takeIf { it.status != Cas1ApplicationStatus.EXPIRED || serviceStatus in allowedExpiredServiceStatuses }
+    ?: activeApplication
+
+  private companion object {
+    val allowedExpiredServiceStatuses = setOf(
+      ServiceStatusV2.CAS1_ARRIVED,
+      ServiceStatusV2.CAS1_PLACEMENT_REQUEST_SUBMITTED,
+      ServiceStatusV2.CAS1_PLACEMENT_BOOKED,
+    )
+  }
+}
 
 data class Cas2ApplicationDomainData(
   val application: Cas2Application,

@@ -11,7 +11,7 @@ class Cas1NoActiveApplicationRule : Rule {
   override val description = "FAIL if there is no active CAS1 application"
 
   override fun evaluate(data: DomainData): RuleResult {
-    val isFail = data.cas1Application?.activeApplication == null
+    val isFail = data.cas1Application.activeApplication == null
 
     val ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS
 

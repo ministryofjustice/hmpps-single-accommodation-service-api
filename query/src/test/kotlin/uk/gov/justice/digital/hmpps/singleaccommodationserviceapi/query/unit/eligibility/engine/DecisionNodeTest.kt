@@ -125,7 +125,7 @@ class DecisionNodeTest {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
       val onFailNode: DecisionNode = mockk()
-      val failureReasons = listOf(FailureReason.SUITABLE_CAS1_APPLICATION)
+      val failureReasons = listOf(FailureReason.SUITABLE_CAS3_APPLICATION)
       val initialContext = EvaluationContext(data = buildDomainData(), currentResult = null)
       val expectedResult = buildServiceResultV2(ServiceStatusV2.PA_NOT_ELIGIBLE)
       val contextSlot = slot<EvaluationContext>()

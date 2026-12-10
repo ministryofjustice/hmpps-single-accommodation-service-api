@@ -103,7 +103,7 @@ object EligibilityTransformer {
       crn = crn,
       cas1 = Cas1ServiceResultWrapper(
         serviceResult = cas1,
-        cas1Application = toCas1ApplicationDto(data.cas1Application),
+        cas1Application = toCas1ApplicationDto(cas1.serviceStatus, data.cas1Application),
         actionPosition = serviceResultActionOrder.indexOf(cas1),
       ),
       cas2 = Cas2ServiceResultWrapper(
@@ -350,14 +350,11 @@ object EligibilityTransformer {
   }
 
   private fun toCas1ApplicationDto(
+    serviceStatus: ServiceStatusV2,
     cas1ApplicationDomainData: Cas1ApplicationDomainData,
   ): Cas1ApplicationDto? {
-    val application = cas1ApplicationDomainData.currentOutcomeApplication
-      ?: cas1ApplicationDomainData.activeApplication
-
-    if (application == null) {
-      return null
-    }
+    val application = cas1ApplicationDomainData.applicationFor(serviceStatus)
+      ?: return null
 
     return Cas1ApplicationDto(
       id = application.id,

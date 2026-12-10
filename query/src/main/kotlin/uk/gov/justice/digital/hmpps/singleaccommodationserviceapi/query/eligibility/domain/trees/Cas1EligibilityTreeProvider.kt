@@ -4,13 +4,12 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1NotSubmittedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1RejectedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1StartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1UpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ActiveApplicationPresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ActivePlacementRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationActiveRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationInflightRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationNotSubmittedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1ApplicationRejectedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1MoreInfoNotRequestedRuleSet
@@ -44,8 +43,7 @@ class Cas1EligibilityTreeProvider(
   private val cas1UpcomingContextUpdater: Cas1UpcomingContextUpdater,
   private val cas1ActiveApplicationPresentRuleSet: Cas1ActiveApplicationPresentRuleSet,
   private val cas1ApplicationNotSubmittedRuleSet: Cas1ApplicationNotSubmittedRuleSet,
-  private val cas1NotSubmittedContextUpdater: Cas1NotSubmittedContextUpdater,
-  private val cas1ApplicationActiveRuleSet: Cas1ApplicationActiveRuleSet,
+  private val cas1ApplicationInflightRuleSet: Cas1ApplicationInflightRuleSet,
   private val cas1RejectedContextUpdater: Cas1RejectedContextUpdater,
   private val cas1ApplicationRejectedRuleSet: Cas1ApplicationRejectedRuleSet,
   private val cas1PlacementRuleSet: Cas1PlacementRuleSet,
@@ -122,6 +120,10 @@ class Cas1EligibilityTreeProvider(
     val infoRequested = builder.outcome(
       ServiceResultV2(ServiceStatusV2.CAS1_INFO_REQUESTED),
     )
+    val notSubmitted = builder.outcome(
+      ServiceResultV2(ServiceStatusV2.CAS1_NOT_SUBMITTED),
+    )
+
     val leavingWithin28WeeksRuleSetNode = builder
       .ruleSet(leavingWithin28WeeksRuleSet)
       .onPass(confirmed)
@@ -158,16 +160,10 @@ class Cas1EligibilityTreeProvider(
       .onFail(tierAToCRuleSetNode)
       .build()
 
-    val cas1ApplicationNotSubmittedRuleSetNode = builder
-      .ruleSet(cas1ApplicationNotSubmittedRuleSet)
-      .onPass(notMaleRuleSetNode).applyContextUpdaterOnPass(cas1NotSubmittedContextUpdater)
-      .onFail(notMaleRuleSetNode).applyContextUpdaterOnFailure(cas1StartContextUpdater)
-      .build()
-
     val cas1ApplicationRejectedRuleSetNode = builder
       .ruleSet(cas1ApplicationRejectedRuleSet)
       .onPass(notMaleRuleSetNode).applyContextUpdaterOnPass(cas1RejectedContextUpdater)
-      .onFail(cas1ApplicationNotSubmittedRuleSetNode)
+      .onFail(notMaleRuleSetNode).applyContextUpdaterOnFailure(cas1StartContextUpdater)
       .build()
 
     val cas1MoreInfoNotRequestedRuleSetNode = builder
@@ -182,9 +178,15 @@ class Cas1EligibilityTreeProvider(
       .onFail(placementRequestNotSubmitted)
       .build()
 
-    val cas1ApplicationActiveRuleSetNode = builder
-      .ruleSet(cas1ApplicationActiveRuleSet)
-      .onPass(cas1NotPendingPlacementRequestRuleSetNode)
+    val cas1ApplicationNotSubmittedRuleSetNode = builder
+      .ruleSet(cas1ApplicationNotSubmittedRuleSet)
+      .onPass(notSubmitted)
+      .onFail(cas1NotPendingPlacementRequestRuleSetNode)
+      .build()
+
+    val cas1ApplicationInflightRuleSetNode = builder
+      .ruleSet(cas1ApplicationInflightRuleSet)
+      .onPass(cas1ApplicationNotSubmittedRuleSetNode)
       .onFail(cas1ApplicationRejectedRuleSetNode)
       .build()
 
@@ -203,7 +205,7 @@ class Cas1EligibilityTreeProvider(
     val cas1RequestForPlacementRuleSetNode = builder
       .ruleSet(cas1RequestForPlacementRuleSet)
       .onPass(cas1NotRejectedRequestRuleSetNode)
-      .onFail(cas1ApplicationActiveRuleSetNode)
+      .onFail(cas1ApplicationInflightRuleSetNode)
       .build()
 
     val cas1NotCancelledPlacementRuleSetNode = builder
@@ -227,7 +229,7 @@ class Cas1EligibilityTreeProvider(
     val cas1RequestForPlacementNotExpiredRuleSetNode = builder
       .ruleSet(cas1RequestForPlacementNotExpiredRuleSet)
       .onPass(cas1PlacementRuleSetNode)
-      .onFail(cas1ApplicationActiveRuleSetNode)
+      .onFail(cas1ApplicationInflightRuleSetNode)
       .build()
 
     val cas1ActiveApplicationPresentRuleSetNode = builder

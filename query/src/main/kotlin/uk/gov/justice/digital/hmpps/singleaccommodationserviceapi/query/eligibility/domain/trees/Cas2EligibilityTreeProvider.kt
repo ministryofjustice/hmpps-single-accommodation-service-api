@@ -6,14 +6,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Se
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2CancelledContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2NotStartedContextUpdater
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2NotSubmittedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2OfferDeclinedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2UpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2WithdrawnContextUpdater
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2ActiveRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2AssessedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2AwaitingArrivalRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2CancelledRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2InFlightRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2MarkedAsArrivedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2MoreInformationRequestedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2OfferAcceptedRuleSet
@@ -40,7 +39,7 @@ class Cas2EligibilityTreeProvider(
   private val builder: DecisionTreeBuilder,
   private val leavingWithin15DaysRuleSet: LeavingWithin15DaysRuleSet,
   private val cas2UpcomingContextUpdater: Cas2UpcomingContextUpdater,
-  private val cas2ActiveRuleSet: Cas2ActiveRuleSet,
+  private val cas2ActiveRuleSet: Cas2InFlightRuleSet,
   private val personEligibleRuleSet: PersonEligibleRuleSet,
   private val notInPrisonWithoutReleaseDateRuleSet: NotInPrisonWithoutReleaseDateRuleSet,
   private val currentAccommodationNotCas2Cas3OrCommunityRuleSet: CurrentAccommodationNotCas2Cas3OrCommunityRuleSet,
@@ -56,7 +55,6 @@ class Cas2EligibilityTreeProvider(
   private val cas2AssessedRuleSet: Cas2AssessedRuleSet,
   private val cas2SubmittedRuleSet: Cas2SubmittedRuleSet,
   private val cas2NotStartedContextUpdater: Cas2NotStartedContextUpdater,
-  private val cas2NotSubmittedContextUpdater: Cas2NotSubmittedContextUpdater,
   private val cas2CancelledContextUpdater: Cas2CancelledContextUpdater,
   private val cas2WithdrawnContextUpdater: Cas2WithdrawnContextUpdater,
   private val cas2OfferDeclinedContextUpdater: Cas2OfferDeclinedContextUpdater,
@@ -108,6 +106,9 @@ class Cas2EligibilityTreeProvider(
     )
     val submitted = builder.outcome(
       ServiceResultV2(ServiceStatusV2.CAS2_SUBMITTED),
+    )
+    val notSubmitted = builder.outcome(
+      ServiceResultV2(ServiceStatusV2.CAS2_NOT_SUBMITTED),
     )
     val leavingWithin15DaysRuleSetNode = builder
       .ruleSet(leavingWithin15DaysRuleSet)
@@ -208,7 +209,7 @@ class Cas2EligibilityTreeProvider(
     val cas2SubmittedRuleSetNode = builder
       .ruleSet(cas2SubmittedRuleSet)
       .onPass(cas2AssessedRuleSetNode)
-      .onFail(personEligibleRuleSetNode).applyContextUpdaterOnFailure(cas2NotSubmittedContextUpdater)
+      .onFail(notSubmitted)
       .build()
 
     return builder
