@@ -20,7 +20,7 @@ sentry = "8.67.0"
 pact = "4.7.7"
 sar-test-support = "2.12.0"
 commonmark = "0.33.0"
-classgraph = "4.8.201"
+classgraph = "6.0.3"
 
 [plugins]
 hmpps-spring-boot = { id = "uk.gov.justice.hmpps.gradle-spring-boot", version.ref = "hmpps-gradle-spring-boot" }
