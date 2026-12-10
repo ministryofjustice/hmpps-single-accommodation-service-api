@@ -79,7 +79,7 @@ class Cas3EligibilityTreeProvider(
   @Suppress("LongMethod")
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notEligible = builder.notEligible(ServiceStatusV2.CAS3_NOT_ELIGIBLE)
+    val notEligible = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS3_NOT_ELIGIBLE)
     val bookingConfirmed = builder.outcome(
       ServiceResultV2(ServiceStatusV2.CAS3_BOOKING_CONFIRMED),
     )

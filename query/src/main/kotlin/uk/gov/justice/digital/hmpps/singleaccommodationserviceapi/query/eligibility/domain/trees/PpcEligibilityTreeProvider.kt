@@ -38,7 +38,7 @@ class PpcEligibilityTreeProvider(
   )
 
   private fun build(): DecisionNode {
-    val notRequired = builder.notRequired(ServiceStatusV2.PPC_NOT_REQUIRED)
+    val notRequired = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.PPC_NOT_REQUIRED)
     val notStarted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_STARTED))
     val completedPpNotRequired = builder.outcome(
       ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED),

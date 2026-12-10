@@ -50,13 +50,8 @@ class DecisionTreeBuilder(
     }
   }
 
-  /** Creates a terminal outcome node for a not eligible status, carrying the context's failure reasons */
-  fun notEligible(status: ServiceStatusV2) = failureOutcome(status)
-
-  /** Creates a terminal outcome node for a not required status, carrying the context's failure reasons */
-  fun notRequired(status: ServiceStatusV2, url: String? = null) = failureOutcome(status, url)
-
-  private fun failureOutcome(status: ServiceStatusV2, url: String? = null) = OutcomeNode(
+  /** Creates a terminal outcome node for the given status, carrying the context's failure reasons */
+  fun outcomeWithFailureReasonsFromCtx(status: ServiceStatusV2, url: String? = null) = OutcomeNode(
     name = status.uiStatusName,
     key = status.name,
   ) { ctx ->

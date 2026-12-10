@@ -85,7 +85,7 @@ class Cas1EligibilityTreeProvider(
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notEligible = builder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    val notEligible = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
     val placementBooked = builder.outcome(
       ServiceResultV2(ServiceStatusV2.CAS1_PLACEMENT_BOOKED),
     )

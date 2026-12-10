@@ -46,7 +46,7 @@ class DtrEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notRequired = builder.notRequired(ServiceStatusV2.DTR_NOT_REQUIRED)
+    val notRequired = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.DTR_NOT_REQUIRED)
     val notStarted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.DTR_NOT_STARTED))
     val submitted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.DTR_SUBMITTED))
     val accepted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.DTR_ACCEPTED))

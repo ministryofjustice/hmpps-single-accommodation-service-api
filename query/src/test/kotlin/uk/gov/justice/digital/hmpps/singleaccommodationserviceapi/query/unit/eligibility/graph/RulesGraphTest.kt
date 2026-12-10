@@ -210,7 +210,7 @@ class RulesGraphTest {
       val ruleSet = StubRuleSet(rules = emptyList(), name = "Check eligibility")
       val root = builder.ruleSet(ruleSet)
         .onPass(builder.confirmed())
-        .onFail(builder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE))
+        .onFail(builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE))
         .build()
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
 
@@ -226,7 +226,7 @@ class RulesGraphTest {
     fun `shared updater has one continuation per destination`(sameDestination: Boolean) {
       val updater = StubContextUpdater()
       val confirmed = builder.confirmed()
-      val fail = if (sameDestination) confirmed else builder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+      val fail = if (sameDestination) confirmed else builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
         .onPass(confirmed).applyContextUpdaterOnPass(updater)
@@ -280,7 +280,7 @@ class RulesGraphTest {
           serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
         )
       }
-      val hidden = builder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+      val hidden = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
       val confirmed = builder.confirmed()
       val rootBuilder = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
@@ -317,7 +317,7 @@ class RulesGraphTest {
     @Test
     fun `walk records PASS and FAIL edges and rules on RuleSet nodes`() {
       val pass = builder.confirmed()
-      val fail = builder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+      val fail = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("FAIL if example"))))
         .onPass(pass)
@@ -348,7 +348,7 @@ class RulesGraphTest {
           StubRuleSet(rules = listOf(Cas1NoActiveApplicationRule(), CrsNotLiveRule())),
         )
         .onPass(builder.confirmed())
-        .onFail(builder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE))
+        .onFail(builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE))
         .applyContextUpdaterOnFailure(Cas1StartContextUpdater())
         .build()
 
@@ -370,7 +370,7 @@ class RulesGraphTest {
       val eligibility = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("eligible")), name = "Eligibility"))
         .onPass(confirmed)
-        .onFail(builder.notEligible(ServiceStatusV2.CAS1_NOT_ELIGIBLE)).propagateContextOnFailure()
+        .onFail(builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE)).propagateContextOnFailure()
         .build()
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("upcoming")), name = "Upcoming"))
