@@ -20,6 +20,7 @@ sentry = "8.67.0"
 pact = "4.7.7"
 sar-test-support = "2.12.0"
 commonmark = "0.33.0"
+classgraph = "4.8.201"
 
 [plugins]
 hmpps-spring-boot = { id = "uk.gov.justice.hmpps.gradle-spring-boot", version.ref = "hmpps-gradle-spring-boot" }
@@ -77,5 +78,6 @@ flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql" }
 # Timeline auditing
 javers = { module = "org.javers:javers-spring-boot-starter-sql", version.ref = "javers" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
+classgraph = { module = "io.github.classgraph:classgraph", version.ref = "classgraph" }
 commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
 commonmark-tables = { module = "org.commonmark:commonmark-ext-gfm-tables", version.ref = "commonmark" }
