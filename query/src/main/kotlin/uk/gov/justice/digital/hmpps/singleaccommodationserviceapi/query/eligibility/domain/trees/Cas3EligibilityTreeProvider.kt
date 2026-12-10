@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3CannotStartMaleContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3CannotStartNotMaleContextUpdater
@@ -80,27 +79,13 @@ class Cas3EligibilityTreeProvider(
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS3_NOT_ELIGIBLE)
-    val bookingConfirmed = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS3_BOOKING_CONFIRMED),
-    )
-    val arrived = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS3_ARRIVED),
-    )
-    val bedspaceOffered = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS3_BEDSPACE_OFFERED),
-    )
-    val notArrived = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS3_NOT_ARRIVED),
-    )
-    val bookingCancelled = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS3_BOOKING_CANCELLED),
-    )
-    val submitted = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS3_SUBMITTED),
-    )
-    val notSubmitted = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS3_NOT_SUBMITTED),
-    )
+    val bookingConfirmed = builder.outcome(ServiceStatusV2.CAS3_BOOKING_CONFIRMED)
+    val arrived = builder.outcome(ServiceStatusV2.CAS3_ARRIVED)
+    val bedspaceOffered = builder.outcome(ServiceStatusV2.CAS3_BEDSPACE_OFFERED)
+    val notArrived = builder.outcome(ServiceStatusV2.CAS3_NOT_ARRIVED)
+    val bookingCancelled = builder.outcome(ServiceStatusV2.CAS3_BOOKING_CANCELLED)
+    val submitted = builder.outcome(ServiceStatusV2.CAS3_SUBMITTED)
+    val notSubmitted = builder.outcome(ServiceStatusV2.CAS3_NOT_SUBMITTED)
 
     val leavingWithin15DaysRuleSetNode = builder
       .ruleSet(leavingWithin15DaysRuleSet)

@@ -138,13 +138,7 @@ val tree = treeBuilder
 ### Custom Outcome
 
 ```kotlin
-val customOutcome = treeBuilder.outcome(
-    ServiceResult(
-        serviceStatus = ServiceStatus.REJECTED,
-        suitableApplicationId = null,
-        actions = listOf("Something")
-    )
-)
+val customOutcome = treeBuilder.outcome(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
 
 val tree = treeBuilder
     .ruleSet(myRuleSet, myContextUpdater)

@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2CancelledContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2NotStartedContextUpdater
@@ -82,33 +81,15 @@ class Cas2EligibilityTreeProvider(
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS2_NOT_ELIGIBLE)
-    val placeOffered = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_PLACE_OFFERED),
-    )
-    val awaitingDecision = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_AWAITING_DECISION),
-    )
-    val offerAccepted = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_OFFER_ACCEPTED),
-    )
-    val onWaitingList = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_ON_WAITING_LIST),
-    )
-    val moreInformationNeeded = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_MORE_INFORMATION_NEEDED),
-    )
-    val awaitingArrival = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_AWAITING_ARRIVAL),
-    )
-    val arrived = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_ARRIVED),
-    )
-    val submitted = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_SUBMITTED),
-    )
-    val notSubmitted = builder.outcome(
-      ServiceResultV2(ServiceStatusV2.CAS2_NOT_SUBMITTED),
-    )
+    val placeOffered = builder.outcome(ServiceStatusV2.CAS2_PLACE_OFFERED)
+    val awaitingDecision = builder.outcome(ServiceStatusV2.CAS2_AWAITING_DECISION)
+    val offerAccepted = builder.outcome(ServiceStatusV2.CAS2_OFFER_ACCEPTED)
+    val onWaitingList = builder.outcome(ServiceStatusV2.CAS2_ON_WAITING_LIST)
+    val moreInformationNeeded = builder.outcome(ServiceStatusV2.CAS2_MORE_INFORMATION_NEEDED)
+    val awaitingArrival = builder.outcome(ServiceStatusV2.CAS2_AWAITING_ARRIVAL)
+    val arrived = builder.outcome(ServiceStatusV2.CAS2_ARRIVED)
+    val submitted = builder.outcome(ServiceStatusV2.CAS2_SUBMITTED)
+    val notSubmitted = builder.outcome(ServiceStatusV2.CAS2_NOT_SUBMITTED)
     val leavingWithin15DaysRuleSetNode = builder
       .ruleSet(leavingWithin15DaysRuleSet)
       .onPass(confirmed)

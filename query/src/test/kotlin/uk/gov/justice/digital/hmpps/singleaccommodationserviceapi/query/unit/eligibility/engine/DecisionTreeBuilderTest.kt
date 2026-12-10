@@ -33,23 +33,25 @@ class DecisionTreeBuilderTest {
   @Test
   fun `named outcomes expose graph labels`() {
     val builder = DecisionTreeBuilder(engine)
-    val expectedResult = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
 
     assertThat(builder.confirmed().name).isEqualTo("Current status")
-    assertThat(builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE).name).isEqualTo("Not eligible")
-    assertThat(builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.DTR_NOT_REQUIRED).name).isEqualTo("Not required")
-    assertThat(builder.outcome(expectedResult).name).isEqualTo("Placement booked")
+    assertThat(builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE).name)
+      .isEqualTo("Not eligible")
+    assertThat(builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.DTR_NOT_REQUIRED).name)
+      .isEqualTo("Not required")
+    assertThat(builder.outcome(ServiceStatusV2.CAS1_PLACEMENT_BOOKED).name).isEqualTo("Placement booked")
   }
 
   @Test
   fun `outcome creates OutcomeNode with fixed ServiceResult`() {
     val expectedResult =
       buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_BOOKED,
+        serviceStatus = ServiceStatusV2.CRS_SUBMITTED,
+        url = "https://example.com/crs",
       )
     val builder = DecisionTreeBuilder(engine)
 
-    val result = builder.outcome(expectedResult)
+    val result = builder.outcome(ServiceStatusV2.CRS_SUBMITTED, "https://example.com/crs")
 
     assertThat(result).isInstanceOf(OutcomeNode::class.java)
     // Verify it returns the fixed result

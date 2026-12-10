@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoActiveCas1OrCas3ApplicationsRuleSet
@@ -38,8 +37,8 @@ class PaEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val notEligible = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.PA_NOT_ELIGIBLE)
-    val completed = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PA_COMPLETED))
-    val notStarted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PA_NOT_STARTED))
+    val completed = builder.outcome(ServiceStatusV2.PA_COMPLETED)
+    val notStarted = builder.outcome(ServiceStatusV2.PA_NOT_STARTED)
 
     val noActiveCas1OrCas3ApplicationsRuleSetNode = builder
       .ruleSet(noActiveCas1OrCas3ApplicationsRuleSet)

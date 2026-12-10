@@ -21,10 +21,11 @@ class DecisionTreeBuilder(
     engine = engine,
   )
 
-  /** Creates a terminal outcome node that returns a fixed ServiceResult. */
-  fun outcome(
-    result: ServiceResultV2,
-  ) = OutcomeNode(name = result.serviceStatus.uiStatusName, key = result.serviceStatus.name) { _ -> result }
+  /** Creates a terminal outcome node that returns a fixed ServiceResult for the given status. */
+  fun outcome(status: ServiceStatusV2, url: String? = null) = OutcomeNode(
+    name = status.uiStatusName,
+    key = status.name,
+  ) { _ -> ServiceResultV2(serviceStatus = status, url = url) }
 
   /** Creates a terminal outcome node that returns the current context's ServiceResult. */
   fun confirmed() = OutcomeNode(name = "Current status", key = "confirmed") { ctx ->

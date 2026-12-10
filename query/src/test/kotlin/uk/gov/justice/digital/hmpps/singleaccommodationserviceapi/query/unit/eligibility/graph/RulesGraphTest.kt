@@ -226,7 +226,11 @@ class RulesGraphTest {
     fun `shared updater has one continuation per destination`(sameDestination: Boolean) {
       val updater = StubContextUpdater()
       val confirmed = builder.confirmed()
-      val fail = if (sameDestination) confirmed else builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+      val fail = if (sameDestination) {
+        confirmed
+      } else {
+        builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+      }
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
         .onPass(confirmed).applyContextUpdaterOnPass(updater)

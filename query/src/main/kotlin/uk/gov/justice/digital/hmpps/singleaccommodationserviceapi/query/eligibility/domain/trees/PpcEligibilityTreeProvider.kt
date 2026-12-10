@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcPublicProtectionNotRequiredRuleSet
@@ -39,13 +38,9 @@ class PpcEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val notRequired = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.PPC_NOT_REQUIRED)
-    val notStarted = builder.outcome(ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_STARTED))
-    val completedPpNotRequired = builder.outcome(
-      ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED),
-    )
-    val completedPpRequired = builder.outcome(
-      ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED),
-    )
+    val notStarted = builder.outcome(ServiceStatusV2.PPC_NOT_STARTED)
+    val completedPpNotRequired = builder.outcome(ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED)
+    val completedPpRequired = builder.outcome(ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED)
 
     val ppcRequiredRuleSetNode = builder
       .ruleSet(ppcRequiredRuleSet)
