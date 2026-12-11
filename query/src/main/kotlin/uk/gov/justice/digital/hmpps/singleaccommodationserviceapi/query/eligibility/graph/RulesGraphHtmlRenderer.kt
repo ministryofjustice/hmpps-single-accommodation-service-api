@@ -137,7 +137,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     "https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/${it.removePrefix("../")}"
   }
 
-  private fun outcomeJson(result: EligibilityTreeResultSpec): Map<String, Any?> = mapOf(
+  private fun outcomeJson(result: EligibilityTreeResultSpec<*>): Map<String, Any?> = mapOf(
     "status" to result.serviceStatus.name,
     "linkType" to result.serviceStatus.link?.type?.name,
     "blockingReason" to result.serviceStatus.blockingStatusReason?.name,

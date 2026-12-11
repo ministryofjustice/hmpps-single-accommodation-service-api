@@ -22,6 +22,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
@@ -142,12 +143,19 @@ class EligibilityService(
     return toServiceResultV2(evaluate("PPC", data, ppcTree))
   }
 
-  internal fun evaluate(provider: EligibilityTreeProvider, data: DomainData): EligibilityTreeResult {
+  internal fun <S : EligibilityTreeResultStatus> evaluate(
+    provider: EligibilityTreeProvider<S>,
+    data: DomainData,
+  ): EligibilityTreeResult<S> {
     val result = provider.tree().eval(provider.initialContext(data))
     return deeplinkResolver.resolve(result, data)
   }
 
-  private fun evaluate(line: String, data: DomainData, provider: EligibilityTreeProvider): EligibilityTreeResult {
+  private fun <S : EligibilityTreeResultStatus> evaluate(
+    line: String,
+    data: DomainData,
+    provider: EligibilityTreeProvider<S>,
+  ): EligibilityTreeResult<S> {
     log.debug("Calculating {} eligibility for CRN: {}}", line, data.crn)
     return evaluate(provider, data).also {
       log.debug(

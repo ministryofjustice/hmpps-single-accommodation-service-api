@@ -35,7 +35,7 @@ import java.time.LocalDate
 
 class RulesGraphTest {
 
-  private val builder = DecisionTreeBuilder(RulesEngine(DefaultRuleSetEvaluator()))
+  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(RulesEngine(DefaultRuleSetEvaluator()))
 
   @Nested
   inner class TreeExplanationTests {
@@ -277,10 +277,10 @@ class RulesGraphTest {
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
     fun `terminal context updater ends its branch as an outcome`(onPass: Boolean) {
-      val updater = object : ContextUpdater() {
+      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
         override val terminalNode = true
         override val description = "Terminal updater"
-        override fun toServiceResult(context: EvaluationContext) = EligibilityTreeResult(
+        override fun toServiceResult(context: EvaluationContext<EligibilityTreeResultStatus>) = EligibilityTreeResult(
           serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED,
         )
       }

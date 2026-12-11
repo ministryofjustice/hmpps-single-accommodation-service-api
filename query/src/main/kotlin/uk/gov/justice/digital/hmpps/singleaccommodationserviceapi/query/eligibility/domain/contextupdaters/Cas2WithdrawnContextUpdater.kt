@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class Cas2WithdrawnContextUpdater : ContextUpdater() {
+class Cas2WithdrawnContextUpdater : ContextUpdater<EligibilityTreeResultStatus>() {
 
   val withdrawn = "withdrawn"
 
@@ -17,5 +17,5 @@ class Cas2WithdrawnContextUpdater : ContextUpdater() {
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext) = outcome(withdrawn)
+  override fun toServiceResult(context: EvaluationContext<EligibilityTreeResultStatus>) = outcome(withdrawn)
 }

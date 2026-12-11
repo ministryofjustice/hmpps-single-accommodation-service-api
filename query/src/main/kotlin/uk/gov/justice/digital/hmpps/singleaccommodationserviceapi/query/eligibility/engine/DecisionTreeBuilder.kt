@@ -7,13 +7,13 @@ import org.springframework.stereotype.Component
  * Generic builder for constructing decision trees. Allows declaratively to chain rulesets and outcomes.
  */
 @Component
-class DecisionTreeBuilder(
+class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
   @param:Qualifier("defaultRulesEngine")
   private val engine: RulesEngine,
 ) {
   fun ruleSet(
     ruleSet: RuleSet,
-  ) = RuleSetNodeBuilder(
+  ) = RuleSetNodeBuilder<S>(
     name = ruleSet.name,
     ruleSet = ruleSet,
     engine = engine,
@@ -24,7 +24,7 @@ class DecisionTreeBuilder(
    *
    * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
    */
-  fun outcome(status: EligibilityTreeResultStatus, url: String? = null) = OutcomeNode(
+  fun outcome(status: S, url: String? = null) = OutcomeNode<S>(
     name = status.uiStatusName,
     key = status.name,
   ) { ctx ->
@@ -44,7 +44,7 @@ class DecisionTreeBuilder(
    *
    * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
    **/
-  fun confirmed() = OutcomeNode(name = "Current status", key = "confirmed") { ctx ->
+  fun confirmed() = OutcomeNode<S>(name = "Current status", key = "confirmed") { ctx ->
     val result = requireNotNull(ctx.currentResult) {
       "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
     }

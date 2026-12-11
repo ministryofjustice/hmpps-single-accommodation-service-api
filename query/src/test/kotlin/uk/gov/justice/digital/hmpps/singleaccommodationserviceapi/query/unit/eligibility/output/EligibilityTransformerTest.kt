@@ -168,7 +168,7 @@ class EligibilityTransformerTest {
         serviceStatus = EligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
       )
 
-      val expectedServiceResultOrder = emptyList<EligibilityTreeResult>()
+      val expectedServiceResultOrder = emptyList<EligibilityTreeResult<EligibilityTreeResultStatus>>()
 
       val result = getServiceResultActionOrder(
         cas1 = cas1,

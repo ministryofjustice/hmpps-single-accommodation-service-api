@@ -18,7 +18,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class CrsEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
   private val notSettledRuleSet: NotSettledRuleSet,
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
   private val crsLiveRuleSet: CrsLiveRuleSet,
@@ -26,11 +26,11 @@ class CrsEligibilityTreeProvider(
   private val leavingWithin12WeeksRuleSet: LeavingWithin12WeeksRuleSet,
   private val crsUpcomingContextUpdater: CrsUpcomingContextUpdater,
   @Value($$"${service.commissioned-rehabilitative-services-ui.base-url}") crsUiBaseUrl: String,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
 
   val url = crsUiBaseUrl
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Commissioned Rehabilitative Services",
@@ -40,14 +40,14 @@ class CrsEligibilityTreeProvider(
     displayOrder = 5,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
     val notRequired = builder.outcome(EligibilityTreeResultStatus.CRS_NOT_REQUIRED, url)
     val submitted = builder.outcome(EligibilityTreeResultStatus.CRS_SUBMITTED, url)

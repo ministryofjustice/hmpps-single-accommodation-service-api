@@ -14,11 +14,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
  * Each implementation is responsible for building its tree once (typically
  * lazily)
  */
-interface EligibilityTreeProvider {
+interface EligibilityTreeProvider<S : EligibilityTreeResultStatus> {
   val treeInfo: EligibilityTreeInfo
 
-  fun tree(): DecisionNode
+  fun tree(): DecisionNode<S>
 
   /** The initial [EvaluationContext] to evaluate the tree against for [data]. */
-  fun initialContext(data: DomainData): EvaluationContext
+  fun initialContext(data: DomainData): EvaluationContext<S>
 }

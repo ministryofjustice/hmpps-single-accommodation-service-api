@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class Cas3NotStartedNewContextUpdater : ContextUpdater() {
+class Cas3NotStartedNewContextUpdater : ContextUpdater<EligibilityTreeResultStatus>() {
 
   val notStartedNew = "notStartedNew"
 
@@ -17,5 +17,5 @@ class Cas3NotStartedNewContextUpdater : ContextUpdater() {
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext) = outcome(notStartedNew)
+  override fun toServiceResult(context: EvaluationContext<EligibilityTreeResultStatus>) = outcome(notStartedNew)
 }
