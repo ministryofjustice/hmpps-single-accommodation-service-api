@@ -77,7 +77,7 @@ class UserCaseListController(
     @RequestBody
     @Size(min = 1, max = 500, message = "Enter 500 CRNs or fewer")
     crns: List<String>,
-  ): ResponseEntity<Void> {
+  ): ResponseEntity<ApiResponseDto<List<String>>> {
     val normalisedCrns = crns.map { it.normaliseCrn() }
     val invalidCrns = normalisedCrns.filterNot { CRN_REGEX.matches(it) }
 
@@ -90,16 +90,18 @@ class UserCaseListController(
     val distinctCrns = normalisedCrns.distinct()
     caseApplicationService.createValidatedCases(distinctCrns)
     userCaseListApplicationService.createUserCaseList(user.id, CaseListType.CUSTOM, distinctCrns)
-    return ResponseEntity(HttpStatus.CREATED)
+    return ResponseEntity(
+      userCaseListQueryService.getUserCaseListCrns(user.id, CaseListType.CUSTOM),
+      HttpStatus.CREATED,
+    )
   }
 
   @PreAuthorize("hasAnyRole('SINGLE_ACCOMMODATION_SERVICE_PROBATION_PRACTITIONER')")
   @PatchMapping("/case-list/custom")
-  @ResponseStatus(HttpStatus.NO_CONTENT)
   fun updateCustomCaseList(
     @RequestBody
     command: UpdateCustomCaseListCommand,
-  ): ResponseEntity<Void> {
+  ): ResponseEntity<ApiResponseDto<List<String>>> {
     val normalisedCrn = command.crn.normaliseCrn()
 
     if (!CRN_REGEX.matches(normalisedCrn)) {
@@ -110,6 +112,6 @@ class UserCaseListController(
 
     caseApplicationService.createValidatedCases(listOf(normalisedCrn))
     userCaseListApplicationService.addCaseToCustomList(user.id, normalisedCrn)
-    return ResponseEntity(HttpStatus.NO_CONTENT)
+    return ResponseEntity.ok(userCaseListQueryService.getUserCaseListCrns(user.id, CaseListType.CUSTOM))
   }
 }
