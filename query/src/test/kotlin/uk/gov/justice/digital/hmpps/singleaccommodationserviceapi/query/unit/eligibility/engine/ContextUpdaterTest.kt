@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
@@ -37,7 +38,7 @@ class ContextUpdaterTest {
         ): EligibilityTreeResult<EligibilityTreeResultStatus> {
           reasonsSeenByToServiceResult = context.currentResult!!.failureReasons
           return buildEligibilityTreeResult(
-            serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+            serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
           )
         }
       }
@@ -53,7 +54,7 @@ class ContextUpdaterTest {
         override fun toServiceResult(
           context: EvaluationContext<EligibilityTreeResultStatus>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+          serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
 
@@ -70,7 +71,7 @@ class ContextUpdaterTest {
         override fun toServiceResult(
           context: EvaluationContext<EligibilityTreeResultStatus>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+          serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
 
