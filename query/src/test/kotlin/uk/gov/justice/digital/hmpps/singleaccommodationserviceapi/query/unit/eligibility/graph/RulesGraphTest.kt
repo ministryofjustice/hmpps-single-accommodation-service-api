@@ -11,11 +11,11 @@ import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1StartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoActiveApplicationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CrsNotLiveRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DefaultRuleSetEvaluator
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphEdge
@@ -35,7 +35,7 @@ import java.time.LocalDate
 
 class RulesGraphTest {
 
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(RulesEngine(DefaultRuleSetEvaluator()))
+  private val builder = DecisionTreeBuilder<LegacyEligibilityTreeResultStatus>(RulesEngine(DefaultRuleSetEvaluator()))
 
   @Nested
   inner class TreeExplanationTests {
@@ -210,7 +210,7 @@ class RulesGraphTest {
       val ruleSet = StubRuleSet(rules = emptyList(), name = "Check eligibility")
       val root = builder.ruleSet(ruleSet)
         .onPass(builder.confirmed())
-        .onFail(builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE))
+        .onFail(builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE))
         .build()
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
 
@@ -229,7 +229,7 @@ class RulesGraphTest {
       val fail = if (sameDestination) {
         confirmed
       } else {
-        builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+        builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
       }
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
@@ -277,14 +277,16 @@ class RulesGraphTest {
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
     fun `terminal context updater ends its branch as an outcome`(onPass: Boolean) {
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
         override val terminalNode = true
         override val description = "Terminal updater"
-        override fun toServiceResult(context: EvaluationContext<EligibilityTreeResultStatus>) = EligibilityTreeResult(
-          serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED,
+        override fun toServiceResult(
+          context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
+        ) = EligibilityTreeResult(
+          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED,
         )
       }
-      val hidden = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+      val hidden = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
       val confirmed = builder.confirmed()
       val rootBuilder = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
@@ -321,7 +323,7 @@ class RulesGraphTest {
     @Test
     fun `walk records PASS and FAIL edges and rules on RuleSet nodes`() {
       val pass = builder.confirmed()
-      val fail = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+      val fail = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("FAIL if example"))))
         .onPass(pass)
@@ -352,7 +354,7 @@ class RulesGraphTest {
           StubRuleSet(rules = listOf(Cas1NoActiveApplicationRule(), CrsNotLiveRule())),
         )
         .onPass(builder.confirmed())
-        .onFail(builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE))
+        .onFail(builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE))
         .applyContextUpdaterOnFailure(Cas1StartContextUpdater())
         .build()
 
@@ -374,7 +376,7 @@ class RulesGraphTest {
       val eligibility = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("eligible")), name = "Eligibility"))
         .onPass(confirmed)
-        .onFail(builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)).propagateContextOnFailure()
+        .onFail(builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)).propagateContextOnFailure()
         .build()
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("upcoming")), name = "Upcoming"))
@@ -427,7 +429,9 @@ class RulesGraphTest {
           ),
         )
         .applyContextUpdaterOnPass(
-          ContextUpdater.constant(EligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED)),
+          ContextUpdater.constant(
+            EligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED),
+          ),
         )
         .onPassAndFail(confirmed).propagateContextOnFailure()
         .build()
@@ -464,7 +468,7 @@ class RulesGraphTest {
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed)
         .setConstantServiceResultOnFailure(
-          EligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED),
+          EligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED),
         )
         .build()
 

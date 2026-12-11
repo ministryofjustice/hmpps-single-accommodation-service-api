@@ -12,7 +12,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.AccommodationSettledType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
@@ -39,7 +39,7 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
             "currentAccommodationSettledType",
           ]?.takeIf { it.isNotBlank() }?.let { AccommodationSettledType.valueOf(it) },
           crsStatus = row["crsStatus"]?.let { CrsReferralStatus.valueOf(it) },
-          expectedCrsStatus = row["expectedCrsStatus"]?.let { EligibilityTreeResultStatus.valueOf(it) },
+          expectedCrsStatus = row["expectedCrsStatus"]?.let { LegacyEligibilityTreeResultStatus.valueOf(it) },
           expectedCrsUrl = row["expectedCrsUrl"]?.takeIf { it.isNotBlank() },
           crsSubmissionDate = row["crsSubmissionDate"]?.toLocalDate(),
           expectedFailureReasons = row["expectedFailureReasons"]
@@ -129,7 +129,7 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
     val currentAccommodationSettledType: AccommodationSettledType?,
     val crsSubmissionDate: LocalDate?,
     val crsStatus: CrsReferralStatus?,
-    val expectedCrsStatus: EligibilityTreeResultStatus?,
+    val expectedCrsStatus: LegacyEligibilityTreeResultStatus?,
     val expectedCrsUrl: String?,
     val expectedFailureReasons: List<FailureReason>,
   )

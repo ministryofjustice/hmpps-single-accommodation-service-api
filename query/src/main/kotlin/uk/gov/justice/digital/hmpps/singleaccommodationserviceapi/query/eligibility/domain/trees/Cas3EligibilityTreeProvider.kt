@@ -23,17 +23,17 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.LeavingWithin15DaysRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotMaleRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class Cas3EligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
+  private val builder: DecisionTreeBuilder<LegacyEligibilityTreeResultStatus>,
   private val leavingWithin15DaysRuleSet: LeavingWithin15DaysRuleSet,
   private val cas3UpcomingContextUpdater: Cas3UpcomingContextUpdater,
   private val cas3HasBookingRuleSet: Cas3HasBookingRuleSet,
@@ -56,9 +56,9 @@ class Cas3EligibilityTreeProvider(
   private val hasRoshLevelRuleSet: HasRoshLevelRuleSet,
   private val cas3ActiveBookingRuleSet: Cas3ActiveBookingRuleSet,
   private val notMaleRuleSet: NotMaleRuleSet,
-) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
+) : EligibilityTreeProvider<LegacyEligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
+  private val tree: DecisionNode<LegacyEligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Temporary accommodation",
@@ -68,24 +68,26 @@ class Cas3EligibilityTreeProvider(
     displayOrder = 3,
   )
 
-  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
+  override fun tree(): DecisionNode<LegacyEligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
+  override fun initialContext(
+    data: DomainData,
+  ): EvaluationContext<LegacyEligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod")
-  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
+  private fun build(): DecisionNode<LegacyEligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
-    val notEligible = builder.outcome(EligibilityTreeResultStatus.CAS3_NOT_ELIGIBLE)
-    val bookingConfirmed = builder.outcome(EligibilityTreeResultStatus.CAS3_BOOKING_CONFIRMED)
-    val arrived = builder.outcome(EligibilityTreeResultStatus.CAS3_ARRIVED)
-    val bedspaceOffered = builder.outcome(EligibilityTreeResultStatus.CAS3_BEDSPACE_OFFERED)
-    val notArrived = builder.outcome(EligibilityTreeResultStatus.CAS3_NOT_ARRIVED)
-    val bookingCancelled = builder.outcome(EligibilityTreeResultStatus.CAS3_BOOKING_CANCELLED)
-    val submitted = builder.outcome(EligibilityTreeResultStatus.CAS3_SUBMITTED)
-    val notSubmitted = builder.outcome(EligibilityTreeResultStatus.CAS3_NOT_SUBMITTED)
+    val notEligible = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_NOT_ELIGIBLE)
+    val bookingConfirmed = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_BOOKING_CONFIRMED)
+    val arrived = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_ARRIVED)
+    val bedspaceOffered = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_BEDSPACE_OFFERED)
+    val notArrived = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_NOT_ARRIVED)
+    val bookingCancelled = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_BOOKING_CANCELLED)
+    val submitted = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_SUBMITTED)
+    val notSubmitted = builder.outcome(LegacyEligibilityTreeResultStatus.CAS3_NOT_SUBMITTED)
 
     val leavingWithin15DaysRuleSetNode = builder
       .ruleSet(leavingWithin15DaysRuleSet)

@@ -26,17 +26,17 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotMaleRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.TierAToCRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.TierAToDRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class Cas1EligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
+  private val builder: DecisionTreeBuilder<LegacyEligibilityTreeResultStatus>,
   private val leavingWithin28WeeksRuleSet: LeavingWithin28WeeksRuleSet,
   private val cas1UpcomingContextUpdater: Cas1UpcomingContextUpdater,
   private val cas1ActiveApplicationPresentRuleSet: Cas1ActiveApplicationPresentRuleSet,
@@ -62,9 +62,9 @@ class Cas1EligibilityTreeProvider(
   private val cas1NotPendingPlacementRequestRuleSet: Cas1NotPendingPlacementRequestRuleSet,
   private val cas1RequestForPlacementNotExpiredRuleSet: Cas1RequestForPlacementNotExpiredRuleSet,
   private val cas1SubmittedRequestWithoutPlacementRuleSet: Cas1SubmittedRequestWithoutPlacementRuleSet,
-) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
+) : EligibilityTreeProvider<LegacyEligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
+  private val tree: DecisionNode<LegacyEligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Approved Premises",
@@ -74,29 +74,35 @@ class Cas1EligibilityTreeProvider(
     displayOrder = 1,
   )
 
-  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
+  override fun tree(): DecisionNode<LegacyEligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
+  override fun initialContext(
+    data: DomainData,
+  ): EvaluationContext<LegacyEligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
-  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
+  private fun build(): DecisionNode<LegacyEligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
-    val notEligible = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
-    val placementBooked = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
-    val arrived = builder.outcome(EligibilityTreeResultStatus.CAS1_ARRIVED)
-    val placementCancelled = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_CANCELLED)
-    val placementRequestNotStarted = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_NOT_STARTED)
-    val notArrived = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ARRIVED)
-    val rejectedRequest = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_REJECTED)
-    val withdrawnRequest = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_WITHDRAWN)
-    val placementRequestSubmitted = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_SUBMITTED)
-    val placementRequestNotSubmitted = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED)
-    val applicationSubmitted = builder.outcome(EligibilityTreeResultStatus.CAS1_SUBMITTED)
-    val infoRequested = builder.outcome(EligibilityTreeResultStatus.CAS1_INFO_REQUESTED)
-    val notSubmitted = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_SUBMITTED)
+    val notEligible = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+    val placementBooked = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
+    val arrived = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_ARRIVED)
+    val placementCancelled = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_CANCELLED)
+    val placementRequestNotStarted = builder.outcome(
+      LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_NOT_STARTED,
+    )
+    val notArrived = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ARRIVED)
+    val rejectedRequest = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_REJECTED)
+    val withdrawnRequest = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_WITHDRAWN)
+    val placementRequestSubmitted = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_SUBMITTED)
+    val placementRequestNotSubmitted = builder.outcome(
+      LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,
+    )
+    val applicationSubmitted = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_SUBMITTED)
+    val infoRequested = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_INFO_REQUESTED)
+    val notSubmitted = builder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_SUBMITTED)
 
     val leavingWithin28WeeksRuleSetNode = builder
       .ruleSet(leavingWithin28WeeksRuleSet)
