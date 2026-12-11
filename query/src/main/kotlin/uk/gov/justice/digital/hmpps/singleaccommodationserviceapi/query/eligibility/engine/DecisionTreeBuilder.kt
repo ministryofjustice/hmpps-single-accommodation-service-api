@@ -2,7 +2,6 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 
 /**
@@ -30,7 +29,7 @@ class DecisionTreeBuilder(
     name = status.uiStatusName,
     key = status.name,
   ) { ctx ->
-    ServiceResultV2(
+    EligibilityTreeResult(
       serviceStatus = status,
       url = url,
       failureReasons = if (status.hasFailureReasons) {

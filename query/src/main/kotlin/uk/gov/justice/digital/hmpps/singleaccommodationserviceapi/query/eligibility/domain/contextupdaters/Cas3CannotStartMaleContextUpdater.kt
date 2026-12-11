@@ -3,10 +3,11 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.toEligibilityTreeResult
 
 @Component
 class Cas3CannotStartMaleContextUpdater : ContextUpdater() {
@@ -31,10 +32,10 @@ class Cas3CannotStartMaleContextUpdater : ContextUpdater() {
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext): ServiceResultV2 {
+  override fun toServiceResult(context: EvaluationContext): EligibilityTreeResult {
     val currentFailureReasons = context.failureReasons.toSet()
     return outcomes.values
       .single { it.failureReasons.toSet() == currentFailureReasons }
-      .toResult()
+      .toEligibilityTreeResult()
   }
 }

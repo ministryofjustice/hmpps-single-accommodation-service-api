@@ -4,17 +4,17 @@ import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildServiceResultV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class ContextUpdaterTest {
   private val context = EvaluationContext(
     data = buildDomainData(),
-    currentResult = buildServiceResultV2(
+    currentResult = buildEligibilityTreeResult(
       serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
     ),
   )
@@ -30,9 +30,9 @@ class ContextUpdaterTest {
     fun `update passes failure reasons to toServiceResult context`() {
       var reasonsSeenByToServiceResult: List<FailureReason> = emptyList()
       val updater = object : ContextUpdater() {
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 {
+        override fun toServiceResult(context: EvaluationContext): EligibilityTreeResult {
           reasonsSeenByToServiceResult = context.currentResult!!.failureReasons
-          return buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS)
+          return buildEligibilityTreeResult(serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS)
         }
       }
 
@@ -44,7 +44,7 @@ class ContextUpdaterTest {
     @Test
     fun `update does not propagate failure reasons by default`() {
       val updater = object : ContextUpdater() {
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(
+        override fun toServiceResult(context: EvaluationContext): EligibilityTreeResult = buildEligibilityTreeResult(
           serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
@@ -59,7 +59,7 @@ class ContextUpdaterTest {
       val updater = object : ContextUpdater() {
         override val propagatesFailureReasons: Boolean = true
 
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(
+        override fun toServiceResult(context: EvaluationContext): EligibilityTreeResult = buildEligibilityTreeResult(
           serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
@@ -74,7 +74,7 @@ class ContextUpdaterTest {
   inner class CompanionObjectTests {
     @Test
     fun `constant updater replaces service result and does not propagate failure reasons`() {
-      val constantResult = buildServiceResultV2(serviceStatus = ServiceStatusV2.DTR_ACCEPTED)
+      val constantResult = buildEligibilityTreeResult(serviceStatus = ServiceStatusV2.DTR_ACCEPTED)
 
       val result = ContextUpdater.constant(constantResult).update(context, failureReasons)
 

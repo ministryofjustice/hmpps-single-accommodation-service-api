@@ -8,7 +8,6 @@ import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import tools.jackson.databind.json.JsonMapper
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1StartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoActiveApplicationRule
@@ -16,6 +15,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DefaultRuleSetEvaluator
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphEdge
@@ -280,7 +280,7 @@ class RulesGraphTest {
       val updater = object : ContextUpdater() {
         override val terminalNode = true
         override val description = "Terminal updater"
-        override fun toServiceResult(context: EvaluationContext) = ServiceResultV2(
+        override fun toServiceResult(context: EvaluationContext) = EligibilityTreeResult(
           serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
         )
       }
@@ -427,7 +427,7 @@ class RulesGraphTest {
           ),
         )
         .applyContextUpdaterOnPass(
-          ContextUpdater.constant(ServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED)),
+          ContextUpdater.constant(EligibilityTreeResult(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED)),
         )
         .onPassAndFail(confirmed).propagateContextOnFailure()
         .build()
@@ -463,7 +463,7 @@ class RulesGraphTest {
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed)
-        .setConstantServiceResultOnFailure(ServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED))
+        .setConstantServiceResultOnFailure(EligibilityTreeResult(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED))
         .build()
 
       val graph = RulesGraphWalker().walk("DTR", upcoming)
