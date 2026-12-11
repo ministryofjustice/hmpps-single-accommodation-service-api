@@ -14,13 +14,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class PpcEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
   private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
   private val ppcPublicProtectionNotRequiredRuleSet: PpcPublicProtectionNotRequiredRuleSet,
   private val ppcRequiredRuleSet: PpcRequiredRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Public protection checker",
@@ -29,14 +29,14 @@ class PpcEligibilityTreeProvider(
     displayOrder = 7,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
     val notRequired = builder.outcome(EligibilityTreeResultStatus.PPC_NOT_REQUIRED)
     val notStarted = builder.outcome(EligibilityTreeResultStatus.PPC_NOT_STARTED)
     val completedPpNotRequired = builder.outcome(

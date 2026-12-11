@@ -34,7 +34,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas2EligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
   private val leavingWithin15DaysRuleSet: LeavingWithin15DaysRuleSet,
   private val cas2UpcomingContextUpdater: Cas2UpcomingContextUpdater,
   private val cas2ActiveRuleSet: Cas2InFlightRuleSet,
@@ -58,9 +58,9 @@ class Cas2EligibilityTreeProvider(
   private val cas2OfferDeclinedContextUpdater: Cas2OfferDeclinedContextUpdater,
   private val cas2OfferDeclinedRuleSet: Cas2OfferDeclinedRuleSet,
   private val cas2CancelledRuleSet: Cas2CancelledRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Short-term accommodation (ISR)",
@@ -70,15 +70,15 @@ class Cas2EligibilityTreeProvider(
     displayOrder = 2,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcome(EligibilityTreeResultStatus.CAS2_NOT_ELIGIBLE)
     val placeOffered = builder.outcome(EligibilityTreeResultStatus.CAS2_PLACE_OFFERED)

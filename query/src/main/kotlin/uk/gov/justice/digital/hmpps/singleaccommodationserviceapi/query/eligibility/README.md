@@ -40,6 +40,13 @@ A decision tree is composed of two types of nodes:
 - Transform `RuleSetResult` into updated `ServiceResult`
 - Extract business logic from tree traversal
 
+### Status type
+
+The engine types (`EligibilityTreeProvider`, `DecisionTreeBuilder`, `DecisionNode`, `ContextUpdater`,
+`EvaluationContext` and `EligibilityTreeResult`) take a status type parameter `S : EligibilityTreeResultStatus`.
+A tree and its builder, nodes and context updaters must all share the same `S`, so the compiler rejects
+outcomes or context updaters that produce statuses the tree does not declare.
+
 ## How It Works
 
 ### Tree Evaluation Flow
@@ -109,7 +116,7 @@ graph TD
 ### Building a Chain Tree (CAS1)
 
 ```kotlin
-val treeBuilder = DecisionTreeBuilder(engine)
+val treeBuilder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
 val contextUpdater = Cas1ContextUpdater()
 
 val confirmed = treeBuilder.confirmed()

@@ -267,7 +267,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     data class Key(
       val name: String,
       val description: String,
-      val outcomes: Map<String, EligibilityTreeResultSpec>,
+      val outcomes: Map<String, EligibilityTreeResultSpec<*>>,
       val kind: ContextUpdaterKind,
     )
 
@@ -331,7 +331,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     val name: String,
     val description: String,
     val usedBy: String,
-    val outcomes: Map<String, EligibilityTreeResultSpec>,
+    val outcomes: Map<String, EligibilityTreeResultSpec<*>>,
     val anchor: String,
     val kind: ContextUpdaterKind,
   )

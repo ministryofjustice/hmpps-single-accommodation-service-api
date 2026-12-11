@@ -13,12 +13,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class PaEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
   private val noActiveCas1OrCas3ApplicationsRuleSet: NoActiveCas1OrCas3ApplicationsRuleSet,
   private val hasNextAccommodationRuleSet: HasNextAccommodationRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Proposed accommodation",
@@ -28,14 +28,14 @@ class PaEligibilityTreeProvider(
     displayOrder = 6,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
     val notEligible = builder.outcome(EligibilityTreeResultStatus.PA_NOT_ELIGIBLE)
     val completed = builder.outcome(EligibilityTreeResultStatus.PA_COMPLETED)
     val notStarted = builder.outcome(EligibilityTreeResultStatus.PA_NOT_STARTED)

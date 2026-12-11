@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Component
 class CrsStartContextUpdater(
   @Value($$"${service.commissioned-rehabilitative-services-ui.base-url}") crsUiBaseUrl: String,
-) : ContextUpdater() {
+) : ContextUpdater<EligibilityTreeResultStatus>() {
 
   val url = crsUiBaseUrl
 
@@ -29,7 +29,9 @@ class CrsStartContextUpdater(
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext) = if (context.data.sex == SexCode.M) {
+  override fun toServiceResult(
+    context: EvaluationContext<EligibilityTreeResultStatus>,
+  ) = if (context.data.sex == SexCode.M) {
     outcome(notStartedMale)
   } else {
     outcome(notStartedNonMale)

@@ -36,7 +36,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas1EligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
   private val leavingWithin28WeeksRuleSet: LeavingWithin28WeeksRuleSet,
   private val cas1UpcomingContextUpdater: Cas1UpcomingContextUpdater,
   private val cas1ActiveApplicationPresentRuleSet: Cas1ActiveApplicationPresentRuleSet,
@@ -62,9 +62,9 @@ class Cas1EligibilityTreeProvider(
   private val cas1NotPendingPlacementRequestRuleSet: Cas1NotPendingPlacementRequestRuleSet,
   private val cas1RequestForPlacementNotExpiredRuleSet: Cas1RequestForPlacementNotExpiredRuleSet,
   private val cas1SubmittedRequestWithoutPlacementRuleSet: Cas1SubmittedRequestWithoutPlacementRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Approved Premises",
@@ -74,15 +74,15 @@ class Cas1EligibilityTreeProvider(
     displayOrder = 1,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
     val placementBooked = builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)

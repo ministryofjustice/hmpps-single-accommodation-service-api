@@ -10,8 +10,8 @@ import java.time.LocalDate
  * Internal to the rules engine; mapped to the API type [uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2]
  * by [uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer]
  */
-data class EligibilityTreeResult(
-  val serviceStatus: EligibilityTreeResultStatus,
+data class EligibilityTreeResult<out S : EligibilityTreeResultStatus>(
+  val serviceStatus: S,
   val actionStartDate: LocalDate? = null,
   val url: String? = null,
   val failureReasons: List<FailureReason> = emptyList(),

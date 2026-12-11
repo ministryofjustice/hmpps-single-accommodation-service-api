@@ -17,16 +17,16 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class DtrEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
   private val leavingWithin8WeeksRuleSet: LeavingWithin8WeeksRuleSet,
   private val dtrUpcomingContextUpdater: DtrUpcomingContextUpdater,
   private val dtrPresentNotWithdrawnOrExpiredRuleSet: DtrPresentNotWithdrawnOrExpiredRuleSet,
   private val dtrAcceptedRuleSet: DtrAcceptedRuleSet,
   private val dtrNotAcceptedRuleSet: DtrNotAcceptedRuleSet,
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Duty to Refer",
@@ -36,14 +36,14 @@ class DtrEligibilityTreeProvider(
     displayOrder = 4,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
     val notRequired = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_REQUIRED)
     val notStarted = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_STARTED)

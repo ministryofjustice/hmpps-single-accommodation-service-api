@@ -33,7 +33,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas3EligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
   private val leavingWithin15DaysRuleSet: LeavingWithin15DaysRuleSet,
   private val cas3UpcomingContextUpdater: Cas3UpcomingContextUpdater,
   private val cas3HasBookingRuleSet: Cas3HasBookingRuleSet,
@@ -56,9 +56,9 @@ class Cas3EligibilityTreeProvider(
   private val hasRoshLevelRuleSet: HasRoshLevelRuleSet,
   private val cas3ActiveBookingRuleSet: Cas3ActiveBookingRuleSet,
   private val notMaleRuleSet: NotMaleRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Temporary accommodation",
@@ -68,15 +68,15 @@ class Cas3EligibilityTreeProvider(
     displayOrder = 3,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod")
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcome(EligibilityTreeResultStatus.CAS3_NOT_ELIGIBLE)
     val bookingConfirmed = builder.outcome(EligibilityTreeResultStatus.CAS3_BOOKING_CONFIRMED)

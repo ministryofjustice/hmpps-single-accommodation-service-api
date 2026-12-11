@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class Cas1UpcomingContextUpdater : ContextUpdater() {
+class Cas1UpcomingContextUpdater : ContextUpdater<EligibilityTreeResultStatus>() {
 
   val upcoming = "upcoming"
 
@@ -20,7 +20,7 @@ class Cas1UpcomingContextUpdater : ContextUpdater() {
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext) = outcome(
+  override fun toServiceResult(context: EvaluationContext<EligibilityTreeResultStatus>) = outcome(
     key = upcoming,
     actionStartDate = context.data.currentAccommodation!!.endDate!!.minusWeeks(
       CAS1_UPCOMING_WEEKS,

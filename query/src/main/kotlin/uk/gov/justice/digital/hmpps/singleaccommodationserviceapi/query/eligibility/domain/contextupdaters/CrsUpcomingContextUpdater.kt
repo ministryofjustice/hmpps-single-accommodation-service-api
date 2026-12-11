@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class CrsUpcomingContextUpdater : ContextUpdater() {
+class CrsUpcomingContextUpdater : ContextUpdater<EligibilityTreeResultStatus>() {
 
   override val terminalNode = true
 
@@ -25,7 +25,9 @@ class CrsUpcomingContextUpdater : ContextUpdater() {
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext): EligibilityTreeResult {
+  override fun toServiceResult(
+    context: EvaluationContext<EligibilityTreeResultStatus>,
+  ): EligibilityTreeResult<EligibilityTreeResultStatus> {
     val key = if (context.data.sex == SexCode.M) upcomingMale else upcomingNonMale
 
     return outcome(

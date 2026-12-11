@@ -9,12 +9,12 @@ import java.time.LocalDate
  * Omits the action start date, which can only be calculated at evaluation time.
  * Shared by evaluation and rules graph generation so the documented outcomes match runtime behaviour.
  */
-data class EligibilityTreeResultSpec(
-  val serviceStatus: EligibilityTreeResultStatus,
+data class EligibilityTreeResultSpec<S : EligibilityTreeResultStatus>(
+  val serviceStatus: S,
   val url: String? = null,
   val failureReasons: List<FailureReason> = emptyList(),
 ) {
-  fun toResult(actionStartDate: LocalDate? = null) = EligibilityTreeResult(
+  fun toResult(actionStartDate: LocalDate? = null): EligibilityTreeResult<S> = EligibilityTreeResult(
     serviceStatus = serviceStatus,
     actionStartDate = actionStartDate,
     url = url,
