@@ -6,4 +6,5 @@ val allEligibilityTreeStatuses: List<EligibilityTreeResultStatus> =
   LegacyEligibilityTreeResultStatus.entries +
     Cas1EligibilityTreeStatus.entries +
     Cas2EligibilityTreeStatus.entries +
-    Cas3EligibilityTreeStatus.entries
+    Cas3EligibilityTreeStatus.entries +
+    CrsEligibilityTreeStatus.entries
