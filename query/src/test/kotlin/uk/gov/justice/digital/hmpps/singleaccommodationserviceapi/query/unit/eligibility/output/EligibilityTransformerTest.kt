@@ -67,6 +67,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
@@ -121,7 +122,7 @@ class EligibilityTransformerTest {
         serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED,
       )
       val pa = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED,
+        serviceStatus = PaEligibilityTreeStatus.NOT_STARTED,
       )
       val ppc = buildEligibilityTreeResult(
         serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED,
@@ -168,7 +169,7 @@ class EligibilityTransformerTest {
         serviceStatus = Cas3EligibilityTreeStatus.SUBMITTED,
       )
       val pa = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.PA_COMPLETED,
+        serviceStatus = PaEligibilityTreeStatus.COMPLETED,
       )
       val ppc = buildEligibilityTreeResult(
         serviceStatus = LegacyEligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
@@ -211,7 +212,7 @@ class EligibilityTransformerTest {
         serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED,
       )
       val pa = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED,
+        serviceStatus = PaEligibilityTreeStatus.NOT_STARTED,
       )
       val ppc = buildEligibilityTreeResult(
         serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED,
@@ -589,7 +590,7 @@ class EligibilityTransformerTest {
       serviceStatus = DtrEligibilityTreeStatus.SUBMITTED,
     )
     val pa = buildEligibilityTreeResult(
-      serviceStatus = LegacyEligibilityTreeResultStatus.PA_COMPLETED,
+      serviceStatus = PaEligibilityTreeStatus.COMPLETED,
     )
     val ppc = buildEligibilityTreeResult(
       serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED,
@@ -677,7 +678,7 @@ class EligibilityTransformerTest {
       cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED),
       dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
       crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
-      pa = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED),
+      pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
       data = buildDomainData(cas3Application = application),
     ).cas3.cas3Application
 
@@ -709,7 +710,7 @@ class EligibilityTransformerTest {
     cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
     dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
     crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
-    pa = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED),
+    pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
     ppc = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
     data = data,
   ).cas1.cas1Application
@@ -838,7 +839,7 @@ class EligibilityTransformerTest {
         cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
         dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
         crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
-        pa = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED),
+        pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
         ppc = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
         data = data,
       ).cas1.cas1Application!!

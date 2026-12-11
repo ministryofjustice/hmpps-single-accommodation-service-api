@@ -49,28 +49,4 @@ enum class LegacyEligibilityTreeResultStatus(
     service = ServiceType.PPC,
     uiStatusName = "Upstream Error",
   ),
-
-  // PA Service Statuses
-  PA_NOT_STARTED(
-    apiStatus = ServiceStatusV2.PA_NOT_STARTED,
-    service = ServiceType.PA,
-    proposedAction = CaseActionType.ADD_AND_CONFIRM_PROPOSED_ADDRESS,
-    uiStatusName = "Not Started",
-  ),
-  PA_NOT_ELIGIBLE(
-    apiStatus = ServiceStatusV2.PA_NOT_ELIGIBLE,
-    service = ServiceType.PA,
-    hasFailureReasons = true,
-    uiStatusName = "Not Eligible",
-  ),
-  PA_COMPLETED(
-    apiStatus = ServiceStatusV2.PA_COMPLETED,
-    service = ServiceType.PA,
-    uiStatusName = "Completed",
-  ),
-  PA_UPSTREAM_ERROR(
-    apiStatus = ServiceStatusV2.PA_UPSTREAM_ERROR,
-    service = ServiceType.PA,
-    uiStatusName = "Upstream Error",
-  ),
 }

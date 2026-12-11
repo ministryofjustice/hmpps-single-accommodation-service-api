@@ -8,4 +8,5 @@ val allEligibilityTreeStatuses: List<EligibilityTreeResultStatus> =
     Cas2EligibilityTreeStatus.entries +
     Cas3EligibilityTreeStatus.entries +
     CrsEligibilityTreeStatus.entries +
-    DtrEligibilityTreeStatus.entries
+    DtrEligibilityTreeStatus.entries +
+    PaEligibilityTreeStatus.entries
