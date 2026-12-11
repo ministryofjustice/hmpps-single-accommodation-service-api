@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
@@ -85,7 +85,7 @@ class ContextUpdaterTest {
   inner class CompanionObjectTests {
     @Test
     fun `constant updater replaces service result and does not propagate failure reasons`() {
-      val constantResult = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.DTR_ACCEPTED)
+      val constantResult = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.ACCEPTED)
 
       val result = ContextUpdater.constant(constantResult).update(context, failureReasons)
 

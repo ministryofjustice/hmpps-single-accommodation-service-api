@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
@@ -40,7 +40,7 @@ class DecisionTreeBuilderTest {
     assertThat(builder.confirmed().name).isEqualTo("Current status")
     assertThat(builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE).name)
       .isEqualTo("Not eligible")
-    assertThat(builder.outcome(LegacyEligibilityTreeResultStatus.DTR_NOT_REQUIRED).name)
+    assertThat(builder.outcome(DtrEligibilityTreeStatus.NOT_REQUIRED).name)
       .isEqualTo("Not required")
     assertThat(builder.outcome(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED).name)
       .isEqualTo("Placement booked")

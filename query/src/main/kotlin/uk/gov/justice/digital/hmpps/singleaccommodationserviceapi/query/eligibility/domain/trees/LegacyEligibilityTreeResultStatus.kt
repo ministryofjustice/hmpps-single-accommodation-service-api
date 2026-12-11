@@ -50,50 +50,6 @@ enum class LegacyEligibilityTreeResultStatus(
     uiStatusName = "Upstream Error",
   ),
 
-  // DTR Service Statuses
-  DTR_SUBMITTED(
-    apiStatus = ServiceStatusV2.DTR_SUBMITTED,
-    service = ServiceType.DTR,
-    proposedAction = CaseActionType.ADD_DTR_OUTCOME,
-    link = Link(text = EligibilityKeys.ADD_OUTCOME),
-    uiStatusName = "Submitted",
-  ),
-  DTR_UPCOMING(
-    apiStatus = ServiceStatusV2.DTR_UPCOMING,
-    service = ServiceType.DTR,
-    proposedAction = CaseActionType.SUBMIT_DTR_REFERRAL,
-    isUpcoming = true,
-    uiStatusName = "Upcoming",
-  ),
-  DTR_NOT_STARTED(
-    apiStatus = ServiceStatusV2.DTR_NOT_STARTED,
-    service = ServiceType.DTR,
-    proposedAction = CaseActionType.ADD_DTR_REFERRAL_DETAILS,
-    link = Link(text = EligibilityKeys.ADD_REFERRAL_DETAILS),
-    uiStatusName = "Not started",
-  ),
-  DTR_ACCEPTED(
-    apiStatus = ServiceStatusV2.DTR_ACCEPTED,
-    service = ServiceType.DTR,
-    uiStatusName = "Accepted",
-  ),
-  DTR_NOT_ACCEPTED(
-    apiStatus = ServiceStatusV2.DTR_NOT_ACCEPTED,
-    service = ServiceType.DTR,
-    uiStatusName = "Not accepted",
-  ),
-  DTR_NOT_REQUIRED(
-    apiStatus = ServiceStatusV2.DTR_NOT_REQUIRED,
-    service = ServiceType.DTR,
-    hasFailureReasons = true,
-    uiStatusName = "Not required",
-  ),
-  DTR_UPSTREAM_ERROR(
-    apiStatus = ServiceStatusV2.DTR_UPSTREAM_ERROR,
-    service = ServiceType.DTR,
-    uiStatusName = "Upstream Error",
-  ),
-
   // PA Service Statuses
   PA_NOT_STARTED(
     apiStatus = ServiceStatusV2.PA_NOT_STARTED,
