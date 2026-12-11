@@ -2,7 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.el
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
@@ -11,7 +11,7 @@ class EvalContextTest {
   @Test
   fun `EvalContext can be created with DomainData and ServiceResult`() {
     val domainData = buildDomainData()
-    val serviceResult = buildEligibilityTreeResult(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
+    val serviceResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
 
     val context = EvaluationContext(data = domainData, currentResult = serviceResult)
 
@@ -22,7 +22,7 @@ class EvalContextTest {
   @Test
   fun `EvalContext update creates new instance with updated fields`() {
     val originalData = buildDomainData()
-    val originalResult = buildEligibilityTreeResult(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
+    val originalResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
     val context = EvaluationContext(data = originalData, currentResult = originalResult)
 
     val updatedResult = buildEligibilityTreeResult()
@@ -36,7 +36,7 @@ class EvalContextTest {
   @Test
   fun `EvalContext copy can update data field`() {
     val originalData = buildDomainData()
-    val originalResult = buildEligibilityTreeResult(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
+    val originalResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
     val context = EvaluationContext(data = originalData, currentResult = originalResult)
 
     val updatedData = buildDomainData(crn = "DIFFERENT_CRN")
@@ -51,7 +51,7 @@ class EvalContextTest {
   fun `EvalContext instances with same values are equal`() {
     val domainData = buildDomainData()
     val serviceResult = buildEligibilityTreeResult(
-      serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_BOOKED,
+      serviceStatus = EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED,
     )
 
     val context1 = EvaluationContext(data = domainData, currentResult = serviceResult)
@@ -65,7 +65,7 @@ class EvalContextTest {
   fun `EvalContext instances with different values are not equal`() {
     val domainData1 = buildDomainData()
     val domainData2 = buildDomainData(crn = "DIFFERENT_CRN")
-    val serviceResult = buildEligibilityTreeResult(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
+    val serviceResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
 
     val context1 = EvaluationContext(data = domainData1, currentResult = serviceResult)
     val context2 = EvaluationContext(data = domainData2, currentResult = serviceResult)
@@ -76,7 +76,7 @@ class EvalContextTest {
   @Test
   fun `EvalContext instances with different ServiceResult are not equal`() {
     val domainData = buildDomainData()
-    val result1 = buildEligibilityTreeResult(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
+    val result1 = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
     val result2 = buildEligibilityTreeResult()
 
     val context1 = EvaluationContext(data = domainData, currentResult = result1)

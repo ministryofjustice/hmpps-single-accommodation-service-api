@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.util.requireXor
 import java.time.LocalDate
 
@@ -12,7 +11,7 @@ import java.time.LocalDate
  * by [uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer]
  */
 data class EligibilityTreeResult(
-  val serviceStatus: ServiceStatusV2,
+  val serviceStatus: EligibilityTreeResultStatus,
   val actionStartDate: LocalDate? = null,
   val url: String? = null,
   val failureReasons: List<FailureReason> = emptyList(),

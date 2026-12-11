@@ -17,6 +17,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Pp
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import java.time.LocalDate
 import java.util.UUID
 
@@ -53,7 +54,7 @@ fun buildServiceResultV2(
 )
 
 fun buildEligibilityTreeResult(
-  serviceStatus: ServiceStatusV2 = ServiceStatusV2.CAS1_NOT_ELIGIBLE,
+  serviceStatus: EligibilityTreeResultStatus = EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE,
   url: String? = null,
   failureReasons: List<FailureReason> = emptyList(),
   actionStartDate: LocalDate? = null,

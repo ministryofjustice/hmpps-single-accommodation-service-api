@@ -59,6 +59,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
@@ -87,7 +88,7 @@ object EligibilityTransformer {
     .sortedWith(compareBy(nullsLast()) { it.actionStartDate })
 
   fun toServiceResultV2(result: EligibilityTreeResult) = ServiceResultV2(
-    serviceStatus = result.serviceStatus,
+    serviceStatus = result.serviceStatus.apiStatus,
     actionStartDate = result.actionStartDate,
     url = result.url,
     failureReasons = result.failureReasons,
@@ -102,10 +103,11 @@ object EligibilityTransformer {
     crs: EligibilityTreeResult,
     pa: EligibilityTreeResult,
     data: DomainData,
-    ppc: EligibilityTreeResult = EligibilityTreeResult(serviceStatus = ServiceStatusV2.PPC_NOT_REQUIRED),
+    ppc: EligibilityTreeResult = EligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.PPC_NOT_REQUIRED),
   ) = buildEligibilityDto(
     crn = crn,
     cas1 = toServiceResultV2(cas1),
+    cas1Application = toCas1ApplicationDto(cas1.serviceStatus, data.cas1Application),
     cas2 = toServiceResultV2(cas2),
     cas3 = toServiceResultV2(cas3),
     dtr = toServiceResultV2(dtr),
@@ -118,6 +120,7 @@ object EligibilityTransformer {
   private fun buildEligibilityDto(
     crn: String,
     cas1: ServiceResultV2,
+    cas1Application: Cas1ApplicationDto?,
     cas2: ServiceResultV2,
     cas3: ServiceResultV2,
     dtr: ServiceResultV2,
@@ -132,7 +135,7 @@ object EligibilityTransformer {
       crn = crn,
       cas1 = Cas1ServiceResultWrapper(
         serviceResult = cas1,
-        cas1Application = toCas1ApplicationDto(cas1.serviceStatus, data.cas1Application),
+        cas1Application = cas1Application,
         actionPosition = serviceResultActionOrder.indexOf(cas1),
       ),
       cas2 = Cas2ServiceResultWrapper(
@@ -346,7 +349,7 @@ object EligibilityTransformer {
   }
 
   private fun toCas1ApplicationDto(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: EligibilityTreeResultStatus,
     cas1ApplicationDomainData: Cas1ApplicationDomainData,
   ): Cas1ApplicationDto? {
     val application = cas1ApplicationDomainData.applicationFor(serviceStatus)
