@@ -14,6 +14,7 @@ class EligibilityTreeStatusesTest {
         ServiceStatusV2.entries - setOf(
           ServiceStatusV2.CAS1_UPSTREAM_ERROR,
           ServiceStatusV2.CAS2_UPSTREAM_ERROR,
+          ServiceStatusV2.CAS3_UPSTREAM_ERROR,
         ),
       )
   }
