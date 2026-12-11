@@ -36,7 +36,7 @@ class PaEligibilityTreeProvider(
   )
 
   private fun build(): DecisionNode {
-    val notEligible = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.PA_NOT_ELIGIBLE)
+    val notEligible = builder.outcome(ServiceStatusV2.PA_NOT_ELIGIBLE)
     val completed = builder.outcome(ServiceStatusV2.PA_COMPLETED)
     val notStarted = builder.outcome(ServiceStatusV2.PA_NOT_STARTED)
 

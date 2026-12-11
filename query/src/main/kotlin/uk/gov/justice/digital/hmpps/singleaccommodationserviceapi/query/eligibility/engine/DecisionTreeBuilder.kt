@@ -21,29 +21,35 @@ class DecisionTreeBuilder(
     engine = engine,
   )
 
-  /** Creates a terminal outcome node that returns a fixed ServiceResult for the given status. */
+  /**
+   * Creates a terminal outcome node that returns the given status
+   *
+   * Failure reasons are copied from the context only if [ServiceStatusV2.hasFailureReasons] is true
+   */
   fun outcome(status: ServiceStatusV2, url: String? = null) = OutcomeNode(
-    name = status.uiStatusName,
-    key = status.name,
-  ) { _ -> ServiceResultV2(serviceStatus = status, url = url) }
-
-  /** Creates a terminal outcome node that returns the current context's ServiceResult. */
-  fun confirmed() = OutcomeNode(name = "Current status", key = "confirmed") { ctx ->
-    val result = requireNotNull(ctx.currentResult) {
-      "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
-    }
-    if (result.serviceStatus.retainsFailureReasons) result else result.copy(failureReasons = emptyList())
-  }
-
-  /** Creates a terminal outcome node for the given status, carrying the context's failure reasons */
-  fun outcomeWithFailureReasonsFromCtx(status: ServiceStatusV2, url: String? = null) = OutcomeNode(
     name = status.uiStatusName,
     key = status.name,
   ) { ctx ->
     ServiceResultV2(
       serviceStatus = status,
       url = url,
-      failureReasons = ctx.currentResult?.failureReasons ?: ctx.failureReasons,
+      failureReasons = if (status.hasFailureReasons) {
+        ctx.currentResult?.failureReasons ?: ctx.failureReasons
+      } else {
+        emptyList()
+      },
     )
+  }
+
+  /**
+   * Creates a terminal outcome node that returns the current context's ServiceResult.
+   *
+   * Failure reasons are copied from the context only if [ServiceStatusV2.hasFailureReasons] is true
+   **/
+  fun confirmed() = OutcomeNode(name = "Current status", key = "confirmed") { ctx ->
+    val result = requireNotNull(ctx.currentResult) {
+      "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
+    }
+    if (result.serviceStatus.hasFailureReasons) result else result.copy(failureReasons = emptyList())
   }
 }

@@ -127,7 +127,7 @@ enum class ServiceStatusV2(
   val link: Link? = null,
   val isUpcoming: Boolean = false,
   val blockingStatusReason: BlockingReason? = null,
-  val retainsFailureReasons: Boolean = false,
+  val hasFailureReasons: Boolean = false,
   val uiStatusName: String,
 ) {
 
@@ -140,7 +140,7 @@ enum class ServiceStatusV2(
   ),
   PPC_NOT_REQUIRED(
     service = ServiceType.PPC,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Not Required",
   ),
   PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED(
@@ -248,7 +248,7 @@ enum class ServiceStatusV2(
   ),
   CAS1_NOT_ELIGIBLE(
     service = ServiceType.CAS1,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Not eligible",
   ),
   CAS1_UPSTREAM_ERROR(
@@ -334,7 +334,7 @@ enum class ServiceStatusV2(
   ),
   CAS2_NOT_ELIGIBLE(
     service = ServiceType.CAS2,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Not eligible",
   ),
   CAS2_UPSTREAM_ERROR(
@@ -407,36 +407,36 @@ enum class ServiceStatusV2(
   CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_DTR_AND_CRS_ACCOMMODATION_BEFORE_CAS3,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_DTR_AND_CRS_BEFORE_CAS3,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_CRS_ACCOMMODATION_BEFORE_CAS3,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_CRS(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_CRS_BEFORE_CAS3,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Cannot start yet",
   ),
   CAS3_CANNOT_START_YET_SUBMIT_DTR(
     service = ServiceType.CAS3,
     blockingStatusReason = BlockingReason.SUBMIT_DTR_BEFORE_CAS3,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Cannot start yet",
   ),
   CAS3_NOT_ELIGIBLE(
     service = ServiceType.CAS3,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Not eligible",
   ),
   CAS3_UPSTREAM_ERROR(
@@ -476,7 +476,7 @@ enum class ServiceStatusV2(
   ),
   CRS_NOT_REQUIRED(
     service = ServiceType.CRS,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Not required",
   ),
   CRS_UPSTREAM_ERROR(
@@ -513,7 +513,7 @@ enum class ServiceStatusV2(
   ),
   DTR_NOT_REQUIRED(
     service = ServiceType.DTR,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Not required",
   ),
   DTR_UPSTREAM_ERROR(
@@ -529,7 +529,7 @@ enum class ServiceStatusV2(
   ),
   PA_NOT_ELIGIBLE(
     service = ServiceType.PA,
-    retainsFailureReasons = true,
+    hasFailureReasons = true,
     uiStatusName = "Not Eligible",
   ),
   PA_COMPLETED(
@@ -548,7 +548,7 @@ enum class ServiceStatusV2(
 
   override fun toString(): String = "ServiceStatusV2(name=${this.name}, service=$service, " +
     "proposedAction=$proposedAction, link=$link, isUpcoming=$isUpcoming, " +
-    "blockingStatusReason=$blockingStatusReason, retainsFailureReasons=$retainsFailureReasons, " +
+    "blockingStatusReason=$blockingStatusReason, hasFailureReasons=$hasFailureReasons, " +
     "uiStatusName='$uiStatusName')"
 }
 

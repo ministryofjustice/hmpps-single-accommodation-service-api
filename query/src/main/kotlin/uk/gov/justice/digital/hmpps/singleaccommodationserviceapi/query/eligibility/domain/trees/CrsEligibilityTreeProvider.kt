@@ -49,7 +49,7 @@ class CrsEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notRequired = builder.outcomeWithFailureReasonsFromCtx(ServiceStatusV2.CRS_NOT_REQUIRED, url)
+    val notRequired = builder.outcome(ServiceStatusV2.CRS_NOT_REQUIRED, url)
     val submitted = builder.outcome(ServiceStatusV2.CRS_SUBMITTED, url)
 
     val leavingWithin12WeeksRuleSetNode = builder
