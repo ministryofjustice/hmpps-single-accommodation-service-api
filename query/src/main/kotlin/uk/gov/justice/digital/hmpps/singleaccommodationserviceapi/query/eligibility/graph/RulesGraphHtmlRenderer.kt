@@ -4,8 +4,8 @@ import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import tools.jackson.databind.json.JsonMapper
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
@@ -137,7 +137,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     "https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/${it.removePrefix("../")}"
   }
 
-  private fun outcomeJson(result: ServiceResultSpec): Map<String, Any?> = mapOf(
+  private fun outcomeJson(result: EligibilityTreeResultSpec): Map<String, Any?> = mapOf(
     "status" to result.serviceStatus.name,
     "linkType" to result.serviceStatus.link?.type?.name,
     "blockingReason" to result.serviceStatus.blockingStatusReason?.name,

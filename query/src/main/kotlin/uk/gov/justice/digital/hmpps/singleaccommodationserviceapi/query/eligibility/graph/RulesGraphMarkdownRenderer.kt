@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 
 /**
  * # Eligibility rules graph
@@ -267,7 +267,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     data class Key(
       val name: String,
       val description: String,
-      val outcomes: Map<String, ServiceResultSpec>,
+      val outcomes: Map<String, EligibilityTreeResultSpec>,
       val kind: ContextUpdaterKind,
     )
 
@@ -331,7 +331,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     val name: String,
     val description: String,
     val usedBy: String,
-    val outcomes: Map<String, ServiceResultSpec>,
+    val outcomes: Map<String, EligibilityTreeResultSpec>,
     val anchor: String,
     val kind: ContextUpdaterKind,
   )

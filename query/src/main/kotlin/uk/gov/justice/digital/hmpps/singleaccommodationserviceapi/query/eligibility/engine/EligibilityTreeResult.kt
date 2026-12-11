@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.util.requireXor
 import java.time.LocalDate
@@ -27,10 +26,3 @@ data class EligibilityTreeResult(
     }
   }
 }
-
-fun ServiceResultSpec.toEligibilityTreeResult(actionStartDate: LocalDate? = null) = EligibilityTreeResult(
-  serviceStatus = serviceStatus,
-  actionStartDate = actionStartDate,
-  url = url,
-  failureReasons = failureReasons,
-)

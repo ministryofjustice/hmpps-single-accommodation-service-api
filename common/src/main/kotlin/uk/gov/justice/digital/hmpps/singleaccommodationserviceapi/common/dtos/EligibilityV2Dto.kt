@@ -32,19 +32,6 @@ data class ServiceResultV2(
   }
 }
 
-data class ServiceResultSpec(
-  val serviceStatus: ServiceStatusV2,
-  val url: String? = null,
-  val failureReasons: List<FailureReason> = emptyList(),
-) {
-  fun toResult(actionStartDate: LocalDate? = null) = ServiceResultV2(
-    serviceStatus = serviceStatus,
-    actionStartDate = actionStartDate,
-    url = url,
-    failureReasons = failureReasons,
-  )
-}
-
 interface ServiceResultWrapper {
   val serviceResult: ServiceResultV2
   val actionPosition: Int

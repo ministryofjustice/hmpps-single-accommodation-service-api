@@ -1,11 +1,11 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.SexCode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
@@ -17,10 +17,10 @@ class CrsUpcomingContextUpdater : ContextUpdater() {
   val upcomingNonMale = "upcomingNonMale"
 
   override val outcomes = mapOf(
-    upcomingMale to ServiceResultSpec(
+    upcomingMale to EligibilityTreeResultSpec(
       serviceStatus = ServiceStatusV2.CRS_UPCOMING_ACCOMMODATION_REFERRAL,
     ),
-    upcomingNonMale to ServiceResultSpec(
+    upcomingNonMale to EligibilityTreeResultSpec(
       serviceStatus = ServiceStatusV2.CRS_UPCOMING_REFERRAL,
     ),
   )

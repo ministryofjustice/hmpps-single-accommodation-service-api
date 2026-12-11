@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
 import java.time.LocalDate
 
 /**
@@ -13,7 +12,7 @@ import java.time.LocalDate
  */
 abstract class ContextUpdater {
   open val propagatesFailureReasons: Boolean = false
-  open val outcomes: Map<String, ServiceResultSpec> get() = emptyMap()
+  open val outcomes: Map<String, EligibilityTreeResultSpec> get() = emptyMap()
   open val terminalNode: Boolean get() = false
   open val description: String
     get() = if (terminalNode) {
@@ -54,7 +53,7 @@ abstract class ContextUpdater {
   protected fun outcome(
     key: String,
     actionStartDate: LocalDate? = null,
-  ): EligibilityTreeResult = outcomes.getValue(key).toEligibilityTreeResult(actionStartDate)
+  ): EligibilityTreeResult = outcomes.getValue(key).toResult(actionStartDate)
 
   companion object {
 
@@ -74,7 +73,7 @@ abstract class ContextUpdater {
       override val description = "Set current status to '${result.serviceStatus.uiStatusName}'"
 
       override val outcomes = mapOf(
-        "constant" to ServiceResultSpec(
+        "constant" to EligibilityTreeResultSpec(
           serviceStatus = result.serviceStatus,
           url = result.url,
           failureReasons = result.failureReasons,
