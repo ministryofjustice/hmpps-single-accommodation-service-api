@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.LinkType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.ApprovedPremisesCachingService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
@@ -13,7 +14,10 @@ class DeeplinkResolver(
 ) {
   private val log = LoggerFactory.getLogger(this::class.java)
 
-  fun resolve(result: EligibilityTreeResult, data: DomainData): EligibilityTreeResult {
+  fun <S : EligibilityTreeResultStatus> resolve(
+    result: EligibilityTreeResult<S>,
+    data: DomainData,
+  ): EligibilityTreeResult<S> {
     val url = when (result.serviceStatus.link?.type) {
       LinkType.PPC_START_CHECKER -> null
       LinkType.CAS1_START_APPLICATION -> cas1UrlTemplates()?.cas1ApplicationStart

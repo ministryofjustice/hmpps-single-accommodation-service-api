@@ -22,7 +22,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
@@ -48,7 +48,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
           description = row["description"],
           referenceDate = row["referenceDate"]!!.toLocalDate(),
           currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-          expectedCas3Status = row["expectedCas3Status"]?.let { EligibilityTreeResultStatus.valueOf(it) },
+          expectedCas3Status = row["expectedCas3Status"]?.let(::cas3StatusOf),
           expectedCas3Url = row["expectedCas3Url"]?.takeIf { it.isNotBlank() },
           isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
           isStarted = row["isStarted"]!!.lowercase().toBooleanStrict(),
@@ -86,7 +86,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
               dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
               crsStatus = row["crsStatus"]?.let { CrsReferralStatus.valueOf(it) },
               sexCode = sexCode,
-              expectedCas3Status = row["expectedCas3Status"]?.let { EligibilityTreeResultStatus.valueOf(it) },
+              expectedCas3Status = row["expectedCas3Status"]?.let(::cas3StatusOf),
               expectedCas3Url = row["expectedCas3Url"]?.takeIf { it.isNotBlank() },
               expectedFailureReasons = row["expectedFailureReasons"]
                 ?.takeIf { it.isNotBlank() }
@@ -294,7 +294,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     val currentAccommodationEndDate: LocalDate?,
     val dtrSubmissionDate: LocalDate?,
     val crsStatus: CrsReferralStatus?,
-    val expectedCas3Status: EligibilityTreeResultStatus?,
+    val expectedCas3Status: Cas3EligibilityTreeStatus?,
     val sexCode: SexCode?,
     val expectedCas3Url: String?,
     val expectedFailureReasons: List<FailureReason>,
@@ -310,7 +310,9 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     val cas3ApplicationStatus: Cas3ApplicationStatus?,
     val cas3AssessmentStatus: Cas3AssessmentStatus?,
     val cas3BookingStatus: Cas3BookingStatus?,
-    val expectedCas3Status: EligibilityTreeResultStatus?,
+    val expectedCas3Status: Cas3EligibilityTreeStatus?,
     val expectedCas3Url: String?,
   )
 }
+
+private fun cas3StatusOf(apiStatusName: String) = Cas3EligibilityTreeStatus.valueOf(apiStatusName.removePrefix("CAS3_"))

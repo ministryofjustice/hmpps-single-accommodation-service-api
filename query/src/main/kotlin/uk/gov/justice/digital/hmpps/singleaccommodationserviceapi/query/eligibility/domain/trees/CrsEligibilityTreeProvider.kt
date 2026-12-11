@@ -12,13 +12,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class CrsEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<CrsEligibilityTreeStatus>,
   private val notSettledRuleSet: NotSettledRuleSet,
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
   private val crsLiveRuleSet: CrsLiveRuleSet,
@@ -26,11 +25,11 @@ class CrsEligibilityTreeProvider(
   private val leavingWithin12WeeksRuleSet: LeavingWithin12WeeksRuleSet,
   private val crsUpcomingContextUpdater: CrsUpcomingContextUpdater,
   @Value($$"${service.commissioned-rehabilitative-services-ui.base-url}") crsUiBaseUrl: String,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<CrsEligibilityTreeStatus> {
 
   val url = crsUiBaseUrl
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<CrsEligibilityTreeStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Commissioned Rehabilitative Services",
@@ -40,17 +39,19 @@ class CrsEligibilityTreeProvider(
     displayOrder = 5,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<CrsEligibilityTreeStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(
+    data: DomainData,
+  ): EvaluationContext<CrsEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<CrsEligibilityTreeStatus> {
     val confirmed = builder.confirmed()
-    val notRequired = builder.outcome(EligibilityTreeResultStatus.CRS_NOT_REQUIRED, url)
-    val submitted = builder.outcome(EligibilityTreeResultStatus.CRS_SUBMITTED, url)
+    val notRequired = builder.outcome(CrsEligibilityTreeStatus.NOT_REQUIRED, url)
+    val submitted = builder.outcome(CrsEligibilityTreeStatus.SUBMITTED, url)
 
     val leavingWithin12WeeksRuleSetNode = builder
       .ruleSet(leavingWithin12WeeksRuleSet)

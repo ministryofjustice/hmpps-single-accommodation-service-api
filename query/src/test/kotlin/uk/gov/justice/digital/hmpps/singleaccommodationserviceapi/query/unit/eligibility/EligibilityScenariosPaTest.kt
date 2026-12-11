@@ -21,7 +21,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3LatestBooking
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
@@ -42,7 +42,7 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
           hasNextAccommodation = row["hasNextAccommodation"]!!,
           isSubmittedCas1 = row["isSubmittedCas1"]!!,
           isSubmittedCas3 = row["isSubmittedCas3"]!!,
-          expectedPaStatus = row["expectedPaStatus"]?.let { EligibilityTreeResultStatus.valueOf(it) },
+          expectedPaStatus = row["expectedPaStatus"]?.let(::paStatusOf),
           expectedFailureReasons = row["expectedFailureReasons"]
             ?.takeIf { it.isNotBlank() }
             ?.split(",")
@@ -137,7 +137,9 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
     val hasNextAccommodation: String,
     val isSubmittedCas1: String,
     val isSubmittedCas3: String,
-    val expectedPaStatus: EligibilityTreeResultStatus?,
+    val expectedPaStatus: PaEligibilityTreeStatus?,
     val expectedFailureReasons: List<FailureReason>,
   )
 }
+
+private fun paStatusOf(apiStatusName: String) = PaEligibilityTreeStatus.valueOf(apiStatusName.removePrefix("PA_"))

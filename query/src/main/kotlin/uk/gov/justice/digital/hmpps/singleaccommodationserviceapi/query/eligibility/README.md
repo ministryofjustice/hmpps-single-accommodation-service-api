@@ -40,6 +40,17 @@ A decision tree is composed of two types of nodes:
 - Transform `RuleSetResult` into updated `ServiceResult`
 - Extract business logic from tree traversal
 
+### Status type
+
+The engine types (`EligibilityTreeProvider`, `DecisionTreeBuilder`, `DecisionNode`, `ContextUpdater`,
+`EvaluationContext` and `EligibilityTreeResult`) take a status type parameter `S : EligibilityTreeResultStatus`.
+A tree and its builder, nodes and context updaters must all share the same `S`, so the compiler rejects
+outcomes or context updaters that produce statuses the tree does not declare.
+
+`EligibilityTreeResultStatus` is an interface implemented by an enum per tree in `domain/trees` (e.g.
+`Cas1EligibilityTreeStatus`). Entries in tree-specific enums omit the service prefix; graph keys use the API status
+name (e.g. `CAS1_NOT_ELIGIBLE`).
+
 ## How It Works
 
 ### Tree Evaluation Flow
@@ -109,11 +120,11 @@ graph TD
 ### Building a Chain Tree (CAS1)
 
 ```kotlin
-val treeBuilder = DecisionTreeBuilder(engine)
+val treeBuilder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine)
 val contextUpdater = Cas1ContextUpdater()
 
 val confirmed = treeBuilder.confirmed()
-val notEligible = treeBuilder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+val notEligible = treeBuilder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
 
 // Build from bottom up (last → first)
 val eligibility = treeBuilder
@@ -138,12 +149,12 @@ val tree = treeBuilder
 ### Custom Outcome
 
 ```kotlin
-val customOutcome = treeBuilder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
+val customOutcome = treeBuilder.outcome(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
 
 val tree = treeBuilder
     .ruleSet(myRuleSet, myContextUpdater)
     .onPass(customOutcome)
-    .onFail(treeBuilder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE))
+    .onFail(treeBuilder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE))
     .build()
 ```
 

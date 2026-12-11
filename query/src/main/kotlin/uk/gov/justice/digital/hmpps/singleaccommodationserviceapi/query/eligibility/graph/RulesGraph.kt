@@ -21,7 +21,7 @@ data class RuleInfo(
 data class ContextUpdaterInfo(
   val name: String,
   val description: String,
-  val outcomes: Map<String, EligibilityTreeResultSpec> = emptyMap(),
+  val outcomes: Map<String, EligibilityTreeResultSpec<*>> = emptyMap(),
   val kind: ContextUpdaterKind,
   val sourcePath: String? = null,
 )

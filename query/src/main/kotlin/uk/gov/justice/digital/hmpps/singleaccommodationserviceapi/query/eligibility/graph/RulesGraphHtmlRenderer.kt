@@ -4,8 +4,8 @@ import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import tools.jackson.databind.json.JsonMapper
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
@@ -78,8 +78,8 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     masterAdr: String? = null,
   ): Map<String, Any?> = mapOf(
     "masterAdr" to masterAdr?.let { markdownRenderer.render(markdownParser.parse(it)) },
-    "statuses" to EligibilityTreeResultStatus.entries.associate { status ->
-      status.name to mapOf(
+    "statuses" to allEligibilityTreeStatuses.associate { status ->
+      status.apiStatus.name to mapOf(
         "service" to status.service.name,
         "text" to status.uiStatusName,
         "linkText" to status.link?.text,
@@ -137,8 +137,8 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     "https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/${it.removePrefix("../")}"
   }
 
-  private fun outcomeJson(result: EligibilityTreeResultSpec): Map<String, Any?> = mapOf(
-    "status" to result.serviceStatus.name,
+  private fun outcomeJson(result: EligibilityTreeResultSpec<*>): Map<String, Any?> = mapOf(
+    "status" to result.serviceStatus.apiStatus.name,
     "linkType" to result.serviceStatus.link?.type?.name,
     "blockingReason" to result.serviceStatus.blockingStatusReason?.name,
     "failureReasons" to result.failureReasons.map { it.name },

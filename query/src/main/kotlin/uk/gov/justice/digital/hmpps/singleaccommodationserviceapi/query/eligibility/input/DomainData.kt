@@ -13,6 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.RoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.SexualOffenceRegistrations
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.AccommodationTypeEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import java.time.LocalDate
 
@@ -46,9 +47,9 @@ data class Cas1ApplicationDomainData(
 
   private companion object {
     val allowedExpiredServiceStatuses = setOf(
-      EligibilityTreeResultStatus.CAS1_ARRIVED,
-      EligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_SUBMITTED,
-      EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED,
+      Cas1EligibilityTreeStatus.ARRIVED,
+      Cas1EligibilityTreeStatus.PLACEMENT_REQUEST_SUBMITTED,
+      Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
     )
   }
 }
