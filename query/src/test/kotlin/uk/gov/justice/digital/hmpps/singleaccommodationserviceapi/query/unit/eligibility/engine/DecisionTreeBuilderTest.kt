@@ -7,6 +7,7 @@ import org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
@@ -49,12 +50,12 @@ class DecisionTreeBuilderTest {
   fun `outcome creates OutcomeNode with fixed ServiceResult`() {
     val expectedResult =
       buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.CRS_SUBMITTED,
+        serviceStatus = CrsEligibilityTreeStatus.SUBMITTED,
         url = "https://example.com/crs",
       )
     val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
 
-    val result = builder.outcome(LegacyEligibilityTreeResultStatus.CRS_SUBMITTED, "https://example.com/crs")
+    val result = builder.outcome(CrsEligibilityTreeStatus.SUBMITTED, "https://example.com/crs")
 
     assertThat(result).isInstanceOf(OutcomeNode::class.java)
     // Verify it returns the fixed result

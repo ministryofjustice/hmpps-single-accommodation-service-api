@@ -58,6 +58,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
@@ -138,7 +139,7 @@ object EligibilityTransformer {
         commissionedRehabilitativeServices = toCommissionedRehabilitativeServicesDto(
           data.commissionedRehabilitativeServices,
         )
-          ?.takeIf { crs.serviceStatus == LegacyEligibilityTreeResultStatus.CRS_SUBMITTED },
+          ?.takeIf { crs.serviceStatus == CrsEligibilityTreeStatus.SUBMITTED },
         actionPosition = serviceResultActionOrder.indexOf(crs),
       ),
       pa = PaServiceResultWrapper(

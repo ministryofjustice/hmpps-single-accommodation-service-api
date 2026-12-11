@@ -50,53 +50,6 @@ enum class LegacyEligibilityTreeResultStatus(
     uiStatusName = "Upstream Error",
   ),
 
-  // CRS Service Statuses
-  CRS_NOT_STARTED_REFERRAL(
-    apiStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL,
-    service = ServiceType.CRS,
-    proposedAction = CaseActionType.SUBMIT_CRS_REFERRAL,
-    link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Not started",
-  ),
-  CRS_NOT_STARTED_ACCOMMODATION_REFERRAL(
-    apiStatus = ServiceStatusV2.CRS_NOT_STARTED_ACCOMMODATION_REFERRAL,
-    service = ServiceType.CRS,
-    proposedAction = CaseActionType.SUBMIT_CRS_ACCOMMODATION_REFERRAL,
-    link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Not started",
-  ),
-  CRS_UPCOMING_ACCOMMODATION_REFERRAL(
-    apiStatus = ServiceStatusV2.CRS_UPCOMING_ACCOMMODATION_REFERRAL,
-    service = ServiceType.CRS,
-    proposedAction = CaseActionType.SUBMIT_CRS_ACCOMMODATION_REFERRAL,
-    isUpcoming = true,
-    uiStatusName = "Upcoming",
-  ),
-  CRS_UPCOMING_REFERRAL(
-    apiStatus = ServiceStatusV2.CRS_UPCOMING_REFERRAL,
-    service = ServiceType.CRS,
-    proposedAction = CaseActionType.SUBMIT_CRS_REFERRAL,
-    isUpcoming = true,
-    uiStatusName = "Upcoming",
-  ),
-  CRS_SUBMITTED(
-    apiStatus = ServiceStatusV2.CRS_SUBMITTED,
-    service = ServiceType.CRS,
-    link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Submitted",
-  ),
-  CRS_NOT_REQUIRED(
-    apiStatus = ServiceStatusV2.CRS_NOT_REQUIRED,
-    service = ServiceType.CRS,
-    hasFailureReasons = true,
-    uiStatusName = "Not required",
-  ),
-  CRS_UPSTREAM_ERROR(
-    apiStatus = ServiceStatusV2.CRS_UPSTREAM_ERROR,
-    service = ServiceType.CRS,
-    uiStatusName = "Upstream Error",
-  ),
-
   // DTR Service Statuses
   DTR_SUBMITTED(
     apiStatus = ServiceStatusV2.DTR_SUBMITTED,

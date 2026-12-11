@@ -2,14 +2,14 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.SexCode
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class CrsUpcomingContextUpdater : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
+class CrsUpcomingContextUpdater : ContextUpdater<CrsEligibilityTreeStatus>() {
 
   override val terminalNode = true
 
@@ -18,16 +18,16 @@ class CrsUpcomingContextUpdater : ContextUpdater<LegacyEligibilityTreeResultStat
 
   override val outcomes = mapOf(
     upcomingMale to EligibilityTreeResultSpec(
-      serviceStatus = LegacyEligibilityTreeResultStatus.CRS_UPCOMING_ACCOMMODATION_REFERRAL,
+      serviceStatus = CrsEligibilityTreeStatus.UPCOMING_ACCOMMODATION_REFERRAL,
     ),
     upcomingNonMale to EligibilityTreeResultSpec(
-      serviceStatus = LegacyEligibilityTreeResultStatus.CRS_UPCOMING_REFERRAL,
+      serviceStatus = CrsEligibilityTreeStatus.UPCOMING_REFERRAL,
     ),
   )
 
   override fun toServiceResult(
-    context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
-  ): EligibilityTreeResult<LegacyEligibilityTreeResultStatus> {
+    context: EvaluationContext<CrsEligibilityTreeStatus>,
+  ): EligibilityTreeResult<CrsEligibilityTreeStatus> {
     val key = if (context.data.sex == SexCode.M) upcomingMale else upcomingNonMale
 
     return outcome(
