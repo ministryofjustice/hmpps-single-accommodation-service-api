@@ -1,8 +1,9 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
@@ -21,11 +22,11 @@ class StubRuleSet(
   override fun getRules(): List<Rule> = rules
 }
 
-class StubContextUpdater : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
+class StubContextUpdater : ContextUpdater<EligibilityTreeResultStatus>() {
   override fun toServiceResult(
-    context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
+    context: EvaluationContext<EligibilityTreeResultStatus>,
   ) = context.currentResult!!.copy(
-    serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_UPCOMING,
+    serviceStatus = Cas1EligibilityTreeStatus.UPCOMING,
   )
 }
 

@@ -61,8 +61,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.getServiceResultActionOrder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toEligibilityDto
@@ -106,7 +108,7 @@ class EligibilityTransformerTest {
         serviceStatus = LegacyEligibilityTreeResultStatus.CRS_NOT_STARTED_REFERRAL,
       )
       val cas1 = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED,
+        serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
       )
       val cas2 = buildEligibilityTreeResult(
         serviceStatus = LegacyEligibilityTreeResultStatus.CAS2_NOT_STARTED,
@@ -153,7 +155,7 @@ class EligibilityTransformerTest {
         serviceStatus = LegacyEligibilityTreeResultStatus.CRS_SUBMITTED,
       )
       val cas1 = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_SUBMITTED,
+        serviceStatus = Cas1EligibilityTreeStatus.SUBMITTED,
       )
       val cas2 = buildEligibilityTreeResult(
         serviceStatus = LegacyEligibilityTreeResultStatus.CAS2_SUBMITTED,
@@ -194,7 +196,7 @@ class EligibilityTransformerTest {
         actionStartDate = LocalDate.of(2023, 1, 3),
       )
       val cas1 = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_UPCOMING,
+        serviceStatus = Cas1EligibilityTreeStatus.UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 2),
       )
       val cas2 = buildEligibilityTreeResult(
@@ -571,7 +573,7 @@ class EligibilityTransformerTest {
       serviceStatus = LegacyEligibilityTreeResultStatus.CRS_SUBMITTED,
     )
     val cas1 = buildEligibilityTreeResult(
-      serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_INFO_REQUESTED,
+      serviceStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED,
     )
     val cas2 = buildEligibilityTreeResult(
       serviceStatus = LegacyEligibilityTreeResultStatus.CAS2_MORE_INFORMATION_NEEDED,
@@ -666,7 +668,7 @@ class EligibilityTransformerTest {
 
     val actual = toEligibilityDto(
       crn = "FAKECRN1",
-      cas1 = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED),
+      cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
       cas2 = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS2_NOT_STARTED),
       cas3 = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_NOT_SUBMITTED),
       dtr = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.DTR_NOT_STARTED),
@@ -692,7 +694,7 @@ class EligibilityTransformerTest {
 
   private fun cas1ApplicationFor(
     data: DomainData,
-    serviceStatus: LegacyEligibilityTreeResultStatus = LegacyEligibilityTreeResultStatus.CAS1_INFO_REQUESTED,
+    serviceStatus: EligibilityTreeResultStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED,
   ) = toEligibilityDto(
     crn = "FAKECRN1",
     cas1 = buildEligibilityTreeResult(
@@ -751,11 +753,11 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    names = ["CAS1_ARRIVED", "CAS1_PLACEMENT_REQUEST_SUBMITTED", "CAS1_PLACEMENT_BOOKED"],
+    value = Cas1EligibilityTreeStatus::class,
+    names = ["ARRIVED", "PLACEMENT_REQUEST_SUBMITTED", "PLACEMENT_BOOKED"],
   )
   fun `cas1 application comes from an expired current outcome for allowed service statuses`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: Cas1EligibilityTreeStatus,
   ) {
     val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
     val data = buildDomainData(
@@ -771,12 +773,12 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    names = ["CAS1_ARRIVED", "CAS1_PLACEMENT_REQUEST_SUBMITTED", "CAS1_PLACEMENT_BOOKED"],
+    value = Cas1EligibilityTreeStatus::class,
+    names = ["ARRIVED", "PLACEMENT_REQUEST_SUBMITTED", "PLACEMENT_BOOKED"],
     mode = EnumSource.Mode.EXCLUDE,
   )
   fun `cas1 application falls back to the active application for other service statuses`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: Cas1EligibilityTreeStatus,
   ) {
     val activeApplication = buildCas1ApplicationV2()
     val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
@@ -802,8 +804,8 @@ class EligibilityTransformerTest {
       ),
     )
 
-    assertThat(cas1ApplicationFor(data, LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED)).isNull()
-    assertThat(cas1ApplicationFor(data, LegacyEligibilityTreeResultStatus.CAS1_ARRIVED)!!.id)
+    assertThat(cas1ApplicationFor(data, Cas1EligibilityTreeStatus.NOT_STARTED)).isNull()
+    assertThat(cas1ApplicationFor(data, Cas1EligibilityTreeStatus.ARRIVED)!!.id)
       .isEqualTo(currentOutcomeApplication.id)
   }
 
@@ -827,7 +829,7 @@ class EligibilityTransformerTest {
 
       val cas1Application = toEligibilityDto(
         crn = "FAKECRN1",
-        cas1 = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_INFO_REQUESTED),
+        cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED),
         cas2 = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS2_NOT_STARTED),
         cas3 = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_NOT_STARTED),
         dtr = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.DTR_NOT_STARTED),

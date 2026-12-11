@@ -136,7 +136,7 @@ class RulesGraphWalker {
   // Ids come from the class name, or for anonymous (e.g. constant) updaters the status enum names they set,
   // never from the description, because distinct statuses can share a UI label.
   private fun ContextUpdater<*>.graphKey(): String = this::class.simpleName
-    ?: outcomes.values.map { it.serviceStatus.name }.distinct().joinToString("_")
+    ?: outcomes.values.map { it.serviceStatus.apiStatus.name }.distinct().joinToString("_")
       .let { if (it.isEmpty()) "anonymous" else "constant_$it" }
 
   fun treeName(provider: EligibilityTreeProvider<*>): String = provider::class.simpleName

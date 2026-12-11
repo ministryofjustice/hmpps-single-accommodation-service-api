@@ -8,10 +8,12 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
@@ -30,11 +32,11 @@ class DecisionNodeTest {
     fun `OutcomeNode returns correct ServiceResult from outcome function`() {
       val expectedResult =
         buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED,
+          serviceStatus = Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
         )
-      val outcomeNode = OutcomeNode<LegacyEligibilityTreeResultStatus> { _ -> expectedResult }
+      val outcomeNode = OutcomeNode<EligibilityTreeResultStatus> { _ -> expectedResult }
       val context =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
           currentResult = buildEligibilityTreeResult(),
         )
@@ -47,14 +49,14 @@ class DecisionNodeTest {
     @Test
     fun `OutcomeNode handles context-based outcome function`() {
       val context =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
           currentResult =
           buildEligibilityTreeResult(
-            serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED,
+            serviceStatus = Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
           ),
         )
-      val outcomeNode = OutcomeNode<LegacyEligibilityTreeResultStatus> { context -> context.currentResult!! }
+      val outcomeNode = OutcomeNode<EligibilityTreeResultStatus> { context -> context.currentResult!! }
 
       val result = outcomeNode.eval(context)
 
@@ -64,19 +66,19 @@ class DecisionNodeTest {
     @Test
     fun `OutcomeNode can transform context to different ServiceResult`() {
       val context =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
           currentResult = buildEligibilityTreeResult(),
         )
-      val outcomeNode = OutcomeNode<LegacyEligibilityTreeResultStatus> { _ ->
+      val outcomeNode = OutcomeNode<EligibilityTreeResultStatus> { _ ->
         buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED,
+          serviceStatus = Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
         )
       }
 
       val result = outcomeNode.eval(context)
 
-      assertThat(result.serviceStatus).isEqualTo(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
+      assertThat(result.serviceStatus).isEqualTo(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
     }
   }
 
@@ -86,22 +88,22 @@ class DecisionNodeTest {
     fun `RuleSetNode on PASS executes ruleset and evaluates onPass node with unchanged context`() {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
-      val onPassNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val onFailNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val onFailContextUpdater: ContextUpdater<LegacyEligibilityTreeResultStatus> = mockk()
+      val onPassNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val onFailNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val onFailContextUpdater: ContextUpdater<EligibilityTreeResultStatus> = mockk()
 
       val initialContext =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
-          currentResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
         )
-      val expectedResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
+      val expectedResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
 
       every { engine.execute(ruleSet, initialContext.data) } returns RuleSetResult(RuleSetStatus.PASS, emptyList())
       every { onPassNode.eval(initialContext) } returns expectedResult
 
       val ruleSetNode =
-        RuleSetNode<LegacyEligibilityTreeResultStatus>(
+        RuleSetNode<EligibilityTreeResultStatus>(
           ruleSet = ruleSet,
           engine = engine,
           onPass = onPassNode,
@@ -124,19 +126,19 @@ class DecisionNodeTest {
     fun `RuleSetNode on FAIL without context updater passes context through with failure reasons`() {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
-      val onFailNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
+      val onFailNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
       val failureReasons = listOf(FailureReason.SUITABLE_CAS3_APPLICATION)
-      val initialContext = EvaluationContext<LegacyEligibilityTreeResultStatus>(
+      val initialContext = EvaluationContext<EligibilityTreeResultStatus>(
         data = buildDomainData(),
         currentResult = null,
       )
       val expectedResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.PA_NOT_ELIGIBLE)
-      val contextSlot = slot<EvaluationContext<LegacyEligibilityTreeResultStatus>>()
+      val contextSlot = slot<EvaluationContext<EligibilityTreeResultStatus>>()
 
       every { engine.execute(ruleSet, initialContext.data) } returns RuleSetResult(RuleSetStatus.FAIL, failureReasons)
       every { onFailNode.eval(capture(contextSlot)) } returns expectedResult
 
-      val result = RuleSetNode<LegacyEligibilityTreeResultStatus>(
+      val result = RuleSetNode<EligibilityTreeResultStatus>(
         ruleSetName = "Test RuleSet",
         ruleSet = ruleSet,
         engine = engine,
@@ -155,17 +157,17 @@ class DecisionNodeTest {
     fun `RuleSetNode on FAIL executes ruleset, updates context, and evaluates onFail node`() {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
-      val contextUpdater: ContextUpdater<LegacyEligibilityTreeResultStatus> = mockk()
-      val onPassNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val onFailNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
+      val contextUpdater: ContextUpdater<EligibilityTreeResultStatus> = mockk()
+      val onPassNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val onFailNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
 
       val initialContext =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
-          currentResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
         )
       val updatedContext =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = initialContext.data,
           currentResult = buildEligibilityTreeResult(),
         )
@@ -176,7 +178,7 @@ class DecisionNodeTest {
       every { onFailNode.eval(updatedContext) } returns expectedResult
 
       val ruleSetNode =
-        RuleSetNode<LegacyEligibilityTreeResultStatus>(
+        RuleSetNode<EligibilityTreeResultStatus>(
           ruleSet = ruleSet,
           engine = engine,
           onPass = onPassNode,
@@ -199,23 +201,23 @@ class DecisionNodeTest {
     fun `RuleSetNode passes correct parameters to RulesEngine execute`() {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
-      val contextUpdater: ContextUpdater<LegacyEligibilityTreeResultStatus> = mockk()
-      val onPassNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val onFailNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
+      val contextUpdater: ContextUpdater<EligibilityTreeResultStatus> = mockk()
+      val onPassNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val onFailNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
 
       val domainData = buildDomainData()
       val context =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = domainData,
-          currentResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
         )
 
       every { engine.execute(any(), any()) } returns RuleSetResult(RuleSetStatus.PASS, emptyList())
       every { onPassNode.eval(any()) } returns
-        buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
+        buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
 
       val ruleSetNode =
-        RuleSetNode<LegacyEligibilityTreeResultStatus>(
+        RuleSetNode<EligibilityTreeResultStatus>(
           ruleSet = ruleSet,
           engine = engine,
           onPass = onPassNode,
@@ -234,16 +236,16 @@ class DecisionNodeTest {
     fun `RuleSetNode passes correct parameters to ContextUpdater on FAIL`() {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
-      val contextUpdater: ContextUpdater<LegacyEligibilityTreeResultStatus> = mockk()
-      val onPassNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val onFailNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
+      val contextUpdater: ContextUpdater<EligibilityTreeResultStatus> = mockk()
+      val onPassNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val onFailNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
 
       val context =
-        EvaluationContext<LegacyEligibilityTreeResultStatus>(
+        EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
-          currentResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
         )
-      val updatedContext = EvaluationContext<LegacyEligibilityTreeResultStatus>(
+      val updatedContext = EvaluationContext<EligibilityTreeResultStatus>(
         data = context.data,
         currentResult = buildEligibilityTreeResult(),
       )
@@ -253,7 +255,7 @@ class DecisionNodeTest {
       every { onFailNode.eval(any()) } returns buildEligibilityTreeResult()
 
       val ruleSetNode =
-        RuleSetNode<LegacyEligibilityTreeResultStatus>(
+        RuleSetNode<EligibilityTreeResultStatus>(
           ruleSet = ruleSet,
           engine = engine,
           onPass = onPassNode,
@@ -272,30 +274,30 @@ class DecisionNodeTest {
     fun `RuleSetNode on FAIL threads non-empty failure reasons through to onFail context`() {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
-      val onPassNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val onFailNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val contextUpdater = object : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
+      val onPassNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val onFailNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val contextUpdater = object : ContextUpdater<EligibilityTreeResultStatus>() {
         override val propagatesFailureReasons = true
         override fun toServiceResult(
-          context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
-        ): EligibilityTreeResult<LegacyEligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE,
+          context: EvaluationContext<EligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
+          serviceStatus = Cas1EligibilityTreeStatus.NOT_ELIGIBLE,
         )
       }
 
-      val initialContext = EvaluationContext<LegacyEligibilityTreeResultStatus>(
+      val initialContext = EvaluationContext<EligibilityTreeResultStatus>(
         data = buildDomainData(),
-        currentResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
+        currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
       )
       val ruleFailureReasons = listOf(FailureReason.IS_SETTLED, FailureReason.MALE_NOT_HIGH_RISK_TIER)
-      val capturedContext = slot<EvaluationContext<LegacyEligibilityTreeResultStatus>>()
+      val capturedContext = slot<EvaluationContext<EligibilityTreeResultStatus>>()
 
       every { engine.execute(ruleSet, initialContext.data) } returns
         RuleSetResult(RuleSetStatus.FAIL, ruleFailureReasons)
       every { onFailNode.eval(capture(capturedContext)) } returns
         buildEligibilityTreeResult()
 
-      val ruleSetNode = RuleSetNode<LegacyEligibilityTreeResultStatus>(
+      val ruleSetNode = RuleSetNode<EligibilityTreeResultStatus>(
         ruleSet = ruleSet,
         engine = engine,
         onPass = onPassNode,
@@ -308,7 +310,7 @@ class DecisionNodeTest {
       ruleSetNode.eval(initialContext)
 
       assertThat(capturedContext.captured.currentResult!!.serviceStatus)
-        .isEqualTo(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+        .isEqualTo(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
       assertThat(capturedContext.captured.currentResult!!.failureReasons)
         .containsExactly(FailureReason.IS_SETTLED, FailureReason.MALE_NOT_HIGH_RISK_TIER)
     }
@@ -317,29 +319,29 @@ class DecisionNodeTest {
     fun `RuleSetNode on FAIL falls back to contextUpdater failure reasons when rules supply none`() {
       val ruleSet: RuleSet = mockk()
       val engine: RulesEngine = mockk()
-      val onPassNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val onFailNode: DecisionNode<LegacyEligibilityTreeResultStatus> = mockk()
-      val contextUpdater = object : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
+      val onPassNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val onFailNode: DecisionNode<EligibilityTreeResultStatus> = mockk()
+      val contextUpdater = object : ContextUpdater<EligibilityTreeResultStatus>() {
         override fun toServiceResult(
-          context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
-        ): EligibilityTreeResult<LegacyEligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE,
+          context: EvaluationContext<EligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
+          serviceStatus = Cas1EligibilityTreeStatus.NOT_ELIGIBLE,
           failureReasons = listOf(FailureReason.IS_SETTLED),
         )
       }
 
-      val initialContext = EvaluationContext<LegacyEligibilityTreeResultStatus>(
+      val initialContext = EvaluationContext<EligibilityTreeResultStatus>(
         data = buildDomainData(),
-        currentResult = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
+        currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
       )
-      val capturedContext = slot<EvaluationContext<LegacyEligibilityTreeResultStatus>>()
+      val capturedContext = slot<EvaluationContext<EligibilityTreeResultStatus>>()
 
       every { engine.execute(ruleSet, initialContext.data) } returns
         RuleSetResult(RuleSetStatus.FAIL, emptyList())
       every { onFailNode.eval(capture(capturedContext)) } returns
         buildEligibilityTreeResult()
 
-      val ruleSetNode = RuleSetNode<LegacyEligibilityTreeResultStatus>(
+      val ruleSetNode = RuleSetNode<EligibilityTreeResultStatus>(
         ruleSet = ruleSet,
         engine = engine,
         onPass = onPassNode,
