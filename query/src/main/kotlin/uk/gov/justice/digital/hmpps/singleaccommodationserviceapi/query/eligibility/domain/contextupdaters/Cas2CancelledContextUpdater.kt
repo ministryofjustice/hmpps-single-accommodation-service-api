@@ -1,21 +1,21 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class Cas2CancelledContextUpdater : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
+class Cas2CancelledContextUpdater : ContextUpdater<Cas2EligibilityTreeStatus>() {
 
   val cancelled = "cancelled"
 
   override val outcomes = mapOf(
     cancelled to EligibilityTreeResultSpec(
-      serviceStatus = LegacyEligibilityTreeResultStatus.CAS2_CANCELLED,
+      serviceStatus = Cas2EligibilityTreeStatus.CANCELLED,
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<LegacyEligibilityTreeResultStatus>) = outcome(cancelled)
+  override fun toServiceResult(context: EvaluationContext<Cas2EligibilityTreeStatus>) = outcome(cancelled)
 }

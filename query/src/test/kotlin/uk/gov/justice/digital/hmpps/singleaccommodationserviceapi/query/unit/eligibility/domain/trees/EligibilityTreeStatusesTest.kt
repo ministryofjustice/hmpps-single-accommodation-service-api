@@ -8,8 +8,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 class EligibilityTreeStatusesTest {
 
   @Test
-  fun `every API status except CAS1 upstream error is mapped from exactly one status`() {
+  fun `every API status except upstream errors is mapped from exactly one status`() {
     assertThat(allEligibilityTreeStatuses.map { it.apiStatus })
-      .containsExactlyInAnyOrderElementsOf(ServiceStatusV2.entries - ServiceStatusV2.CAS1_UPSTREAM_ERROR)
+      .containsExactlyInAnyOrderElementsOf(
+        ServiceStatusV2.entries - setOf(
+          ServiceStatusV2.CAS1_UPSTREAM_ERROR,
+          ServiceStatusV2.CAS2_UPSTREAM_ERROR,
+        ),
+      )
   }
 }
