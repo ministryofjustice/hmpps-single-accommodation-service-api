@@ -66,7 +66,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
@@ -176,7 +175,7 @@ class EligibilityTransformerTest {
         serviceStatus = PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_REQUIRED,
       )
 
-      val expectedServiceResultOrder = emptyList<EligibilityTreeResult<LegacyEligibilityTreeResultStatus>>()
+      val expectedServiceResultOrder = emptyList<EligibilityTreeResult<EligibilityTreeResultStatus>>()
 
       val result = getServiceResultActionOrder(
         cas1 = cas1,
