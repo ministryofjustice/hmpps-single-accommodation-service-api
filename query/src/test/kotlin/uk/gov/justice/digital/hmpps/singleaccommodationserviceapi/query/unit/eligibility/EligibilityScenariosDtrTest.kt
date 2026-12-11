@@ -5,13 +5,13 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DtrStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildDtrSubmission
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildDutyToReferDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
@@ -36,7 +36,7 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
           hasNextAccommodation = row["hasNextAccommodation"]!!,
           dtrStatus = row["dtrStatus"]?.let { DtrStatus.valueOf(it) },
           dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
-          expectedDtrStatus = row["expectedDtrStatus"]?.let { ServiceStatusV2.valueOf(it) },
+          expectedDtrStatus = row["expectedDtrStatus"]?.let { EligibilityTreeResultStatus.valueOf(it) },
           expectedFailureReasons = row["expectedFailureReasons"]
             ?.takeIf { it.isNotBlank() }
             ?.split(",")
@@ -126,7 +126,7 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
     val hasNextAccommodation: String,
     val dtrStatus: DtrStatus?,
     val dtrSubmissionDate: LocalDate?,
-    val expectedDtrStatus: ServiceStatusV2?,
+    val expectedDtrStatus: EligibilityTreeResultStatus?,
     val expectedFailureReasons: List<FailureReason>,
   )
 }

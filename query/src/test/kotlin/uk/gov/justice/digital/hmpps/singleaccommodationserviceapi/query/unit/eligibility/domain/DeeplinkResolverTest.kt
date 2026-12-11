@@ -5,7 +5,6 @@ import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.ApprovedPremisesCachingService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1UrlTemplates
@@ -15,10 +14,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildServiceResultV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class DeeplinkResolverTest {
   private val cas1ApplicationStartUrl = "CAS1_APPLICATION_START_URL"
@@ -49,8 +49,8 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_START_APPLICATION resolves to the application start url template`() {
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED,
         ),
         buildDomainData(),
       )
@@ -63,8 +63,8 @@ class DeeplinkResolverTest {
       every { approvedPremisesCachingService.getCas1UrlTemplates() } throws RuntimeException("boom")
 
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED,
         ),
         buildDomainData(),
       )
@@ -78,8 +78,8 @@ class DeeplinkResolverTest {
         uiUrl = cas1ApplicationViewUrl,
       )
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_SUBMITTED,
         ),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
@@ -95,7 +95,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_VIEW_APPLICATION falls back to the active application when there is no current outcome application`() {
       val result = resolver.resolve(
-        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_SUBMITTED),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
             activeApplication = buildCas1ApplicationV2(uiUrl = cas1ApplicationViewUrl),
@@ -111,7 +111,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_VIEW_APPLICATION prefers the current outcome application over the active application`() {
       val result = resolver.resolve(
-        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_SUBMITTED),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
             activeApplication = buildCas1ApplicationV2(uiUrl = "/active"),
@@ -127,7 +127,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_NOT_SUBMITTED resolves to the active draft when the current outcome application has expired`() {
       val result = resolver.resolve(
-        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_SUBMITTED),
         draftWithExpiredOutcome,
       )
 
@@ -137,7 +137,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_PLACEMENT_REQUEST_SUBMITTED resolves to the expired current outcome application`() {
       val result = resolver.resolve(
-        buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_REQUEST_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_SUBMITTED),
         draftWithExpiredOutcome,
       )
 
@@ -147,8 +147,8 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_VIEW_APPLICATION with no application resolves to null url`() {
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS1_NOT_SUBMITTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_SUBMITTED,
         ),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
@@ -167,8 +167,8 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS2_START_APPLICATION resolves to the CAS2 application start url template`() {
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS2_NOT_STARTED,
         ),
         buildDomainData(crn = crn),
       )
@@ -181,8 +181,8 @@ class DeeplinkResolverTest {
       every { approvedPremisesCachingService.getCas2UrlTemplates() } throws RuntimeException("boom")
 
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS2_NOT_STARTED,
         ),
         buildDomainData(crn = crn),
       )
@@ -198,8 +198,8 @@ class DeeplinkResolverTest {
         ),
       )
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS2_NOT_SUBMITTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS2_NOT_SUBMITTED,
         ),
         buildDomainData(cas2Application = cas2Application, crn = crn),
       )
@@ -210,8 +210,8 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS2_VIEW_APPLICATION with no application resolves to null url`() {
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS2_NOT_SUBMITTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS2_NOT_SUBMITTED,
         ),
         buildDomainData(cas2Application = null, crn = crn),
       )
@@ -225,8 +225,8 @@ class DeeplinkResolverTest {
     @Test
     fun `PPC_START_CHECKER resolves to a null placeholder url`() {
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.PPC_NOT_STARTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.PPC_NOT_STARTED,
           url = "previous-url",
         ),
         buildDomainData(),
@@ -241,8 +241,8 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS3_START_REFERRAL resolves to the CAS3 referral start url template`() {
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS3_NOT_STARTED,
         ),
         buildDomainData(),
       )
@@ -255,8 +255,8 @@ class DeeplinkResolverTest {
       every { approvedPremisesCachingService.getCas3UrlTemplates() } throws RuntimeException("boom")
 
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS3_NOT_STARTED,
         ),
         buildDomainData(),
       )
@@ -270,8 +270,8 @@ class DeeplinkResolverTest {
         uiUrl = cas3ReferralViewUrl,
       )
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS3_NOT_SUBMITTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS3_NOT_SUBMITTED,
         ),
         buildDomainData(cas3Application = cas3Application),
       )
@@ -282,8 +282,8 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS3_VIEW_REFERRAL with no application resolves to null url`() {
       val result = resolver.resolve(
-        buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS3_NOT_SUBMITTED,
+        buildEligibilityTreeResult(
+          serviceStatus = EligibilityTreeResultStatus.CAS3_NOT_SUBMITTED,
         ),
         buildDomainData(cas3Application = null),
       )
@@ -294,7 +294,7 @@ class DeeplinkResolverTest {
 
   @Test
   fun `null linkType leaves result unchanged`() {
-    val original = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    val original = buildEligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
     val result = resolver.resolve(original, buildDomainData())
 
     assertThat(result).isSameAs(original)

@@ -6,15 +6,15 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetNodeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildServiceResultV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class DecisionTreeBuilderTest {
   private val engine: RulesEngine = mockk()
@@ -35,30 +35,30 @@ class DecisionTreeBuilderTest {
     val builder = DecisionTreeBuilder(engine)
 
     assertThat(builder.confirmed().name).isEqualTo("Current status")
-    assertThat(builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE).name)
+    assertThat(builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE).name)
       .isEqualTo("Not eligible")
-    assertThat(builder.outcome(ServiceStatusV2.DTR_NOT_REQUIRED).name)
+    assertThat(builder.outcome(EligibilityTreeResultStatus.DTR_NOT_REQUIRED).name)
       .isEqualTo("Not required")
-    assertThat(builder.outcome(ServiceStatusV2.CAS1_PLACEMENT_BOOKED).name).isEqualTo("Placement booked")
+    assertThat(builder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED).name).isEqualTo("Placement booked")
   }
 
   @Test
   fun `outcome creates OutcomeNode with fixed ServiceResult`() {
     val expectedResult =
-      buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CRS_SUBMITTED,
+      buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CRS_SUBMITTED,
         url = "https://example.com/crs",
       )
     val builder = DecisionTreeBuilder(engine)
 
-    val result = builder.outcome(ServiceStatusV2.CRS_SUBMITTED, "https://example.com/crs")
+    val result = builder.outcome(EligibilityTreeResultStatus.CRS_SUBMITTED, "https://example.com/crs")
 
     assertThat(result).isInstanceOf(OutcomeNode::class.java)
     // Verify it returns the fixed result
     val evaluationContext =
       EvaluationContext(
         data = buildDomainData(),
-        currentResult = buildServiceResultV2(),
+        currentResult = buildEligibilityTreeResult(),
       )
     val actualResult = result.eval(evaluationContext)
     assertThat(actualResult).isEqualTo(expectedResult)
@@ -68,8 +68,8 @@ class DecisionTreeBuilderTest {
   fun `confirmed creates OutcomeNode returning current context ServiceResult`() {
     val builder = DecisionTreeBuilder(engine)
     val currentResult =
-      buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_BOOKED,
+      buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED,
       )
     val evaluationContext =
       EvaluationContext(
@@ -87,8 +87,8 @@ class DecisionTreeBuilderTest {
   @Test
   fun `confirmed returns different ServiceResult when context changes`() {
     val builder = DecisionTreeBuilder(engine)
-    val initialResult = buildServiceResultV2()
-    val updatedResult = buildServiceResultV2(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
+    val initialResult = buildEligibilityTreeResult()
+    val updatedResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
     val initialContext =
       EvaluationContext(
         data = buildDomainData(),
@@ -112,12 +112,15 @@ class DecisionTreeBuilderTest {
     val failureReasons = listOf(FailureReason.IS_SETTLED)
     val context = EvaluationContext(
       data = buildDomainData(),
-      currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_NOT_ELIGIBLE, failureReasons = failureReasons),
+      currentResult = buildEligibilityTreeResult(
+        EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE,
+        failureReasons = failureReasons,
+      ),
     )
 
     val result = builder.confirmed().eval(context)
 
-    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    assertThat(result.serviceStatus).isEqualTo(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
     assertThat(result.failureReasons).isEqualTo(failureReasons)
   }
 
@@ -126,15 +129,15 @@ class DecisionTreeBuilderTest {
     val builder = DecisionTreeBuilder(engine)
     val context = EvaluationContext(
       data = buildDomainData(),
-      currentResult = buildServiceResultV2(
-        ServiceStatusV2.CAS1_NOT_STARTED,
+      currentResult = buildEligibilityTreeResult(
+        EligibilityTreeResultStatus.CAS1_NOT_STARTED,
         failureReasons = listOf(FailureReason.IS_SETTLED),
       ),
     )
 
     val result = builder.confirmed().eval(context)
 
-    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_STARTED)
+    assertThat(result.serviceStatus).isEqualTo(EligibilityTreeResultStatus.CAS1_NOT_STARTED)
     assertThat(result.failureReasons).isEmpty()
   }
 
@@ -142,16 +145,16 @@ class DecisionTreeBuilderTest {
   fun `outcome creates OutcomeNode with the given status when status has failure reasons`() {
     val builder = DecisionTreeBuilder(engine)
 
-    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    val result = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
 
     assertThat(result).isInstanceOf(OutcomeNode::class.java)
     val evaluationContext =
       EvaluationContext(
         data = buildDomainData(),
-        currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_PLACEMENT_BOOKED),
+        currentResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
       )
     val actualResult = result.eval(evaluationContext)
-    assertThat(actualResult.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    assertThat(actualResult.serviceStatus).isEqualTo(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
   }
 
   @Test
@@ -160,21 +163,21 @@ class DecisionTreeBuilderTest {
     val context1 =
       EvaluationContext(
         data = buildDomainData(),
-        currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_PLACEMENT_BOOKED),
+        currentResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED),
       )
     val context2 =
       EvaluationContext(
         data = buildDomainData(),
-        currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_SUBMITTED),
+        currentResult = buildEligibilityTreeResult(EligibilityTreeResultStatus.CAS1_SUBMITTED),
       )
 
-    val failureOutcomeNode = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    val failureOutcomeNode = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
 
     val result1 = failureOutcomeNode.eval(context1)
     val result2 = failureOutcomeNode.eval(context2)
 
     assertThat(result1).isEqualTo(result2)
-    assertThat(result1.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    assertThat(result1.serviceStatus).isEqualTo(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
   }
 
   @Test
@@ -183,15 +186,15 @@ class DecisionTreeBuilderTest {
     val failureReasons = listOf(FailureReason.IS_SETTLED, FailureReason.MALE_NOT_HIGH_RISK_TIER)
     val context = EvaluationContext(
       data = buildDomainData(),
-      currentResult = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
+      currentResult = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED,
         failureReasons = failureReasons,
       ),
     )
 
-    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE).eval(context)
+    val result = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE).eval(context)
 
-    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    assertThat(result.serviceStatus).isEqualTo(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
     assertThat(result.failureReasons).isEqualTo(failureReasons)
   }
 
@@ -200,15 +203,15 @@ class DecisionTreeBuilderTest {
     val builder = DecisionTreeBuilder(engine)
     val context = EvaluationContext(
       data = buildDomainData(),
-      currentResult = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_NOT_ELIGIBLE,
+      currentResult = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE,
         failureReasons = listOf(FailureReason.IS_SETTLED),
       ),
     )
 
-    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_STARTED).eval(context)
+    val result = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_STARTED).eval(context)
 
-    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_STARTED)
+    assertThat(result.serviceStatus).isEqualTo(EligibilityTreeResultStatus.CAS1_NOT_STARTED)
     assertThat(result.failureReasons).isEmpty()
   }
 
@@ -233,9 +236,9 @@ class DecisionTreeBuilderTest {
       currentResult = null,
     )
 
-    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE).eval(context)
+    val result = builder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE).eval(context)
 
-    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
+    assertThat(result.serviceStatus).isEqualTo(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
     assertThat(result.failureReasons).isEmpty()
   }
 }

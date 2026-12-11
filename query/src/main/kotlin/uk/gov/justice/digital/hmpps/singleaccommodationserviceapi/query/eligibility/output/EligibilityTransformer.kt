@@ -58,6 +58,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
@@ -74,67 +76,74 @@ object EligibilityTransformer {
   private val log = LoggerFactory.getLogger(javaClass)
 
   fun getServiceResultActionOrder(
-    cas1: ServiceResultV2,
-    cas2: ServiceResultV2,
-    cas3: ServiceResultV2,
-    dtr: ServiceResultV2,
-    crs: ServiceResultV2,
-    pa: ServiceResultV2,
-    ppc: ServiceResultV2 = ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_REQUIRED),
+    cas1: EligibilityTreeResult,
+    cas2: EligibilityTreeResult,
+    cas3: EligibilityTreeResult,
+    dtr: EligibilityTreeResult,
+    crs: EligibilityTreeResult,
+    pa: EligibilityTreeResult,
+    ppc: EligibilityTreeResult = EligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.PPC_NOT_REQUIRED),
   ) = listOf(dtr, crs, ppc, cas1, cas2, cas3, pa)
     .filter { it.serviceStatus.proposedAction != null }
     .sortedWith(compareBy(nullsLast()) { it.actionStartDate })
 
+  fun toServiceResultV2(result: EligibilityTreeResult) = ServiceResultV2(
+    serviceStatus = result.serviceStatus.apiStatus,
+    actionStartDate = result.actionStartDate,
+    url = result.url,
+    failureReasons = result.failureReasons,
+  )
+
   fun toEligibilityDto(
     crn: String,
-    cas1: ServiceResultV2,
-    cas2: ServiceResultV2,
-    cas3: ServiceResultV2,
-    dtr: ServiceResultV2,
-    crs: ServiceResultV2,
-    pa: ServiceResultV2,
+    cas1: EligibilityTreeResult,
+    cas2: EligibilityTreeResult,
+    cas3: EligibilityTreeResult,
+    dtr: EligibilityTreeResult,
+    crs: EligibilityTreeResult,
+    pa: EligibilityTreeResult,
     data: DomainData,
-    ppc: ServiceResultV2 = ServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_REQUIRED),
+    ppc: EligibilityTreeResult = EligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.PPC_NOT_REQUIRED),
   ): EligibilityV2Dto {
     val serviceResultActionOrder = getServiceResultActionOrder(cas1, cas2, cas3, dtr, crs, pa, ppc)
 
     return EligibilityV2Dto(
       crn = crn,
       cas1 = Cas1ServiceResultWrapper(
-        serviceResult = cas1,
+        serviceResult = toServiceResultV2(cas1),
         cas1Application = toCas1ApplicationDto(cas1.serviceStatus, data.cas1Application),
         actionPosition = serviceResultActionOrder.indexOf(cas1),
       ),
       cas2 = Cas2ServiceResultWrapper(
-        serviceResult = cas2,
+        serviceResult = toServiceResultV2(cas2),
         cas2Application = toCas2ApplicationDto(data.cas2Application),
         actionPosition = serviceResultActionOrder.indexOf(cas2),
       ),
       cas3 = Cas3ServiceResultWrapper(
-        serviceResult = cas3,
+        serviceResult = toServiceResultV2(cas3),
         cas3Application = toCas3ApplicationDto(data.cas3Application),
         actionPosition = serviceResultActionOrder.indexOf(cas3),
       ),
       dtr = DtrServiceResultWrapper(
-        serviceResult = dtr,
+        serviceResult = toServiceResultV2(dtr),
         caseId = data.dutyToRefer?.caseId,
         submission = data.dutyToRefer?.submission?.takeIf { surfacesReferralData(dtr) },
         actionPosition = serviceResultActionOrder.indexOf(dtr),
       ),
       crs = CrsServiceResultWrapper(
-        serviceResult = crs,
+        serviceResult = toServiceResultV2(crs),
         commissionedRehabilitativeServices = toCommissionedRehabilitativeServicesDto(
           data.commissionedRehabilitativeServices,
         )
-          ?.takeIf { crs.serviceStatus == ServiceStatusV2.CRS_SUBMITTED },
+          ?.takeIf { crs.serviceStatus == EligibilityTreeResultStatus.CRS_SUBMITTED },
         actionPosition = serviceResultActionOrder.indexOf(crs),
       ),
       pa = PaServiceResultWrapper(
-        serviceResult = pa,
+        serviceResult = toServiceResultV2(pa),
         actionPosition = serviceResultActionOrder.indexOf(pa),
       ),
       ppc = PpcServiceResultWrapper(
-        serviceResult = ppc,
+        serviceResult = toServiceResultV2(ppc),
         actionPosition = serviceResultActionOrder.indexOf(ppc),
       ),
     )
@@ -197,12 +206,12 @@ object EligibilityTransformer {
 
   // DTR referral data should only be surfaced when a referral exists and has relevant service status to show the data
   private val surfacingStatuses = setOf(
-    ServiceStatusV2.DTR_SUBMITTED,
-    ServiceStatusV2.DTR_ACCEPTED,
-    ServiceStatusV2.DTR_NOT_ACCEPTED,
+    EligibilityTreeResultStatus.DTR_SUBMITTED,
+    EligibilityTreeResultStatus.DTR_ACCEPTED,
+    EligibilityTreeResultStatus.DTR_NOT_ACCEPTED,
   )
 
-  private fun surfacesReferralData(result: ServiceResultV2) = result.serviceStatus in surfacingStatuses
+  private fun surfacesReferralData(result: EligibilityTreeResult) = result.serviceStatus in surfacingStatuses
 
   private fun toCas3ApplicationDto(
     cas3Application: Cas3Application?,
@@ -316,7 +325,7 @@ object EligibilityTransformer {
   }
 
   private fun toCas1ApplicationDto(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: EligibilityTreeResultStatus,
     cas1ApplicationDomainData: Cas1ApplicationDomainData,
   ): Cas1ApplicationDto? {
     val application = cas1ApplicationDomainData.applicationFor(serviceStatus)

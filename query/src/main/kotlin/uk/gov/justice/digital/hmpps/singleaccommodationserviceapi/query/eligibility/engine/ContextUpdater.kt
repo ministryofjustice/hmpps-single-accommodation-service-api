@@ -1,8 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import java.time.LocalDate
 
 /**
@@ -14,7 +12,7 @@ import java.time.LocalDate
  */
 abstract class ContextUpdater {
   open val propagatesFailureReasons: Boolean = false
-  open val outcomes: Map<String, ServiceResultSpec> get() = emptyMap()
+  open val outcomes: Map<String, EligibilityTreeResultSpec> get() = emptyMap()
   open val terminalNode: Boolean get() = false
   open val description: String
     get() = if (terminalNode) {
@@ -50,19 +48,19 @@ abstract class ContextUpdater {
     )
   }
 
-  protected abstract fun toServiceResult(context: EvaluationContext): ServiceResultV2
+  protected abstract fun toServiceResult(context: EvaluationContext): EligibilityTreeResult
 
   protected fun outcome(
     key: String,
     actionStartDate: LocalDate? = null,
-  ): ServiceResultV2 = outcomes.getValue(key).toResult(actionStartDate)
+  ): EligibilityTreeResult = outcomes.getValue(key).toResult(actionStartDate)
 
   companion object {
 
     val identity = object : ContextUpdater() {
       override val propagatesFailureReasons = true
       override val description = "identity"
-      override fun toServiceResult(context: EvaluationContext): ServiceResultV2 {
+      override fun toServiceResult(context: EvaluationContext): EligibilityTreeResult {
         val current = requireNotNull(context.currentResult) {
           "identity ContextUpdater requires currentResult to already be set, but it was null"
         }
@@ -71,18 +69,18 @@ abstract class ContextUpdater {
     }
 
     /** Always set the value of [EvaluationContext.currentResult] to the same given value */
-    fun constant(result: ServiceResultV2): ContextUpdater = object : ContextUpdater() {
+    fun constant(result: EligibilityTreeResult): ContextUpdater = object : ContextUpdater() {
       override val description = "Set current status to '${result.serviceStatus.uiStatusName}'"
 
       override val outcomes = mapOf(
-        "constant" to ServiceResultSpec(
+        "constant" to EligibilityTreeResultSpec(
           serviceStatus = result.serviceStatus,
           url = result.url,
           failureReasons = result.failureReasons,
         ),
       )
 
-      override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = result
+      override fun toServiceResult(context: EvaluationContext): EligibilityTreeResult = result
     }
 
     /** Leaves the [EvaluationContext.currentResult] unchanged and propagates failure reasons. */

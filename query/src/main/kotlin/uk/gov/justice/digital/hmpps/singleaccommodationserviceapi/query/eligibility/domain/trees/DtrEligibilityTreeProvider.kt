@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.DtrUpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.DtrAcceptedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.DtrNotAcceptedRuleSet
@@ -12,6 +11,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
@@ -45,11 +45,11 @@ class DtrEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notRequired = builder.outcome(ServiceStatusV2.DTR_NOT_REQUIRED)
-    val notStarted = builder.outcome(ServiceStatusV2.DTR_NOT_STARTED)
-    val submitted = builder.outcome(ServiceStatusV2.DTR_SUBMITTED)
-    val accepted = builder.outcome(ServiceStatusV2.DTR_ACCEPTED)
-    val notAccepted = builder.outcome(ServiceStatusV2.DTR_NOT_ACCEPTED)
+    val notRequired = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_REQUIRED)
+    val notStarted = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_STARTED)
+    val submitted = builder.outcome(EligibilityTreeResultStatus.DTR_SUBMITTED)
+    val accepted = builder.outcome(EligibilityTreeResultStatus.DTR_ACCEPTED)
+    val notAccepted = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_ACCEPTED)
 
     // runs when person is eligible (no next accommodation) and has no active dtrPresentNotWithdrawnOrExpiredRuleSet
     val leavingWithin8WeeksRuleSetNode = builder
