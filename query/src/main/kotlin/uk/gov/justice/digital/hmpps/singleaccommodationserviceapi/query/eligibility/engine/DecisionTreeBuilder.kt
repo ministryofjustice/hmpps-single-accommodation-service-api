@@ -32,23 +32,7 @@ class DecisionTreeBuilder(
     val result = requireNotNull(ctx.currentResult) {
       "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
     }
-    when (result.serviceStatus) {
-      ServiceStatusV2.CAS1_NOT_ELIGIBLE,
-      ServiceStatusV2.CAS2_NOT_ELIGIBLE,
-      ServiceStatusV2.CAS3_NOT_ELIGIBLE,
-      ServiceStatusV2.CRS_NOT_REQUIRED,
-      ServiceStatusV2.DTR_NOT_REQUIRED,
-      ServiceStatusV2.PPC_NOT_REQUIRED,
-      ServiceStatusV2.PA_NOT_ELIGIBLE,
-      ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION,
-      ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
-      ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION,
-      ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_CRS,
-      ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR,
-      -> result
-
-      else -> result.copy(failureReasons = emptyList())
-    }
+    if (result.serviceStatus.retainsFailureReasons) result else result.copy(failureReasons = emptyList())
   }
 
   /** Creates a terminal outcome node for the given status, carrying the context's failure reasons */
