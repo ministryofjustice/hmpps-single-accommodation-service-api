@@ -11,15 +11,7 @@ class EligibilityTreeStatusesTest {
   fun `every API status except upstream errors is mapped from exactly one status`() {
     assertThat(allEligibilityTreeStatuses.map { it.apiStatus })
       .containsExactlyInAnyOrderElementsOf(
-        ServiceStatusV2.entries - setOf(
-          ServiceStatusV2.CAS1_UPSTREAM_ERROR,
-          ServiceStatusV2.CAS2_UPSTREAM_ERROR,
-          ServiceStatusV2.CAS3_UPSTREAM_ERROR,
-          ServiceStatusV2.CRS_UPSTREAM_ERROR,
-          ServiceStatusV2.DTR_UPSTREAM_ERROR,
-          ServiceStatusV2.PA_UPSTREAM_ERROR,
-          ServiceStatusV2.PPC_UPSTREAM_ERROR,
-        ),
+        ServiceStatusV2.entries.filterNot { it.name.endsWith("_UPSTREAM_ERROR") },
       )
   }
 }

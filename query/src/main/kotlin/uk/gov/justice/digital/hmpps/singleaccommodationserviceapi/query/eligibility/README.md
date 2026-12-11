@@ -48,8 +48,8 @@ A tree and its builder, nodes and context updaters must all share the same `S`, 
 outcomes or context updaters that produce statuses the tree does not declare.
 
 `EligibilityTreeResultStatus` is an interface implemented by an enum per tree in `domain/trees` (e.g.
-`Cas1EligibilityTreeStatus`). Trees without their own enum yet use `LegacyEligibilityTreeResultStatus`. Entries in
-tree-specific enums omit the service prefix; graph keys use the API status name (e.g. `CAS1_NOT_ELIGIBLE`).
+`Cas1EligibilityTreeStatus`). Entries in tree-specific enums omit the service prefix; graph keys use the API status
+name (e.g. `CAS1_NOT_ELIGIBLE`).
 
 ## How It Works
 
