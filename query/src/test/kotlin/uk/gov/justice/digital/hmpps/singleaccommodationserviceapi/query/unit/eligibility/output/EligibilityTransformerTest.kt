@@ -68,6 +68,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
@@ -125,7 +126,7 @@ class EligibilityTransformerTest {
         serviceStatus = PaEligibilityTreeStatus.NOT_STARTED,
       )
       val ppc = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED,
+        serviceStatus = PpcEligibilityTreeStatus.NOT_STARTED,
       )
 
       val expectedServiceResultOrder = listOf(
@@ -172,7 +173,7 @@ class EligibilityTransformerTest {
         serviceStatus = PaEligibilityTreeStatus.COMPLETED,
       )
       val ppc = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+        serviceStatus = PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_REQUIRED,
       )
 
       val expectedServiceResultOrder = emptyList<EligibilityTreeResult<LegacyEligibilityTreeResultStatus>>()
@@ -215,7 +216,7 @@ class EligibilityTransformerTest {
         serviceStatus = PaEligibilityTreeStatus.NOT_STARTED,
       )
       val ppc = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED,
+        serviceStatus = PpcEligibilityTreeStatus.NOT_STARTED,
       )
 
       val expectedServiceResultOrder = listOf(
@@ -268,7 +269,7 @@ class EligibilityTransformerTest {
       dtr = buildEligibilityTreeResult(),
       crs = buildEligibilityTreeResult(),
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -593,7 +594,7 @@ class EligibilityTransformerTest {
       serviceStatus = PaEligibilityTreeStatus.COMPLETED,
     )
     val ppc = buildEligibilityTreeResult(
-      serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED,
+      serviceStatus = PpcEligibilityTreeStatus.NOT_STARTED,
     )
 
     val cas1ServiceResult = buildCas1ServiceResultV2(
@@ -711,7 +712,7 @@ class EligibilityTransformerTest {
     dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
     crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
     pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
-    ppc = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+    ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
     data = data,
   ).cas1.cas1Application
 
@@ -840,7 +841,7 @@ class EligibilityTransformerTest {
         dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
         crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
         pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
-        ppc = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+        ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
         data = data,
       ).cas1.cas1Application!!
 
@@ -884,7 +885,7 @@ class EligibilityTransformerTest {
       dtr = dtr,
       crs = buildEligibilityTreeResult(),
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -912,7 +913,7 @@ class EligibilityTransformerTest {
       dtr = dtr,
       crs = buildEligibilityTreeResult(),
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -937,7 +938,7 @@ class EligibilityTransformerTest {
       dtr = buildEligibilityTreeResult(),
       crs = crs,
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -959,7 +960,7 @@ class EligibilityTransformerTest {
       dtr = buildEligibilityTreeResult(),
       crs = crs,
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
