@@ -14,6 +14,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
@@ -50,7 +51,7 @@ class DeeplinkResolverTest {
     fun `CAS1_START_APPLICATION resolves to the application start url template`() {
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED,
+          serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
         ),
         buildDomainData(),
       )
@@ -64,7 +65,7 @@ class DeeplinkResolverTest {
 
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED,
+          serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
         ),
         buildDomainData(),
       )
@@ -79,7 +80,7 @@ class DeeplinkResolverTest {
       )
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_SUBMITTED,
+          serviceStatus = Cas1EligibilityTreeStatus.NOT_SUBMITTED,
         ),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
@@ -95,7 +96,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_VIEW_APPLICATION falls back to the active application when there is no current outcome application`() {
       val result = resolver.resolve(
-        buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_SUBMITTED),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
             activeApplication = buildCas1ApplicationV2(uiUrl = cas1ApplicationViewUrl),
@@ -111,7 +112,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_VIEW_APPLICATION prefers the current outcome application over the active application`() {
       val result = resolver.resolve(
-        buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_SUBMITTED),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
             activeApplication = buildCas1ApplicationV2(uiUrl = "/active"),
@@ -127,7 +128,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_NOT_SUBMITTED resolves to the active draft when the current outcome application has expired`() {
       val result = resolver.resolve(
-        buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_SUBMITTED),
         draftWithExpiredOutcome,
       )
 
@@ -137,7 +138,7 @@ class DeeplinkResolverTest {
     @Test
     fun `CAS1_PLACEMENT_REQUEST_SUBMITTED resolves to the expired current outcome application`() {
       val result = resolver.resolve(
-        buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_REQUEST_SUBMITTED),
+        buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.PLACEMENT_REQUEST_SUBMITTED),
         draftWithExpiredOutcome,
       )
 
@@ -148,7 +149,7 @@ class DeeplinkResolverTest {
     fun `CAS1_VIEW_APPLICATION with no application resolves to null url`() {
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_SUBMITTED,
+          serviceStatus = Cas1EligibilityTreeStatus.NOT_SUBMITTED,
         ),
         buildDomainData(
           cas1Application = buildCas1ApplicationDomainData(
@@ -294,7 +295,7 @@ class DeeplinkResolverTest {
 
   @Test
   fun `null linkType leaves result unchanged`() {
-    val original = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+    val original = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
     val result = resolver.resolve(original, buildDomainData())
 
     assertThat(result).isSameAs(original)

@@ -1,6 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 
 /**
@@ -181,7 +181,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
   }
 
   // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
-  private val uiStatusRegex = LegacyEligibilityTreeResultStatus.entries
+  private val uiStatusRegex = allEligibilityTreeStatuses
     .map { it.uiStatusName }
     .distinct()
     .sortedByDescending { it.length }
@@ -340,7 +340,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 internal fun updaterAnchor(updater: ContextUpdaterInfo): String {
   val raw = if (updater.name == "constant") {
     val result = updater.outcomes.values.firstOrNull()
-    val status = result?.serviceStatus?.name ?: "no-status"
+    val status = result?.serviceStatus?.apiStatus?.name ?: "no-status"
     val link = result?.serviceStatus?.link?.text ?: "no-link"
     "${updater.name}-${updater.description}-$status-$link"
   } else {

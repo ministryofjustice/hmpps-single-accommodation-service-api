@@ -1,21 +1,21 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class Cas1StartContextUpdater : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
+class Cas1StartContextUpdater : ContextUpdater<Cas1EligibilityTreeStatus>() {
 
   val notStarted = "notStarted"
 
   override val outcomes = mapOf(
     notStarted to EligibilityTreeResultSpec(
-      serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED,
+      serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<LegacyEligibilityTreeResultStatus>) = outcome(notStarted)
+  override fun toServiceResult(context: EvaluationContext<Cas1EligibilityTreeStatus>) = outcome(notStarted)
 }

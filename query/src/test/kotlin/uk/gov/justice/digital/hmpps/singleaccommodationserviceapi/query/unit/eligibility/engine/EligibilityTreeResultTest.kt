@@ -3,27 +3,18 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.el
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.EnumSource
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import org.junit.jupiter.params.provider.MethodSource
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 import java.time.LocalDate
 
 class EligibilityTreeResultTest {
 
   @ParameterizedTest
-  @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    names = [
-      "CAS1_UPCOMING",
-      "CAS2_UPCOMING",
-      "CAS3_UPCOMING",
-      "DTR_UPCOMING",
-      "CRS_UPCOMING_REFERRAL",
-      "CRS_UPCOMING_ACCOMMODATION_REFERRAL",
-    ],
-  )
+  @MethodSource("upcomingStatuses")
   fun `Upcoming service status should always have an action start date - valid`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
       buildEligibilityTreeResult(
@@ -35,19 +26,9 @@ class EligibilityTreeResultTest {
   }
 
   @ParameterizedTest
-  @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    names = [
-      "CAS1_UPCOMING",
-      "CAS2_UPCOMING",
-      "CAS3_UPCOMING",
-      "DTR_UPCOMING",
-      "CRS_UPCOMING_REFERRAL",
-      "CRS_UPCOMING_ACCOMMODATION_REFERRAL",
-    ],
-  )
+  @MethodSource("upcomingStatuses")
   fun `Upcoming service status should always have an action start date - invalid`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
       buildEligibilityTreeResult(
@@ -59,20 +40,9 @@ class EligibilityTreeResultTest {
   }
 
   @ParameterizedTest
-  @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    mode = EnumSource.Mode.EXCLUDE,
-    names = [
-      "CAS1_UPCOMING",
-      "CAS2_UPCOMING",
-      "CAS3_UPCOMING",
-      "DTR_UPCOMING",
-      "CRS_UPCOMING_REFERRAL",
-      "CRS_UPCOMING_ACCOMMODATION_REFERRAL",
-    ],
-  )
+  @MethodSource("nonUpcomingStatuses")
   fun `Non-Upcoming service status should never have an action start date - valid`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
       buildEligibilityTreeResult(
@@ -84,20 +54,9 @@ class EligibilityTreeResultTest {
   }
 
   @ParameterizedTest
-  @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    mode = EnumSource.Mode.EXCLUDE,
-    names = [
-      "CAS1_UPCOMING",
-      "CAS2_UPCOMING",
-      "CAS3_UPCOMING",
-      "DTR_UPCOMING",
-      "CRS_UPCOMING_REFERRAL",
-      "CRS_UPCOMING_ACCOMMODATION_REFERRAL",
-    ],
-  )
+  @MethodSource("nonUpcomingStatuses")
   fun `Non-Upcoming service status should never have an action start date - invalid`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
       buildEligibilityTreeResult(
@@ -106,5 +65,22 @@ class EligibilityTreeResultTest {
       )
     }
     assertThat(thrown).hasMessage("Action start date is required for upcoming statuses and forbidden otherwise")
+  }
+
+  companion object {
+    private val upcomingApiStatusNames = setOf(
+      "CAS1_UPCOMING",
+      "CAS2_UPCOMING",
+      "CAS3_UPCOMING",
+      "DTR_UPCOMING",
+      "CRS_UPCOMING_REFERRAL",
+      "CRS_UPCOMING_ACCOMMODATION_REFERRAL",
+    )
+
+    @JvmStatic
+    fun upcomingStatuses() = allEligibilityTreeStatuses.filter { it.apiStatus.name in upcomingApiStatusNames }
+
+    @JvmStatic
+    fun nonUpcomingStatuses() = allEligibilityTreeStatuses.filterNot { it.apiStatus.name in upcomingApiStatusNames }
   }
 }
