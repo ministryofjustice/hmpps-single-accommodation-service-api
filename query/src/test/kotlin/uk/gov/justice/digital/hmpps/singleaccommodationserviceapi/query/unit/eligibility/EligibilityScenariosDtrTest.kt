@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factori
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildDutyToReferDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
@@ -36,7 +36,7 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
           hasNextAccommodation = row["hasNextAccommodation"]!!,
           dtrStatus = row["dtrStatus"]?.let { DtrStatus.valueOf(it) },
           dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
-          expectedDtrStatus = row["expectedDtrStatus"]?.let { LegacyEligibilityTreeResultStatus.valueOf(it) },
+          expectedDtrStatus = row["expectedDtrStatus"]?.let(::dtrStatusOf),
           expectedFailureReasons = row["expectedFailureReasons"]
             ?.takeIf { it.isNotBlank() }
             ?.split(",")
@@ -126,7 +126,9 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
     val hasNextAccommodation: String,
     val dtrStatus: DtrStatus?,
     val dtrSubmissionDate: LocalDate?,
-    val expectedDtrStatus: LegacyEligibilityTreeResultStatus?,
+    val expectedDtrStatus: DtrEligibilityTreeStatus?,
     val expectedFailureReasons: List<FailureReason>,
   )
 }
+
+private fun dtrStatusOf(apiStatusName: String) = DtrEligibilityTreeStatus.valueOf(apiStatusName.removePrefix("DTR_"))

@@ -65,6 +65,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
@@ -105,7 +106,7 @@ class EligibilityTransformerTest {
     @Test
     fun `should place in standard (DTR, CRS, PPC, CAS1, CAS2, CAS3, PA) order when status is not upcoming`() {
       val dtr = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.DTR_NOT_STARTED,
+        serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED,
       )
       val crs = buildEligibilityTreeResult(
         serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL,
@@ -152,7 +153,7 @@ class EligibilityTransformerTest {
     @Test
     fun `should miss out services with no action required`() {
       val dtr = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.DTR_ACCEPTED,
+        serviceStatus = DtrEligibilityTreeStatus.ACCEPTED,
       )
       val crs = buildEligibilityTreeResult(
         serviceStatus = CrsEligibilityTreeStatus.SUBMITTED,
@@ -191,7 +192,7 @@ class EligibilityTransformerTest {
     @Test
     fun `should place upcoming statuses in ascending order by start date then continue standard order`() {
       val dtr = buildEligibilityTreeResult(
-        serviceStatus = LegacyEligibilityTreeResultStatus.DTR_UPCOMING,
+        serviceStatus = DtrEligibilityTreeStatus.UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 4),
       )
       val crs = buildEligibilityTreeResult(
@@ -585,7 +586,7 @@ class EligibilityTransformerTest {
       serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED,
     )
     val dtr = buildEligibilityTreeResult(
-      serviceStatus = LegacyEligibilityTreeResultStatus.DTR_SUBMITTED,
+      serviceStatus = DtrEligibilityTreeStatus.SUBMITTED,
     )
     val pa = buildEligibilityTreeResult(
       serviceStatus = LegacyEligibilityTreeResultStatus.PA_COMPLETED,
@@ -674,7 +675,7 @@ class EligibilityTransformerTest {
       cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
       cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
       cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED),
-      dtr = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.DTR_NOT_STARTED),
+      dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
       crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
       pa = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED),
       data = buildDomainData(cas3Application = application),
@@ -706,7 +707,7 @@ class EligibilityTransformerTest {
     ),
     cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
     cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
-    dtr = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.DTR_NOT_STARTED),
+    dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
     crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
     pa = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED),
     ppc = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
@@ -835,7 +836,7 @@ class EligibilityTransformerTest {
         cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED),
         cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
         cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
-        dtr = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.DTR_NOT_STARTED),
+        dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
         crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
         pa = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PA_NOT_STARTED),
         ppc = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
@@ -853,12 +854,12 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    names = ["DTR_SUBMITTED", "DTR_ACCEPTED", "DTR_NOT_ACCEPTED"],
+    value = DtrEligibilityTreeStatus::class,
+    names = ["SUBMITTED", "ACCEPTED", "NOT_ACCEPTED"],
     mode = EnumSource.Mode.EXCLUDE,
   )
   fun `does not surface DTR submission unless SUBMITTED, ACCEPTED or NOT ACCEPTED`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: DtrEligibilityTreeStatus,
   ) {
     val dutyToReferDto = buildDutyToReferDto(status = DtrStatus.WITHDRAWN)
     val data = buildDomainData(dutyToRefer = dutyToReferDto)
@@ -892,11 +893,11 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(
-    value = LegacyEligibilityTreeResultStatus::class,
-    names = ["DTR_SUBMITTED", "DTR_ACCEPTED", "DTR_NOT_ACCEPTED"],
+    value = DtrEligibilityTreeStatus::class,
+    names = ["SUBMITTED", "ACCEPTED", "NOT_ACCEPTED"],
   )
   fun `surfaces the DTR submission when result is SUBMITTED, ACCEPTED or NOT ACCEPTED`(
-    serviceStatus: LegacyEligibilityTreeResultStatus,
+    serviceStatus: DtrEligibilityTreeStatus,
   ) {
     val dutyToReferDto = buildDutyToReferDto()
     val data = buildDomainData(dutyToRefer = dutyToReferDto)

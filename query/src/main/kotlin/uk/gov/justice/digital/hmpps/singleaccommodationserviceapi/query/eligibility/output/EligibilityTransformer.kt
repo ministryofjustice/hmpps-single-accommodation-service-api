@@ -59,6 +59,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
@@ -210,9 +211,9 @@ object EligibilityTransformer {
 
   // DTR referral data should only be surfaced when a referral exists and has relevant service status to show the data
   private val surfacingStatuses = setOf(
-    LegacyEligibilityTreeResultStatus.DTR_SUBMITTED,
-    LegacyEligibilityTreeResultStatus.DTR_ACCEPTED,
-    LegacyEligibilityTreeResultStatus.DTR_NOT_ACCEPTED,
+    DtrEligibilityTreeStatus.SUBMITTED,
+    DtrEligibilityTreeStatus.ACCEPTED,
+    DtrEligibilityTreeStatus.NOT_ACCEPTED,
   )
 
   private fun surfacesReferralData(
