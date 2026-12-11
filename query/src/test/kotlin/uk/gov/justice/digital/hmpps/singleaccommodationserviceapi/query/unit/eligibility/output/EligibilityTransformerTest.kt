@@ -19,7 +19,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ca
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DtrStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PlacementApplicationDecision
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.WithdrawPlacementRequestReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas1ApplicationDto
@@ -62,6 +61,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.getServiceResultActionOrder
@@ -99,26 +99,26 @@ class EligibilityTransformerTest {
   inner class GetServiceResultActionOrder {
     @Test
     fun `should place in standard (DTR, CRS, PPC, CAS1, CAS2, CAS3, PA) order when status is not upcoming`() {
-      val dtr = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.DTR_NOT_STARTED,
+      val dtr = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.DTR_NOT_STARTED,
       )
-      val crs = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL,
+      val crs = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CRS_NOT_STARTED_REFERRAL,
       )
-      val cas1 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
+      val cas1 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED,
       )
-      val cas2 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED,
+      val cas2 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS2_NOT_STARTED,
       )
-      val cas3 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED,
+      val cas3 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS3_NOT_STARTED,
       )
-      val pa = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PA_NOT_STARTED,
+      val pa = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.PA_NOT_STARTED,
       )
-      val ppc = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PPC_NOT_STARTED,
+      val ppc = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.PPC_NOT_STARTED,
       )
 
       val expectedServiceResultOrder = listOf(
@@ -146,29 +146,29 @@ class EligibilityTransformerTest {
 
     @Test
     fun `should miss out services with no action required`() {
-      val dtr = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.DTR_ACCEPTED,
+      val dtr = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.DTR_ACCEPTED,
       )
-      val crs = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CRS_SUBMITTED,
+      val crs = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CRS_SUBMITTED,
       )
-      val cas1 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_SUBMITTED,
+      val cas1 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS1_SUBMITTED,
       )
-      val cas2 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS2_SUBMITTED,
+      val cas2 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS2_SUBMITTED,
       )
-      val cas3 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS3_SUBMITTED,
+      val cas3 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS3_SUBMITTED,
       )
-      val pa = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PA_COMPLETED,
+      val pa = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.PA_COMPLETED,
       )
-      val ppc = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+      val ppc = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
       )
 
-      val expectedServiceResultOrder = emptyList<ServiceResultV2>()
+      val expectedServiceResultOrder = emptyList<EligibilityTreeResult>()
 
       val result = getServiceResultActionOrder(
         cas1 = cas1,
@@ -185,30 +185,30 @@ class EligibilityTransformerTest {
 
     @Test
     fun `should place upcoming statuses in ascending order by start date then continue standard order`() {
-      val dtr = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.DTR_UPCOMING,
+      val dtr = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.DTR_UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 4),
       )
-      val crs = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CRS_UPCOMING_REFERRAL,
+      val crs = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CRS_UPCOMING_REFERRAL,
         actionStartDate = LocalDate.of(2023, 1, 3),
       )
-      val cas1 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_UPCOMING,
+      val cas1 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS1_UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 2),
       )
-      val cas2 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS2_UPCOMING,
+      val cas2 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS2_UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 1),
       )
-      val cas3 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED,
+      val cas3 = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.CAS3_NOT_STARTED,
       )
-      val pa = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PA_NOT_STARTED,
+      val pa = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.PA_NOT_STARTED,
       )
-      val ppc = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PPC_NOT_STARTED,
+      val ppc = buildEligibilityTreeResult(
+        serviceStatus = EligibilityTreeResultStatus.PPC_NOT_STARTED,
       )
 
       val expectedServiceResultOrder = listOf(
