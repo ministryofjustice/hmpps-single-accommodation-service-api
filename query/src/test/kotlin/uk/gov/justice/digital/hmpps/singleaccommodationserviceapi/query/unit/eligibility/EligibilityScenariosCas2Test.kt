@@ -16,7 +16,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildSexualOffenceRegistrations
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
@@ -50,7 +50,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
               currentAccommodationType = accommodationType,
               currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
               tierScore = tierScore,
-              expectedCas2Status = row["expectedCas2Status"]?.let { LegacyEligibilityTreeResultStatus.valueOf(it) },
+              expectedCas2Status = row["expectedCas2Status"]?.let(::cas2StatusOf),
               expectedCas2Url = row["expectedCas2Url"],
               u18 = row["u18"]?.toBoolean(),
               hasSexualOffenceRegistrations = row["hasSexualOffenceRegistrations"]!!.lowercase().toBooleanStrict(),
@@ -85,7 +85,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
             isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
             submittedAt = row["submittedAt"]?.toLocalDate(),
             cas2ApplicationStatus = applicationStatus,
-            expectedCas2Status = row["expectedCas2Status"]?.let { LegacyEligibilityTreeResultStatus.valueOf(it) },
+            expectedCas2Status = row["expectedCas2Status"]?.let(::cas2StatusOf),
             expectedCas2Url = row["expectedCas2Url"],
             markedAsArrived = row["markedAsArrived"]!!.toBoolean(),
           )
@@ -299,7 +299,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val riskLevel: RiskLevel?,
     val currentAccommodationType: String?,
     val currentAccommodationEndDate: LocalDate?,
-    val expectedCas2Status: LegacyEligibilityTreeResultStatus?,
+    val expectedCas2Status: Cas2EligibilityTreeStatus?,
     val expectedCas2Url: String?,
     val u18: Boolean?,
     val hasSexualOffenceRegistrations: Boolean,
@@ -314,8 +314,10 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val isEligible: Boolean,
     val submittedAt: LocalDate?,
     val cas2ApplicationStatus: Cas2AssessmentStatus?,
-    val expectedCas2Status: LegacyEligibilityTreeResultStatus?,
+    val expectedCas2Status: Cas2EligibilityTreeStatus?,
     val expectedCas2Url: String?,
     val markedAsArrived: Boolean,
   )
 }
+
+private fun cas2StatusOf(apiStatusName: String) = Cas2EligibilityTreeStatus.valueOf(apiStatusName.removePrefix("CAS2_"))

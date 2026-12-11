@@ -3,4 +3,4 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 
 val allEligibilityTreeStatuses: List<EligibilityTreeResultStatus> =
-  LegacyEligibilityTreeResultStatus.entries + Cas1EligibilityTreeStatus.entries
+  LegacyEligibilityTreeResultStatus.entries + Cas1EligibilityTreeStatus.entries + Cas2EligibilityTreeStatus.entries
