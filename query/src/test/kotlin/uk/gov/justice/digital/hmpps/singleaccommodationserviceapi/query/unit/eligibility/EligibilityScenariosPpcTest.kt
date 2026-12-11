@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 
@@ -33,7 +33,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
         testCaseId = row.getValue("testCaseId"),
         description = row.getValue("description"),
         answers = answers,
-        expectedPpcStatus = EligibilityTreeResultStatus.valueOf(row.getValue("expectedPpcStatus")),
+        expectedPpcStatus = LegacyEligibilityTreeResultStatus.valueOf(row.getValue("expectedPpcStatus")),
       )
     }
   }
@@ -76,6 +76,6 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
     val testCaseId: String,
     val description: String,
     val answers: Triple<Boolean, Boolean, Boolean>?,
-    val expectedPpcStatus: EligibilityTreeResultStatus,
+    val expectedPpcStatus: LegacyEligibilityTreeResultStatus,
   )
 }

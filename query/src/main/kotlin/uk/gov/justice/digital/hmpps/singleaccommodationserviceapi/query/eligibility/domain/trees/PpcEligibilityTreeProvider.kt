@@ -4,23 +4,23 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcPublicProtectionNotRequiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcRequiredRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class PpcEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
+  private val builder: DecisionTreeBuilder<LegacyEligibilityTreeResultStatus>,
   private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
   private val ppcPublicProtectionNotRequiredRuleSet: PpcPublicProtectionNotRequiredRuleSet,
   private val ppcRequiredRuleSet: PpcRequiredRuleSet,
-) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
+) : EligibilityTreeProvider<LegacyEligibilityTreeResultStatus> {
 
-  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
+  private val tree: DecisionNode<LegacyEligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Public protection checker",
@@ -29,20 +29,24 @@ class PpcEligibilityTreeProvider(
     displayOrder = 7,
   )
 
-  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
+  override fun tree(): DecisionNode<LegacyEligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
+  override fun initialContext(
+    data: DomainData,
+  ): EvaluationContext<LegacyEligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
-    val notRequired = builder.outcome(EligibilityTreeResultStatus.PPC_NOT_REQUIRED)
-    val notStarted = builder.outcome(EligibilityTreeResultStatus.PPC_NOT_STARTED)
+  private fun build(): DecisionNode<LegacyEligibilityTreeResultStatus> {
+    val notRequired = builder.outcome(LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED)
+    val notStarted = builder.outcome(LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED)
     val completedPpNotRequired = builder.outcome(
-      EligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
+      LegacyEligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
     )
-    val completedPpRequired = builder.outcome(EligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED)
+    val completedPpRequired = builder.outcome(
+      LegacyEligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+    )
 
     val ppcRequiredRuleSetNode = builder
       .ruleSet(ppcRequiredRuleSet)

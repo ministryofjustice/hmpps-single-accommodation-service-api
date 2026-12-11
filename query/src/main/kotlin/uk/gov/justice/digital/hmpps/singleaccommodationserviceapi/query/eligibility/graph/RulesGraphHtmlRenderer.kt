@@ -4,8 +4,8 @@ import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import tools.jackson.databind.json.JsonMapper
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
@@ -78,7 +78,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     masterAdr: String? = null,
   ): Map<String, Any?> = mapOf(
     "masterAdr" to masterAdr?.let { markdownRenderer.render(markdownParser.parse(it)) },
-    "statuses" to EligibilityTreeResultStatus.entries.associate { status ->
+    "statuses" to LegacyEligibilityTreeResultStatus.entries.associate { status ->
       status.name to mapOf(
         "service" to status.service.name,
         "text" to status.uiStatusName,

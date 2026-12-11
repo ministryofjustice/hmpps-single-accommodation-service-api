@@ -47,6 +47,9 @@ The engine types (`EligibilityTreeProvider`, `DecisionTreeBuilder`, `DecisionNod
 A tree and its builder, nodes and context updaters must all share the same `S`, so the compiler rejects
 outcomes or context updaters that produce statuses the tree does not declare.
 
+`EligibilityTreeResultStatus` is an interface. All trees currently use the `LegacyEligibilityTreeResultStatus` enum
+in `domain/trees`, which will be replaced by an enum for each tree.
+
 ## How It Works
 
 ### Tree Evaluation Flow
@@ -116,11 +119,11 @@ graph TD
 ### Building a Chain Tree (CAS1)
 
 ```kotlin
-val treeBuilder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
+val treeBuilder = DecisionTreeBuilder<LegacyEligibilityTreeResultStatus>(engine)
 val contextUpdater = Cas1ContextUpdater()
 
 val confirmed = treeBuilder.confirmed()
-val notEligible = treeBuilder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
+val notEligible = treeBuilder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE)
 
 // Build from bottom up (last → first)
 val eligibility = treeBuilder
@@ -145,12 +148,12 @@ val tree = treeBuilder
 ### Custom Outcome
 
 ```kotlin
-val customOutcome = treeBuilder.outcome(EligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
+val customOutcome = treeBuilder.outcome(LegacyEligibilityTreeResultStatus.CAS1_PLACEMENT_BOOKED)
 
 val tree = treeBuilder
     .ruleSet(myRuleSet, myContextUpdater)
     .onPass(customOutcome)
-    .onFail(treeBuilder.outcome(EligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE))
+    .onFail(treeBuilder.outcome(LegacyEligibilityTreeResultStatus.CAS1_NOT_ELIGIBLE))
     .build()
 ```
 

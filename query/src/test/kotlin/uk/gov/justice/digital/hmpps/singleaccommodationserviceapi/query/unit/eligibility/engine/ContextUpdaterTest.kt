@@ -4,18 +4,18 @@ import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class ContextUpdaterTest {
-  private val context = EvaluationContext<EligibilityTreeResultStatus>(
+  private val context = EvaluationContext<LegacyEligibilityTreeResultStatus>(
     data = buildDomainData(),
     currentResult = buildEligibilityTreeResult(
-      serviceStatus = EligibilityTreeResultStatus.CAS1_NOT_STARTED,
+      serviceStatus = LegacyEligibilityTreeResultStatus.CAS1_NOT_STARTED,
     ),
   )
 
@@ -29,13 +29,13 @@ class ContextUpdaterTest {
     @Test
     fun `update passes failure reasons to toServiceResult context`() {
       var reasonsSeenByToServiceResult: List<FailureReason> = emptyList()
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
-        ): EligibilityTreeResult<EligibilityTreeResultStatus> {
+          context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<LegacyEligibilityTreeResultStatus> {
           reasonsSeenByToServiceResult = context.currentResult!!.failureReasons
           return buildEligibilityTreeResult(
-            serviceStatus = EligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+            serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
           )
         }
       }
@@ -47,11 +47,11 @@ class ContextUpdaterTest {
 
     @Test
     fun `update does not propagate failure reasons by default`() {
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
-        ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = EligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+          context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<LegacyEligibilityTreeResultStatus> = buildEligibilityTreeResult(
+          serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
 
@@ -62,13 +62,13 @@ class ContextUpdaterTest {
 
     @Test
     fun `update propagates failure reasons when configured`() {
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<LegacyEligibilityTreeResultStatus>() {
         override val propagatesFailureReasons: Boolean = true
 
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
-        ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = EligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+          context: EvaluationContext<LegacyEligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<LegacyEligibilityTreeResultStatus> = buildEligibilityTreeResult(
+          serviceStatus = LegacyEligibilityTreeResultStatus.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
 
@@ -82,7 +82,7 @@ class ContextUpdaterTest {
   inner class CompanionObjectTests {
     @Test
     fun `constant updater replaces service result and does not propagate failure reasons`() {
-      val constantResult = buildEligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.DTR_ACCEPTED)
+      val constantResult = buildEligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.DTR_ACCEPTED)
 
       val result = ContextUpdater.constant(constantResult).update(context, failureReasons)
 
@@ -91,7 +91,7 @@ class ContextUpdaterTest {
 
     @Test
     fun `identity updater keeps current result fields and propagates failure reasons`() {
-      val result = ContextUpdater.identity<EligibilityTreeResultStatus>().update(context, failureReasons)
+      val result = ContextUpdater.identity<LegacyEligibilityTreeResultStatus>().update(context, failureReasons)
 
       Assertions.assertThat(result.currentResult!!.serviceStatus).isEqualTo(context.currentResult!!.serviceStatus)
       Assertions.assertThat(result.currentResult.failureReasons).containsExactlyElementsOf(failureReasons)
@@ -99,14 +99,14 @@ class ContextUpdaterTest {
 
     @Test
     fun `identity updater throws a clear error when currentResult has not been set`() {
-      val contextWithoutResult = EvaluationContext<EligibilityTreeResultStatus>(
+      val contextWithoutResult = EvaluationContext<LegacyEligibilityTreeResultStatus>(
         data = buildDomainData(),
         currentResult = null,
       )
 
       Assertions.assertThatIllegalArgumentException()
         .isThrownBy {
-          ContextUpdater.identity<EligibilityTreeResultStatus>().update(contextWithoutResult, failureReasons)
+          ContextUpdater.identity<LegacyEligibilityTreeResultStatus>().update(contextWithoutResult, failureReasons)
         }
         .withMessageContaining("identity")
     }

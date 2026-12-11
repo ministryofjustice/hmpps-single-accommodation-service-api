@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 
 /**
  * # Eligibility rules graph
@@ -181,7 +181,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
   }
 
   // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
-  private val uiStatusRegex = EligibilityTreeResultStatus.entries
+  private val uiStatusRegex = LegacyEligibilityTreeResultStatus.entries
     .map { it.uiStatusName }
     .distinct()
     .sortedByDescending { it.length }

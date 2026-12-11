@@ -8,17 +8,17 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.LeavingWithin12WeeksRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotSettledRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class CrsEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<EligibilityTreeResultStatus>,
+  private val builder: DecisionTreeBuilder<LegacyEligibilityTreeResultStatus>,
   private val notSettledRuleSet: NotSettledRuleSet,
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
   private val crsLiveRuleSet: CrsLiveRuleSet,
@@ -26,11 +26,11 @@ class CrsEligibilityTreeProvider(
   private val leavingWithin12WeeksRuleSet: LeavingWithin12WeeksRuleSet,
   private val crsUpcomingContextUpdater: CrsUpcomingContextUpdater,
   @Value($$"${service.commissioned-rehabilitative-services-ui.base-url}") crsUiBaseUrl: String,
-) : EligibilityTreeProvider<EligibilityTreeResultStatus> {
+) : EligibilityTreeProvider<LegacyEligibilityTreeResultStatus> {
 
   val url = crsUiBaseUrl
 
-  private val tree: DecisionNode<EligibilityTreeResultStatus> by lazy { build() }
+  private val tree: DecisionNode<LegacyEligibilityTreeResultStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Commissioned Rehabilitative Services",
@@ -40,17 +40,19 @@ class CrsEligibilityTreeProvider(
     displayOrder = 5,
   )
 
-  override fun tree(): DecisionNode<EligibilityTreeResultStatus> = tree
+  override fun tree(): DecisionNode<LegacyEligibilityTreeResultStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext<EligibilityTreeResultStatus> = EvaluationContext(
+  override fun initialContext(
+    data: DomainData,
+  ): EvaluationContext<LegacyEligibilityTreeResultStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode<EligibilityTreeResultStatus> {
+  private fun build(): DecisionNode<LegacyEligibilityTreeResultStatus> {
     val confirmed = builder.confirmed()
-    val notRequired = builder.outcome(EligibilityTreeResultStatus.CRS_NOT_REQUIRED, url)
-    val submitted = builder.outcome(EligibilityTreeResultStatus.CRS_SUBMITTED, url)
+    val notRequired = builder.outcome(LegacyEligibilityTreeResultStatus.CRS_NOT_REQUIRED, url)
+    val submitted = builder.outcome(LegacyEligibilityTreeResultStatus.CRS_SUBMITTED, url)
 
     val leavingWithin12WeeksRuleSetNode = builder
       .ruleSet(leavingWithin12WeeksRuleSet)
