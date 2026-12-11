@@ -4,7 +4,6 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcPublicProtectionNotRequiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcRequiredRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -14,13 +13,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class PpcEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<LegacyEligibilityTreeResultStatus>,
+  private val builder: DecisionTreeBuilder<PpcEligibilityTreeStatus>,
   private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
   private val ppcPublicProtectionNotRequiredRuleSet: PpcPublicProtectionNotRequiredRuleSet,
   private val ppcRequiredRuleSet: PpcRequiredRuleSet,
-) : EligibilityTreeProvider<LegacyEligibilityTreeResultStatus> {
+) : EligibilityTreeProvider<PpcEligibilityTreeStatus> {
 
-  private val tree: DecisionNode<LegacyEligibilityTreeResultStatus> by lazy { build() }
+  private val tree: DecisionNode<PpcEligibilityTreeStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Public protection checker",
@@ -29,23 +28,23 @@ class PpcEligibilityTreeProvider(
     displayOrder = 7,
   )
 
-  override fun tree(): DecisionNode<LegacyEligibilityTreeResultStatus> = tree
+  override fun tree(): DecisionNode<PpcEligibilityTreeStatus> = tree
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<LegacyEligibilityTreeResultStatus> = EvaluationContext(
+  ): EvaluationContext<PpcEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode<LegacyEligibilityTreeResultStatus> {
-    val notRequired = builder.outcome(LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED)
-    val notStarted = builder.outcome(LegacyEligibilityTreeResultStatus.PPC_NOT_STARTED)
+  private fun build(): DecisionNode<PpcEligibilityTreeStatus> {
+    val notRequired = builder.outcome(PpcEligibilityTreeStatus.NOT_REQUIRED)
+    val notStarted = builder.outcome(PpcEligibilityTreeStatus.NOT_STARTED)
     val completedPpNotRequired = builder.outcome(
-      LegacyEligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
+      PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
     )
     val completedPpRequired = builder.outcome(
-      LegacyEligibilityTreeResultStatus.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+      PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_REQUIRED,
     )
 
     val ppcRequiredRuleSetNode = builder

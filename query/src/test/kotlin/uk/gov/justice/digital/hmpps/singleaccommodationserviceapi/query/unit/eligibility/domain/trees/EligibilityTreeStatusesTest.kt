@@ -18,6 +18,7 @@ class EligibilityTreeStatusesTest {
           ServiceStatusV2.CRS_UPSTREAM_ERROR,
           ServiceStatusV2.DTR_UPSTREAM_ERROR,
           ServiceStatusV2.PA_UPSTREAM_ERROR,
+          ServiceStatusV2.PPC_UPSTREAM_ERROR,
         ),
       )
   }

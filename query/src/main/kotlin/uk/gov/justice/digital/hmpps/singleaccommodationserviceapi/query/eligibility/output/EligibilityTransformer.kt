@@ -60,7 +60,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.LegacyEligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
@@ -86,7 +86,7 @@ object EligibilityTransformer {
     crs: EligibilityTreeResult<EligibilityTreeResultStatus>,
     pa: EligibilityTreeResult<EligibilityTreeResultStatus>,
     ppc: EligibilityTreeResult<EligibilityTreeResultStatus> =
-      EligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
   ) = listOf(dtr, crs, ppc, cas1, cas2, cas3, pa)
     .filter { it.serviceStatus.proposedAction != null }
     .sortedWith(compareBy(nullsLast()) { it.actionStartDate })
@@ -108,7 +108,7 @@ object EligibilityTransformer {
     pa: EligibilityTreeResult<EligibilityTreeResultStatus>,
     data: DomainData,
     ppc: EligibilityTreeResult<EligibilityTreeResultStatus> =
-      EligibilityTreeResult(serviceStatus = LegacyEligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
   ): EligibilityV2Dto {
     val serviceResultActionOrder = getServiceResultActionOrder(cas1, cas2, cas3, dtr, crs, pa, ppc)
 
