@@ -129,7 +129,11 @@ class UserCaseListQueryService(
 
   fun getUserCaseListCrns(listType: CaseListType): ApiResponseDto<List<String>> {
     val user = userService.authorizeAndRetrieveUser()
-    val entries = userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(user.id, listType)
+    return getUserCaseListCrns(user.id, listType)
+  }
+
+  fun getUserCaseListCrns(userId: UUID, listType: CaseListType): ApiResponseDto<List<String>> {
+    val entries = userCaseListEntryRepository.findLatestCrnsBySasUserIdAndListType(userId, listType)
     val sortedEntries = when (listType) {
       CaseListType.CUSTOM -> entries.sortedBy { it.crn }
       CaseListType.SEARCH_HISTORY -> entries.sortedWith(

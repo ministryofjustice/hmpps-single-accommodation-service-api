@@ -325,6 +325,15 @@ class UserCaseListControllerIT : IntegrationTestBase() {
   }
 
   @Test
+  fun `returns the normalised distinct crns when creating a custom list`() {
+    ProbationIntegrationDeliusStubs.postCaseSummariesForCrns("A123456", "B654321")
+
+    postUserCaseList(listOf("b654321", "A123456", "B654321")).expectStatus().isCreated
+      .expectBody()
+      .jsonPath("$.data").isEqualTo(listOf("A123456", "B654321"))
+  }
+
+  @Test
   fun `returns BadRequest and creates nothing when delius does not recognise a crn`() {
     ProbationIntegrationDeliusStubs.postCaseSummariesForCrns("A123456")
 
@@ -402,8 +411,9 @@ class UserCaseListControllerIT : IntegrationTestBase() {
       )
       ProbationIntegrationDeliusStubs.postCaseSummariesForCrns("B654321")
 
-      patchUserCaseList(" b654321 ").expectStatus().isNoContent
-        .expectBody().isEmpty
+      patchUserCaseList(" b654321 ").expectStatus().isOk
+        .expectBody()
+        .jsonPath("$.data").isEqualTo(listOf("A123456", "B654321"))
 
       val newCase = caseRepository.findByCrn("B654321")
       assertThat(newCase).isNotNull()
@@ -436,7 +446,9 @@ class UserCaseListControllerIT : IntegrationTestBase() {
         ),
       )
 
-      patchUserCaseList("A123456").expectStatus().isNoContent
+      patchUserCaseList("A123456").expectStatus().isOk
+        .expectBody()
+        .jsonPath("$.data").isEqualTo(listOf("A123456"))
 
       val entries = userCaseListEntryRepository.findAll()
       assertThat(entries).hasSize(3)
@@ -453,7 +465,9 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     fun `PATCH does not request a refresh for an already persisted case`() {
       val case = caseRepository.save(buildCaseEntity { withCrn("A123456") })
 
-      patchUserCaseList("A123456").expectStatus().isNoContent
+      patchUserCaseList("A123456").expectStatus().isOk
+        .expectBody()
+        .jsonPath("$.data").isEqualTo(listOf("A123456"))
 
       val entries = userCaseListEntryRepository.findAllBySasUserIdAndListType(deliusUser.id, CaseListType.CUSTOM)
       assertThat(entries.map { it.sasCaseId }).containsExactly(case.id)
