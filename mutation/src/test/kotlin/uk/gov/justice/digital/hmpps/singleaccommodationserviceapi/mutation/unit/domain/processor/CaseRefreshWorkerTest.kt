@@ -124,7 +124,10 @@ class CaseRefreshWorkerTest {
     every { failureClassifier.unexpected(exception) } returns failure
     every {
       caseRefreshRequestService.recordFailure(claim, failure)
-    } returns CaseRefreshRequestService.FailureDisposition.HANDLED
+    } returns CaseRefreshRequestService.FailureRecordingOutcome(
+      disposition = CaseRefreshRequestService.FailureDisposition.HANDLED,
+      willRetry = true,
+    )
 
     val stats = caseRefreshWorker.process()
 

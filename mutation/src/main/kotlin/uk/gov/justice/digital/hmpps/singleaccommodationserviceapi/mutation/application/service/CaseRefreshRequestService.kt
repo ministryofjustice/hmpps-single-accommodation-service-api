@@ -120,24 +120,36 @@ class CaseRefreshRequestService(
   fun recordFailure(
     claim: Claim,
     failure: CaseRefreshFailure,
-  ): FailureDisposition = when (val request = findOwnedRequest(claim)) {
-    null -> FailureDisposition.IGNORED_STALE_CLAIM
+  ): FailureRecordingOutcome = when (val request = findOwnedRequest(claim)) {
+    null -> FailureRecordingOutcome(
+      disposition = FailureDisposition.IGNORED_STALE_CLAIM,
+      willRetry = null,
+    )
 
     else -> {
       if (request.generation != claim.generation) {
         lifecycleService.releaseForNewerGeneration(request)
-        FailureDisposition.HANDLED
+        FailureRecordingOutcome(
+          disposition = FailureDisposition.HANDLED,
+          willRetry = null,
+        )
       } else {
         val failedAt = Instant.now(clock)
         when (val decision = retryPolicy.decide(failure, request.attemptCount, failedAt)) {
           is CaseRefreshRetryDecision.RetryAt -> {
             lifecycleService.scheduleRetry(request, failure.category, failure.detail, decision.nextAttemptAt)
-            FailureDisposition.HANDLED
+            FailureRecordingOutcome(
+              disposition = FailureDisposition.HANDLED,
+              willRetry = true,
+            )
           }
 
           CaseRefreshRetryDecision.FailPermanently -> {
             lifecycleService.failPermanently(request, failure.category, failure.detail, failedAt)
-            FailureDisposition.HANDLED
+            FailureRecordingOutcome(
+              disposition = FailureDisposition.HANDLED,
+              willRetry = false,
+            )
           }
         }
       }
@@ -168,4 +180,9 @@ class CaseRefreshRequestService(
     HANDLED,
     IGNORED_STALE_CLAIM,
   }
+
+  data class FailureRecordingOutcome(
+    val disposition: FailureDisposition,
+    val willRetry: Boolean?,
+  )
 }
