@@ -113,7 +113,7 @@ val treeBuilder = DecisionTreeBuilder(engine)
 val contextUpdater = Cas1ContextUpdater()
 
 val confirmed = treeBuilder.confirmed()
-val notEligible = treeBuilder.notEligible()
+val notEligible = treeBuilder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
 
 // Build from bottom up (last → first)
 val eligibility = treeBuilder
@@ -138,18 +138,12 @@ val tree = treeBuilder
 ### Custom Outcome
 
 ```kotlin
-val customOutcome = treeBuilder.outcome(
-    ServiceResult(
-        serviceStatus = ServiceStatus.REJECTED,
-        suitableApplicationId = null,
-        actions = listOf("Something")
-    )
-)
+val customOutcome = treeBuilder.outcome(ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
 
 val tree = treeBuilder
     .ruleSet(myRuleSet, myContextUpdater)
     .onPass(customOutcome)
-    .onFail(treeBuilder.notEligible())
+    .onFail(treeBuilder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE))
     .build()
 ```
 

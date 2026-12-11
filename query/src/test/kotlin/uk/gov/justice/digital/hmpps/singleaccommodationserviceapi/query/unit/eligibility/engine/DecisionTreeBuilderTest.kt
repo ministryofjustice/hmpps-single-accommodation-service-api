@@ -7,7 +7,6 @@ import org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
@@ -34,23 +33,25 @@ class DecisionTreeBuilderTest {
   @Test
   fun `named outcomes expose graph labels`() {
     val builder = DecisionTreeBuilder(engine)
-    val expectedResult = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_BOOKED)
 
     assertThat(builder.confirmed().name).isEqualTo("Current status")
-    assertThat(builder.notEligible(ServiceType.CAS1).name).isEqualTo("Not eligible")
-    assertThat(builder.notRequired(ServiceType.DTR).name).isEqualTo("Not required")
-    assertThat(builder.outcome(expectedResult).name).isEqualTo("Placement booked")
+    assertThat(builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE).name)
+      .isEqualTo("Not eligible")
+    assertThat(builder.outcome(ServiceStatusV2.DTR_NOT_REQUIRED).name)
+      .isEqualTo("Not required")
+    assertThat(builder.outcome(ServiceStatusV2.CAS1_PLACEMENT_BOOKED).name).isEqualTo("Placement booked")
   }
 
   @Test
   fun `outcome creates OutcomeNode with fixed ServiceResult`() {
     val expectedResult =
       buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_PLACEMENT_BOOKED,
+        serviceStatus = ServiceStatusV2.CRS_SUBMITTED,
+        url = "https://example.com/crs",
       )
     val builder = DecisionTreeBuilder(engine)
 
-    val result = builder.outcome(expectedResult)
+    val result = builder.outcome(ServiceStatusV2.CRS_SUBMITTED, "https://example.com/crs")
 
     assertThat(result).isInstanceOf(OutcomeNode::class.java)
     // Verify it returns the fixed result
@@ -138,10 +139,10 @@ class DecisionTreeBuilderTest {
   }
 
   @Test
-  fun `notEligible creates OutcomeNode with NOT_ELIGIBLE status`() {
+  fun `outcome creates OutcomeNode with the given status when status has failure reasons`() {
     val builder = DecisionTreeBuilder(engine)
 
-    val result = builder.notEligible(ServiceType.CAS1)
+    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
 
     assertThat(result).isInstanceOf(OutcomeNode::class.java)
     val evaluationContext =
@@ -154,7 +155,7 @@ class DecisionTreeBuilderTest {
   }
 
   @Test
-  fun `notEligible always returns same result regardless of context`() {
+  fun `outcome returns same result regardless of context status when status has failure reasons`() {
     val builder = DecisionTreeBuilder(engine)
     val context1 =
       EvaluationContext(
@@ -167,17 +168,17 @@ class DecisionTreeBuilderTest {
         currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_SUBMITTED),
       )
 
-    val notEligibleNode = builder.notEligible(ServiceType.CAS1)
+    val failureOutcomeNode = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
 
-    val result1 = notEligibleNode.eval(context1)
-    val result2 = notEligibleNode.eval(context2)
+    val result1 = failureOutcomeNode.eval(context1)
+    val result2 = failureOutcomeNode.eval(context2)
 
     assertThat(result1).isEqualTo(result2)
     assertThat(result1.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
   }
 
   @Test
-  fun `notEligible carries failureReasons from current context`() {
+  fun `outcome carries failureReasons from current context when status has failure reasons`() {
     val builder = DecisionTreeBuilder(engine)
     val failureReasons = listOf(FailureReason.IS_SETTLED, FailureReason.MALE_NOT_HIGH_RISK_TIER)
     val context = EvaluationContext(
@@ -188,67 +189,27 @@ class DecisionTreeBuilderTest {
       ),
     )
 
-    val result = builder.notEligible(ServiceType.CAS1).eval(context)
+    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE).eval(context)
 
     assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
     assertThat(result.failureReasons).isEqualTo(failureReasons)
   }
 
   @Test
-  fun `notRequired creates OutcomeNode with NOT_REQUIRED status`() {
+  fun `outcome does not carry failureReasons from current context when status has no failure reasons`() {
     val builder = DecisionTreeBuilder(engine)
-
-    val result = builder.notRequired(ServiceType.DTR)
-
-    assertThat(result).isInstanceOf(OutcomeNode::class.java)
-    val evaluationContext =
-      EvaluationContext(
-        data = buildDomainData(),
-        currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_PLACEMENT_BOOKED),
-      )
-    val actualResult = result.eval(evaluationContext)
-    assertThat(actualResult.serviceStatus).isEqualTo(ServiceStatusV2.DTR_NOT_REQUIRED)
-  }
-
-  @Test
-  fun `notRequired always returns same result regardless of context`() {
-    val builder = DecisionTreeBuilder(engine)
-    val context1 =
-      EvaluationContext(
-        data = buildDomainData(),
-        currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_PLACEMENT_BOOKED),
-      )
-    val context2 =
-      EvaluationContext(
-        data = buildDomainData(),
-        currentResult = buildServiceResultV2(ServiceStatusV2.CAS1_SUBMITTED),
-      )
-
-    val notRequiredNode = builder.notRequired(ServiceType.DTR)
-
-    val result1 = notRequiredNode.eval(context1)
-    val result2 = notRequiredNode.eval(context2)
-
-    assertThat(result1).isEqualTo(result2)
-    assertThat(result1.serviceStatus).isEqualTo(ServiceStatusV2.DTR_NOT_REQUIRED)
-  }
-
-  @Test
-  fun `notRequired carries failureReasons from current context`() {
-    val builder = DecisionTreeBuilder(engine)
-    val failureReasons = listOf(FailureReason.HAS_NEXT_ACCOMMODATION)
     val context = EvaluationContext(
       data = buildDomainData(),
       currentResult = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.DTR_NOT_REQUIRED,
-        failureReasons = failureReasons,
+        serviceStatus = ServiceStatusV2.CAS1_NOT_ELIGIBLE,
+        failureReasons = listOf(FailureReason.IS_SETTLED),
       ),
     )
 
-    val result = builder.notRequired(ServiceType.DTR).eval(context)
+    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_STARTED).eval(context)
 
-    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.DTR_NOT_REQUIRED)
-    assertThat(result.failureReasons).isEqualTo(failureReasons)
+    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_STARTED)
+    assertThat(result.failureReasons).isEmpty()
   }
 
   @Test
@@ -265,30 +226,16 @@ class DecisionTreeBuilderTest {
   }
 
   @Test
-  fun `notEligible defaults to no failureReasons when currentResult has not been set`() {
+  fun `outcome defaults to no failureReasons when currentResult has not been set`() {
     val builder = DecisionTreeBuilder(engine)
     val context = EvaluationContext(
       data = buildDomainData(),
       currentResult = null,
     )
 
-    val result = builder.notEligible(ServiceType.CAS1).eval(context)
+    val result = builder.outcome(ServiceStatusV2.CAS1_NOT_ELIGIBLE).eval(context)
 
     assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.CAS1_NOT_ELIGIBLE)
-    assertThat(result.failureReasons).isEmpty()
-  }
-
-  @Test
-  fun `notRequired defaults to no failureReasons when currentResult has not been set`() {
-    val builder = DecisionTreeBuilder(engine)
-    val context = EvaluationContext(
-      data = buildDomainData(),
-      currentResult = null,
-    )
-
-    val result = builder.notRequired(ServiceType.DTR).eval(context)
-
-    assertThat(result.serviceStatus).isEqualTo(ServiceStatusV2.DTR_NOT_REQUIRED)
     assertThat(result.failureReasons).isEmpty()
   }
 }

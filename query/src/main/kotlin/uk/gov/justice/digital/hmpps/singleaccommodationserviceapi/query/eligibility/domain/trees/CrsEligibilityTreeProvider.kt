@@ -2,9 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.CrsStartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.CrsUpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.CrsLiveRuleSet
@@ -51,10 +49,8 @@ class CrsEligibilityTreeProvider(
 
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notRequired = builder.notRequired(ServiceType.CRS, url)
-    val submitted = builder.outcome(
-      ServiceResultV2(serviceStatus = ServiceStatusV2.CRS_SUBMITTED, url = url),
-    )
+    val notRequired = builder.outcome(ServiceStatusV2.CRS_NOT_REQUIRED, url)
+    val submitted = builder.outcome(ServiceStatusV2.CRS_SUBMITTED, url)
 
     val leavingWithin12WeeksRuleSetNode = builder
       .ruleSet(leavingWithin12WeeksRuleSet)

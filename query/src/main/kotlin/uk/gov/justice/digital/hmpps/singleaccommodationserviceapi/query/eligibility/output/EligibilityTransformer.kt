@@ -35,7 +35,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cr
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.CrsStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DtrServiceResultWrapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.EligibilityV2Dto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PaServiceResultWrapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PlacementApplicationDecision
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PpcServiceResultWrapper
@@ -181,25 +180,9 @@ object EligibilityTransformer {
     ),
   )
 
-  fun toNotEligibleServiceResult(
-    service: ServiceType,
-    failureReasons: List<FailureReason> = emptyList(),
-  ) = ServiceResultV2(
-    serviceStatus = toNotEligibleServiceStatus(service),
-    failureReasons = failureReasons,
-  )
-
   fun toUpstreamErrorServiceResult(service: ServiceType) = ServiceResultV2(
     serviceStatus = toUpstreamErrorServiceStatus(service),
   )
-
-  fun toNotEligibleServiceStatus(service: ServiceType) = when (service) {
-    ServiceType.CAS2 -> ServiceStatusV2.CAS2_NOT_ELIGIBLE
-    ServiceType.CAS3 -> ServiceStatusV2.CAS3_NOT_ELIGIBLE
-    ServiceType.CAS1 -> ServiceStatusV2.CAS1_NOT_ELIGIBLE
-    ServiceType.PA -> ServiceStatusV2.PA_NOT_ELIGIBLE
-    else -> throw IllegalArgumentException("Unexpected not eligible service: $service")
-  }
 
   fun toUpstreamErrorServiceStatus(service: ServiceType) = when (service) {
     ServiceType.CAS2 -> ServiceStatusV2.CAS2_UPSTREAM_ERROR
@@ -210,23 +193,6 @@ object EligibilityTransformer {
     ServiceType.CRS -> ServiceStatusV2.CRS_UPSTREAM_ERROR
     ServiceType.PPC ->
       ServiceStatusV2.PPC_UPSTREAM_ERROR
-  }
-
-  fun toNotRequiredServiceResult(
-    service: ServiceType,
-    failureReasons: List<FailureReason> = emptyList(),
-    url: String? = null,
-  ) = ServiceResultV2(
-    serviceStatus = toNotRequiredServiceStatus(service),
-    url = url,
-    failureReasons = failureReasons,
-  )
-
-  fun toNotRequiredServiceStatus(service: ServiceType) = when (service) {
-    ServiceType.DTR -> ServiceStatusV2.DTR_NOT_REQUIRED
-    ServiceType.CRS -> ServiceStatusV2.CRS_NOT_REQUIRED
-    ServiceType.PPC -> ServiceStatusV2.PPC_NOT_REQUIRED
-    else -> throw IllegalArgumentException("Unexpected not required service: $service")
   }
 
   // DTR referral data should only be surfaced when a referral exists and has relevant service status to show the data
