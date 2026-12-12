@@ -27,6 +27,7 @@ class PpcEligibilityTreeProvider(
   private val builder by lazy { DecisionTreeBuilder<PpcEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
+    id = "PPC",
     name = "PPC",
     fullName = "Public protection checker",
     description =

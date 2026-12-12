@@ -25,6 +25,7 @@ class PaEligibilityTreeProvider(
   private val builder by lazy { DecisionTreeBuilder<PaEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
+    id = "PA",
     name = "PA",
     fullName = "Proposed accommodation",
     description =

@@ -37,6 +37,7 @@ class CrsEligibilityTreeProvider(
   private val builder by lazy { DecisionTreeBuilder<CrsEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
+    id = "CRS",
     name = "CRS",
     fullName = "Commissioned Rehabilitative Services",
     description =
