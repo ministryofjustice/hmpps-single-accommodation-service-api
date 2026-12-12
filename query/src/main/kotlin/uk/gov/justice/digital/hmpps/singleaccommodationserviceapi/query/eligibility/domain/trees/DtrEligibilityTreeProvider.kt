@@ -33,6 +33,7 @@ class DtrEligibilityTreeProvider(
   private val builder by lazy { DecisionTreeBuilder<DtrEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
+    id = "DTR",
     name = "DTR",
     fullName = "Duty to Refer",
     description =
