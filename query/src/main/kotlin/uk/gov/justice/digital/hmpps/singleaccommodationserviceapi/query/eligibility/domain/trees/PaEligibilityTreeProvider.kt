@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoActiveCas1OrCas3ApplicationsRuleSet
@@ -8,16 +9,20 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class PaEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<PaEligibilityTreeStatus>,
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val noActiveCas1OrCas3ApplicationsRuleSet: NoActiveCas1OrCas3ApplicationsRuleSet,
   private val hasNextAccommodationRuleSet: HasNextAccommodationRuleSet,
 ) : EligibilityTreeProvider<PaEligibilityTreeStatus> {
 
   private val tree: DecisionNode<PaEligibilityTreeStatus> by lazy { build() }
+
+  private val builder by lazy { DecisionTreeBuilder<PaEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     name = "PA",

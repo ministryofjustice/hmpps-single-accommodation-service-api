@@ -1,15 +1,12 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
-import org.springframework.beans.factory.annotation.Qualifier
-import org.springframework.stereotype.Component
-
 /**
- * Generic builder for constructing decision trees. Allows declaratively to chain rulesets and outcomes.
+ * Generic builder for constructing the decision tree described by [treeInfo]. Allows declaratively to chain rulesets
+ * and outcomes.
  */
-@Component
 class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
-  @param:Qualifier("defaultRulesEngine")
   private val engine: RulesEngine,
+  val treeInfo: EligibilityTreeInfo,
 ) {
   fun ruleSet(
     ruleSet: RuleSet,
