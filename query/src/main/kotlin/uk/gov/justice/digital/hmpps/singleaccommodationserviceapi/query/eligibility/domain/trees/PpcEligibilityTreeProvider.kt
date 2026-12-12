@@ -22,6 +22,7 @@ class PpcEligibilityTreeProvider(
   private val tree: DecisionNode<PpcEligibilityTreeStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
+    name = "PPC",
     fullName = "Public protection checker",
     description =
     "Reports whether the public protection checker has been completed and whether a protection need was identified.",

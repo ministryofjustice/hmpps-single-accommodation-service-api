@@ -21,7 +21,7 @@ class RulesGraphWalker {
   val edges = mutableListOf<GraphEdge>()
 
   fun walk(provider: EligibilityTreeProvider<*>): RulesGraph = walk(
-    treeName = treeName(provider),
+    treeName = provider.treeInfo.name,
     root = provider.tree(),
     info = provider.treeInfo,
   )
@@ -138,11 +138,6 @@ class RulesGraphWalker {
   private fun ContextUpdater<*>.graphKey(): String = this::class.simpleName
     ?: outcomes.values.map { it.serviceStatus.apiStatus.name }.distinct().joinToString("_")
       .let { if (it.isEmpty()) "anonymous" else "constant_$it" }
-
-  fun treeName(provider: EligibilityTreeProvider<*>): String = provider::class.simpleName
-    ?.removeSuffix("EligibilityTreeProvider")
-    ?.uppercase()
-    ?: provider.javaClass.simpleName
 
   private fun ensureUniqueId(base: String, node: Any): String {
     val existing = usedNodeIds[base]
