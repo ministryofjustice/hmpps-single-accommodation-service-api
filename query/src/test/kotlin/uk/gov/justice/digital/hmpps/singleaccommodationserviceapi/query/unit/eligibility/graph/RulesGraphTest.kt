@@ -38,8 +38,9 @@ import java.time.LocalDate
 class RulesGraphTest {
 
   private val engine = RulesEngine(DefaultRuleSetEvaluator())
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, buildEligibilityTreeInfo())
-  private val cas1Builder = DecisionTreeBuilder<Cas1ApplicationTreeStatus>(engine, buildEligibilityTreeInfo())
+  private val treeInfo = buildEligibilityTreeInfo(id = "CAS1")
+  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, treeInfo)
+  private val cas1Builder = DecisionTreeBuilder<Cas1ApplicationTreeStatus>(engine, treeInfo)
 
   @Nested
   inner class TreeExplanationTests {
