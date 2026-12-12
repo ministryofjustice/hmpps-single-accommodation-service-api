@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2CancelledContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2NotStartedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2OfferDeclinedContextUpdater
@@ -30,11 +30,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class Cas2EligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val leavingWithin15DaysRuleSet: LeavingWithin15DaysRuleSet,
   private val cas2UpcomingContextUpdater: Cas2UpcomingContextUpdater,
   private val cas2ActiveRuleSet: Cas2InFlightRuleSet,
@@ -58,11 +60,15 @@ class Cas2EligibilityTreeProvider(
   private val cas2OfferDeclinedContextUpdater: Cas2OfferDeclinedContextUpdater,
   private val cas2OfferDeclinedRuleSet: Cas2OfferDeclinedRuleSet,
   private val cas2CancelledRuleSet: Cas2CancelledRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<Cas2EligibilityTreeStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<Cas2EligibilityTreeStatus> by lazy { build() }
+
+  private val builder by lazy { DecisionTreeBuilder<Cas2EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
+    id = "CAS2",
+    name = "CAS2",
     fullName = "Short-term accommodation (ISR)",
     description =
     "Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the process, from " +
@@ -70,26 +76,28 @@ class Cas2EligibilityTreeProvider(
     displayOrder = 2,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<Cas2EligibilityTreeStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(
+    data: DomainData,
+  ): EvaluationContext<Cas2EligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<Cas2EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
-    val notEligible = builder.outcome(ServiceStatusV2.CAS2_NOT_ELIGIBLE)
-    val placeOffered = builder.outcome(ServiceStatusV2.CAS2_PLACE_OFFERED)
-    val awaitingDecision = builder.outcome(ServiceStatusV2.CAS2_AWAITING_DECISION)
-    val offerAccepted = builder.outcome(ServiceStatusV2.CAS2_OFFER_ACCEPTED)
-    val onWaitingList = builder.outcome(ServiceStatusV2.CAS2_ON_WAITING_LIST)
-    val moreInformationNeeded = builder.outcome(ServiceStatusV2.CAS2_MORE_INFORMATION_NEEDED)
-    val awaitingArrival = builder.outcome(ServiceStatusV2.CAS2_AWAITING_ARRIVAL)
-    val arrived = builder.outcome(ServiceStatusV2.CAS2_ARRIVED)
-    val submitted = builder.outcome(ServiceStatusV2.CAS2_SUBMITTED)
-    val notSubmitted = builder.outcome(ServiceStatusV2.CAS2_NOT_SUBMITTED)
+    val notEligible = builder.outcome(Cas2EligibilityTreeStatus.NOT_ELIGIBLE)
+    val placeOffered = builder.outcome(Cas2EligibilityTreeStatus.PLACE_OFFERED)
+    val awaitingDecision = builder.outcome(Cas2EligibilityTreeStatus.AWAITING_DECISION)
+    val offerAccepted = builder.outcome(Cas2EligibilityTreeStatus.OFFER_ACCEPTED)
+    val onWaitingList = builder.outcome(Cas2EligibilityTreeStatus.ON_WAITING_LIST)
+    val moreInformationNeeded = builder.outcome(Cas2EligibilityTreeStatus.MORE_INFORMATION_NEEDED)
+    val awaitingArrival = builder.outcome(Cas2EligibilityTreeStatus.AWAITING_ARRIVAL)
+    val arrived = builder.outcome(Cas2EligibilityTreeStatus.ARRIVED)
+    val submitted = builder.outcome(Cas2EligibilityTreeStatus.SUBMITTED)
+    val notSubmitted = builder.outcome(Cas2EligibilityTreeStatus.NOT_SUBMITTED)
     val leavingWithin15DaysRuleSetNode = builder
       .ruleSet(leavingWithin15DaysRuleSet)
       .onPass(confirmed)

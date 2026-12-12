@@ -1,24 +1,24 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class Cas3UpcomingContextUpdater : ContextUpdater() {
+class Cas3UpcomingContextUpdater : ContextUpdater<Cas3EligibilityTreeStatus>() {
   val upcoming = "upcoming"
 
   override val terminalNode = true
 
   override val outcomes = mapOf(
-    upcoming to ServiceResultSpec(
-      serviceStatus = ServiceStatusV2.CAS3_UPCOMING,
+    upcoming to EligibilityTreeResultSpec(
+      serviceStatus = Cas3EligibilityTreeStatus.UPCOMING,
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext) = outcome(
+  override fun toServiceResult(context: EvaluationContext<Cas3EligibilityTreeStatus>) = outcome(
     key = upcoming,
     actionStartDate = context.data.currentAccommodation!!.endDate!!.minusDays(ACTION_START_DAYS_BEFORE_END),
   )

@@ -13,7 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.PublicProtectionCheckerEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeProvider
@@ -21,12 +21,15 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toFailedEligibilityDto
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerTransformer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.shared.ApiResponseTransformer.toApiResponseDto
 
@@ -36,7 +39,7 @@ class EligibilityService(
   private val caseRepository: CaseRepository,
   private val eligibilityOrchestrationService: EligibilityOrchestrationService,
   private val deeplinkResolver: DeeplinkResolver,
-  private val cas1Tree: Cas1EligibilityTreeProvider,
+  private val cas1Tree: Cas1ApplicationTreeProvider,
   private val cas2Tree: Cas2EligibilityTreeProvider,
   private val cas3Tree: Cas3EligibilityTreeProvider,
   private val dtrTree: DtrEligibilityTreeProvider,
@@ -137,15 +140,22 @@ class EligibilityService(
         publicProtectionChecker,
       ),
     )
-    return evaluate("PPC", data, ppcTree)
+    return toServiceResultV2(evaluate("PPC", data, ppcTree))
   }
 
-  internal fun evaluate(provider: EligibilityTreeProvider, data: DomainData): ServiceResultV2 {
+  internal fun <S : EligibilityTreeResultStatus> evaluate(
+    provider: EligibilityTreeProvider<S>,
+    data: DomainData,
+  ): EligibilityTreeResult<S> {
     val result = provider.tree().eval(provider.initialContext(data))
     return deeplinkResolver.resolve(result, data)
   }
 
-  private fun evaluate(line: String, data: DomainData, provider: EligibilityTreeProvider): ServiceResultV2 {
+  private fun <S : EligibilityTreeResultStatus> evaluate(
+    line: String,
+    data: DomainData,
+    provider: EligibilityTreeProvider<S>,
+  ): EligibilityTreeResult<S> {
     log.debug("Calculating {} eligibility for CRN: {}}", line, data.crn)
     return evaluate(provider, data).also {
       log.debug(

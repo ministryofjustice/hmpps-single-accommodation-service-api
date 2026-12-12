@@ -1,8 +1,8 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
 
 enum class GraphNodeKind {
@@ -21,7 +21,7 @@ data class RuleInfo(
 data class ContextUpdaterInfo(
   val name: String,
   val description: String,
-  val outcomes: Map<String, ServiceResultSpec> = emptyMap(),
+  val outcomes: Map<String, EligibilityTreeResultSpec<*>> = emptyMap(),
   val kind: ContextUpdaterKind,
   val sourcePath: String? = null,
 )

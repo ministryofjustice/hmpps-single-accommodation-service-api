@@ -17,8 +17,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ca
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas3AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas3BookingStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DtrStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PlacementApplicationDecision
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.WithdrawPlacementRequestReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas1ApplicationDto
@@ -61,10 +61,20 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.getServiceResultActionOrder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toEligibilityDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toFailedEligibilityDto
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.output.EligibilityTransformer.toServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
@@ -73,6 +83,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCrsServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDtrServiceResultV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityV2Dto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildPaServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildPpcServiceResultV2
@@ -95,26 +106,26 @@ class EligibilityTransformerTest {
   inner class GetServiceResultActionOrder {
     @Test
     fun `should place in standard (DTR, CRS, PPC, CAS1, CAS2, CAS3, PA) order when status is not upcoming`() {
-      val dtr = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.DTR_NOT_STARTED,
+      val dtr = buildEligibilityTreeResult(
+        serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED,
       )
-      val crs = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL,
+      val crs = buildEligibilityTreeResult(
+        serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL,
       )
-      val cas1 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
+      val cas1 = buildEligibilityTreeResult(
+        serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED,
       )
-      val cas2 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED,
+      val cas2 = buildEligibilityTreeResult(
+        serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED,
       )
-      val cas3 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED,
+      val cas3 = buildEligibilityTreeResult(
+        serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED,
       )
-      val pa = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PA_NOT_STARTED,
+      val pa = buildEligibilityTreeResult(
+        serviceStatus = PaEligibilityTreeStatus.NOT_STARTED,
       )
-      val ppc = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PPC_NOT_STARTED,
+      val ppc = buildEligibilityTreeResult(
+        serviceStatus = PpcEligibilityTreeStatus.NOT_STARTED,
       )
 
       val expectedServiceResultOrder = listOf(
@@ -142,29 +153,29 @@ class EligibilityTransformerTest {
 
     @Test
     fun `should miss out services with no action required`() {
-      val dtr = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.DTR_ACCEPTED,
+      val dtr = buildEligibilityTreeResult(
+        serviceStatus = DtrEligibilityTreeStatus.ACCEPTED,
       )
-      val crs = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CRS_SUBMITTED,
+      val crs = buildEligibilityTreeResult(
+        serviceStatus = CrsEligibilityTreeStatus.SUBMITTED,
       )
-      val cas1 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_SUBMITTED,
+      val cas1 = buildEligibilityTreeResult(
+        serviceStatus = Cas1ApplicationTreeStatus.SUBMITTED,
       )
-      val cas2 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS2_SUBMITTED,
+      val cas2 = buildEligibilityTreeResult(
+        serviceStatus = Cas2EligibilityTreeStatus.SUBMITTED,
       )
-      val cas3 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS3_SUBMITTED,
+      val cas3 = buildEligibilityTreeResult(
+        serviceStatus = Cas3EligibilityTreeStatus.SUBMITTED,
       )
-      val pa = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PA_COMPLETED,
+      val pa = buildEligibilityTreeResult(
+        serviceStatus = PaEligibilityTreeStatus.COMPLETED,
       )
-      val ppc = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+      val ppc = buildEligibilityTreeResult(
+        serviceStatus = PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_REQUIRED,
       )
 
-      val expectedServiceResultOrder = emptyList<ServiceResultV2>()
+      val expectedServiceResultOrder = emptyList<EligibilityTreeResult<EligibilityTreeResultStatus>>()
 
       val result = getServiceResultActionOrder(
         cas1 = cas1,
@@ -181,30 +192,30 @@ class EligibilityTransformerTest {
 
     @Test
     fun `should place upcoming statuses in ascending order by start date then continue standard order`() {
-      val dtr = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.DTR_UPCOMING,
+      val dtr = buildEligibilityTreeResult(
+        serviceStatus = DtrEligibilityTreeStatus.UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 4),
       )
-      val crs = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CRS_UPCOMING_REFERRAL,
+      val crs = buildEligibilityTreeResult(
+        serviceStatus = CrsEligibilityTreeStatus.UPCOMING_REFERRAL,
         actionStartDate = LocalDate.of(2023, 1, 3),
       )
-      val cas1 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS1_UPCOMING,
+      val cas1 = buildEligibilityTreeResult(
+        serviceStatus = Cas1ApplicationTreeStatus.UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 2),
       )
-      val cas2 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS2_UPCOMING,
+      val cas2 = buildEligibilityTreeResult(
+        serviceStatus = Cas2EligibilityTreeStatus.UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 1),
       )
-      val cas3 = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED,
+      val cas3 = buildEligibilityTreeResult(
+        serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED,
       )
-      val pa = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PA_NOT_STARTED,
+      val pa = buildEligibilityTreeResult(
+        serviceStatus = PaEligibilityTreeStatus.NOT_STARTED,
       )
-      val ppc = buildServiceResultV2(
-        serviceStatus = ServiceStatusV2.PPC_NOT_STARTED,
+      val ppc = buildEligibilityTreeResult(
+        serviceStatus = PpcEligibilityTreeStatus.NOT_STARTED,
       )
 
       val expectedServiceResultOrder = listOf(
@@ -251,13 +262,13 @@ class EligibilityTransformerTest {
 
     val result = toEligibilityDto(
       crn = "CRN123",
-      cas1 = buildServiceResultV2(),
-      cas2 = buildServiceResultV2(),
-      cas3 = buildServiceResultV2(),
-      dtr = buildServiceResultV2(),
-      crs = buildServiceResultV2(),
-      pa = buildServiceResultV2(),
-      ppc = buildServiceResultV2(ServiceStatusV2.PPC_NOT_REQUIRED),
+      cas1 = buildEligibilityTreeResult(),
+      cas2 = buildEligibilityTreeResult(),
+      cas3 = buildEligibilityTreeResult(),
+      dtr = buildEligibilityTreeResult(),
+      crs = buildEligibilityTreeResult(),
+      pa = buildEligibilityTreeResult(),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -563,60 +574,60 @@ class EligibilityTransformerTest {
       commissionedRehabilitativeServices = commissionedRehabilitativeServices,
     )
     val crn = "FAKECRN1"
-    val crs = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.CRS_SUBMITTED,
+    val crs = buildEligibilityTreeResult(
+      serviceStatus = CrsEligibilityTreeStatus.SUBMITTED,
     )
-    val cas1 = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.CAS1_INFO_REQUESTED,
+    val cas1 = buildEligibilityTreeResult(
+      serviceStatus = Cas1ApplicationTreeStatus.INFO_REQUESTED,
     )
-    val cas2 = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.CAS2_MORE_INFORMATION_NEEDED,
+    val cas2 = buildEligibilityTreeResult(
+      serviceStatus = Cas2EligibilityTreeStatus.MORE_INFORMATION_NEEDED,
     )
-    val cas3 = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.CAS3_NOT_SUBMITTED,
+    val cas3 = buildEligibilityTreeResult(
+      serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED,
     )
-    val dtr = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.DTR_SUBMITTED,
+    val dtr = buildEligibilityTreeResult(
+      serviceStatus = DtrEligibilityTreeStatus.SUBMITTED,
     )
-    val pa = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.PA_COMPLETED,
+    val pa = buildEligibilityTreeResult(
+      serviceStatus = PaEligibilityTreeStatus.COMPLETED,
     )
-    val ppc = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.PPC_NOT_STARTED,
+    val ppc = buildEligibilityTreeResult(
+      serviceStatus = PpcEligibilityTreeStatus.NOT_STARTED,
     )
 
     val cas1ServiceResult = buildCas1ServiceResultV2(
-      serviceResult = cas1,
+      serviceResult = toServiceResultV2(cas1),
       cas1Application = cas1ApplicationDto,
       actionPosition = 2,
     )
     val cas2ServiceResult = buildCas2ServiceResultV2(
-      serviceResult = cas2,
+      serviceResult = toServiceResultV2(cas2),
       cas2Application = cas2ApplicationDto,
       actionPosition = 3,
     )
     val cas3ServiceResult = buildCas3ServiceResultV2(
-      serviceResult = cas3,
+      serviceResult = toServiceResultV2(cas3),
       cas3Application = cas3ApplicationDto,
       actionPosition = 4,
     )
     val dtrServiceResult = buildDtrServiceResultV2(
-      serviceResult = dtr,
+      serviceResult = toServiceResultV2(dtr),
       caseId = dutyToReferDto.caseId,
       submission = dutyToReferDto.submission,
       actionPosition = 0,
     )
     val crsServiceResult = buildCrsServiceResultV2(
-      serviceResult = crs,
+      serviceResult = toServiceResultV2(crs),
       commissionedRehabilitativeServices = commissionedRehabilitativeServicesDto,
       actionPosition = -1,
     )
     val paServiceResult = buildPaServiceResultV2(
-      serviceResult = pa,
+      serviceResult = toServiceResultV2(pa),
       actionPosition = -1,
     )
     val ppcServiceResult = buildPpcServiceResultV2(
-      serviceResult = ppc,
+      serviceResult = toServiceResultV2(ppc),
       actionPosition = 1,
     )
 
@@ -662,12 +673,12 @@ class EligibilityTransformerTest {
 
     val actual = toEligibilityDto(
       crn = "FAKECRN1",
-      cas1 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED),
-      cas2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED),
-      cas3 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_NOT_SUBMITTED),
-      dtr = buildServiceResultV2(serviceStatus = ServiceStatusV2.DTR_NOT_STARTED),
-      crs = buildServiceResultV2(serviceStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL),
-      pa = buildServiceResultV2(serviceStatus = ServiceStatusV2.PA_NOT_STARTED),
+      cas1 = buildEligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED),
+      cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
+      cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED),
+      dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
+      crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
+      pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
       data = buildDomainData(cas3Application = application),
     ).cas3.cas3Application
 
@@ -688,19 +699,19 @@ class EligibilityTransformerTest {
 
   private fun cas1ApplicationFor(
     data: DomainData,
-    serviceStatus: ServiceStatusV2 = ServiceStatusV2.CAS1_INFO_REQUESTED,
+    serviceStatus: EligibilityTreeResultStatus = Cas1ApplicationTreeStatus.INFO_REQUESTED,
   ) = toEligibilityDto(
     crn = "FAKECRN1",
-    cas1 = buildServiceResultV2(
+    cas1 = buildEligibilityTreeResult(
       serviceStatus = serviceStatus,
       actionStartDate = LocalDate.now().takeIf { serviceStatus.isUpcoming },
     ),
-    cas2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED),
-    cas3 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED),
-    dtr = buildServiceResultV2(serviceStatus = ServiceStatusV2.DTR_NOT_STARTED),
-    crs = buildServiceResultV2(serviceStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL),
-    pa = buildServiceResultV2(serviceStatus = ServiceStatusV2.PA_NOT_STARTED),
-    ppc = buildServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_REQUIRED),
+    cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
+    cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
+    dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
+    crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
+    pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
+    ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
     data = data,
   ).cas1.cas1Application
 
@@ -747,11 +758,11 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = ServiceStatusV2::class,
-    names = ["CAS1_ARRIVED", "CAS1_PLACEMENT_REQUEST_SUBMITTED", "CAS1_PLACEMENT_BOOKED"],
+    value = Cas1ApplicationTreeStatus::class,
+    names = ["ARRIVED", "PLACEMENT_REQUEST_SUBMITTED", "PLACEMENT_BOOKED"],
   )
   fun `cas1 application comes from an expired current outcome for allowed service statuses`(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: Cas1ApplicationTreeStatus,
   ) {
     val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
     val data = buildDomainData(
@@ -767,12 +778,12 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = ServiceStatusV2::class,
-    names = ["CAS1_ARRIVED", "CAS1_PLACEMENT_REQUEST_SUBMITTED", "CAS1_PLACEMENT_BOOKED"],
+    value = Cas1ApplicationTreeStatus::class,
+    names = ["ARRIVED", "PLACEMENT_REQUEST_SUBMITTED", "PLACEMENT_BOOKED"],
     mode = EnumSource.Mode.EXCLUDE,
   )
   fun `cas1 application falls back to the active application for other service statuses`(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: Cas1ApplicationTreeStatus,
   ) {
     val activeApplication = buildCas1ApplicationV2()
     val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
@@ -798,8 +809,9 @@ class EligibilityTransformerTest {
       ),
     )
 
-    assertThat(cas1ApplicationFor(data, ServiceStatusV2.CAS1_NOT_STARTED)).isNull()
-    assertThat(cas1ApplicationFor(data, ServiceStatusV2.CAS1_ARRIVED)!!.id).isEqualTo(currentOutcomeApplication.id)
+    assertThat(cas1ApplicationFor(data, Cas1ApplicationTreeStatus.NOT_STARTED)).isNull()
+    assertThat(cas1ApplicationFor(data, Cas1ApplicationTreeStatus.ARRIVED)!!.id)
+      .isEqualTo(currentOutcomeApplication.id)
   }
 
   @Test
@@ -822,13 +834,13 @@ class EligibilityTransformerTest {
 
       val cas1Application = toEligibilityDto(
         crn = "FAKECRN1",
-        cas1 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS1_INFO_REQUESTED),
-        cas2 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS2_NOT_STARTED),
-        cas3 = buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_NOT_STARTED),
-        dtr = buildServiceResultV2(serviceStatus = ServiceStatusV2.DTR_NOT_STARTED),
-        crs = buildServiceResultV2(serviceStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL),
-        pa = buildServiceResultV2(serviceStatus = ServiceStatusV2.PA_NOT_STARTED),
-        ppc = buildServiceResultV2(serviceStatus = ServiceStatusV2.PPC_NOT_REQUIRED),
+        cas1 = buildEligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.INFO_REQUESTED),
+        cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
+        cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
+        dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
+        crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
+        pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
+        ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
         data = data,
       ).cas1.cas1Application!!
 
@@ -843,34 +855,36 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(
-    value = ServiceStatusV2::class,
-    names = ["DTR_SUBMITTED", "DTR_ACCEPTED", "DTR_NOT_ACCEPTED"],
+    value = DtrEligibilityTreeStatus::class,
+    names = ["SUBMITTED", "ACCEPTED", "NOT_ACCEPTED"],
     mode = EnumSource.Mode.EXCLUDE,
   )
-  fun `does not surface DTR submission unless SUBMITTED, ACCEPTED or NOT ACCEPTED`(serviceStatus: ServiceStatusV2) {
+  fun `does not surface DTR submission unless SUBMITTED, ACCEPTED or NOT ACCEPTED`(
+    serviceStatus: DtrEligibilityTreeStatus,
+  ) {
     val dutyToReferDto = buildDutyToReferDto(status = DtrStatus.WITHDRAWN)
     val data = buildDomainData(dutyToRefer = dutyToReferDto)
 
     val dtr = if (serviceStatus.isUpcoming) {
-      buildServiceResultV2(
+      buildEligibilityTreeResult(
         serviceStatus = serviceStatus,
         actionStartDate = LocalDate.parse("2023-01-01"),
       )
     } else {
-      buildServiceResultV2(
+      buildEligibilityTreeResult(
         serviceStatus = serviceStatus,
       )
     }
 
     val actualEligibility = toEligibilityDto(
       crn = "FAKECRN1",
-      cas1 = buildServiceResultV2(),
-      cas2 = buildServiceResultV2(),
-      cas3 = buildServiceResultV2(),
+      cas1 = buildEligibilityTreeResult(),
+      cas2 = buildEligibilityTreeResult(),
+      cas3 = buildEligibilityTreeResult(),
       dtr = dtr,
-      crs = buildServiceResultV2(),
-      pa = buildServiceResultV2(),
-      ppc = buildServiceResultV2(ServiceStatusV2.PPC_NOT_REQUIRED),
+      crs = buildEligibilityTreeResult(),
+      pa = buildEligibilityTreeResult(),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -879,21 +893,26 @@ class EligibilityTransformerTest {
   }
 
   @ParameterizedTest(name = "{0}")
-  @EnumSource(value = ServiceStatusV2::class, names = ["DTR_SUBMITTED", "DTR_ACCEPTED", "DTR_NOT_ACCEPTED"])
-  fun `surfaces the DTR submission when result is SUBMITTED, ACCEPTED or NOT ACCEPTED`(serviceStatus: ServiceStatusV2) {
+  @EnumSource(
+    value = DtrEligibilityTreeStatus::class,
+    names = ["SUBMITTED", "ACCEPTED", "NOT_ACCEPTED"],
+  )
+  fun `surfaces the DTR submission when result is SUBMITTED, ACCEPTED or NOT ACCEPTED`(
+    serviceStatus: DtrEligibilityTreeStatus,
+  ) {
     val dutyToReferDto = buildDutyToReferDto()
     val data = buildDomainData(dutyToRefer = dutyToReferDto)
-    val dtr = buildServiceResultV2(serviceStatus = serviceStatus)
+    val dtr = buildEligibilityTreeResult(serviceStatus = serviceStatus)
 
     val actualEligibility = toEligibilityDto(
       crn = "FAKECRN1",
-      cas1 = buildServiceResultV2(),
-      cas2 = buildServiceResultV2(),
-      cas3 = buildServiceResultV2(),
+      cas1 = buildEligibilityTreeResult(),
+      cas2 = buildEligibilityTreeResult(),
+      cas3 = buildEligibilityTreeResult(),
       dtr = dtr,
-      crs = buildServiceResultV2(),
-      pa = buildServiceResultV2(),
-      ppc = buildServiceResultV2(ServiceStatusV2.PPC_NOT_REQUIRED),
+      crs = buildEligibilityTreeResult(),
+      pa = buildEligibilityTreeResult(),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -905,20 +924,20 @@ class EligibilityTransformerTest {
   fun `does not surface the CRS referral data unless the CRS result is SUBMITTED`() {
     val commissionedRehabilitativeServices = buildCommissionedRehabilitativeServices()
     val data = buildDomainData(commissionedRehabilitativeServices = commissionedRehabilitativeServices)
-    val crs = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.CRS_UPCOMING_ACCOMMODATION_REFERRAL,
+    val crs = buildEligibilityTreeResult(
+      serviceStatus = CrsEligibilityTreeStatus.UPCOMING_ACCOMMODATION_REFERRAL,
       actionStartDate = LocalDate.parse("2023-01-01"),
     )
 
     val actualEligibility = toEligibilityDto(
       crn = "FAKECRN1",
-      cas1 = buildServiceResultV2(),
-      cas2 = buildServiceResultV2(),
-      cas3 = buildServiceResultV2(),
-      dtr = buildServiceResultV2(),
+      cas1 = buildEligibilityTreeResult(),
+      cas2 = buildEligibilityTreeResult(),
+      cas3 = buildEligibilityTreeResult(),
+      dtr = buildEligibilityTreeResult(),
       crs = crs,
-      pa = buildServiceResultV2(),
-      ppc = buildServiceResultV2(ServiceStatusV2.PPC_NOT_REQUIRED),
+      pa = buildEligibilityTreeResult(),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
@@ -930,22 +949,41 @@ class EligibilityTransformerTest {
     val commissionedRehabilitativeServices = buildCommissionedRehabilitativeServices()
     val commissionedRehabilitativeServicesDto = buildCommissionedRehabilitativeServicesDto()
     val data = buildDomainData(commissionedRehabilitativeServices = commissionedRehabilitativeServices)
-    val crs = buildServiceResultV2(serviceStatus = ServiceStatusV2.CRS_SUBMITTED)
+    val crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.SUBMITTED)
 
     val actualEligibility = toEligibilityDto(
       crn = "FAKECRN1",
-      cas1 = buildServiceResultV2(),
-      cas2 = buildServiceResultV2(),
-      cas3 = buildServiceResultV2(),
-      dtr = buildServiceResultV2(),
+      cas1 = buildEligibilityTreeResult(),
+      cas2 = buildEligibilityTreeResult(),
+      cas3 = buildEligibilityTreeResult(),
+      dtr = buildEligibilityTreeResult(),
       crs = crs,
-      pa = buildServiceResultV2(),
-      ppc = buildServiceResultV2(ServiceStatusV2.PPC_NOT_REQUIRED),
+      pa = buildEligibilityTreeResult(),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
       data = data,
     )
 
     assertThat(actualEligibility.crs.commissionedRehabilitativeServices).isEqualTo(
       commissionedRehabilitativeServicesDto,
+    )
+  }
+
+  @Test
+  fun `toServiceResultV2 maps every field of the eligibility tree result`() {
+    val result = buildEligibilityTreeResult(
+      serviceStatus = CrsEligibilityTreeStatus.UPCOMING_ACCOMMODATION_REFERRAL,
+      actionStartDate = LocalDate.parse("2023-01-01"),
+      url = "http://example.com",
+      failureReasons = listOf(FailureReason.DTR_REFERRAL_EXPIRED),
+    )
+
+    assertThat(toServiceResultV2(result)).isEqualTo(
+      buildServiceResultV2(
+        serviceStatus = ServiceStatusV2.CRS_UPCOMING_ACCOMMODATION_REFERRAL,
+        actionStartDate = LocalDate.parse("2023-01-01"),
+        url = "http://example.com",
+        failureReasons = listOf(FailureReason.DTR_REFERRAL_EXPIRED),
+      ),
     )
   }
 

@@ -2,14 +2,14 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
-class Cas3CannotStartNotMaleContextUpdater : ContextUpdater() {
+class Cas3CannotStartNotMaleContextUpdater : ContextUpdater<Cas3EligibilityTreeStatus>() {
   override val terminalNode = true
 
   val dtrAndCrs = "dtrAndCrs"
@@ -17,21 +17,23 @@ class Cas3CannotStartNotMaleContextUpdater : ContextUpdater() {
   val dtr = "dtr"
 
   override val outcomes = mapOf(
-    dtrAndCrs to ServiceResultSpec(
-      serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+    dtrAndCrs to EligibilityTreeResultSpec(
+      serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
       failureReasons = listOf(FailureReason.DTR_REFERRAL_EXPIRED, FailureReason.CRS_NOT_LIVE),
     ),
-    crs to ServiceResultSpec(
-      serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_CRS,
+    crs to EligibilityTreeResultSpec(
+      serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_CRS,
       failureReasons = listOf(FailureReason.CRS_NOT_LIVE),
     ),
-    dtr to ServiceResultSpec(
-      serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR,
+    dtr to EligibilityTreeResultSpec(
+      serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR,
       failureReasons = listOf(FailureReason.DTR_REFERRAL_EXPIRED),
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext): ServiceResultV2 {
+  override fun toServiceResult(
+    context: EvaluationContext<Cas3EligibilityTreeStatus>,
+  ): EligibilityTreeResult<Cas3EligibilityTreeStatus> {
     val currentFailureReasons = context.failureReasons.toSet()
     return outcomes.values
       .single { it.failureReasons.toSet() == currentFailureReasons }

@@ -1,8 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import java.time.LocalDate
 
 /**
@@ -12,9 +10,9 @@ import java.time.LocalDate
  * * - [ContextUpdater.constant] - Always set the value of [EvaluationContext.currentResult] to the same given value
  * * - [ContextUpdater.identity] - Leaves the [EvaluationContext.currentResult] as-is
  */
-abstract class ContextUpdater {
+abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
   open val propagatesFailureReasons: Boolean = false
-  open val outcomes: Map<String, ServiceResultSpec> get() = emptyMap()
+  open val outcomes: Map<String, EligibilityTreeResultSpec<S>> get() = emptyMap()
   open val terminalNode: Boolean get() = false
   open val description: String
     get() = if (terminalNode) {
@@ -33,7 +31,7 @@ abstract class ContextUpdater {
       }
     }
 
-  fun update(context: EvaluationContext, failureReasons: List<FailureReason> = emptyList()): EvaluationContext {
+  fun update(context: EvaluationContext<S>, failureReasons: List<FailureReason> = emptyList()): EvaluationContext<S> {
     // expose the failing RuleSet failure reasons on the context so updaters can branch on which rules failed
     val contextWithFailureReasons = context.copy(
       currentResult = context.currentResult?.copy(failureReasons = failureReasons),
@@ -50,19 +48,21 @@ abstract class ContextUpdater {
     )
   }
 
-  protected abstract fun toServiceResult(context: EvaluationContext): ServiceResultV2
+  protected abstract fun toServiceResult(context: EvaluationContext<S>): EligibilityTreeResult<S>
 
   protected fun outcome(
     key: String,
     actionStartDate: LocalDate? = null,
-  ): ServiceResultV2 = outcomes.getValue(key).toResult(actionStartDate)
+  ): EligibilityTreeResult<S> = outcomes.getValue(key).toResult(actionStartDate)
 
   companion object {
 
-    val identity = object : ContextUpdater() {
+    private val identity = object : ContextUpdater<EligibilityTreeResultStatus>() {
       override val propagatesFailureReasons = true
       override val description = "identity"
-      override fun toServiceResult(context: EvaluationContext): ServiceResultV2 {
+      override fun toServiceResult(
+        context: EvaluationContext<EligibilityTreeResultStatus>,
+      ): EligibilityTreeResult<EligibilityTreeResultStatus> {
         val current = requireNotNull(context.currentResult) {
           "identity ContextUpdater requires currentResult to already be set, but it was null"
         }
@@ -71,21 +71,29 @@ abstract class ContextUpdater {
     }
 
     /** Always set the value of [EvaluationContext.currentResult] to the same given value */
-    fun constant(result: ServiceResultV2): ContextUpdater = object : ContextUpdater() {
+    fun <S : EligibilityTreeResultStatus> constant(
+      result: EligibilityTreeResult<S>,
+    ): ContextUpdater<S> = object : ContextUpdater<S>() {
       override val description = "Set current status to '${result.serviceStatus.uiStatusName}'"
 
       override val outcomes = mapOf(
-        "constant" to ServiceResultSpec(
+        "constant" to EligibilityTreeResultSpec(
           serviceStatus = result.serviceStatus,
           url = result.url,
           failureReasons = result.failureReasons,
         ),
       )
 
-      override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = result
+      override fun toServiceResult(context: EvaluationContext<S>): EligibilityTreeResult<S> = result
     }
 
-    /** Leaves the [EvaluationContext.currentResult] unchanged and propagates failure reasons. */
-    fun identity() = identity
+    /**
+     * Leaves the [EvaluationContext.currentResult] unchanged and propagates failure reasons.
+     *
+     * A single shared instance is returned for all status types,
+     * which is safe because it only copies the current result.
+     */
+    @Suppress("UNCHECKED_CAST")
+    fun <S : EligibilityTreeResultStatus> identity(): ContextUpdater<S> = identity as ContextUpdater<S>
   }
 }

@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 
 /**
  * # Eligibility rules graph
@@ -181,7 +181,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
   }
 
   // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
-  private val uiStatusRegex = ServiceStatusV2.entries
+  private val uiStatusRegex = allEligibilityTreeStatuses
     .map { it.uiStatusName }
     .distinct()
     .sortedByDescending { it.length }
@@ -267,7 +267,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     data class Key(
       val name: String,
       val description: String,
-      val outcomes: Map<String, ServiceResultSpec>,
+      val outcomes: Map<String, EligibilityTreeResultSpec<*>>,
       val kind: ContextUpdaterKind,
     )
 
@@ -331,7 +331,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     val name: String,
     val description: String,
     val usedBy: String,
-    val outcomes: Map<String, ServiceResultSpec>,
+    val outcomes: Map<String, EligibilityTreeResultSpec<*>>,
     val anchor: String,
     val kind: ContextUpdaterKind,
   )
@@ -340,7 +340,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 internal fun updaterAnchor(updater: ContextUpdaterInfo): String {
   val raw = if (updater.name == "constant") {
     val result = updater.outcomes.values.firstOrNull()
-    val status = result?.serviceStatus?.name ?: "no-status"
+    val status = result?.serviceStatus?.apiStatus?.name ?: "no-status"
     val link = result?.serviceStatus?.link?.text ?: "no-link"
     "${updater.name}-${updater.description}-$status-$link"
   } else {

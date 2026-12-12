@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 /**
@@ -9,12 +8,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
  * Contains the domain data and the current best-known ServiceResult.
  *
  */
-data class EvaluationContext(
+data class EvaluationContext<S : EligibilityTreeResultStatus>(
   val data: DomainData,
   /**
    * Will be `null` until a [ContextUpdater] sets a concrete status
    */
-  val currentResult: ServiceResultV2?,
+  val currentResult: EligibilityTreeResult<S>?,
   /**
    * Failure reasons from the most recent failing RuleSet without a fail [ContextUpdater].
    * Kept here so they survive even while [currentResult] is still `null`.

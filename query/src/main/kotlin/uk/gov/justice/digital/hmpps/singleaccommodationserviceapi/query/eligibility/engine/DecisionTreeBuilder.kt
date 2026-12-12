@@ -1,21 +1,16 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
-import org.springframework.beans.factory.annotation.Qualifier
-import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
-
 /**
- * Generic builder for constructing decision trees. Allows declaratively to chain rulesets and outcomes.
+ * Generic builder for constructing the decision tree described by [treeInfo]. Allows declaratively to chain rulesets
+ * and outcomes.
  */
-@Component
-class DecisionTreeBuilder(
-  @param:Qualifier("defaultRulesEngine")
+class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
   private val engine: RulesEngine,
+  val treeInfo: EligibilityTreeInfo,
 ) {
   fun ruleSet(
     ruleSet: RuleSet,
-  ) = RuleSetNodeBuilder(
+  ) = RuleSetNodeBuilder<S>(
     name = ruleSet.name,
     ruleSet = ruleSet,
     engine = engine,
@@ -24,13 +19,13 @@ class DecisionTreeBuilder(
   /**
    * Creates a terminal outcome node that returns the given status
    *
-   * Failure reasons are copied from the context only if [ServiceStatusV2.hasFailureReasons] is true
+   * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
    */
-  fun outcome(status: ServiceStatusV2, url: String? = null) = OutcomeNode(
+  fun outcome(status: S, url: String? = null) = OutcomeNode<S>(
     name = status.uiStatusName,
-    key = status.name,
+    key = "${treeInfo.id}_${status.name}",
   ) { ctx ->
-    ServiceResultV2(
+    EligibilityTreeResult(
       serviceStatus = status,
       url = url,
       failureReasons = if (status.hasFailureReasons) {
@@ -44,9 +39,9 @@ class DecisionTreeBuilder(
   /**
    * Creates a terminal outcome node that returns the current context's ServiceResult.
    *
-   * Failure reasons are copied from the context only if [ServiceStatusV2.hasFailureReasons] is true
+   * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
    **/
-  fun confirmed() = OutcomeNode(name = "Current status", key = "confirmed") { ctx ->
+  fun confirmed() = OutcomeNode<S>(name = "Current status", key = "confirmed") { ctx ->
     val result = requireNotNull(ctx.currentResult) {
       "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
     }

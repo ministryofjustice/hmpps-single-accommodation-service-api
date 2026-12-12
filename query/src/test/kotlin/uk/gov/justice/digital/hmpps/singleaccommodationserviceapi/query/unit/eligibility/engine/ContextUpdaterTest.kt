@@ -4,18 +4,21 @@ import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildServiceResultV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class ContextUpdaterTest {
-  private val context = EvaluationContext(
+  private val context = EvaluationContext<EligibilityTreeResultStatus>(
     data = buildDomainData(),
-    currentResult = buildServiceResultV2(
-      serviceStatus = ServiceStatusV2.CAS1_NOT_STARTED,
+    currentResult = buildEligibilityTreeResult(
+      serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED,
     ),
   )
 
@@ -29,10 +32,14 @@ class ContextUpdaterTest {
     @Test
     fun `update passes failure reasons to toServiceResult context`() {
       var reasonsSeenByToServiceResult: List<FailureReason> = emptyList()
-      val updater = object : ContextUpdater() {
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 {
+      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+        override fun toServiceResult(
+          context: EvaluationContext<EligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<EligibilityTreeResultStatus> {
           reasonsSeenByToServiceResult = context.currentResult!!.failureReasons
-          return buildServiceResultV2(serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS)
+          return buildEligibilityTreeResult(
+            serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
+          )
         }
       }
 
@@ -43,9 +50,11 @@ class ContextUpdaterTest {
 
     @Test
     fun `update does not propagate failure reasons by default`() {
-      val updater = object : ContextUpdater() {
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+        override fun toServiceResult(
+          context: EvaluationContext<EligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
+          serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
 
@@ -56,11 +65,13 @@ class ContextUpdaterTest {
 
     @Test
     fun `update propagates failure reasons when configured`() {
-      val updater = object : ContextUpdater() {
+      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
         override val propagatesFailureReasons: Boolean = true
 
-        override fun toServiceResult(context: EvaluationContext): ServiceResultV2 = buildServiceResultV2(
-          serviceStatus = ServiceStatusV2.CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS,
+        override fun toServiceResult(
+          context: EvaluationContext<EligibilityTreeResultStatus>,
+        ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
+          serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
       }
 
@@ -74,7 +85,7 @@ class ContextUpdaterTest {
   inner class CompanionObjectTests {
     @Test
     fun `constant updater replaces service result and does not propagate failure reasons`() {
-      val constantResult = buildServiceResultV2(serviceStatus = ServiceStatusV2.DTR_ACCEPTED)
+      val constantResult = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.ACCEPTED)
 
       val result = ContextUpdater.constant(constantResult).update(context, failureReasons)
 
@@ -83,7 +94,7 @@ class ContextUpdaterTest {
 
     @Test
     fun `identity updater keeps current result fields and propagates failure reasons`() {
-      val result = ContextUpdater.identity().update(context, failureReasons)
+      val result = ContextUpdater.identity<EligibilityTreeResultStatus>().update(context, failureReasons)
 
       Assertions.assertThat(result.currentResult!!.serviceStatus).isEqualTo(context.currentResult!!.serviceStatus)
       Assertions.assertThat(result.currentResult.failureReasons).containsExactlyElementsOf(failureReasons)
@@ -91,13 +102,15 @@ class ContextUpdaterTest {
 
     @Test
     fun `identity updater throws a clear error when currentResult has not been set`() {
-      val contextWithoutResult = EvaluationContext(
+      val contextWithoutResult = EvaluationContext<EligibilityTreeResultStatus>(
         data = buildDomainData(),
         currentResult = null,
       )
 
       Assertions.assertThatIllegalArgumentException()
-        .isThrownBy { ContextUpdater.identity().update(contextWithoutResult, failureReasons) }
+        .isThrownBy {
+          ContextUpdater.identity<EligibilityTreeResultStatus>().update(contextWithoutResult, failureReasons)
+        }
         .withMessageContaining("identity")
     }
   }

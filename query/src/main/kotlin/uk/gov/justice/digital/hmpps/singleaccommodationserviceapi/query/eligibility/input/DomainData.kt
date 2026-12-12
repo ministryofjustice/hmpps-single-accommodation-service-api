@@ -3,7 +3,6 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.AccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DutyToReferDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PublicProtectionCheckerAnswersDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ExternalRequestForPlacementOutcome
@@ -14,6 +13,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.RoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.SexualOffenceRegistrations
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.AccommodationTypeEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import java.time.LocalDate
 
 data class DomainData(
@@ -40,15 +41,15 @@ data class Cas1ApplicationDomainData(
   val currentOutcome: Cas1ExternalRequestForPlacementOutcome?,
   val historyExcludingCurrentOutcome: List<Cas1ExternalRequestForPlacementOutcome>,
 ) {
-  fun applicationFor(serviceStatus: ServiceStatusV2): Cas1ApplicationV2? = currentOutcomeApplication
+  fun applicationFor(serviceStatus: EligibilityTreeResultStatus): Cas1ApplicationV2? = currentOutcomeApplication
     ?.takeIf { it.status != Cas1ApplicationStatus.EXPIRED || serviceStatus in allowedExpiredServiceStatuses }
     ?: activeApplication
 
   private companion object {
     val allowedExpiredServiceStatuses = setOf(
-      ServiceStatusV2.CAS1_ARRIVED,
-      ServiceStatusV2.CAS1_PLACEMENT_REQUEST_SUBMITTED,
-      ServiceStatusV2.CAS1_PLACEMENT_BOOKED,
+      Cas1ApplicationTreeStatus.ARRIVED,
+      Cas1ApplicationTreeStatus.PLACEMENT_REQUEST_SUBMITTED,
+      Cas1ApplicationTreeStatus.PLACEMENT_BOOKED,
     )
   }
 }
