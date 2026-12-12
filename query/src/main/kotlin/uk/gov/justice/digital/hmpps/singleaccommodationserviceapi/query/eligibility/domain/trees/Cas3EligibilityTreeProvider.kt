@@ -65,6 +65,7 @@ class Cas3EligibilityTreeProvider(
   private val builder by lazy { DecisionTreeBuilder<Cas3EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
+    id = "CAS3",
     name = "CAS3",
     fullName = "Temporary accommodation",
     description =

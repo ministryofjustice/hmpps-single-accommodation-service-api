@@ -3,11 +3,13 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factori
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 
 fun buildEligibilityTreeInfo(
-  name: String = "TEST",
+  id: String = "TEST",
+  name: String = id,
   fullName: String = "Test tree",
   description: String = "A tree used in tests",
   displayOrder: Int = 1,
 ) = EligibilityTreeInfo(
+  id = id,
   name = name,
   fullName = fullName,
   description = description,
