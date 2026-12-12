@@ -20,6 +20,7 @@ class PaEligibilityTreeProvider(
   private val tree: DecisionNode<PaEligibilityTreeStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
+    name = "PA",
     fullName = "Proposed accommodation",
     description =
     "Works out whether the person has proposed (next) accommodation and whether any CAS1 or CAS3 applications are " +

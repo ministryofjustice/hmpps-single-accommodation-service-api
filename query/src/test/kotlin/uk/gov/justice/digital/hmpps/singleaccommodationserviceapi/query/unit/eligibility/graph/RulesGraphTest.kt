@@ -11,7 +11,7 @@ import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1StartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoActiveApplicationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CrsNotLiveRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DefaultRuleSetEvaluator
@@ -37,7 +37,7 @@ import java.time.LocalDate
 class RulesGraphTest {
 
   private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(RulesEngine(DefaultRuleSetEvaluator()))
-  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(RulesEngine(DefaultRuleSetEvaluator()))
+  private val cas1Builder = DecisionTreeBuilder<Cas1ApplicationTreeStatus>(RulesEngine(DefaultRuleSetEvaluator()))
 
   @Nested
   inner class TreeExplanationTests {
@@ -212,7 +212,7 @@ class RulesGraphTest {
       val ruleSet = StubRuleSet(rules = emptyList(), name = "Check eligibility")
       val root = builder.ruleSet(ruleSet)
         .onPass(builder.confirmed())
-        .onFail(builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE))
+        .onFail(builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
         .build()
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
 
@@ -231,7 +231,7 @@ class RulesGraphTest {
       val fail = if (sameDestination) {
         confirmed
       } else {
-        builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+        builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
       }
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
@@ -285,10 +285,10 @@ class RulesGraphTest {
         override fun toServiceResult(
           context: EvaluationContext<EligibilityTreeResultStatus>,
         ) = EligibilityTreeResult(
-          serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
+          serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED,
         )
       }
-      val hidden = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+      val hidden = builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
       val confirmed = builder.confirmed()
       val rootBuilder = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
@@ -325,7 +325,7 @@ class RulesGraphTest {
     @Test
     fun `walk records PASS and FAIL edges and rules on RuleSet nodes`() {
       val pass = builder.confirmed()
-      val fail = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+      val fail = builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("FAIL if example"))))
         .onPass(pass)
@@ -356,7 +356,7 @@ class RulesGraphTest {
           StubRuleSet(rules = listOf(Cas1NoActiveApplicationRule(), CrsNotLiveRule())),
         )
         .onPass(cas1Builder.confirmed())
-        .onFail(cas1Builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE))
+        .onFail(cas1Builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
         .applyContextUpdaterOnFailure(Cas1StartContextUpdater())
         .build()
 
@@ -378,7 +378,7 @@ class RulesGraphTest {
       val eligibility = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("eligible")), name = "Eligibility"))
         .onPass(confirmed)
-        .onFail(builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)).propagateContextOnFailure()
+        .onFail(builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)).propagateContextOnFailure()
         .build()
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("upcoming")), name = "Upcoming"))
@@ -432,7 +432,7 @@ class RulesGraphTest {
         )
         .applyContextUpdaterOnPass(
           ContextUpdater.constant(
-            EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
+            EligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED),
           ),
         )
         .onPassAndFail(confirmed).propagateContextOnFailure()
@@ -470,7 +470,7 @@ class RulesGraphTest {
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed)
         .setConstantServiceResultOnFailure(
-          EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
+          EligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED),
         )
         .build()
 

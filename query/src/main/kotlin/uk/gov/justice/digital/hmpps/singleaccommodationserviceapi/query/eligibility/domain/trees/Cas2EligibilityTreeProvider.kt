@@ -62,6 +62,7 @@ class Cas2EligibilityTreeProvider(
   private val tree: DecisionNode<Cas2EligibilityTreeStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
+    name = "CAS2",
     fullName = "Short-term accommodation (ISR)",
     description =
     "Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the process, from " +

@@ -8,7 +8,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
@@ -32,7 +32,7 @@ class DecisionNodeTest {
     fun `OutcomeNode returns correct ServiceResult from outcome function`() {
       val expectedResult =
         buildEligibilityTreeResult(
-          serviceStatus = Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
+          serviceStatus = Cas1ApplicationTreeStatus.PLACEMENT_BOOKED,
         )
       val outcomeNode = OutcomeNode<EligibilityTreeResultStatus> { _ -> expectedResult }
       val context =
@@ -53,7 +53,7 @@ class DecisionNodeTest {
           data = buildDomainData(),
           currentResult =
           buildEligibilityTreeResult(
-            serviceStatus = Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
+            serviceStatus = Cas1ApplicationTreeStatus.PLACEMENT_BOOKED,
           ),
         )
       val outcomeNode = OutcomeNode<EligibilityTreeResultStatus> { context -> context.currentResult!! }
@@ -72,13 +72,13 @@ class DecisionNodeTest {
         )
       val outcomeNode = OutcomeNode<EligibilityTreeResultStatus> { _ ->
         buildEligibilityTreeResult(
-          serviceStatus = Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
+          serviceStatus = Cas1ApplicationTreeStatus.PLACEMENT_BOOKED,
         )
       }
 
       val result = outcomeNode.eval(context)
 
-      assertThat(result.serviceStatus).isEqualTo(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+      assertThat(result.serviceStatus).isEqualTo(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED)
     }
   }
 
@@ -95,9 +95,9 @@ class DecisionNodeTest {
       val initialContext =
         EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
-          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED),
         )
-      val expectedResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+      val expectedResult = buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED)
 
       every { engine.execute(ruleSet, initialContext.data) } returns RuleSetResult(RuleSetStatus.PASS, emptyList())
       every { onPassNode.eval(initialContext) } returns expectedResult
@@ -164,7 +164,7 @@ class DecisionNodeTest {
       val initialContext =
         EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
-          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED),
         )
       val updatedContext =
         EvaluationContext<EligibilityTreeResultStatus>(
@@ -209,12 +209,12 @@ class DecisionNodeTest {
       val context =
         EvaluationContext<EligibilityTreeResultStatus>(
           data = domainData,
-          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED),
         )
 
       every { engine.execute(any(), any()) } returns RuleSetResult(RuleSetStatus.PASS, emptyList())
       every { onPassNode.eval(any()) } returns
-        buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+        buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED)
 
       val ruleSetNode =
         RuleSetNode<EligibilityTreeResultStatus>(
@@ -243,7 +243,7 @@ class DecisionNodeTest {
       val context =
         EvaluationContext<EligibilityTreeResultStatus>(
           data = buildDomainData(),
-          currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
+          currentResult = buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED),
         )
       val updatedContext = EvaluationContext<EligibilityTreeResultStatus>(
         data = context.data,
@@ -281,13 +281,13 @@ class DecisionNodeTest {
         override fun toServiceResult(
           context: EvaluationContext<EligibilityTreeResultStatus>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = Cas1EligibilityTreeStatus.NOT_ELIGIBLE,
+          serviceStatus = Cas1ApplicationTreeStatus.NOT_ELIGIBLE,
         )
       }
 
       val initialContext = EvaluationContext<EligibilityTreeResultStatus>(
         data = buildDomainData(),
-        currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
+        currentResult = buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED),
       )
       val ruleFailureReasons = listOf(FailureReason.IS_SETTLED, FailureReason.MALE_NOT_HIGH_RISK_TIER)
       val capturedContext = slot<EvaluationContext<EligibilityTreeResultStatus>>()
@@ -310,7 +310,7 @@ class DecisionNodeTest {
       ruleSetNode.eval(initialContext)
 
       assertThat(capturedContext.captured.currentResult!!.serviceStatus)
-        .isEqualTo(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+        .isEqualTo(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
       assertThat(capturedContext.captured.currentResult!!.failureReasons)
         .containsExactly(FailureReason.IS_SETTLED, FailureReason.MALE_NOT_HIGH_RISK_TIER)
     }
@@ -325,14 +325,14 @@ class DecisionNodeTest {
         override fun toServiceResult(
           context: EvaluationContext<EligibilityTreeResultStatus>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
-          serviceStatus = Cas1EligibilityTreeStatus.NOT_ELIGIBLE,
+          serviceStatus = Cas1ApplicationTreeStatus.NOT_ELIGIBLE,
           failureReasons = listOf(FailureReason.IS_SETTLED),
         )
       }
 
       val initialContext = EvaluationContext<EligibilityTreeResultStatus>(
         data = buildDomainData(),
-        currentResult = buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED),
+        currentResult = buildEligibilityTreeResult(Cas1ApplicationTreeStatus.PLACEMENT_BOOKED),
       )
       val capturedContext = slot<EvaluationContext<EligibilityTreeResultStatus>>()
 
