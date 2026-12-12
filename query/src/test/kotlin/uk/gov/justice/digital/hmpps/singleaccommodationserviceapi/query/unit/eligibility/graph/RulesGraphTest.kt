@@ -27,6 +27,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.TreeExplanation
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadScenarioChangeDates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadTreeExplanations
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRuleSet
@@ -36,8 +37,9 @@ import java.time.LocalDate
 
 class RulesGraphTest {
 
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(RulesEngine(DefaultRuleSetEvaluator()))
-  private val cas1Builder = DecisionTreeBuilder<Cas1ApplicationTreeStatus>(RulesEngine(DefaultRuleSetEvaluator()))
+  private val engine = RulesEngine(DefaultRuleSetEvaluator())
+  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, buildEligibilityTreeInfo())
+  private val cas1Builder = DecisionTreeBuilder<Cas1ApplicationTreeStatus>(engine, buildEligibilityTreeInfo())
 
   @Nested
   inner class TreeExplanationTests {
