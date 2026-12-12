@@ -4,7 +4,7 @@ Date: 2026-12-09
 
 ## Purpose
 
-This document explains how the CAS1 (Approved Premises) tree in the eligibility rules engine turns a person's data into one CAS1 status, and why the tree is ordered the way it is. The tree is built in `Cas1EligibilityTreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
+This document explains how the CAS1 (Approved Premises) tree in the eligibility rules engine turns a person's data into one CAS1 status, and why the tree is ordered the way it is. The tree is built in `Cas1ApplicationTreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
 
 ## How to read the graph
 

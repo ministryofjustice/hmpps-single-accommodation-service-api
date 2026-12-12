@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Se
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 
-enum class Cas1EligibilityTreeStatus(
+enum class Cas1ApplicationTreeStatus(
   override val apiStatus: ServiceStatusV2,
   override val proposedAction: CaseActionType? = null,
   override val link: Link? = null,
