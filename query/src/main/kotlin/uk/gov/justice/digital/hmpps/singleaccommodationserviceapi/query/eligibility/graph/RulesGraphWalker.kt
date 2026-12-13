@@ -94,16 +94,15 @@ class RulesGraphWalker {
     if (continuation !in edges) edges += continuation
   }
 
-  private fun OutcomeNode<*>.toGraphNode() = GraphNode(
+  private fun OutcomeNode<*>.toGraphNode() = OutcomeGraphNode(
     id = ensureUniqueId(slug(key), this),
     title = name,
-    kind = GraphNodeKind.OUTCOME,
   )
 
-  private fun RuleSetNode<*>.toGraphNode() = GraphNode(
+  private fun RuleSetNode<*>.toGraphNode() = RuleSetGraphNode(
     id = ensureUniqueId(slug(ruleSetName), this),
     title = ruleSetName,
-    kind = GraphNodeKind.RULE_SET,
+    ruleSet = ruleSet,
     rules = ruleSet.getRules().map { rule ->
       RuleInfo(
         className = rule::class.simpleName
@@ -115,22 +114,18 @@ class RulesGraphWalker {
     },
     onPassContextUpdater = contextUpdaterInfo(onPassContextUpdater, ContextUpdaterKind.ON_PASS),
     onFailContextUpdater = contextUpdaterInfo(onFailContextUpdater, ContextUpdaterKind.ON_FAIL),
-    ruleSet = ruleSet,
+    sourcePath = sourceLinkPath(ruleSet::class),
   )
 
-  private fun ContextUpdater<*>.toOutcomeNode() = GraphNode(
+  private fun ContextUpdater<*>.toOutcomeNode() = OutcomeGraphNode(
     id = ensureUniqueId("outcome_" + slug(graphKey()), this),
     title = description,
-    kind = GraphNodeKind.OUTCOME,
     sourcePath = sourceLinkPath(this::class),
   )
 
-  private fun ContextUpdater<*>.toContextUpdaterNode(key: Any, destinationId: String) = GraphNode(
+  private fun ContextUpdater<*>.toContextUpdaterNode(key: Any, destinationId: String) = ContextUpdaterGraphNode(
     id = ensureUniqueId("updater_" + slug(graphKey()) + "_" + destinationId, key),
     title = description,
-    kind = GraphNodeKind.CONTEXT_UPDATER,
-    onPassContextUpdater = null,
-    onFailContextUpdater = null,
     sourcePath = sourceLinkPath(this::class),
   )
 
