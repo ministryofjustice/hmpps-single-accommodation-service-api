@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RenderPath
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphHtmlRenderer
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphMarkdownRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.bootAndGenerate
 import java.io.File
@@ -21,6 +22,7 @@ class EligibilityRulesGraphGenerationTest {
           renderer = RulesGraphRenderer { graphs ->
             assertThat(graphs.map { it.treeName }).containsExactly(
               "CAS1",
+              "CAS1 Eligibility",
               "CAS2",
               "CAS3",
               "CRS",
@@ -178,6 +180,23 @@ class EligibilityRulesGraphGenerationTest {
                 "Reports whether the public protection checker has been completed and whether a protection need was " +
                   "identified.",
               )
+            assertThat(trees.filterValues { it["internal"].asBoolean() }.keys).containsExactly("CAS1 Eligibility")
+            val cas1EligibilityNodes = trees.getValue("CAS1 Eligibility")["nodes"].toList()
+            assertThat(cas1EligibilityNodes.filter { it["kind"].asText() == "OUTCOME" }.map { it["title"].asText() })
+              .containsExactlyInAnyOrder("Eligible", "Not eligible")
+            val cas1EligibilityTitles = cas1EligibilityNodes.map { it["title"].asText() }
+            assertThat(cas1EligibilityTitles).contains("PASS if the person is not Male")
+            assertThat(cas1EligibilityTitles)
+              .doesNotContain("PASS if the leaving date is missing or within 28 weeks of today")
+            assertThat(cas1EligibilityNodes.map { it["kind"].asText() }).doesNotContain("CONTEXT_UPDATER")
+            assertThat(html).contains(
+              "<h2>Internal trees</h2>",
+              "Returns <b>' + esc(n.title) +",
+              "if (currentTree.internal)",
+            )
+            assertThat(RulesGraphMarkdownRenderer.render(graphs)).contains(
+              "## CAS1 Eligibility\n\n> **Internal tree.**",
+            )
             graphs.forEach { graph -> assertThat(trees.getValue(graph.treeName)["fullName"].isTextual).isTrue() }
             ""
           },

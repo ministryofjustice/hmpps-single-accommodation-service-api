@@ -7,4 +7,5 @@ data class EligibilityTreeInfo(
   val fullName: String,
   val description: String,
   val displayOrder: Int,
+  val isInternal: Boolean = false,
 )

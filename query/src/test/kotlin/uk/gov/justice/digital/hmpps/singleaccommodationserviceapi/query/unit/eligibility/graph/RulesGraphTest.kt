@@ -107,6 +107,7 @@ class RulesGraphTest {
         .doesNotContain("<script>")
       assertThat(html).contains(
         """<div id="tree-cards"></div>
+  <div id="internal-trees"></div>
   <div id="master-explanation" class="explanation"></div>""",
         "<details><summary>Architecture decision record</summary><div class=\"explanation-content\">",
       )

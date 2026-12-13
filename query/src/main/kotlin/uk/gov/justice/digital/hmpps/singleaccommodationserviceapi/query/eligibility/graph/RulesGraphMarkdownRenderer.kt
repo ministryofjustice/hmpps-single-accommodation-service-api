@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.externalTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.internalTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 
 /**
@@ -58,6 +59,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Suppress("TooManyFunctions") // small private formatting helpers for each markdown section
 object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 
+  internal const val INTERNAL_TREE_NOTE =
+    "> **Internal tree.** This tree is only evaluated by other trees. Its outcomes are not returned by the API " +
+      "and have no corresponding eligibility card in the UI."
+
   @Suppress("LongMethod")
   override fun render(graphs: List<RulesGraph>): String = buildString {
     appendLine("# Eligibility rules graph")
@@ -77,6 +82,10 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     graphs.sortedBy { it.treeName }.forEach { graph ->
       appendLine("## ${graph.treeName}")
       appendLine()
+      if (graph.info?.isInternal == true) {
+        appendLine(INTERNAL_TREE_NOTE)
+        appendLine()
+      }
       appendLine("```mermaid")
       appendLine("""%%{init: {"flowchart": {"wrappingWidth": 800}}}%%""")
       appendLine("flowchart TD")
@@ -181,7 +190,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
   }
 
   // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
-  private val uiStatusRegex = allEligibilityTreeStatuses
+  private val uiStatusRegex = (externalTreeStatuses + internalTreeStatuses)
     .map { it.uiStatusName }
     .distinct()
     .sortedByDescending { it.length }
