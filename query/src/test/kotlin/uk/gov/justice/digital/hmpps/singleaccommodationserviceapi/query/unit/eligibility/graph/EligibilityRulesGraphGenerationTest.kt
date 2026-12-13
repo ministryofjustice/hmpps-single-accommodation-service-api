@@ -44,7 +44,7 @@ class EligibilityRulesGraphGenerationTest {
               "document.getElementById('return-home').addEventListener('click', goHome)",
               "<h3>How to read this graph</h3>",
               "const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER')",
-              "'<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>'",
+              "'<p>There are ' + (2 + hasContextUpdaters + hasSubtrees) + ' types of nodes:</p>'",
               "<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as " +
                 "well as the previous and next rule sets.</li>",
               "<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>",
@@ -98,6 +98,13 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Not started'",
             )
             assertThat(titles.count { it == "Placement request not started" }).isEqualTo(2)
+            val cas1EligibilityNode = cas1Nodes.single { it["kind"].asText() == "SUBTREE" }
+            assertThat(cas1EligibilityNode["subtree"].asText()).isEqualTo("CAS1 Eligibility")
+            assertThat(trees).containsKey("CAS1 Eligibility")
+            assertThat(
+              trees.getValue("CAS1")["edges"].filter { it["from"].asText() == cas1EligibilityNode["id"].asText() }
+                .map { it["branchKey"].asText() },
+            ).containsExactlyInAnyOrder("ELIGIBLE", "NOT_ELIGIBLE")
             val pending = cas1Nodes.single { it["title"].asText().contains("not 'Pending placement request'") }
             assertThat(pending["label"].asText()).isEqualTo(pending["title"].asText())
             val updater = cas1Nodes.single { it["title"].asText() == "Set current status to 'Not started'" }

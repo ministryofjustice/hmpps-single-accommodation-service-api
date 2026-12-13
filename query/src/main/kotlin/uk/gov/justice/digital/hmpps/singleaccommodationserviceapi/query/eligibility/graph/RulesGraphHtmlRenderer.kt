@@ -112,7 +112,10 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
               is RuleSetGraphNode -> "RULE_SET"
               is ContextUpdaterGraphNode -> "CONTEXT_UPDATER"
               is OutcomeGraphNode -> "OUTCOME"
+              is SubtreeGraphNode -> "SUBTREE"
             },
+            "subtree" to (node as? SubtreeGraphNode)?.subtreeName,
+            "statusName" to (node as? OutcomeGraphNode)?.statusName,
             "sourcePath" to githubSourceUrl(node.sourcePath),
             "rules" to ruleSetNode?.rules.orEmpty().map { rule ->
               mapOf(
@@ -226,6 +229,8 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   .tree-card p { margin: 0 0 8px; font-size: 14px; }
   #tree-heading { border-bottom: 1px solid #ddd; margin-bottom: 12px; }
   .internal-note { border-left: 4px solid #6f72af; padding: 8px; background: #f3f2f8; }
+  #back-to-parent { display: none; }
+  #back-to-parent.visible { display: inline-block; }
   .tree-card.internal { border-left-color: #6f72af; }
   .tree-card.internal:hover, .tree-card.internal:focus { border-left-color: #6f72af; }
 </style>
@@ -242,6 +247,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
 <div id="main">
   <div id="toolbar">
     <button id="return-home">Return to all trees</button>
+    <button id="back-to-parent"></button>
     <label>Tree <select id="tree"></select></label>
     <button id="fit">Fit</button>
     <button id="reset">Clear highlight</button>
@@ -281,7 +287,7 @@ __STATUS_CARD_PREVIEW__
     '<a href="' + esc(path) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + '</a>' : esc(text);
 
   function label(n) {
-    return n.label;
+    return n.kind === 'SUBTREE' ? '\u229e ' + n.label : n.label;
   }
 
   const cy = cytoscape({
@@ -295,6 +301,9 @@ __STATUS_CARD_PREVIEW__
       { selector: 'node[kind = "RULE_SET"]', style: { 'background-color': '${RulesGraphColours.RULE_SET_FILL}', 'border-color': '${RulesGraphColours.RULE_SET_BORDER}', 'text-justification': 'left' } },
       { selector: 'node[kind = "CONTEXT_UPDATER"]', style: { 'background-color': '${RulesGraphColours.UPDATER_FILL}', 'border-color': '${RulesGraphColours.UPDATER_BORDER}', 'font-size': 11 } },
       { selector: 'node[kind = "OUTCOME"]', style: { 'background-color': '${RulesGraphColours.OUTCOME_FILL}', 'border-color': '${RulesGraphColours.OUTCOME_BORDER}' } },
+      { selector: 'node[kind = "SUBTREE"]', style: {
+        'background-color': '${RulesGraphColours.SUBTREE_FILL}', 'border-color': '${RulesGraphColours.SUBTREE_BORDER}',
+        'border-style': 'double', 'border-width': 6 } },
       { selector: 'edge', style: {
         'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'width': 2, 'label': 'data(label)',
         'font-size': 10, 'text-background-color': '${RulesGraphColours.EDGE_LABEL_BACKGROUND}', 'text-background-opacity': 1, 'text-background-padding': 2 } },
@@ -335,7 +344,19 @@ __STATUS_CARD_PREVIEW__
     panelContent.innerHTML = '';
   }
 
-  const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome' };
+  const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome', SUBTREE: 'Subtree' };
+  const treeByName = name => data.trees.find(t => t.name === name);
+  const treeRoot = tree => {
+    const incoming = new Set(tree.edges.map(e => e.to));
+    return tree.nodes.find(n => !incoming.has(n.id)) || tree.nodes[0];
+  };
+  // Rule set nodes of a tree, followed by those of every tree it calls.
+  const ruleSetsWithSubtrees = (tree, seen = new Set()) => {
+    if (seen.has(tree.name)) return [];
+    seen.add(tree.name);
+    return tree.nodes.flatMap(n => n.kind === 'RULE_SET' ? [{ node: n, tree: tree }] :
+      n.kind === 'SUBTREE' && treeByName(n.subtree) ? ruleSetsWithSubtrees(treeByName(n.subtree), seen) : []);
+  };
   const INTERNAL_CARD_NOTE = 'Only evaluated by other trees: its outcomes are not returned by the API and have no corresponding eligibility card.';
   // Internal trees have no cards, so an outcome is shown as the result returned to the calling tree.
   const internalOutcomeHtml = (n, reasons = []) => '<div class="trace-outcomes"><p>Returns <b>' + esc(n.title) +
@@ -595,10 +616,14 @@ __STATUS_CARD_PREVIEW__
   let simTarget = null;
 
   function simulate() {
-    const byId = new Map(currentTree.nodes.map(n => [n.id, n]));
-    const outEdges = id => currentTree.edges.filter(e => e.from === id);
-    const incoming = new Set(currentTree.edges.map(e => e.to));
-    const root = currentTree.nodes.find(n => !incoming.has(n.id)) || currentTree.nodes[0];
+    return simulateTree(currentTree, simTarget);
+  }
+
+  // A step that calls another tree carries that tree's own simulation in `sub`.
+  function simulateTree(tree, target) {
+    const byId = new Map(tree.nodes.map(n => [n.id, n]));
+    const outEdges = id => tree.edges.filter(e => e.from === id);
+    const root = treeRoot(tree);
     const steps = [];
     const pathEdges = [];
     let id = root.id;
@@ -611,14 +636,20 @@ __STATUS_CARD_PREVIEW__
         const failed = n.rules.filter(r => failing.has(r.className));
         const status = failed.length ? 'FAIL' : 'PASS';
         steps.push({ node: n, status: status, failed: failed });
-        if (id === simTarget) break;
+        if (id === target) break;
         const updater = status === 'PASS' ? n.onPass : n.onFail;
         if (updater) lastUpdater = updater;
         edge = outEdges(id).find(e => e.branchKey === status);
       } else if (n.kind === 'CONTEXT_UPDATER') {
         steps.push({ node: n });
-        if (id === simTarget) break;
+        if (id === target) break;
         edge = outEdges(id).find(e => e.branchKey === 'CONTINUE');
+      } else if (n.kind === 'SUBTREE') {
+        const sub = simulateTree(treeByName(n.subtree), null);
+        steps.push({ node: n, sub: sub });
+        if (id === target) break;
+        const returned = sub.steps[sub.steps.length - 1].node;
+        edge = outEdges(id).find(e => e.branchKey === returned.statusName);
       } else {
         steps.push({ node: n });
         break;
@@ -631,34 +662,39 @@ __STATUS_CARD_PREVIEW__
   }
 
   function findRuleFailuresForNode(targetId) {
-    const nodes = new Map(currentTree.nodes.map(n => [n.id, n]));
-    const outgoingEdges = new Map();
-    currentTree.edges.forEach(edge => {
-      const edges = outgoingEdges.get(edge.from) || [];
-      edges.push(edge);
-      outgoingEdges.set(edge.from, edges);
-    });
-    const incoming = new Set(currentTree.edges.map(e => e.to));
-    const root = currentTree.nodes.find(n => !incoming.has(n.id)) || currentTree.nodes[0];
+    const root = treeRoot(currentTree);
 
-    function searchPath(nodeId, passedRules, failureConstraints, visitedNodes) {
-      if (visitedNodes.has(nodeId)) return null;
-      if (nodeId === targetId) {
-        const requiredFailures = new Set([...failing].filter(rule => !passedRules.has(rule)));
-        for (const rulesThatCanFail of failureConstraints) {
-          if (!rulesThatCanFail.some(rule => requiredFailures.has(rule))) {
-            requiredFailures.add(rulesThatCanFail.find(rule => !passedRules.has(rule)));
-          }
+    const requiredFailuresFor = (passedRules, failureConstraints) => {
+      const requiredFailures = new Set([...failing].filter(rule => !passedRules.has(rule)));
+      for (const rulesThatCanFail of failureConstraints) {
+        if (!rulesThatCanFail.some(rule => requiredFailures.has(rule))) {
+          requiredFailures.add(rulesThatCanFail.find(rule => !passedRules.has(rule)));
         }
-        return requiredFailures;
       }
-      const node = nodes.get(nodeId);
+      return requiredFailures;
+    };
+
+    // Searches tree for a path from nodeId to target; `done` continues the search once the target is reached,
+    // which is how a path through a called tree carries on in the calling tree.
+    function searchPath(tree, nodeId, target, passedRules, failureConstraints, visitedNodes, done) {
+      if (visitedNodes.has(nodeId)) return null;
+      if (nodeId === target) return done(passedRules, failureConstraints);
+      const node = tree.nodes.find(n => n.id === nodeId);
       if (!node) return null;
       const nextVisitedNodes = new Set(visitedNodes).add(nodeId);
-      const edges = [...(outgoingEdges.get(nodeId) || [])];
+      const edges = tree.edges.filter(e => e.from === nodeId);
       const preferred = node.rules.some(r => failing.has(r.className)) ? 'FAIL' : 'PASS';
       edges.sort((a, b) => (a.branchKey === preferred ? -1 : 0) - (b.branchKey === preferred ? -1 : 0));
       for (const edge of edges) {
+        if (node.kind === 'SUBTREE') {
+          const sub = treeByName(node.subtree);
+          const returned = sub.nodes.find(n => n.kind === 'OUTCOME' && n.statusName === edge.branchKey);
+          if (!returned) continue;
+          const found = searchPath(sub, treeRoot(sub).id, returned.id, passedRules, failureConstraints, new Set(),
+            (passed, constraints) => searchPath(tree, edge.to, target, passed, constraints, nextVisitedNodes, done));
+          if (found) return found;
+          continue;
+        }
         let nextPassedRules = passedRules;
         let nextFailureConstraints = failureConstraints;
         if (node.kind === 'RULE_SET') {
@@ -674,19 +710,22 @@ __STATUS_CARD_PREVIEW__
         } else if (node.kind !== 'CONTEXT_UPDATER' || edge.branchKey !== 'CONTINUE') {
           continue;
         }
-        const result = searchPath(edge.to, nextPassedRules, nextFailureConstraints, nextVisitedNodes);
+        const result = searchPath(tree, edge.to, target, nextPassedRules, nextFailureConstraints, nextVisitedNodes, done);
         if (result) return result;
       }
       return null;
     }
 
-    return root ? searchPath(root.id, new Set(), [], new Set()) : null;
+    return root ? searchPath(currentTree, root.id, targetId, new Set(), [], new Set(), requiredFailuresFor) : null;
   }
 
   function badge(status) {
     if (!status) return '<span class="badge na">not reached</span>';
     return '<span class="badge ' + status.toLowerCase() + '">' + status + '</span>';
   }
+
+  // Steps in evaluation order, including those taken inside called trees.
+  const flatSteps = res => res.steps.flatMap(s => s.sub ? [s, ...flatSteps(s.sub)] : [s]);
 
   // Updaters whose outcomes all declare failure reasons resolve to the outcome matching the reasons of the rules failed on the path.
   function resolveOutcomes(res) {
@@ -695,7 +734,7 @@ __STATUS_CARD_PREVIEW__
     const outcomes = res.lastUpdater?.outcomes || [];
     if (outcomes.length < 2 || !outcomes.every(o => o.failureReasons.length)) return outcomes;
     const selectable = new Set(outcomes.flatMap(o => o.failureReasons));
-    const failed = new Set(res.steps.flatMap(s => s.failed || []).map(r => r.failureReason).filter(r => selectable.has(r)));
+    const failed = new Set(flatSteps(res).flatMap(s => s.failed || []).map(r => r.failureReason).filter(r => selectable.has(r)));
     const matches = outcomes.filter(o => o.failureReasons.length === failed.size && o.failureReasons.every(r => failed.has(r)));
     return matches.length === 1 ? matches : outcomes;
   }
@@ -704,7 +743,7 @@ __STATUS_CARD_PREVIEW__
     const last = res.steps[res.steps.length - 1];
     if (!last || last.node.kind !== 'OUTCOME') return '<div class="result">No outcome reached</div>';
     if (currentTree.internal) {
-      const lastRuleSet = res.steps.filter(s => s.node.kind === 'RULE_SET').pop();
+      const lastRuleSet = flatSteps(res).filter(s => s.node.kind === 'RULE_SET').pop();
       const failureReasons = [...new Set((lastRuleSet?.failed || []).map(r => r.failureReason).filter(Boolean))];
       return '<div class="result">' + internalOutcomeHtml(last.node, failureReasons) + '</div>';
     }
@@ -714,7 +753,7 @@ __STATUS_CARD_PREVIEW__
     if (outcomes.length > 1) {
       html;
     }
-    const previousRuleSet = res.steps.filter(s => s.node.kind === 'RULE_SET').pop();
+    const previousRuleSet = flatSteps(res).filter(s => s.node.kind === 'RULE_SET').pop();
     const reasons = (previousRuleSet?.failed || []).map(r => r.failureReason).filter(Boolean);
     return html + outcomes.map(o => outcomePreviewHtml(o, reasons, true)).join('') + '</div>';
   }
@@ -729,6 +768,14 @@ __STATUS_CARD_PREVIEW__
         '<li>' + sourceTextLink(failureDescription([rule]), rule.sourcePath) + ' ' + badge('FAIL') + '</li>').join('');
       const description = 'Passed because ' + step.node.title.replace(/^PASS if\s+/i, '');
       return '<li>' + sourceTextLink(description, step.node.sourcePath) + ' ' + badge('PASS') + '</li>';
+    }
+    if (step.node.kind === 'SUBTREE') {
+      const last = step.sub.steps[step.sub.steps.length - 1];
+      const reached = last.node.kind === 'OUTCOME';
+      const inner = step.sub.steps.slice(0, reached ? -1 : undefined).map(s => traceStepHtml(s, step.sub)).join('');
+      return '<li><b>' + esc(step.node.title) + '</b> tree' +
+        (reached ? ' returns <b>' + esc(last.node.title) + '</b>' : ' returned no outcome') +
+        '<ol class="trace">' + inner + '</ol></li>';
     }
     if (step.node.kind === 'CONTEXT_UPDATER') {
       const updater = res.steps.filter(s => s.node.kind === 'RULE_SET')
@@ -754,6 +801,7 @@ __STATUS_CARD_PREVIEW__
   function renderSim(message = '') {
     const res = simulate();
     const statusById = new Map(res.steps.filter(s => s.status).map(s => [s.node.id, s.status]));
+    const visitedStatus = new Map(flatSteps(res).filter(s => s.status).map(s => [s.node.id, s.status]));
 
     cy.elements().removeClass('faded onpath sim-pass sim-fail');
     cy.$(':selected').unselect();
@@ -770,10 +818,12 @@ __STATUS_CARD_PREVIEW__
       '<h3>Rules</h3>' +
       '<p>You can change the selected path by clicking on the &#39;Pass&#39; and &#39;Fail&#39; buttons to the left of the rules.</p>';
 
-    currentTree.nodes.filter(n => n.kind === 'RULE_SET').forEach(n => {
-      const status = statusById.get(n.id);
+    ruleSetsWithSubtrees(currentTree).forEach(({ node: n, tree }) => {
+      const status = visitedStatus.get(n.id);
       html += '<div class="sim-group ' + (status ? 'visited' : 'skipped') + '" id="sim-' + esc(n.id) + '">' +
-        '<h4><span>' + sourceTextLink(n.title, n.sourcePath) + '</span>' + badge(status) + '</h4>';
+        '<h4><span>' + sourceTextLink(n.title, n.sourcePath) +
+        (tree === currentTree ? '' : ' <span class="muted">(in ' + esc(tree.name) + ' tree)</span>') +
+        '</span>' + badge(status) + '</h4>';
       if (n.rules.length === 0) html += '<div class="muted" style="font-size:12px">(no rules – always PASS)</div>';
       n.rules.forEach(r => {
         const fail = failing.has(r.className);
@@ -789,7 +839,7 @@ __STATUS_CARD_PREVIEW__
   }
 
   function allRuleClasses() {
-    return [...new Set(currentTree.nodes.flatMap(n => n.rules.map(r => r.className)))];
+    return [...new Set(ruleSetsWithSubtrees(currentTree).flatMap(({ node }) => node.rules.map(r => r.className)))];
   }
 
   function updateUrl() {
@@ -875,6 +925,11 @@ __STATUS_CARD_PREVIEW__
       return;
     }
     resetSearch();
+    const tapped = nodeById(evt.target.id());
+    if (tapped.kind === 'SUBTREE' && treeByName(tapped.subtree)) {
+      openSubtree(tapped.subtree);
+      return;
+    }
     selectNode(evt.target);
   });
   cy.on('tap', evt => {
@@ -893,7 +948,20 @@ __STATUS_CARD_PREVIEW__
     togglePanelButton.textContent = expanded ? 'Narrow panel' : 'Expand panel';
   });
 
-  function openTree(name) {
+  const parentTrees = [];
+  const backButton = document.getElementById('back-to-parent');
+
+  function openSubtree(name) {
+    parentTrees.push(currentTree.name);
+    openTree(name, true);
+  }
+
+  backButton.addEventListener('click', () => openTree(parentTrees.pop(), true));
+
+  function openTree(name, keepParents = false) {
+    if (!keepParents) parentTrees.length = 0;
+    backButton.classList.toggle('visible', parentTrees.length > 0);
+    if (parentTrees.length) backButton.textContent = '\u2190 Back to ' + parentTrees[parentTrees.length - 1];
     document.body.classList.remove('home');
     cy.resize();
     failing.clear();
@@ -906,14 +974,16 @@ __STATUS_CARD_PREVIEW__
       (name === 'CAS1' || name === 'CAS3') && tree.fullName ? tree.fullName + ' (' + name + ')' :
         name + (tree.fullName ? ' – ' + tree.fullName : '');
     const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER');
+    const hasSubtrees = tree.nodes.some(node => node.kind === 'SUBTREE');
     treeHeading.innerHTML = '<h1>' + esc(heading) + '</h1>' +
       (tree.description ? '<p class="muted">' + esc(tree.description) + '</p>' : '') +
       (tree.internal ? '<p class="internal-note"><strong>Internal tree.</strong> ' + INTERNAL_CARD_NOTE + '</p>' : '') +
       '<h3>How to read this graph</h3>' +
-      '<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>' +
+      '<p>There are ' + (2 + hasContextUpdaters + hasSubtrees) + ' types of nodes:</p>' +
       '<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as well as the previous and next rule sets.</li>' +
       '<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>' +
-      (hasContextUpdaters ? '<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>' : '') + '</ul>' +
+      (hasContextUpdaters ? '<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>' : '') +
+      (hasSubtrees ? '<li>Purple nodes with a double border <strong>call another tree</strong> and continue with the status it returns. Select one to open the called tree.</li>' : '') + '</ul>' +
       '<p>When a node is selected, the panel below shows a link to the corresponding rules in GitHub.</p>';
     treeExplanation.innerHTML = tree.explanation ?
       (tree.explanation.scenarioChangeDate ? '<p class="explanation-warning"><strong>This Explanation may be out of date.</strong> ' +
@@ -928,6 +998,7 @@ __STATUS_CARD_PREVIEW__
   }
 
   function goHome() {
+    parentTrees.length = 0;
     resetSearch();
     updateSimMode(false);
     failing.clear();

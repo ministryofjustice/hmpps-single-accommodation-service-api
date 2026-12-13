@@ -12,9 +12,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoActiveApplicationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CrsNotLiveRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DefaultRuleSetEvaluator
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
@@ -26,9 +28,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphHtmlRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphMarkdownRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphWalker
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.SubtreeGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.TreeExplanation
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadScenarioChangeDates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadTreeExplanations
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRule
@@ -376,6 +380,34 @@ class RulesGraphTest {
       assertThat(ruleSetNode.onFailContextUpdater?.sourcePath).isEqualTo(
         "$RULES_PATH/contextupdaters/Cas1StartContextUpdater.kt",
       )
+    }
+
+    @Test
+    fun `walk adds a subtree node with an edge per status the subtree returns`() {
+      val provider = object : EligibilityTreeProvider<Cas1EligibilityTreeStatus> {
+        private val subtreeBuilder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(
+          engine,
+          buildEligibilityTreeInfo(id = "SUB"),
+        )
+        override val treeInfo = buildEligibilityTreeInfo(id = "SUB", name = "Sub tree")
+        override fun tree() = subtreeBuilder.outcome(Cas1EligibilityTreeStatus.ELIGIBLE)
+        override fun initialContext(data: DomainData) = EvaluationContext<Cas1EligibilityTreeStatus>(data, null)
+      }
+      val root = cas1Builder
+        .subtree(provider)
+        .on(Cas1EligibilityTreeStatus.ELIGIBLE, cas1Builder.confirmed())
+        .on(Cas1EligibilityTreeStatus.NOT_ELIGIBLE, cas1Builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
+        .build()
+
+      val graph = RulesGraphWalker().walk("PARENT", root)
+
+      val subtree = graph.nodes.filterIsInstance<SubtreeGraphNode>().single()
+      assertThat(subtree.subtreeName).isEqualTo("Sub tree")
+      assertThat(graph.edges.filter { it.from == subtree.id }.map { "${it.branchKey}:${it.branchLabel}" })
+        .containsExactlyInAnyOrder("ELIGIBLE:Eligible", "NOT_ELIGIBLE:Not eligible")
+      assertThat(graph.nodes.filterIsInstance<OutcomeGraphNode>().mapNotNull { it.statusName })
+        .containsExactly("NOT_ELIGIBLE")
+      assertThat(RulesGraphMarkdownRenderer.render(listOf(graph))).contains("${subtree.id}[[\"")
     }
 
     @Test

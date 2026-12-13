@@ -5,8 +5,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.FixedOutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.SubtreeNode
 import kotlin.reflect.KClass
 
 private const val QUERY_MAIN_KOTLIN = "../query/src/main/kotlin"
@@ -14,6 +16,7 @@ private const val QUERY_MAIN_KOTLIN = "../query/src/main/kotlin"
 /**
  * Produces a RulesGraph (nodes and edges) for a given EligibilityTreeProvider
  */
+@Suppress("TooManyFunctions") // one visit function per node type
 class RulesGraphWalker {
 
   val nodes = LinkedHashMap<Any, GraphNode>()
@@ -42,6 +45,8 @@ class RulesGraphWalker {
         nodes[node] = node.toGraphNode()
       }
 
+      is SubtreeNode<*, *> -> visitSubtree(node)
+
       is RuleSetNode<*> -> {
         val graphNode = node.toGraphNode()
         nodes[node] = graphNode
@@ -62,6 +67,15 @@ class RulesGraphWalker {
       }
     }
     visitingStack -= node
+  }
+
+  private fun visitSubtree(node: SubtreeNode<*, *>) {
+    val graphNode = node.toGraphNode()
+    nodes[node] = graphNode
+    node.branches.forEach { (status, next) ->
+      visit(next)
+      edges += GraphEdge(graphNode.id, nodes.getValue(next).id, status.name, status.uiStatusName)
+    }
   }
 
   private fun addOutcomeEdge(
@@ -97,6 +111,14 @@ class RulesGraphWalker {
   private fun OutcomeNode<*>.toGraphNode() = OutcomeGraphNode(
     id = ensureUniqueId(slug(key), this),
     title = name,
+    statusName = (this as? FixedOutcomeNode<*>)?.status?.name,
+  )
+
+  private fun SubtreeNode<*, *>.toGraphNode() = SubtreeGraphNode(
+    id = ensureUniqueId("subtree_" + slug(provider.treeInfo.id), this),
+    title = provider.treeInfo.name,
+    subtreeName = provider.treeInfo.name,
+    sourcePath = sourceLinkPath(provider::class),
   )
 
   private fun RuleSetNode<*>.toGraphNode() = RuleSetGraphNode(

@@ -98,3 +98,34 @@ class RuleSetNode<S : EligibilityTreeResultStatus>(
     }
   }
 }
+
+/**
+ * Node that evaluates another tree, supplied by [provider], against the same domain data and continues with the
+ * branch matching the status that tree returns. Any number of statuses can be handled, one branch per status.
+ *
+ * If the subtree's status has failure reasons, they are recorded in the context before continuing.
+ */
+class SubtreeNode<S : EligibilityTreeResultStatus, T : EligibilityTreeResultStatus>(
+  val provider: EligibilityTreeProvider<T>,
+  val branches: Map<T, DecisionNode<S>>,
+) : DecisionNode<S> {
+
+  companion object {
+    private val log = LoggerFactory.getLogger(SubtreeNode::class.java)
+  }
+
+  override fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S> {
+    val subtreeName = provider.treeInfo.name
+    log.debug("Executing subtree: $subtreeName")
+
+    val result = provider.tree().eval(provider.initialContext(context.data))
+    log.debug("Subtree {} result: {}", subtreeName, result.serviceStatus)
+
+    val next = requireNotNull(branches[result.serviceStatus]) {
+      "No branch for status ${result.serviceStatus} returned by subtree $subtreeName"
+    }
+    return next.eval(
+      if (result.serviceStatus.hasFailureReasons) context.withFailureReasons(result.failureReasons) else context,
+    )
+  }
+}

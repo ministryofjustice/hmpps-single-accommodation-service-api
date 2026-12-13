@@ -1,6 +1,6 @@
 # How the CAS1 rules graph determines a status
 
-Date: 2026-12-09
+Date: 2026-12-13
 
 ## Purpose
 
@@ -12,7 +12,8 @@ This document explains how the CAS1 (Approved Premises) tree in the eligibility 
 - **Naming:** a ruleset is named after what you need to pass it (for example `NotMaleRuleSet` passes when the person is not male). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `CAS1_ARRIVED`.
 - A **context updater** sets a provisional status, such as `CAS1_NOT_STARTED`, and evaluation continues. That provisional status is returned only if every later check passes.
-- `CAS1_NOT_ELIGIBLE` is returned with the failure reason of the rule that failed.
+- A **subtree** node (shown with a double border) runs another tree, here the CAS1 Eligibility tree, and continues along the branch matching the status that tree returns. Click it in the HTML graph to open the called tree.
+- `CAS1_NOT_ELIGIBLE` is returned with the failure reasons of the rule that failed.
 
 Evaluation always starts at the top and stops at the first outcome it reaches, so **earlier checks take priority over later ones**.
 
@@ -97,7 +98,7 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 
 ### Stage 3: is the person eligible for CAS1?
 
-Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The checks run in this order, and the first failure returns `CAS1_NOT_ELIGIBLE`:
+Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. It is delegated to the **CAS1 Eligibility** tree, which returns `ELIGIBLE` (the timing checks then continue) or `NOT_ELIGIBLE` (this tree returns `CAS1_NOT_ELIGIBLE` with the failure reason from the subtree). The subtree runs these checks in order, and the first failure wins:
 
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|

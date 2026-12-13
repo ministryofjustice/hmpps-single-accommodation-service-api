@@ -21,12 +21,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1RequestForPlacementNotExpiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1RequestForPlacementRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1SubmittedRequestWithoutPlacementRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.CurrentAccommodationPrisonOrCas1RuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasRoshLevelRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.LeavingWithin28WeeksRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotMaleRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.TierAToCRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.TierAToDRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -53,11 +48,7 @@ class Cas1ApplicationTreeProvider(
   private val cas1NotArrivedPlacementRuleSet: Cas1NotArrivedPlacementRuleSet,
   private val cas1NotCancelledPlacementRuleSet: Cas1NotCancelledPlacementRuleSet,
   private val cas1StartContextUpdater: Cas1StartContextUpdater,
-  private val tierAToCRuleSet: TierAToCRuleSet,
-  private val tierAToDRuleSet: TierAToDRuleSet,
-  private val notMaleRuleSet: NotMaleRuleSet,
-  private val currentAccommodationPrisonOrCas1RuleSet: CurrentAccommodationPrisonOrCas1RuleSet,
-  private val hasRoshLevelRuleSet: HasRoshLevelRuleSet,
+  private val cas1EligibilityTreeProvider: Cas1EligibilityTreeProvider,
   private val cas1NotRejectedRequestRuleSet: Cas1NotRejectedRequestRuleSet,
   private val cas1NotWithdrawnRequestRuleSet: Cas1NotWithdrawnRequestRuleSet,
   private val cas1MoreInfoNotRequestedRuleSet: Cas1MoreInfoNotRequestedRuleSet,
@@ -116,40 +107,16 @@ class Cas1ApplicationTreeProvider(
       .onFail(confirmed).applyContextUpdaterOnFailure(cas1UpcomingContextUpdater)
       .build()
 
-    val hasRoshLevelRuleSetNode = builder
-      .ruleSet(hasRoshLevelRuleSet)
-      .onPass(leavingWithin28WeeksRuleSetNode)
-      .onFail(notEligible)
-      .build()
-
-    val currentAccommodationPrisonOrCas1RuleSetNode = builder
-      .ruleSet(currentAccommodationPrisonOrCas1RuleSet)
-      .onPass(hasRoshLevelRuleSetNode)
-      .onFail(notEligible)
-      .build()
-
-    val tierAToCRuleSetNode = builder
-      .ruleSet(tierAToCRuleSet)
-      .onPass(currentAccommodationPrisonOrCas1RuleSetNode)
-      .onFail(notEligible)
-      .build()
-
-    val tierAToDRuleSetNode = builder
-      .ruleSet(tierAToDRuleSet)
-      .onPass(currentAccommodationPrisonOrCas1RuleSetNode)
-      .onFail(notEligible)
-      .build()
-
-    val notMaleRuleSetNode = builder
-      .ruleSet(notMaleRuleSet)
-      .onPass(tierAToDRuleSetNode)
-      .onFail(tierAToCRuleSetNode)
+    val cas1EligibilitySubtreeNode = builder
+      .subtree(cas1EligibilityTreeProvider)
+      .on(Cas1EligibilityTreeStatus.ELIGIBLE, leavingWithin28WeeksRuleSetNode)
+      .on(Cas1EligibilityTreeStatus.NOT_ELIGIBLE, notEligible)
       .build()
 
     val cas1ApplicationRejectedRuleSetNode = builder
       .ruleSet(cas1ApplicationRejectedRuleSet)
-      .onPass(notMaleRuleSetNode).applyContextUpdaterOnPass(cas1RejectedContextUpdater)
-      .onFail(notMaleRuleSetNode).applyContextUpdaterOnFailure(cas1StartContextUpdater)
+      .onPass(cas1EligibilitySubtreeNode).applyContextUpdaterOnPass(cas1RejectedContextUpdater)
+      .onFail(cas1EligibilitySubtreeNode).applyContextUpdaterOnFailure(cas1StartContextUpdater)
       .build()
 
     val cas1MoreInfoNotRequestedRuleSetNode = builder
@@ -221,7 +188,7 @@ class Cas1ApplicationTreeProvider(
     val cas1ActiveApplicationPresentRuleSetNode = builder
       .ruleSet(cas1ActiveApplicationPresentRuleSet)
       .onPass(cas1RequestForPlacementNotExpiredRuleSetNode)
-      .onFail(notMaleRuleSetNode).applyContextUpdaterOnFailure(cas1StartContextUpdater)
+      .onFail(cas1EligibilitySubtreeNode).applyContextUpdaterOnFailure(cas1StartContextUpdater)
       .build()
 
     val cas1SubmittedRequestWithoutPlacementRuleSetNode = builder

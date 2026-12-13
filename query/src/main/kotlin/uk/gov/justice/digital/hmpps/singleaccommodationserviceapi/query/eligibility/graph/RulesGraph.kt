@@ -54,6 +54,17 @@ data class OutcomeGraphNode(
   override val id: String,
   override val title: String,
   override val sourcePath: String? = null,
+  /** Name of the status a fixed outcome returns; `null` if the outcome is not tied to a single status. */
+  val statusName: String? = null,
+) : GraphNode
+
+/** A call to another tree; its edges are keyed by the name of each status the called tree can return. */
+data class SubtreeGraphNode(
+  override val id: String,
+  override val title: String,
+  /** Name of the called tree, matching the [RulesGraph.treeName] of its own graph. */
+  val subtreeName: String,
+  override val sourcePath: String?,
 ) : GraphNode
 
 data class GraphEdge(

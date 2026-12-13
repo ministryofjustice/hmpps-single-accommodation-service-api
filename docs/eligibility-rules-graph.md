@@ -6,6 +6,8 @@ Diagram colours are shared with the HTML graph in [`RulesGraphColours`](../query
 
 Diamond RuleSet nodes have a FAIL context updater.
 
+Nodes with double side borders call another tree and continue with the status that tree returns.
+
 ## CAS1
 
 ```mermaid
@@ -40,17 +42,13 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   CAS1_SUBMITTED["<b>Submitted</b>"]
   CAS1_INFO_REQUESTED["<b>Information requested</b>"]
   PASS_if_the_CAS1_application_status_is__Rejected_("<div style='text-align:left'>PASS if the CAS1 application status is 'Rejected'</div>")
-  PASS_if_the_person_is_not_Male("<div style='text-align:left'>PASS if the person is not Male</div>")
-  PASS_if_the_person_s_tier_is_A__B__C_or_D("<div style='text-align:left'>PASS if the person's tier is A, B, C or D</div>")
-  PASS_if_the_person_is_in_prison_or_CAS1("<div style='text-align:left'>PASS if the person is in prison or CAS1</div>")
-  PASS_if_the_person_has_a_ROSH_level("<div style='text-align:left'>PASS if the person has a ROSH level</div>")
+  subtree_CAS1_ELIGIBILITY[["Evaluate CAS1 Eligibility tree"]]
   PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 28 weeks of today</div>")
   CAS1_confirmed["Current status"]
   outcome_Cas1UpcomingContextUpdater["<b>Upcoming</b>"]
   CAS1_NOT_ELIGIBLE["<b>Not eligible</b>"]
-  PASS_if_the_person_s_tier_is_A__B_or_C("<div style='text-align:left'>PASS if the person's tier is A, B or C</div>")
-  updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male["Set current status to '<b>Application rejected</b>'"]
-  updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male["Set current status to '<b>Not started</b>'"]
+  updater_Cas1RejectedContextUpdater_subtree_CAS1_ELIGIBILITY["Set current status to '<b>Application rejected</b>'"]
+  updater_Cas1StartContextUpdater_subtree_CAS1_ELIGIBILITY["Set current status to '<b>Not started</b>'"]
   PASS_if_the_CAS1_placement_status_is_not__Arrived_ -->|PASS| CAS1_PLACEMENT_BOOKED
   PASS_if_the_CAS1_placement_status_is_not__Arrived_ -->|FAIL| CAS1_ARRIVED
   PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_ -->|PASS| PASS_if_the_CAS1_placement_status_is_not__Arrived_
@@ -74,38 +72,32 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   PASS_if_the_CAS1_application_is_in_flight -->|PASS| PASS_if_the_CAS1_application_has_not_been_submitted
   PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today -->|PASS| CAS1_confirmed
   PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today -->|FAIL| outcome_Cas1UpcomingContextUpdater
-  PASS_if_the_person_has_a_ROSH_level -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today
-  PASS_if_the_person_has_a_ROSH_level -->|FAIL| CAS1_NOT_ELIGIBLE
-  PASS_if_the_person_is_in_prison_or_CAS1 -->|PASS| PASS_if_the_person_has_a_ROSH_level
-  PASS_if_the_person_is_in_prison_or_CAS1 -->|FAIL| CAS1_NOT_ELIGIBLE
-  PASS_if_the_person_s_tier_is_A__B__C_or_D -->|PASS| PASS_if_the_person_is_in_prison_or_CAS1
-  PASS_if_the_person_s_tier_is_A__B__C_or_D -->|FAIL| CAS1_NOT_ELIGIBLE
-  PASS_if_the_person_is_not_Male -->|PASS| PASS_if_the_person_s_tier_is_A__B__C_or_D
-  PASS_if_the_person_s_tier_is_A__B_or_C -->|PASS| PASS_if_the_person_is_in_prison_or_CAS1
-  PASS_if_the_person_s_tier_is_A__B_or_C -->|FAIL| CAS1_NOT_ELIGIBLE
-  PASS_if_the_person_is_not_Male -->|FAIL| PASS_if_the_person_s_tier_is_A__B_or_C
-  PASS_if_the_CAS1_application_status_is__Rejected_ -->|PASS| updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male
-  updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male -->|CONTINUE| PASS_if_the_person_is_not_Male
-  PASS_if_the_CAS1_application_status_is__Rejected_ -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male
-  updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male -->|CONTINUE| PASS_if_the_person_is_not_Male
+  subtree_CAS1_ELIGIBILITY -->|Eligible| PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today
+  subtree_CAS1_ELIGIBILITY -->|Not eligible| CAS1_NOT_ELIGIBLE
+  PASS_if_the_CAS1_application_status_is__Rejected_ -->|PASS| updater_Cas1RejectedContextUpdater_subtree_CAS1_ELIGIBILITY
+  updater_Cas1RejectedContextUpdater_subtree_CAS1_ELIGIBILITY -->|CONTINUE| subtree_CAS1_ELIGIBILITY
+  PASS_if_the_CAS1_application_status_is__Rejected_ -->|FAIL| updater_Cas1StartContextUpdater_subtree_CAS1_ELIGIBILITY
+  updater_Cas1StartContextUpdater_subtree_CAS1_ELIGIBILITY -->|CONTINUE| subtree_CAS1_ELIGIBILITY
   PASS_if_the_CAS1_application_is_in_flight -->|FAIL| PASS_if_the_CAS1_application_status_is__Rejected_
   PASS_if_there_is_a_CAS1_request_for_placement_status -->|FAIL| PASS_if_the_CAS1_application_is_in_flight
   PASS_if_there_is_a_CAS1_placement -->|FAIL| PASS_if_there_is_a_CAS1_request_for_placement_status
   PASS_if_there_is_an_unexpired_CAS1_request_for_placement -->|PASS| PASS_if_there_is_a_CAS1_placement
   PASS_if_there_is_an_unexpired_CAS1_request_for_placement -->|FAIL| PASS_if_the_CAS1_application_is_in_flight
   PASS_if_there_is_an_active_CAS1_application -->|PASS| PASS_if_there_is_an_unexpired_CAS1_request_for_placement
-  PASS_if_there_is_an_active_CAS1_application -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male
+  PASS_if_there_is_an_active_CAS1_application -->|FAIL| updater_Cas1StartContextUpdater_subtree_CAS1_ELIGIBILITY
   PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement -->|FAIL| PASS_if_there_is_an_active_CAS1_application
   PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_ -->|FAIL| PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement
-  linkStyle 0,2,3,4,6,8,9,11,13,14,15,17,20,21,23,25,27,29,30,33,40,42 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 1,5,7,10,12,16,18,19,22,24,26,28,31,32,35,37,38,39,41,43,44,45 stroke:#c0392b,stroke-width:2px
-  linkStyle 34,36 stroke:#0088ff,stroke-width:2px
+  linkStyle 0,2,3,4,6,8,9,11,13,14,15,17,20,21,25,32,34 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 1,5,7,10,12,16,18,19,22,27,29,30,31,33,35,36,37 stroke:#c0392b,stroke-width:2px
+  linkStyle 26,28 stroke:#0088ff,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_,PASS_if_the_CAS1_placement_status_is_not__Arrived_,PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement,PASS_if_there_is_an_active_CAS1_application,PASS_if_there_is_an_unexpired_CAS1_request_for_placement,PASS_if_there_is_a_CAS1_placement,PASS_if_the_CAS1_placement_status_is_not__Departed_,PASS_if_the_CAS1_placement_status_is_not__Cancelled_,PASS_if_there_is_a_CAS1_request_for_placement_status,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_,PASS_if_the_CAS1_application_is_in_flight,PASS_if_the_CAS1_application_has_not_been_submitted,PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_,PASS_if_the_CAS1_application_status_is_not__Requested_further_information_,PASS_if_the_CAS1_application_status_is__Rejected_,PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today,PASS_if_the_person_s_tier_is_A__B_or_C ruleSetNode
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
+  class PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_,PASS_if_the_CAS1_placement_status_is_not__Arrived_,PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement,PASS_if_there_is_an_active_CAS1_application,PASS_if_there_is_an_unexpired_CAS1_request_for_placement,PASS_if_there_is_a_CAS1_placement,PASS_if_the_CAS1_placement_status_is_not__Departed_,PASS_if_the_CAS1_placement_status_is_not__Cancelled_,PASS_if_there_is_a_CAS1_request_for_placement_status,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_,PASS_if_the_CAS1_application_is_in_flight,PASS_if_the_CAS1_application_has_not_been_submitted,PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_,PASS_if_the_CAS1_application_status_is_not__Requested_further_information_,PASS_if_the_CAS1_application_status_is__Rejected_,PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today ruleSetNode
   class CAS1_PLACEMENT_BOOKED,CAS1_ARRIVED,CAS1_PLACEMENT_REQUEST_SUBMITTED,CAS1_NOT_ARRIVED,CAS1_PLACEMENT_CANCELLED,CAS1_PLACEMENT_REQUEST_NOT_STARTED,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,CAS1_PLACEMENT_REQUEST_WITHDRAWN,CAS1_PLACEMENT_REQUEST_REJECTED,CAS1_NOT_SUBMITTED,CAS1_SUBMITTED,CAS1_INFO_REQUESTED,CAS1_confirmed,outcome_Cas1UpcomingContextUpdater,CAS1_NOT_ELIGIBLE outcomeNode
-  class updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male,updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male updaterNode
+  class subtree_CAS1_ELIGIBILITY subtreeNode
+  class updater_Cas1RejectedContextUpdater_subtree_CAS1_ELIGIBILITY,updater_Cas1StartContextUpdater_subtree_CAS1_ELIGIBILITY updaterNode
 ```
 
 ### Nodes
@@ -202,21 +194,7 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
 
 
-**PASS if the person is not Male** (RuleSet) `NotMaleRuleSet`
-- [`MaleRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/MaleRule.kt): FAIL if the person is Male
-
-
-**PASS if the person's tier is A, B, C or D** (RuleSet) `TierAToDRuleSet`
-- [`TierNotAToDRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToDRule.kt): FAIL if the person's tier is not A, B, C or D
-
-
-**PASS if the person is in prison or CAS1** (RuleSet) `CurrentAccommodationPrisonOrCas1RuleSet`
-- [`CurrentAccommodationNotPrisonOrCas1Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationNotPrisonOrCas1Rule.kt): FAIL if the person is not in prison or CAS1
-
-
-**PASS if the person has a ROSH level** (RuleSet) `HasRoshLevelRuleSet`
-- [`NoRoshLevelRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoRoshLevelRule.kt): FAIL if the person has no ROSH level
-
+**CAS1 Eligibility** (Subtree) evaluates the `CAS1 Eligibility` tree
 
 **PASS if the leaving date is missing or within 28 weeks of today** (RuleSet) `LeavingWithin28WeeksRuleSet`
 - [`LeavingOutside28WeeksRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/LeavingOutside28WeeksRule.kt): FAIL if the leaving date is more than 28 weeks from today
@@ -228,10 +206,6 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 **Upcoming** (Outcome)
 
 **Not eligible** (Outcome)
-
-**PASS if the person's tier is A, B or C** (RuleSet) `TierAToCRuleSet`
-- [`TierNotAToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToCRule.kt): FAIL if the person's tier is not A, B or C
-
 
 
 
@@ -266,6 +240,7 @@ flowchart TD
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
   class PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_person_s_tier_is_A__B_or_C ruleSetNode
   class CAS1_ELIGIBILITY_ELIGIBLE,CAS1_ELIGIBILITY_NOT_ELIGIBLE outcomeNode
 ```
@@ -385,6 +360,7 @@ FAIL if the person is in the community</div>")
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
   class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_in_flight,PASS_if_the_CAS2_arrival_timestamp_is_present,PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a__High__ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
   class CAS2_ARRIVED,CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,CAS2_confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_SUBMITTED,CAS2_NOT_SUBMITTED outcomeNode
   class updater_Cas2OfferDeclinedContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2CancelledContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2WithdrawnContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2NotStartedContextUpdater_PASS_if_the_person_is_eligible updaterNode
@@ -585,6 +561,7 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
   class PASS_if_there_is_a_CAS3_booking_status,PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_,PASS_if_the_CAS3_booking_status_is__Confirmed_,PASS_if_the_CAS3_booking_status_is__Arrived_,PASS_if_the_CAS3_booking_status_is__Provisional_,PASS_if_the_CAS3_booking_status_is__Not_arrived_,PASS_if_the_person_is_in_CAS1__CAS2_or_prison,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_DTR_was_submitted_in_the_last_26_weeks_and_there_is_a_live_CRS_referral,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_person_is_not_Male,PASS_if_the_CAS3_assessment_status_is_not__Closed_,PASS_if_the_CAS3_referral_has_not_been_rejected,PASS_if_the_CAS3_application_is_submitted,PASS_if_a_CAS3_application_exists ruleSetNode
   class CAS3_BOOKING_CONFIRMED,CAS3_ARRIVED,CAS3_BEDSPACE_OFFERED,CAS3_NOT_ARRIVED,CAS3_BOOKING_CANCELLED,CAS3_confirmed,outcome_Cas3UpcomingContextUpdater,outcome_Cas3CannotStartNotMaleContextUpdater,outcome_Cas3CannotStartMaleContextUpdater,CAS3_NOT_ELIGIBLE,CAS3_SUBMITTED,CAS3_NOT_SUBMITTED outcomeNode
   class updater_Cas3NotStartedNewContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison,updater_Cas3NotStartedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison,updater_Cas3RejectedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison updaterNode
@@ -725,6 +702,7 @@ flowchart TD
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
   class PASS_if_there_is_a_live_CRS_referral,PASS_if_person_is_not_settled,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today ruleSetNode
   class CRS_SUBMITTED,CRS_confirmed,outcome_CrsUpcomingContextUpdater,CRS_NOT_REQUIRED outcomeNode
   class updater_CrsStartContextUpdater_PASS_if_person_is_not_settled updaterNode
@@ -793,6 +771,7 @@ FAIL if the DTR submission date is missing or more than 26 weeks ago</div>")
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
   class PASS_if_the_DTR_is_relevant,PASS_if_the_DTR_status_is__Accepted_,PASS_if_the_DTR_status_is__Not_Accepted_,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_leaving_date_is_missing_or_within_8_weeks_of_today ruleSetNode
   class DTR_ACCEPTED,DTR_NOT_ACCEPTED,DTR_SUBMITTED,DTR_NOT_STARTED,outcome_DtrUpcomingContextUpdater,DTR_NOT_REQUIRED outcomeNode
 ```
@@ -854,6 +833,7 @@ FAIL if the CAS3 application is in-flight</div>")
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
   class PASS_if_the_person_has_a_next_accommodation,PASS_if_the_CAS1_application_is_not_active_and_the_CAS3_application_is_not_active ruleSetNode
   class PA_COMPLETED,PA_NOT_STARTED,PA_NOT_ELIGIBLE outcomeNode
 ```
@@ -901,6 +881,7 @@ FAIL if practical support sufficient</div>")
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  classDef subtreeNode fill:#e8dcf5,stroke:#6f3fa0,color:#333
   class PASS_if_PPC_answers_have_been_submitted,PASS_if_Public_Protection_not_required,PASS_if_Public_Protection_Checker_must_be_completed ruleSetNode
   class PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED,PPC_NOT_STARTED,PPC_NOT_REQUIRED outcomeNode
 ```
@@ -978,7 +959,7 @@ FAIL if practical support sufficient</div>")
 | Cas3NotSubmittedRule | FAIL if the CAS3 application is not submitted | PASS if the CAS3 application is submitted | CAS3 |
 | CrsNotLiveRule | FAIL if there is no live CRS referral | PASS if the DTR was submitted in the last 26 weeks and there is a live CRS referral, PASS if there is a live CRS referral | CAS3, CRS |
 | CurrentAccommodationNotPrisonCas1OrCas2Rule | FAIL if the person is not in CAS1, CAS2 or prison | PASS if the person is in CAS1, CAS2 or prison | CAS3 |
-| CurrentAccommodationNotPrisonOrCas1Rule | FAIL if the person is not in prison or CAS1 | PASS if the person is in prison or CAS1 | CAS1, CAS1 Eligibility |
+| CurrentAccommodationNotPrisonOrCas1Rule | FAIL if the person is not in prison or CAS1 | PASS if the person is in prison or CAS1 | CAS1 Eligibility |
 | CurrentAccommodationTypeIsCas2Rule | FAIL if the person is in CAS2 | PASS if the person is not in CAS2, CAS3 or the community | CAS2 |
 | CurrentAccommodationTypeIsCas3Rule | FAIL if the person is in CAS3 | PASS if the person is not in CAS2, CAS3 or the community | CAS2 |
 | CurrentAccommodationTypeIsCommunityRule | FAIL if the person is in the community | PASS if the person is not in CAS2, CAS3 or the community | CAS2 |
@@ -995,16 +976,16 @@ FAIL if practical support sufficient</div>")
 | LeavingOutside15DaysRule | FAIL if the leaving date is more than 15 days from today | PASS if the leaving date is missing or within 15 days of today | CAS2, CAS3 |
 | LeavingOutside28WeeksRule | FAIL if the leaving date is more than 28 weeks from today | PASS if the leaving date is missing or within 28 weeks of today | CAS1 |
 | LeavingOutside8WeeksRule | FAIL if the leaving date is more than 8 weeks from today | PASS if the leaving date is missing or within 8 weeks of today | DTR |
-| MaleRule | FAIL if the person is Male | PASS if the person is not Male | CAS1, CAS1 Eligibility, CAS3 |
+| MaleRule | FAIL if the person is Male | PASS if the person is not Male | CAS1 Eligibility, CAS3 |
 | NoHighRoshLevelRule | FAIL if the person has no 'High' ROSH level | PASS if the person has a 'High' ROSH level | CAS2 |
 | NoNextAccommodationRule | FAIL if the person has no next accommodation | PASS if the person has a next accommodation | PA |
-| NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS1 Eligibility, CAS3 |
+| NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1 Eligibility, CAS3 |
 | PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | PPC |
 | PpcControlMeasuresSuitableRule | FAIL if control measures suitable | PASS if Public Protection not required | PPC |
 | PpcPracticalSupportSufficientRule | FAIL if practical support sufficient | PASS if Public Protection not required | PPC |
 | PpcSupervisionRequiredRule | FAIL if supervision required | PASS if Public Protection not required | PPC |
-| TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1, CAS1 Eligibility |
-| TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1, CAS1 Eligibility |
+| TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1 Eligibility |
+| TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1 Eligibility |
 | TierNotBToCRule | FAIL if the person's tier is not B or C | PASS if the person is eligible | CAS2 |
 | Under18Rule | FAIL if the person is under 18 years old | PASS if the person is eligible | CAS2 |
 

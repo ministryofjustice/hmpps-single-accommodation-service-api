@@ -23,6 +23,11 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
     url = url,
   )
 
+  /** Starts a [SubtreeNode] that runs the tree from [provider] and branches on the status it returns. */
+  fun <T : EligibilityTreeResultStatus> subtree(
+    provider: EligibilityTreeProvider<T>,
+  ): SubtreeNodeBuilder<S, T> = SubtreeNodeBuilder(provider)
+
   /** Creates a [ConfirmedOutcomeNode] that returns the current context's ServiceResult. */
   fun confirmed() = ConfirmedOutcomeNode<S>(treeInfo.id)
 }

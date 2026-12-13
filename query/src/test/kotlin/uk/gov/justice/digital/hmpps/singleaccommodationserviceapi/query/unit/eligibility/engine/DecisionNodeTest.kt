@@ -10,11 +10,14 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ConfirmedOutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
@@ -24,7 +27,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.SubtreeNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class DecisionNodeTest {
@@ -433,6 +439,101 @@ class DecisionNodeTest {
 
       assertThat(capturedContext.captured.currentResult!!.failureReasons)
         .containsExactly(FailureReason.IS_SETTLED)
+    }
+  }
+
+  @Nested
+  inner class SubtreeNodeTests {
+    private val engine: RulesEngine = mockk()
+    private val ruleSet: RuleSet = mockk(relaxed = true)
+    private val info = buildEligibilityTreeInfo(id = "SUBTREE")
+    private val builder = DecisionTreeBuilder<Cas1ApplicationTreeStatus>(engine, info)
+
+    private fun provider(subtreeStatus: Cas1EligibilityTreeStatus) = object :
+      EligibilityTreeProvider<Cas1EligibilityTreeStatus> {
+      private val subtreeBuilder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, info)
+      override val treeInfo = info
+      override fun tree() = subtreeBuilder.outcome(subtreeStatus)
+      override fun initialContext(data: DomainData) = EvaluationContext<Cas1EligibilityTreeStatus>(data, null)
+    }
+
+    private fun subtreeNode(subtreeStatus: Cas1EligibilityTreeStatus) = builder
+      .subtree(provider(subtreeStatus))
+      .on(Cas1EligibilityTreeStatus.ELIGIBLE, builder.outcome(Cas1ApplicationTreeStatus.NOT_STARTED))
+      .on(Cas1EligibilityTreeStatus.NOT_ELIGIBLE, builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
+      .build()
+
+    private fun parentContext() = EvaluationContext<Cas1ApplicationTreeStatus>(
+      data = buildDomainData(),
+      currentResult = null,
+    )
+
+    @Test
+    fun `continues with the branch matching the status returned by the subtree`() {
+      assertThat(subtreeNode(Cas1EligibilityTreeStatus.ELIGIBLE).eval(parentContext()).serviceStatus)
+        .isEqualTo(Cas1ApplicationTreeStatus.NOT_STARTED)
+      assertThat(subtreeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE).eval(parentContext()).serviceStatus)
+        .isEqualTo(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
+    }
+
+    @Test
+    fun `supports any number of statuses`() {
+      val node = SubtreeNode(
+        provider = provider(Cas1EligibilityTreeStatus.ELIGIBLE),
+        branches = mapOf(
+          Cas1EligibilityTreeStatus.ELIGIBLE to builder.outcome(Cas1ApplicationTreeStatus.UPCOMING),
+        ),
+      )
+
+      assertThat(node.branches).hasSize(1)
+    }
+
+    @Test
+    fun `passes the failure reasons of a failing subtree to the next node`() {
+      val subtreeBuilder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, info)
+      val subtree = subtreeBuilder.ruleSet(ruleSet)
+        .onPass(subtreeBuilder.outcome(Cas1EligibilityTreeStatus.ELIGIBLE))
+        .onFail(subtreeBuilder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE))
+        .build()
+      val subtreeProvider = object : EligibilityTreeProvider<Cas1EligibilityTreeStatus> {
+        override val treeInfo = info
+        override fun tree() = subtree
+        override fun initialContext(
+          data: DomainData,
+        ) = EvaluationContext<Cas1EligibilityTreeStatus>(data = data, currentResult = null)
+      }
+      every { engine.execute(ruleSet, any()) } returns
+        RuleSetResult(RuleSetStatus.FAIL, listOf(FailureReason.IS_SETTLED))
+      val node = builder
+        .subtree(subtreeProvider)
+        .on(Cas1EligibilityTreeStatus.ELIGIBLE, builder.outcome(Cas1ApplicationTreeStatus.NOT_STARTED))
+        .on(Cas1EligibilityTreeStatus.NOT_ELIGIBLE, builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
+        .build()
+
+      val result = node.eval(parentContext())
+
+      assertThat(result.serviceStatus).isEqualTo(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
+      assertThat(result.failureReasons).containsExactly(FailureReason.IS_SETTLED)
+    }
+
+    @Test
+    fun `builder rejects a subtree with an unhandled status`() {
+      assertThatIllegalArgumentException().isThrownBy {
+        builder
+          .subtree(provider(Cas1EligibilityTreeStatus.ELIGIBLE))
+          .on(Cas1EligibilityTreeStatus.ELIGIBLE, builder.outcome(Cas1ApplicationTreeStatus.NOT_STARTED))
+          .build()
+      }.withMessageContaining("NOT_ELIGIBLE")
+    }
+
+    @Test
+    fun `builder rejects a status with two branches`() {
+      assertThatIllegalArgumentException().isThrownBy {
+        builder
+          .subtree(provider(Cas1EligibilityTreeStatus.ELIGIBLE))
+          .on(Cas1EligibilityTreeStatus.ELIGIBLE, builder.outcome(Cas1ApplicationTreeStatus.NOT_STARTED))
+          .on(Cas1EligibilityTreeStatus.ELIGIBLE, builder.outcome(Cas1ApplicationTreeStatus.UPCOMING))
+      }
     }
   }
 }

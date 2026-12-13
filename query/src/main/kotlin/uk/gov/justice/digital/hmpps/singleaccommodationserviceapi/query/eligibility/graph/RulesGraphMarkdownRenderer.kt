@@ -78,6 +78,8 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     appendLine()
     appendLine("Diamond RuleSet nodes have a FAIL context updater.")
     appendLine()
+    appendLine("Nodes with double side borders call another tree and continue with the status that tree returns.")
+    appendLine()
 
     graphs.sortedBy { it.treeName }.forEach { graph ->
       appendLine("## ${graph.treeName}")
@@ -159,13 +161,14 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 
   private fun label(node: GraphNode): String = when (node) {
     is RuleSetGraphNode -> nodeLabel(node)
-    is OutcomeGraphNode, is ContextUpdaterGraphNode -> boldUiStatuses(nodeLabel(node))
+    is OutcomeGraphNode, is ContextUpdaterGraphNode, is SubtreeGraphNode -> boldUiStatuses(nodeLabel(node))
   }
 
   /** Plain-text node label, shared with [RulesGraphHtmlRenderer] so both graphs show the same content. */
   internal fun nodeLabel(node: GraphNode): String = when (node) {
     is RuleSetGraphNode -> ruleSetLabel(node)
     is OutcomeGraphNode, is ContextUpdaterGraphNode -> node.title
+    is SubtreeGraphNode -> "Evaluate ${node.title} tree"
   }
 
   private val edgeStyles =
@@ -181,12 +184,16 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     "updaterNode" to
       "fill:${RulesGraphColours.UPDATER_FILL},stroke:${RulesGraphColours.UPDATER_BORDER}," +
       "color:${RulesGraphColours.TEXT}",
+    "subtreeNode" to
+      "fill:${RulesGraphColours.SUBTREE_FILL},stroke:${RulesGraphColours.SUBTREE_BORDER}," +
+      "color:${RulesGraphColours.TEXT}",
   )
 
   private fun nodeStyleClass(node: GraphNode): String = when (node) {
     is RuleSetGraphNode -> "ruleSetNode"
     is OutcomeGraphNode -> "outcomeNode"
     is ContextUpdaterGraphNode -> "updaterNode"
+    is SubtreeGraphNode -> "subtreeNode"
   }
 
   // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
@@ -203,8 +210,11 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     val text = escape(
       if (node is RuleSetGraphNode) "<div style='text-align:left'>${label(node)}</div>" else label(node),
     )
-    val roundBox = node is RuleSetGraphNode
-    return if (roundBox) "(\"$text\")" else "[\"$text\"]"
+    return when (node) {
+      is RuleSetGraphNode -> "(\"$text\")"
+      is SubtreeGraphNode -> "[[\"$text\"]]"
+      else -> "[\"$text\"]"
+    }
   }
 
   private fun ruleSetLabel(node: RuleSetGraphNode): String {
@@ -221,6 +231,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     when (node) {
       is ContextUpdaterGraphNode -> return ""
       is OutcomeGraphNode -> append("**$title** (Outcome)")
+      is SubtreeGraphNode -> append("**$title** (Subtree) evaluates the `${node.subtreeName}` tree")
       is RuleSetGraphNode -> {
         appendLine("**$title** (RuleSet) `${node.ruleSet.javaClass.simpleName}`")
         if (node.rules.isEmpty()) {
