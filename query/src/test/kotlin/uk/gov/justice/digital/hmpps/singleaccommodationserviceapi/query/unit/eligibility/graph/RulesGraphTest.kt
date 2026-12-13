@@ -257,7 +257,7 @@ class RulesGraphTest {
         .containsExactlyInAnyOrder("PASS", "FAIL")
       assertThat(graph.edges.filter { it.branchKey == "CONTINUE" }.map { it.to })
         .containsExactlyInAnyOrderElementsOf(
-          if (sameDestination) listOf("confirmed") else listOf("confirmed", "CAS1_NOT_ELIGIBLE"),
+          if (sameDestination) listOf("CAS1_confirmed") else listOf("CAS1_confirmed", "CAS1_NOT_ELIGIBLE"),
         )
 
       val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
@@ -324,7 +324,7 @@ class RulesGraphTest {
       )
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge("ExampleEligibility", updaterNode.id, if (onPass) "PASS" else "FAIL"),
-        GraphEdge("ExampleEligibility", "confirmed", if (onPass) "FAIL" else "PASS"),
+        GraphEdge("ExampleEligibility", "CAS1_confirmed", if (onPass) "FAIL" else "PASS"),
       )
     }
 
@@ -347,7 +347,7 @@ class RulesGraphTest {
         "Not eligible",
       )
       assertThat(graph.edges.map { "${it.from}->${it.branchKey}->${it.to}" }).containsExactlyInAnyOrder(
-        "ExampleEligibility->PASS->confirmed",
+        "ExampleEligibility->PASS->CAS1_confirmed",
         "ExampleEligibility->FAIL->CAS1_NOT_ELIGIBLE",
       )
       val ruleSetNode = graph.nodes.filterIsInstance<RuleSetGraphNode>().single()
