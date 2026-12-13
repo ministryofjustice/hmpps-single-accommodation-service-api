@@ -51,7 +51,7 @@ class FixedOutcomeNode<S : EligibilityTreeResultStatus>(
  *
  * Failure reasons are kept only if [EligibilityTreeResultStatus.hasFailureReasons] is true
  */
-class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
+class ContextOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
   OutcomeNode<S>(
     name = "Current status",
     treeId = treeId,

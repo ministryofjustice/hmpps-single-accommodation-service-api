@@ -22,6 +22,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.ContextUpdaterGraphNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.FixedOutcomeGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphEdge
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.OutcomeGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RuleSetGraphNode
@@ -405,7 +406,7 @@ class RulesGraphTest {
       assertThat(subtree.subtreeName).isEqualTo("Sub tree")
       assertThat(graph.edges.filter { it.from == subtree.id }.map { "${it.branchKey}:${it.branchLabel}" })
         .containsExactlyInAnyOrder("ELIGIBLE:Eligible", "NOT_ELIGIBLE:Not eligible")
-      assertThat(graph.nodes.filterIsInstance<OutcomeGraphNode>().mapNotNull { it.statusName })
+      assertThat(graph.nodes.filterIsInstance<FixedOutcomeGraphNode>().map { it.statusName })
         .containsExactly("NOT_ELIGIBLE")
       assertThat(RulesGraphMarkdownRenderer.render(listOf(graph))).contains("${subtree.id}[[\"")
     }

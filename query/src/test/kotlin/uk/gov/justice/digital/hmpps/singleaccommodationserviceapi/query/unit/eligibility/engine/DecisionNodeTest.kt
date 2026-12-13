@@ -13,7 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ConfirmedOutcomeNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextOutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
@@ -118,8 +118,8 @@ class DecisionNodeTest {
   }
 
   @Nested
-  inner class ConfirmedOutcomeNodeTests {
-    private val node = ConfirmedOutcomeNode<EligibilityTreeResultStatus>("TEST")
+  inner class ContextOutcomeNodeTests {
+    private val node = ContextOutcomeNode<EligibilityTreeResultStatus>("TEST")
 
     @Test
     fun `returns the current result`() {

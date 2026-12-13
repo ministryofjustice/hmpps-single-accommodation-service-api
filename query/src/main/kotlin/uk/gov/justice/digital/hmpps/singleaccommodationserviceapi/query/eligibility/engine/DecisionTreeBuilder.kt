@@ -28,6 +28,6 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
     provider: EligibilityTreeProvider<T>,
   ): SubtreeNodeBuilder<S, T> = SubtreeNodeBuilder(provider)
 
-  /** Creates a [ConfirmedOutcomeNode] that returns the current context's ServiceResult. */
-  fun confirmed() = ConfirmedOutcomeNode<S>(treeInfo.id)
+  /** Creates a [ContextOutcomeNode] that returns the current context's ServiceResult. */
+  fun confirmed() = ContextOutcomeNode<S>(treeInfo.id)
 }

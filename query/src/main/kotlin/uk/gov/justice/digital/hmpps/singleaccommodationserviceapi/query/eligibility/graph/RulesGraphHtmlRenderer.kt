@@ -115,7 +115,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
               is SubtreeGraphNode -> "SUBTREE"
             },
             "subtree" to (node as? SubtreeGraphNode)?.subtreeName,
-            "statusName" to (node as? OutcomeGraphNode)?.statusName,
+            "statusName" to (node as? FixedOutcomeGraphNode)?.statusName,
             "sourcePath" to githubSourceUrl(node.sourcePath),
             "rules" to ruleSetNode?.rules.orEmpty().map { rule ->
               mapOf(

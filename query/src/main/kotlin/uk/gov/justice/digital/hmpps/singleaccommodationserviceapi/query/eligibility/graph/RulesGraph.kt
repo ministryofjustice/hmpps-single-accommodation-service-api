@@ -50,13 +50,24 @@ data class ContextUpdaterGraphNode(
   override val sourcePath: String?,
 ) : GraphNode
 
-data class OutcomeGraphNode(
+/** A node that ends evaluation. */
+sealed interface OutcomeGraphNode : GraphNode
+
+/** An outcome that always returns the same status. */
+data class FixedOutcomeGraphNode(
   override val id: String,
   override val title: String,
   override val sourcePath: String? = null,
-  /** Name of the status a fixed outcome returns; `null` if the outcome is not tied to a single status. */
-  val statusName: String? = null,
-) : GraphNode
+  /** Name of the status this outcome returns. */
+  val statusName: String,
+) : OutcomeGraphNode
+
+/** An outcome that returns the status already held in the evaluation context rather than a fixed one. */
+data class ContextOutcomeGraphNode(
+  override val id: String,
+  override val title: String,
+  override val sourcePath: String? = null,
+) : OutcomeGraphNode
 
 /** A call to another tree; its edges are keyed by the name of each status the called tree can return. */
 data class SubtreeGraphNode(

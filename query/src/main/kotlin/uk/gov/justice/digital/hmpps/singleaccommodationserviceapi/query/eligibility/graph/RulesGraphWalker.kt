@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextOutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -108,11 +109,17 @@ class RulesGraphWalker {
     if (continuation !in edges) edges += continuation
   }
 
-  private fun OutcomeNode<*>.toGraphNode() = OutcomeGraphNode(
-    id = ensureUniqueId(slug(key), this),
-    title = name,
-    statusName = (this as? FixedOutcomeNode<*>)?.status?.name,
-  )
+  private fun OutcomeNode<*>.toGraphNode(): OutcomeGraphNode = when (this) {
+    is FixedOutcomeNode<*> -> FixedOutcomeGraphNode(
+      id = ensureUniqueId(slug(key), this),
+      title = name,
+      statusName = status.name,
+    )
+    is ContextOutcomeNode<*> -> ContextOutcomeGraphNode(
+      id = ensureUniqueId(slug(key), this),
+      title = name,
+    )
+  }
 
   private fun SubtreeNode<*, *>.toGraphNode() = SubtreeGraphNode(
     id = ensureUniqueId("subtree_" + slug(provider.treeInfo.id), this),
@@ -139,7 +146,7 @@ class RulesGraphWalker {
     sourcePath = sourceLinkPath(ruleSet::class),
   )
 
-  private fun ContextUpdater<*>.toOutcomeNode() = OutcomeGraphNode(
+  private fun ContextUpdater<*>.toOutcomeNode() = ContextOutcomeGraphNode(
     id = ensureUniqueId("outcome_" + slug(graphKey()), this),
     title = description,
     sourcePath = sourceLinkPath(this::class),
