@@ -12,9 +12,18 @@ sealed interface DecisionNode<S : EligibilityTreeResultStatus> {
 sealed class OutcomeNode<S : EligibilityTreeResultStatus>(
   /** Human-readable label, which may be shared by several distinct outcomes. */
   val name: String,
-  /** Stable identifier used for graph node ids; must be unique across all nodes in the tree. */
-  val key: String,
-) : DecisionNode<S>
+  /** Id of the tree this node belongs to; see [EligibilityTreeInfo.id]. */
+  val treeId: String,
+  /** Distinguishes this outcome from the others in the same tree; supplied by each subtype. */
+  keySuffix: String,
+) : DecisionNode<S> {
+  /**
+   * Stable identifier used for graph node ids: the tree id plus a subtype-specific suffix, so it can't be set
+   * inconsistently by callers. Unique across trees, and within a tree provided the suffixes are
+   * (a tree can have only one fixed outcome per status).
+   */
+  val key: String = "${treeId}_$keySuffix"
+}
 
 /**
  * Outcome that always returns [status].
@@ -23,9 +32,9 @@ sealed class OutcomeNode<S : EligibilityTreeResultStatus>(
  */
 class FixedOutcomeNode<S : EligibilityTreeResultStatus>(
   val status: S,
-  key: String,
+  treeId: String,
   private val url: String? = null,
-) : OutcomeNode<S>(name = status.uiStatusName, key = key) {
+) : OutcomeNode<S>(name = status.uiStatusName, treeId = treeId, keySuffix = status.name) {
   override fun eval(context: EvaluationContext<S>) = EligibilityTreeResult(
     serviceStatus = status,
     url = url,
@@ -42,10 +51,11 @@ class FixedOutcomeNode<S : EligibilityTreeResultStatus>(
  *
  * Failure reasons are kept only if [EligibilityTreeResultStatus.hasFailureReasons] is true
  */
-class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus> :
+class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
   OutcomeNode<S>(
     name = "Current status",
-    key = "confirmed",
+    treeId = treeId,
+    keySuffix = "confirmed",
   ) {
   override fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S> {
     val result = requireNotNull(context.currentResult) {
