@@ -4,7 +4,7 @@ import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import tools.jackson.databind.json.JsonMapper
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.externalTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import java.nio.file.Files
 import java.nio.file.Path
@@ -78,20 +78,23 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     masterAdr: String? = null,
   ): Map<String, Any?> = mapOf(
     "masterAdr" to masterAdr?.let { markdownRenderer.render(markdownParser.parse(it)) },
-    "statuses" to allEligibilityTreeStatuses.associate { status ->
-      status.apiStatus.name to mapOf(
-        "service" to status.service.name,
-        "text" to status.uiStatusName,
-        "linkText" to status.link?.text,
-        "upcoming" to status.isUpcoming,
-      )
-    },
+    "statuses" to externalTreeStatuses.mapNotNull { status ->
+      status.apiStatus?.let { apiStatus ->
+        apiStatus.name to mapOf(
+          "service" to status.service.name,
+          "text" to status.uiStatusName,
+          "linkText" to status.link?.text,
+          "upcoming" to status.isUpcoming,
+        )
+      }
+    }.toMap(),
     "trees" to graphs.sortedBy { it.treeName }.map { graph ->
       mapOf(
         "name" to graph.treeName,
         "fullName" to graph.info?.fullName,
         "description" to graph.info?.description,
         "displayOrder" to graph.info?.displayOrder,
+        "internal" to (graph.info?.isInternal == true),
         "explanation" to explanations[graph.treeName]?.let { explanation ->
           mapOf(
             "date" to explanation.date.toString(),
@@ -138,7 +141,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   }
 
   private fun outcomeJson(result: EligibilityTreeResultSpec<*>): Map<String, Any?> = mapOf(
-    "status" to result.serviceStatus.apiStatus.name,
+    "status" to result.serviceStatus.apiStatus?.name,
     "linkType" to result.serviceStatus.link?.type?.name,
     "blockingReason" to result.serviceStatus.blockingStatusReason?.name,
     "failureReasons" to result.failureReasons.map { it.name },
@@ -209,7 +212,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #home { flex: 1; overflow-y: auto; padding: 24px 32px; }
   #home h1 { margin-top: 0; }
   #home .intro { max-width: 760px; color: #444; }
-  #tree-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  #tree-cards, #internal-tree-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
   #master-explanation { margin-top: 24px; }
   .tree-card { text-align: left; font: inherit; background: #fff; border: 1px solid #b1b4b6; border-left: 4px solid #1d70b8; padding: 16px; cursor: pointer; }
   .tree-card:hover, .tree-card:focus { border-color: #3b73c4; border-left-color: #1d70b8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
@@ -217,6 +220,9 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   .tree-card .full-name { margin: 0 0 8px; font-weight: bold; }
   .tree-card p { margin: 0 0 8px; font-size: 14px; }
   #tree-heading { border-bottom: 1px solid #ddd; margin-bottom: 12px; }
+  .internal-note { border-left: 4px solid #6f72af; padding: 8px; background: #f3f2f8; }
+  .tree-card.internal { border-left-color: #6f72af; }
+  .tree-card.internal:hover, .tree-card.internal:focus { border-left-color: #6f72af; }
 </style>
 </head>
 <body class="home">
@@ -225,6 +231,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   <p class="intro">Each service has a decision tree that works out a person's status from their case data.
   Choose a service to see its tree and explore its rule sets, context updaters and outcomes, or to simulate how a case moves through it.</p>
   <div id="tree-cards"></div>
+  <div id="internal-trees"></div>
   <div id="master-explanation" class="explanation"></div>
 </div>
 <div id="main">
@@ -324,6 +331,12 @@ __STATUS_CARD_PREVIEW__
   }
 
   const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome' };
+  const INTERNAL_CARD_NOTE = 'Only evaluated by other trees: its outcomes are not returned by the API and have no corresponding eligibility card.';
+  // Internal trees have no cards, so an outcome is shown as the result returned to the calling tree.
+  const internalOutcomeHtml = (n, reasons = []) => '<div class="trace-outcomes"><p>Returns <b>' + esc(n.title) +
+    '</b> to the calling tree.</p>' +
+    (reasons.length ? '<p>Failure reasons: ' + reasons.map(r => '<code>' + esc(r) + '</code>').join(', ') + '</p>' : '') +
+    '<p class="muted">Internal outcome: no API status and no corresponding eligibility card.</p></div>';
   const nodeLink = n => sourceTextLink(n.title, n.sourcePath);
   const nodeById = id => currentTree.nodes.find(x => x.id === id);
 
@@ -487,7 +500,8 @@ __STATUS_CARD_PREVIEW__
       html += n.rules.length === 0 ? '<p>(no rules – always PASS)</p>' :
         '<ul>' + n.rules.map(r => '<li>' + sourceTextLink(r.description, r.sourcePath) + '</li>').join('') + '</ul>';
     }
-    if (n.kind === 'OUTCOME') html += '<h3>Cards</h3>' + outcomeCardsHtml(n);
+    if (n.kind === 'OUTCOME') html += currentTree.internal ? '<h3>Result</h3>' + internalOutcomeHtml(n) :
+      '<h3>Cards</h3>' + outcomeCardsHtml(n);
     if (n.kind === 'CONTEXT_UPDATER') {
       const updaterCards = distinctUpdaterCardsHtml(routesInto(n.id));
       if (updaterCards) html += '<h3>Cards</h3>' + updaterCards;
@@ -684,6 +698,11 @@ __STATUS_CARD_PREVIEW__
   function resultHtml(res) {
     const last = res.steps[res.steps.length - 1];
     if (!last || last.node.kind !== 'OUTCOME') return '<div class="result">No outcome reached</div>';
+    if (currentTree.internal) {
+      const lastRuleSet = res.steps.filter(s => s.node.kind === 'RULE_SET').pop();
+      const failureReasons = [...new Set((lastRuleSet?.failed || []).map(r => r.failureReason).filter(Boolean))];
+      return '<div class="result">' + internalOutcomeHtml(last.node, failureReasons) + '</div>';
+    }
     const outcomes = resolveOutcomes(res);
     let html = '<div class="result">';
     if (!outcomes.length) return html + '<p>No status was set, so a card cannot be previewed.</p></div>';
@@ -884,6 +903,7 @@ __STATUS_CARD_PREVIEW__
     const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER');
     treeHeading.innerHTML = '<h1>' + esc(heading) + '</h1>' +
       (tree.description ? '<p class="muted">' + esc(tree.description) + '</p>' : '') +
+      (tree.internal ? '<p class="internal-note"><strong>Internal tree.</strong> ' + INTERNAL_CARD_NOTE + '</p>' : '') +
       '<h3>How to read this graph</h3>' +
       '<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>' +
       '<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as well as the previous and next rule sets.</li>' +
@@ -911,18 +931,28 @@ __STATUS_CARD_PREVIEW__
     history.replaceState(null, '', location.pathname);
   }
 
-  document.getElementById('tree-cards').innerHTML = orderedTrees.map(t => {
-    return '<button class="tree-card" data-tree="' + esc(t.name) + '"><h2>' + esc(t.name) + '</h2>' +
+  const treeCardHtml = t => {
+    return '<button class="tree-card' + (t.internal ? ' internal' : '') + '" data-tree="' + esc(t.name) + '"><h2>' + esc(t.name) + '</h2>' +
       '<p class="full-name">' + esc(t.fullName) + '</p><p>' + esc(t.description) + '</p>' +
+      (t.internal ? '<p class="internal-note">' + INTERNAL_CARD_NOTE + '</p>' : '') +
       (t.explanation?.scenarioChangeDate ? '<p class="explanation-warning"><strong>This Explanation may be out of date.</strong></p>' : '') +
       '<p class="muted">' + t.nodes.filter(n => n.kind === 'RULE_SET').length + ' rule sets, ' +
       t.nodes.filter(n => n.kind === 'OUTCOME').length + ' outcomes</p></button>';
-  }).join('');
-  document.getElementById('tree-cards').addEventListener('click', evt => {
+  };
+  document.getElementById('tree-cards').innerHTML = orderedTrees.filter(t => !t.internal).map(treeCardHtml).join('');
+  const internalTrees = orderedTrees.filter(t => t.internal);
+  if (internalTrees.length) {
+    document.getElementById('internal-trees').innerHTML = '<h2>Internal trees</h2>' +
+      '<p class="intro">These trees are only evaluated by other trees. Their outcomes are not returned by the API ' +
+      'and have no corresponding eligibility card in the UI.</p>' +
+      '<div id="internal-tree-cards">' + internalTrees.map(treeCardHtml).join('') + '</div>';
+  }
+  document.getElementById('home').addEventListener('click', evt => {
     const card = evt.target.closest('[data-tree]');
     if (card) openTree(card.getAttribute('data-tree'));
   });
-  orderedTrees.forEach(t => treeSelect.add(new Option(t.name + (t.fullName ? ' – ' + t.fullName : ''), t.name)));
+  orderedTrees.forEach(t => treeSelect.add(new Option(
+    t.name + (t.fullName ? ' – ' + t.fullName : '') + (t.internal ? ' (internal)' : ''), t.name)));
   treeSelect.addEventListener('change', evt => openTree(evt.target.value));
 
   const params = new URLSearchParams(location.hash ? location.hash.substring(1) : location.search);

@@ -237,6 +237,65 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 
 
+## CAS1 Eligibility
+
+> **Internal tree.** This tree is only evaluated by other trees. Its outcomes are not returned by the API and have no corresponding eligibility card in the UI.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 800}}}%%
+flowchart TD
+  PASS_if_the_person_is_not_Male("<div style='text-align:left'>PASS if the person is not Male</div>")
+  PASS_if_the_person_s_tier_is_A__B__C_or_D("<div style='text-align:left'>PASS if the person's tier is A, B, C or D</div>")
+  PASS_if_the_person_is_in_prison_or_CAS1("<div style='text-align:left'>PASS if the person is in prison or CAS1</div>")
+  PASS_if_the_person_has_a_ROSH_level("<div style='text-align:left'>PASS if the person has a ROSH level</div>")
+  CAS1_ELIGIBILITY_ELIGIBLE["<b>Eligible</b>"]
+  CAS1_ELIGIBILITY_NOT_ELIGIBLE["<b>Not eligible</b>"]
+  PASS_if_the_person_s_tier_is_A__B_or_C("<div style='text-align:left'>PASS if the person's tier is A, B or C</div>")
+  PASS_if_the_person_has_a_ROSH_level -->|PASS| CAS1_ELIGIBILITY_ELIGIBLE
+  PASS_if_the_person_has_a_ROSH_level -->|FAIL| CAS1_ELIGIBILITY_NOT_ELIGIBLE
+  PASS_if_the_person_is_in_prison_or_CAS1 -->|PASS| PASS_if_the_person_has_a_ROSH_level
+  PASS_if_the_person_is_in_prison_or_CAS1 -->|FAIL| CAS1_ELIGIBILITY_NOT_ELIGIBLE
+  PASS_if_the_person_s_tier_is_A__B__C_or_D -->|PASS| PASS_if_the_person_is_in_prison_or_CAS1
+  PASS_if_the_person_s_tier_is_A__B__C_or_D -->|FAIL| CAS1_ELIGIBILITY_NOT_ELIGIBLE
+  PASS_if_the_person_is_not_Male -->|PASS| PASS_if_the_person_s_tier_is_A__B__C_or_D
+  PASS_if_the_person_s_tier_is_A__B_or_C -->|PASS| PASS_if_the_person_is_in_prison_or_CAS1
+  PASS_if_the_person_s_tier_is_A__B_or_C -->|FAIL| CAS1_ELIGIBILITY_NOT_ELIGIBLE
+  PASS_if_the_person_is_not_Male -->|FAIL| PASS_if_the_person_s_tier_is_A__B_or_C
+  linkStyle 0,2,4,6,7 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 1,3,5,8,9 stroke:#c0392b,stroke-width:2px
+  classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
+  classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
+  classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
+  class PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_person_s_tier_is_A__B_or_C ruleSetNode
+  class CAS1_ELIGIBILITY_ELIGIBLE,CAS1_ELIGIBILITY_NOT_ELIGIBLE outcomeNode
+```
+
+### Nodes
+
+**PASS if the person is not Male** (RuleSet) `NotMaleRuleSet`
+- [`MaleRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/MaleRule.kt): FAIL if the person is Male
+
+
+**PASS if the person's tier is A, B, C or D** (RuleSet) `TierAToDRuleSet`
+- [`TierNotAToDRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToDRule.kt): FAIL if the person's tier is not A, B, C or D
+
+
+**PASS if the person is in prison or CAS1** (RuleSet) `CurrentAccommodationPrisonOrCas1RuleSet`
+- [`CurrentAccommodationNotPrisonOrCas1Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationNotPrisonOrCas1Rule.kt): FAIL if the person is not in prison or CAS1
+
+
+**PASS if the person has a ROSH level** (RuleSet) `HasRoshLevelRuleSet`
+- [`NoRoshLevelRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoRoshLevelRule.kt): FAIL if the person has no ROSH level
+
+
+**Eligible** (Outcome)
+
+**Not eligible** (Outcome)
+
+**PASS if the person's tier is A, B or C** (RuleSet) `TierAToCRuleSet`
+- [`TierNotAToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToCRule.kt): FAIL if the person's tier is not A, B or C
+
+
 ## CAS2
 
 ```mermaid
@@ -919,7 +978,7 @@ FAIL if practical support sufficient</div>")
 | Cas3NotSubmittedRule | FAIL if the CAS3 application is not submitted | PASS if the CAS3 application is submitted | CAS3 |
 | CrsNotLiveRule | FAIL if there is no live CRS referral | PASS if the DTR was submitted in the last 26 weeks and there is a live CRS referral, PASS if there is a live CRS referral | CAS3, CRS |
 | CurrentAccommodationNotPrisonCas1OrCas2Rule | FAIL if the person is not in CAS1, CAS2 or prison | PASS if the person is in CAS1, CAS2 or prison | CAS3 |
-| CurrentAccommodationNotPrisonOrCas1Rule | FAIL if the person is not in prison or CAS1 | PASS if the person is in prison or CAS1 | CAS1 |
+| CurrentAccommodationNotPrisonOrCas1Rule | FAIL if the person is not in prison or CAS1 | PASS if the person is in prison or CAS1 | CAS1, CAS1 Eligibility |
 | CurrentAccommodationTypeIsCas2Rule | FAIL if the person is in CAS2 | PASS if the person is not in CAS2, CAS3 or the community | CAS2 |
 | CurrentAccommodationTypeIsCas3Rule | FAIL if the person is in CAS3 | PASS if the person is not in CAS2, CAS3 or the community | CAS2 |
 | CurrentAccommodationTypeIsCommunityRule | FAIL if the person is in the community | PASS if the person is not in CAS2, CAS3 or the community | CAS2 |
@@ -936,16 +995,16 @@ FAIL if practical support sufficient</div>")
 | LeavingOutside15DaysRule | FAIL if the leaving date is more than 15 days from today | PASS if the leaving date is missing or within 15 days of today | CAS2, CAS3 |
 | LeavingOutside28WeeksRule | FAIL if the leaving date is more than 28 weeks from today | PASS if the leaving date is missing or within 28 weeks of today | CAS1 |
 | LeavingOutside8WeeksRule | FAIL if the leaving date is more than 8 weeks from today | PASS if the leaving date is missing or within 8 weeks of today | DTR |
-| MaleRule | FAIL if the person is Male | PASS if the person is not Male | CAS1, CAS3 |
+| MaleRule | FAIL if the person is Male | PASS if the person is not Male | CAS1, CAS1 Eligibility, CAS3 |
 | NoHighRoshLevelRule | FAIL if the person has no 'High' ROSH level | PASS if the person has a 'High' ROSH level | CAS2 |
 | NoNextAccommodationRule | FAIL if the person has no next accommodation | PASS if the person has a next accommodation | PA |
-| NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS3 |
+| NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS1 Eligibility, CAS3 |
 | PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | PPC |
 | PpcControlMeasuresSuitableRule | FAIL if control measures suitable | PASS if Public Protection not required | PPC |
 | PpcPracticalSupportSufficientRule | FAIL if practical support sufficient | PASS if Public Protection not required | PPC |
 | PpcSupervisionRequiredRule | FAIL if supervision required | PASS if Public Protection not required | PPC |
-| TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1 |
-| TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1 |
+| TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1, CAS1 Eligibility |
+| TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1, CAS1 Eligibility |
 | TierNotBToCRule | FAIL if the person's tier is not B or C | PASS if the person is eligible | CAS2 |
 | Under18Rule | FAIL if the person is under 18 years old | PASS if the person is eligible | CAS2 |
 

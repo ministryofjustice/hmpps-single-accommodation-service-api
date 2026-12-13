@@ -92,7 +92,9 @@ object EligibilityTransformer {
     .sortedWith(compareBy(nullsLast()) { it.actionStartDate })
 
   fun toServiceResultV2(result: EligibilityTreeResult<EligibilityTreeResultStatus>) = ServiceResultV2(
-    serviceStatus = result.serviceStatus.apiStatus,
+    serviceStatus = requireNotNull(result.serviceStatus.apiStatus) {
+      "${result.serviceStatus.name} is an internal tree status and has no API status"
+    },
     actionStartDate = result.actionStartDate,
     url = result.url,
     failureReasons = result.failureReasons,
