@@ -105,10 +105,10 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
        RulesetName2 -->|FAIL| notConfirmed
        */
       graph.edges.forEach { edge ->
-        appendLine("  ${edge.from} -->|${edge.label}| ${edge.to}")
+        appendLine("  ${edge.from} -->|${edge.branchLabel}| ${edge.to}")
       }
-      edgeStyles.forEach { (edgeLabel, colour) ->
-        val indexes = graph.edges.withIndex().filter { it.value.label == edgeLabel }.map { it.index }
+      edgeStyles.forEach { (branchKey, colour) ->
+        val indexes = graph.edges.withIndex().filter { it.value.branchKey == branchKey }.map { it.index }
         if (indexes.isNotEmpty()) {
           appendLine("  linkStyle ${indexes.joinToString(",")} stroke:$colour,stroke-width:2px")
         }

@@ -45,7 +45,11 @@ data class GraphNode(
 data class GraphEdge(
   val from: String,
   val to: String,
-  val label: String,
+  /**
+   * should be unique for all edges originating from the same node
+   */
+  val branchKey: String,
+  val branchLabel: String = branchKey,
 )
 
 data class RulesGraph(
