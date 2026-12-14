@@ -1,9 +1,9 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
@@ -13,8 +13,8 @@ class Cas3UpcomingContextUpdater : ContextUpdater() {
   override val terminalNode = true
 
   override val outcomes = mapOf(
-    upcoming to ServiceResultSpec(
-      serviceStatus = ServiceStatusV2.CAS3_UPCOMING,
+    upcoming to EligibilityTreeResultSpec(
+      serviceStatus = EligibilityTreeResultStatus.CAS3_UPCOMING,
     ),
   )
 

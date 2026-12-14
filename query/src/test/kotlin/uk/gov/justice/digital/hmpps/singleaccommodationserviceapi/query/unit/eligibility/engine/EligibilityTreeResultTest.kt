@@ -1,18 +1,18 @@
-package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.output
+package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.engine
 
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildServiceResultV2
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 import java.time.LocalDate
 
-class EligibilityDtoNewTest {
+class EligibilityTreeResultTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = ServiceStatusV2::class,
+    value = EligibilityTreeResultStatus::class,
     names = [
       "CAS1_UPCOMING",
       "CAS2_UPCOMING",
@@ -23,10 +23,10 @@ class EligibilityDtoNewTest {
     ],
   )
   fun `Upcoming service status should always have an action start date - valid`(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
-      buildServiceResultV2(
+      buildEligibilityTreeResult(
         serviceStatus = serviceStatus,
         actionStartDate = LocalDate.now(),
       )
@@ -36,7 +36,7 @@ class EligibilityDtoNewTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = ServiceStatusV2::class,
+    value = EligibilityTreeResultStatus::class,
     names = [
       "CAS1_UPCOMING",
       "CAS2_UPCOMING",
@@ -47,10 +47,10 @@ class EligibilityDtoNewTest {
     ],
   )
   fun `Upcoming service status should always have an action start date - invalid`(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
-      buildServiceResultV2(
+      buildEligibilityTreeResult(
         serviceStatus = serviceStatus,
         actionStartDate = null,
       )
@@ -60,7 +60,7 @@ class EligibilityDtoNewTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = ServiceStatusV2::class,
+    value = EligibilityTreeResultStatus::class,
     mode = EnumSource.Mode.EXCLUDE,
     names = [
       "CAS1_UPCOMING",
@@ -72,10 +72,10 @@ class EligibilityDtoNewTest {
     ],
   )
   fun `Non-Upcoming service status should never have an action start date - valid`(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
-      buildServiceResultV2(
+      buildEligibilityTreeResult(
         serviceStatus = serviceStatus,
         actionStartDate = null,
       )
@@ -85,7 +85,7 @@ class EligibilityDtoNewTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = ServiceStatusV2::class,
+    value = EligibilityTreeResultStatus::class,
     mode = EnumSource.Mode.EXCLUDE,
     names = [
       "CAS1_UPCOMING",
@@ -97,10 +97,10 @@ class EligibilityDtoNewTest {
     ],
   )
   fun `Non-Upcoming service status should never have an action start date - invalid`(
-    serviceStatus: ServiceStatusV2,
+    serviceStatus: EligibilityTreeResultStatus,
   ) {
     val thrown = catchThrowable {
-      buildServiceResultV2(
+      buildEligibilityTreeResult(
         serviceStatus = serviceStatus,
         actionStartDate = LocalDate.now(),
       )

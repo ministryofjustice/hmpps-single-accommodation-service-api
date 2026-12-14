@@ -1,12 +1,11 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
 import org.slf4j.LoggerFactory
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
 
 /** All nodes are Decision Nodes **/
 sealed interface DecisionNode {
   /** Evaluates this node and returns the final ServiceResult. */
-  fun eval(context: EvaluationContext): ServiceResultV2
+  fun eval(context: EvaluationContext): EligibilityTreeResult
 }
 
 /**
@@ -18,9 +17,9 @@ sealed interface DecisionNode {
 class OutcomeNode(
   val name: String = "unnamed",
   val key: String = name,
-  private val outcome: (EvaluationContext) -> ServiceResultV2,
+  private val outcome: (EvaluationContext) -> EligibilityTreeResult,
 ) : DecisionNode {
-  override fun eval(context: EvaluationContext): ServiceResultV2 = outcome(context)
+  override fun eval(context: EvaluationContext): EligibilityTreeResult = outcome(context)
 }
 
 /**
@@ -40,7 +39,7 @@ class RuleSetNode(
     private val log = LoggerFactory.getLogger(RuleSetNode::class.java)
   }
 
-  override fun eval(context: EvaluationContext): ServiceResultV2 {
+  override fun eval(context: EvaluationContext): EligibilityTreeResult {
     log.debug("Executing RuleSet: $ruleSetName")
 
     val ruleSetResult = engine.execute(ruleSet, context.data).also {

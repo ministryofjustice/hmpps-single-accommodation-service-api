@@ -1,7 +1,5 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceResultV2
-
 class RuleSetNodeBuilder(
   private var name: String,
   private val ruleSet: RuleSet,
@@ -37,7 +35,7 @@ class RuleSetNodeBuilder(
     return this
   }
 
-  fun setConstantServiceResultOnFailure(result: ServiceResultV2): RuleSetNodeBuilder {
+  fun setConstantServiceResultOnFailure(result: EligibilityTreeResult): RuleSetNodeBuilder {
     onFailContextUpdater = ContextUpdater.constant(result)
     return this
   }

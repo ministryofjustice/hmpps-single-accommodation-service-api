@@ -1,7 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3CannotStartMaleContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3CannotStartNotMaleContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3NotStartedContextUpdater
@@ -28,6 +27,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
@@ -78,14 +78,14 @@ class Cas3EligibilityTreeProvider(
   @Suppress("LongMethod")
   private fun build(): DecisionNode {
     val confirmed = builder.confirmed()
-    val notEligible = builder.outcome(ServiceStatusV2.CAS3_NOT_ELIGIBLE)
-    val bookingConfirmed = builder.outcome(ServiceStatusV2.CAS3_BOOKING_CONFIRMED)
-    val arrived = builder.outcome(ServiceStatusV2.CAS3_ARRIVED)
-    val bedspaceOffered = builder.outcome(ServiceStatusV2.CAS3_BEDSPACE_OFFERED)
-    val notArrived = builder.outcome(ServiceStatusV2.CAS3_NOT_ARRIVED)
-    val bookingCancelled = builder.outcome(ServiceStatusV2.CAS3_BOOKING_CANCELLED)
-    val submitted = builder.outcome(ServiceStatusV2.CAS3_SUBMITTED)
-    val notSubmitted = builder.outcome(ServiceStatusV2.CAS3_NOT_SUBMITTED)
+    val notEligible = builder.outcome(EligibilityTreeResultStatus.CAS3_NOT_ELIGIBLE)
+    val bookingConfirmed = builder.outcome(EligibilityTreeResultStatus.CAS3_BOOKING_CONFIRMED)
+    val arrived = builder.outcome(EligibilityTreeResultStatus.CAS3_ARRIVED)
+    val bedspaceOffered = builder.outcome(EligibilityTreeResultStatus.CAS3_BEDSPACE_OFFERED)
+    val notArrived = builder.outcome(EligibilityTreeResultStatus.CAS3_NOT_ARRIVED)
+    val bookingCancelled = builder.outcome(EligibilityTreeResultStatus.CAS3_BOOKING_CANCELLED)
+    val submitted = builder.outcome(EligibilityTreeResultStatus.CAS3_SUBMITTED)
+    val notSubmitted = builder.outcome(EligibilityTreeResultStatus.CAS3_NOT_SUBMITTED)
 
     val leavingWithin15DaysRuleSetNode = builder
       .ruleSet(leavingWithin15DaysRuleSet)

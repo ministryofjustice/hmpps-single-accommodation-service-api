@@ -1,13 +1,13 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceStatusV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoActiveCas1OrCas3ApplicationsRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
@@ -36,9 +36,9 @@ class PaEligibilityTreeProvider(
   )
 
   private fun build(): DecisionNode {
-    val notEligible = builder.outcome(ServiceStatusV2.PA_NOT_ELIGIBLE)
-    val completed = builder.outcome(ServiceStatusV2.PA_COMPLETED)
-    val notStarted = builder.outcome(ServiceStatusV2.PA_NOT_STARTED)
+    val notEligible = builder.outcome(EligibilityTreeResultStatus.PA_NOT_ELIGIBLE)
+    val completed = builder.outcome(EligibilityTreeResultStatus.PA_COMPLETED)
+    val notStarted = builder.outcome(EligibilityTreeResultStatus.PA_NOT_STARTED)
 
     val noActiveCas1OrCas3ApplicationsRuleSetNode = builder
       .ruleSet(noActiveCas1OrCas3ApplicationsRuleSet)
