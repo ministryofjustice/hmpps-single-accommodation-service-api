@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 
@@ -33,7 +33,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
         testCaseId = row.getValue("testCaseId"),
         description = row.getValue("description"),
         answers = answers,
-        expectedPpcStatus = EligibilityTreeResultStatus.valueOf(row.getValue("expectedPpcStatus")),
+        expectedPpcStatus = ppcStatusOf(row.getValue("expectedPpcStatus")),
       )
     }
   }
@@ -76,6 +76,8 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
     val testCaseId: String,
     val description: String,
     val answers: Triple<Boolean, Boolean, Boolean>?,
-    val expectedPpcStatus: EligibilityTreeResultStatus,
+    val expectedPpcStatus: PpcEligibilityTreeStatus,
   )
 }
+
+private fun ppcStatusOf(apiStatusName: String) = PpcEligibilityTreeStatus.valueOf(apiStatusName.removePrefix("PPC_"))

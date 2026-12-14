@@ -58,6 +58,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainData
@@ -76,18 +79,19 @@ object EligibilityTransformer {
   private val log = LoggerFactory.getLogger(javaClass)
 
   fun getServiceResultActionOrder(
-    cas1: EligibilityTreeResult,
-    cas2: EligibilityTreeResult,
-    cas3: EligibilityTreeResult,
-    dtr: EligibilityTreeResult,
-    crs: EligibilityTreeResult,
-    pa: EligibilityTreeResult,
-    ppc: EligibilityTreeResult = EligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+    cas1: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    cas2: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    cas3: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    dtr: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    crs: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    pa: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    ppc: EligibilityTreeResult<EligibilityTreeResultStatus> =
+      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
   ) = listOf(dtr, crs, ppc, cas1, cas2, cas3, pa)
     .filter { it.serviceStatus.proposedAction != null }
     .sortedWith(compareBy(nullsLast()) { it.actionStartDate })
 
-  fun toServiceResultV2(result: EligibilityTreeResult) = ServiceResultV2(
+  fun toServiceResultV2(result: EligibilityTreeResult<EligibilityTreeResultStatus>) = ServiceResultV2(
     serviceStatus = result.serviceStatus.apiStatus,
     actionStartDate = result.actionStartDate,
     url = result.url,
@@ -96,14 +100,15 @@ object EligibilityTransformer {
 
   fun toEligibilityDto(
     crn: String,
-    cas1: EligibilityTreeResult,
-    cas2: EligibilityTreeResult,
-    cas3: EligibilityTreeResult,
-    dtr: EligibilityTreeResult,
-    crs: EligibilityTreeResult,
-    pa: EligibilityTreeResult,
+    cas1: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    cas2: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    cas3: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    dtr: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    crs: EligibilityTreeResult<EligibilityTreeResultStatus>,
+    pa: EligibilityTreeResult<EligibilityTreeResultStatus>,
     data: DomainData,
-    ppc: EligibilityTreeResult = EligibilityTreeResult(serviceStatus = EligibilityTreeResultStatus.PPC_NOT_REQUIRED),
+    ppc: EligibilityTreeResult<EligibilityTreeResultStatus> =
+      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
   ): EligibilityV2Dto {
     val serviceResultActionOrder = getServiceResultActionOrder(cas1, cas2, cas3, dtr, crs, pa, ppc)
 
@@ -135,7 +140,7 @@ object EligibilityTransformer {
         commissionedRehabilitativeServices = toCommissionedRehabilitativeServicesDto(
           data.commissionedRehabilitativeServices,
         )
-          ?.takeIf { crs.serviceStatus == EligibilityTreeResultStatus.CRS_SUBMITTED },
+          ?.takeIf { crs.serviceStatus == CrsEligibilityTreeStatus.SUBMITTED },
         actionPosition = serviceResultActionOrder.indexOf(crs),
       ),
       pa = PaServiceResultWrapper(
@@ -206,12 +211,14 @@ object EligibilityTransformer {
 
   // DTR referral data should only be surfaced when a referral exists and has relevant service status to show the data
   private val surfacingStatuses = setOf(
-    EligibilityTreeResultStatus.DTR_SUBMITTED,
-    EligibilityTreeResultStatus.DTR_ACCEPTED,
-    EligibilityTreeResultStatus.DTR_NOT_ACCEPTED,
+    DtrEligibilityTreeStatus.SUBMITTED,
+    DtrEligibilityTreeStatus.ACCEPTED,
+    DtrEligibilityTreeStatus.NOT_ACCEPTED,
   )
 
-  private fun surfacesReferralData(result: EligibilityTreeResult) = result.serviceStatus in surfacingStatuses
+  private fun surfacesReferralData(
+    result: EligibilityTreeResult<EligibilityTreeResultStatus>,
+  ) = result.serviceStatus in surfacingStatuses
 
   private fun toCas3ApplicationDto(
     cas3Application: Cas3Application?,

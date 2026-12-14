@@ -3,15 +3,15 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.SexCode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 
 @Component
 class CrsStartContextUpdater(
   @Value($$"${service.commissioned-rehabilitative-services-ui.base-url}") crsUiBaseUrl: String,
-) : ContextUpdater() {
+) : ContextUpdater<CrsEligibilityTreeStatus>() {
 
   val url = crsUiBaseUrl
 
@@ -20,16 +20,18 @@ class CrsStartContextUpdater(
 
   override val outcomes = mapOf(
     notStartedMale to EligibilityTreeResultSpec(
-      serviceStatus = EligibilityTreeResultStatus.CRS_NOT_STARTED_ACCOMMODATION_REFERRAL,
+      serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_ACCOMMODATION_REFERRAL,
       url = url,
     ),
     notStartedNonMale to EligibilityTreeResultSpec(
-      serviceStatus = EligibilityTreeResultStatus.CRS_NOT_STARTED_REFERRAL,
+      serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL,
       url = url,
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext) = if (context.data.sex == SexCode.M) {
+  override fun toServiceResult(
+    context: EvaluationContext<CrsEligibilityTreeStatus>,
+  ) = if (context.data.sex == SexCode.M) {
     outcome(notStartedMale)
   } else {
     outcome(notStartedNonMale)

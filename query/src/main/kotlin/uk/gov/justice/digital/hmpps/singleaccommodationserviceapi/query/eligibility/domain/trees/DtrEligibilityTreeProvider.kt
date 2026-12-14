@@ -11,22 +11,21 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class DtrEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder,
+  private val builder: DecisionTreeBuilder<DtrEligibilityTreeStatus>,
   private val leavingWithin8WeeksRuleSet: LeavingWithin8WeeksRuleSet,
   private val dtrUpcomingContextUpdater: DtrUpcomingContextUpdater,
   private val dtrPresentNotWithdrawnOrExpiredRuleSet: DtrPresentNotWithdrawnOrExpiredRuleSet,
   private val dtrAcceptedRuleSet: DtrAcceptedRuleSet,
   private val dtrNotAcceptedRuleSet: DtrNotAcceptedRuleSet,
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
-) : EligibilityTreeProvider {
+) : EligibilityTreeProvider<DtrEligibilityTreeStatus> {
 
-  private val tree: DecisionNode by lazy { build() }
+  private val tree: DecisionNode<DtrEligibilityTreeStatus> by lazy { build() }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Duty to Refer",
@@ -36,20 +35,22 @@ class DtrEligibilityTreeProvider(
     displayOrder = 4,
   )
 
-  override fun tree(): DecisionNode = tree
+  override fun tree(): DecisionNode<DtrEligibilityTreeStatus> = tree
 
-  override fun initialContext(data: DomainData): EvaluationContext = EvaluationContext(
+  override fun initialContext(
+    data: DomainData,
+  ): EvaluationContext<DtrEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode {
+  private fun build(): DecisionNode<DtrEligibilityTreeStatus> {
     val confirmed = builder.confirmed()
-    val notRequired = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_REQUIRED)
-    val notStarted = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_STARTED)
-    val submitted = builder.outcome(EligibilityTreeResultStatus.DTR_SUBMITTED)
-    val accepted = builder.outcome(EligibilityTreeResultStatus.DTR_ACCEPTED)
-    val notAccepted = builder.outcome(EligibilityTreeResultStatus.DTR_NOT_ACCEPTED)
+    val notRequired = builder.outcome(DtrEligibilityTreeStatus.NOT_REQUIRED)
+    val notStarted = builder.outcome(DtrEligibilityTreeStatus.NOT_STARTED)
+    val submitted = builder.outcome(DtrEligibilityTreeStatus.SUBMITTED)
+    val accepted = builder.outcome(DtrEligibilityTreeStatus.ACCEPTED)
+    val notAccepted = builder.outcome(DtrEligibilityTreeStatus.NOT_ACCEPTED)
 
     // runs when person is eligible (no next accommodation) and has no active dtrPresentNotWithdrawnOrExpiredRuleSet
     val leavingWithin8WeeksRuleSetNode = builder
