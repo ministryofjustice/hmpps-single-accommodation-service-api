@@ -2,6 +2,8 @@
 
 Date: 2026-12-09
 
+test
+
 ## Purpose
 
 This document explains how the CAS3 (Temporary accommodation) tree in the eligibility rules engine turns a person's data into one CAS3 status, and why the tree is ordered the way it is. The tree is built in `Cas3EligibilityTreeProvider`, whose service name is "Temporary accommodation". The interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
