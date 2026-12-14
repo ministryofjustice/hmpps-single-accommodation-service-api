@@ -11,22 +11,30 @@ import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas1StartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoActiveApplicationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CrsNotLiveRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DefaultRuleSetEvaluator
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.ContextUpdaterGraphNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.FixedOutcomeGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphEdge
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphNodeKind
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.OutcomeGraphNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RuleSetGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphHtmlRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphMarkdownRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphWalker
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.SubtreeGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.TreeExplanation
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadScenarioChangeDates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadTreeExplanations
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRuleSet
@@ -36,8 +44,10 @@ import java.time.LocalDate
 
 class RulesGraphTest {
 
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(RulesEngine(DefaultRuleSetEvaluator()))
-  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(RulesEngine(DefaultRuleSetEvaluator()))
+  private val engine = RulesEngine(DefaultRuleSetEvaluator())
+  private val treeInfo = buildEligibilityTreeInfo(id = "CAS1")
+  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, treeInfo)
+  private val cas1Builder = DecisionTreeBuilder<Cas1ApplicationTreeStatus>(engine, treeInfo)
 
   @Nested
   inner class TreeExplanationTests {
@@ -104,6 +114,7 @@ class RulesGraphTest {
         .doesNotContain("<script>")
       assertThat(html).contains(
         """<div id="tree-cards"></div>
+  <div id="internal-trees"></div>
   <div id="master-explanation" class="explanation"></div>""",
         "<details><summary>Architecture decision record</summary><div class=\"explanation-content\">",
       )
@@ -212,7 +223,7 @@ class RulesGraphTest {
       val ruleSet = StubRuleSet(rules = emptyList(), name = "Check eligibility")
       val root = builder.ruleSet(ruleSet)
         .onPass(builder.confirmed())
-        .onFail(builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE))
+        .onFail(builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
         .build()
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
 
@@ -231,7 +242,7 @@ class RulesGraphTest {
       val fail = if (sameDestination) {
         confirmed
       } else {
-        builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+        builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
       }
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
@@ -240,29 +251,29 @@ class RulesGraphTest {
         .build()
 
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
-      val updaterNodes = graph.nodes.filter { it.kind == GraphNodeKind.CONTEXT_UPDATER }
+      val updaterNodes = graph.nodes.filterIsInstance<ContextUpdaterGraphNode>()
       assertThat(updaterNodes).hasSize(if (sameDestination) 1 else 2)
       updaterNodes.forEach { node ->
         val outgoing = graph.edges.filter { it.from == node.id }
         assertThat(outgoing).hasSize(1)
-        assertThat(outgoing.single().label).isEqualTo("CONTINUE")
+        assertThat(outgoing.single().branchKey).isEqualTo("CONTINUE")
       }
-      assertThat(graph.edges.filter { it.to in updaterNodes.map { node -> node.id } }.map { it.label })
+      assertThat(graph.edges.filter { it.to in updaterNodes.map { node -> node.id } }.map { it.branchKey })
         .containsExactlyInAnyOrder("PASS", "FAIL")
-      assertThat(graph.edges.filter { it.label == "CONTINUE" }.map { it.to })
+      assertThat(graph.edges.filter { it.branchKey == "CONTINUE" }.map { it.to })
         .containsExactlyInAnyOrderElementsOf(
-          if (sameDestination) listOf("confirmed") else listOf("confirmed", "CAS1_NOT_ELIGIBLE"),
+          if (sameDestination) listOf("CAS1_confirmed") else listOf("CAS1_confirmed", "CAS1_NOT_ELIGIBLE"),
         )
 
       val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
-      val continuationIndexes = graph.edges.withIndex().filter { it.value.label == "CONTINUE" }.map { it.index }
+      val continuationIndexes = graph.edges.withIndex().filter { it.value.branchKey == "CONTINUE" }.map { it.index }
       val linkedIndexes = continuationIndexes.joinToString(",")
       assertThat(markdown).contains("linkStyle $linkedIndexes stroke:#0088ff,stroke-width:2px")
-      graph.edges.filter { it.label == "CONTINUE" }.forEach { edge ->
+      graph.edges.filter { it.branchKey == "CONTINUE" }.forEach { edge ->
         assertThat(markdown).contains("${edge.from} -->|CONTINUE| ${edge.to}")
       }
       val html = RulesGraphHtmlRenderer.render(listOf(graph))
-      assertThat(html).contains("edge[label = \"CONTINUE\"]")
+      assertThat(html).contains("edge[branchKey = \"CONTINUE\"]")
       assertThat(html).contains("'line-color': '#0088ff', 'target-arrow-color': '#0088ff', 'color': '#0088ff'")
       assertThat(html)
         .contains("const currentPath = simulate().steps.some(step => step.node.id === target)")
@@ -285,10 +296,10 @@ class RulesGraphTest {
         override fun toServiceResult(
           context: EvaluationContext<EligibilityTreeResultStatus>,
         ) = EligibilityTreeResult(
-          serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
+          serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED,
         )
       }
-      val hidden = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+      val hidden = builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
       val confirmed = builder.confirmed()
       val rootBuilder = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("example"))))
@@ -307,7 +318,7 @@ class RulesGraphTest {
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
 
       val updaterNode = graph.nodes.single { it.title == updater.description }
-      assertThat(updaterNode.kind).isEqualTo(GraphNodeKind.OUTCOME)
+      assertThat(updaterNode).isInstanceOf(OutcomeGraphNode::class.java)
 
       val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
       assertThat(markdown).containsPattern("(?m)^ {2}class (.*,)?${updaterNode.id}(,.*)? outcomeNode$")
@@ -318,14 +329,14 @@ class RulesGraphTest {
       )
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge("ExampleEligibility", updaterNode.id, if (onPass) "PASS" else "FAIL"),
-        GraphEdge("ExampleEligibility", "confirmed", if (onPass) "FAIL" else "PASS"),
+        GraphEdge("ExampleEligibility", "CAS1_confirmed", if (onPass) "FAIL" else "PASS"),
       )
     }
 
     @Test
     fun `walk records PASS and FAIL edges and rules on RuleSet nodes`() {
       val pass = builder.confirmed()
-      val fail = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+      val fail = builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)
       val root = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("FAIL if example"))))
         .onPass(pass)
@@ -340,11 +351,11 @@ class RulesGraphTest {
         "Current status",
         "Not eligible",
       )
-      assertThat(graph.edges.map { "${it.from}->${it.label}->${it.to}" }).containsExactlyInAnyOrder(
-        "ExampleEligibility->PASS->confirmed",
+      assertThat(graph.edges.map { "${it.from}->${it.branchKey}->${it.to}" }).containsExactlyInAnyOrder(
+        "ExampleEligibility->PASS->CAS1_confirmed",
         "ExampleEligibility->FAIL->CAS1_NOT_ELIGIBLE",
       )
-      val ruleSetNode = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
+      val ruleSetNode = graph.nodes.filterIsInstance<RuleSetGraphNode>().single()
       assertThat(ruleSetNode.rules).extracting<String> { it.className }.containsExactly("StubRule")
       assertThat(ruleSetNode.rules).extracting<String> { it.description }.containsExactly("FAIL if example")
     }
@@ -356,12 +367,12 @@ class RulesGraphTest {
           StubRuleSet(rules = listOf(Cas1NoActiveApplicationRule(), CrsNotLiveRule())),
         )
         .onPass(cas1Builder.confirmed())
-        .onFail(cas1Builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE))
+        .onFail(cas1Builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
         .applyContextUpdaterOnFailure(Cas1StartContextUpdater())
         .build()
 
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
-      val ruleSetNode = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
+      val ruleSetNode = graph.nodes.filterIsInstance<RuleSetGraphNode>().single()
 
       assertThat(ruleSetNode.rules.map { it.sourcePath }).containsExactly(
         "$RULES_PATH/rules/Cas1NoActiveApplicationRule.kt",
@@ -373,12 +384,40 @@ class RulesGraphTest {
     }
 
     @Test
+    fun `walk adds a subtree node with an edge per status the subtree returns`() {
+      val provider = object : EligibilityTreeProvider<Cas1EligibilityTreeStatus> {
+        private val subtreeBuilder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(
+          engine,
+          buildEligibilityTreeInfo(id = "SUB"),
+        )
+        override val treeInfo = buildEligibilityTreeInfo(id = "SUB", name = "Sub tree")
+        override fun tree() = subtreeBuilder.outcome(Cas1EligibilityTreeStatus.ELIGIBLE)
+        override fun initialContext(data: DomainData) = EvaluationContext<Cas1EligibilityTreeStatus>(data, null)
+      }
+      val root = cas1Builder
+        .subtree(provider)
+        .on(Cas1EligibilityTreeStatus.ELIGIBLE, cas1Builder.confirmed())
+        .on(Cas1EligibilityTreeStatus.NOT_ELIGIBLE, cas1Builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE))
+        .build()
+
+      val graph = RulesGraphWalker().walk("PARENT", root)
+
+      val subtree = graph.nodes.filterIsInstance<SubtreeGraphNode>().single()
+      assertThat(subtree.subtreeName).isEqualTo("Sub tree")
+      assertThat(graph.edges.filter { it.from == subtree.id }.map { "${it.branchKey}:${it.branchLabel}" })
+        .containsExactlyInAnyOrder("ELIGIBLE:Eligible", "NOT_ELIGIBLE:Not eligible")
+      assertThat(graph.nodes.filterIsInstance<FixedOutcomeGraphNode>().map { it.statusName })
+        .containsExactly("NOT_ELIGIBLE")
+      assertThat(RulesGraphMarkdownRenderer.render(listOf(graph))).contains("${subtree.id}[[\"")
+    }
+
+    @Test
     fun `shared outcome is a single node with two incoming edges`() {
       val confirmed = builder.confirmed()
       val eligibility = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("eligible")), name = "Eligibility"))
         .onPass(confirmed)
-        .onFail(builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)).propagateContextOnFailure()
+        .onFail(builder.outcome(Cas1ApplicationTreeStatus.NOT_ELIGIBLE)).propagateContextOnFailure()
         .build()
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("upcoming")), name = "Upcoming"))
@@ -390,7 +429,7 @@ class RulesGraphTest {
 
       assertThat(graph.nodes.filter { it.title == "Current status" }).hasSize(1)
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
-      assertThat(graph.edges.filter { it.to == confirmedId && it.label == "PASS" }).hasSize(2)
+      assertThat(graph.edges.filter { it.to == confirmedId && it.branchKey == "PASS" }).hasSize(2)
     }
 
     @Test
@@ -432,7 +471,7 @@ class RulesGraphTest {
         )
         .applyContextUpdaterOnPass(
           ContextUpdater.constant(
-            EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
+            EligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED),
           ),
         )
         .onPassAndFail(confirmed).propagateContextOnFailure()
@@ -442,7 +481,7 @@ class RulesGraphTest {
 
       val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
       val contextUpdaterId = graph.nodes.single { it.title == "Set current status to 'Not started'" }.id
-      assertThat(graph.nodes.single { it.id == contextUpdaterId }.kind).isEqualTo(GraphNodeKind.CONTEXT_UPDATER)
+      assertThat(graph.nodes.single { it.id == contextUpdaterId }).isInstanceOf(ContextUpdaterGraphNode::class.java)
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge(
@@ -470,7 +509,7 @@ class RulesGraphTest {
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed)
         .setConstantServiceResultOnFailure(
-          EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
+          EligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED),
         )
         .build()
 
@@ -478,7 +517,7 @@ class RulesGraphTest {
 
       val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
       val contextUpdaterId = graph.nodes.single { it.title == "Set current status to 'Not started'" }.id
-      assertThat(graph.nodes.single { it.id == contextUpdaterId }.kind).isEqualTo(GraphNodeKind.CONTEXT_UPDATER)
+      assertThat(graph.nodes.single { it.id == contextUpdaterId }).isInstanceOf(ContextUpdaterGraphNode::class.java)
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge(

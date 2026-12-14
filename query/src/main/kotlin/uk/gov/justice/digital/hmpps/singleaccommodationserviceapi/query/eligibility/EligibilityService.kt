@@ -13,7 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.PublicProtectionCheckerEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeProvider
@@ -39,7 +39,7 @@ class EligibilityService(
   private val caseRepository: CaseRepository,
   private val eligibilityOrchestrationService: EligibilityOrchestrationService,
   private val deeplinkResolver: DeeplinkResolver,
-  private val cas1Tree: Cas1EligibilityTreeProvider,
+  private val cas1Tree: Cas1ApplicationTreeProvider,
   private val cas2Tree: Cas2EligibilityTreeProvider,
   private val cas3Tree: Cas3EligibilityTreeProvider,
   private val dtrTree: DtrEligibilityTreeProvider,

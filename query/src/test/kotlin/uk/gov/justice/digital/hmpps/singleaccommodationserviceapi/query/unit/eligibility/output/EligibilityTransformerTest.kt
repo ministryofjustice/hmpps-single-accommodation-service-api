@@ -61,7 +61,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
@@ -113,7 +113,7 @@ class EligibilityTransformerTest {
         serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL,
       )
       val cas1 = buildEligibilityTreeResult(
-        serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
+        serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED,
       )
       val cas2 = buildEligibilityTreeResult(
         serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED,
@@ -160,7 +160,7 @@ class EligibilityTransformerTest {
         serviceStatus = CrsEligibilityTreeStatus.SUBMITTED,
       )
       val cas1 = buildEligibilityTreeResult(
-        serviceStatus = Cas1EligibilityTreeStatus.SUBMITTED,
+        serviceStatus = Cas1ApplicationTreeStatus.SUBMITTED,
       )
       val cas2 = buildEligibilityTreeResult(
         serviceStatus = Cas2EligibilityTreeStatus.SUBMITTED,
@@ -201,7 +201,7 @@ class EligibilityTransformerTest {
         actionStartDate = LocalDate.of(2023, 1, 3),
       )
       val cas1 = buildEligibilityTreeResult(
-        serviceStatus = Cas1EligibilityTreeStatus.UPCOMING,
+        serviceStatus = Cas1ApplicationTreeStatus.UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 2),
       )
       val cas2 = buildEligibilityTreeResult(
@@ -578,7 +578,7 @@ class EligibilityTransformerTest {
       serviceStatus = CrsEligibilityTreeStatus.SUBMITTED,
     )
     val cas1 = buildEligibilityTreeResult(
-      serviceStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED,
+      serviceStatus = Cas1ApplicationTreeStatus.INFO_REQUESTED,
     )
     val cas2 = buildEligibilityTreeResult(
       serviceStatus = Cas2EligibilityTreeStatus.MORE_INFORMATION_NEEDED,
@@ -673,7 +673,7 @@ class EligibilityTransformerTest {
 
     val actual = toEligibilityDto(
       crn = "FAKECRN1",
-      cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
+      cas1 = buildEligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.NOT_STARTED),
       cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
       cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED),
       dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
@@ -699,7 +699,7 @@ class EligibilityTransformerTest {
 
   private fun cas1ApplicationFor(
     data: DomainData,
-    serviceStatus: EligibilityTreeResultStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED,
+    serviceStatus: EligibilityTreeResultStatus = Cas1ApplicationTreeStatus.INFO_REQUESTED,
   ) = toEligibilityDto(
     crn = "FAKECRN1",
     cas1 = buildEligibilityTreeResult(
@@ -758,11 +758,11 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = Cas1EligibilityTreeStatus::class,
+    value = Cas1ApplicationTreeStatus::class,
     names = ["ARRIVED", "PLACEMENT_REQUEST_SUBMITTED", "PLACEMENT_BOOKED"],
   )
   fun `cas1 application comes from an expired current outcome for allowed service statuses`(
-    serviceStatus: Cas1EligibilityTreeStatus,
+    serviceStatus: Cas1ApplicationTreeStatus,
   ) {
     val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
     val data = buildDomainData(
@@ -778,12 +778,12 @@ class EligibilityTransformerTest {
 
   @ParameterizedTest
   @EnumSource(
-    value = Cas1EligibilityTreeStatus::class,
+    value = Cas1ApplicationTreeStatus::class,
     names = ["ARRIVED", "PLACEMENT_REQUEST_SUBMITTED", "PLACEMENT_BOOKED"],
     mode = EnumSource.Mode.EXCLUDE,
   )
   fun `cas1 application falls back to the active application for other service statuses`(
-    serviceStatus: Cas1EligibilityTreeStatus,
+    serviceStatus: Cas1ApplicationTreeStatus,
   ) {
     val activeApplication = buildCas1ApplicationV2()
     val currentOutcomeApplication = buildCas1ApplicationV2(status = InfraCas1ApplicationStatus.EXPIRED)
@@ -809,8 +809,8 @@ class EligibilityTransformerTest {
       ),
     )
 
-    assertThat(cas1ApplicationFor(data, Cas1EligibilityTreeStatus.NOT_STARTED)).isNull()
-    assertThat(cas1ApplicationFor(data, Cas1EligibilityTreeStatus.ARRIVED)!!.id)
+    assertThat(cas1ApplicationFor(data, Cas1ApplicationTreeStatus.NOT_STARTED)).isNull()
+    assertThat(cas1ApplicationFor(data, Cas1ApplicationTreeStatus.ARRIVED)!!.id)
       .isEqualTo(currentOutcomeApplication.id)
   }
 
@@ -834,7 +834,7 @@ class EligibilityTransformerTest {
 
       val cas1Application = toEligibilityDto(
         crn = "FAKECRN1",
-        cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED),
+        cas1 = buildEligibilityTreeResult(serviceStatus = Cas1ApplicationTreeStatus.INFO_REQUESTED),
         cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
         cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
         dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),

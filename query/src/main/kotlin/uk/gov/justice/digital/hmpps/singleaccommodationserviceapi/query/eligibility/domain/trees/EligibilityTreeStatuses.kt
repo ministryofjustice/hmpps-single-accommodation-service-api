@@ -2,11 +2,13 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 
-val allEligibilityTreeStatuses: List<EligibilityTreeResultStatus> =
-  Cas1EligibilityTreeStatus.entries +
+val externalTreeStatuses: List<EligibilityTreeResultStatus> =
+  Cas1ApplicationTreeStatus.entries +
     Cas2EligibilityTreeStatus.entries +
     Cas3EligibilityTreeStatus.entries +
     CrsEligibilityTreeStatus.entries +
     DtrEligibilityTreeStatus.entries +
     PaEligibilityTreeStatus.entries +
     PpcEligibilityTreeStatus.entries
+
+val internalTreeStatuses: List<EligibilityTreeResultStatus> = Cas1EligibilityTreeStatus.entries

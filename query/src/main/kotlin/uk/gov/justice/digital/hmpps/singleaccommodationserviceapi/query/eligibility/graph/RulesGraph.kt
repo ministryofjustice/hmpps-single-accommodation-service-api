@@ -5,12 +5,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
 
-enum class GraphNodeKind {
-  RULE_SET,
-  CONTEXT_UPDATER,
-  OUTCOME,
-}
-
 data class RuleInfo(
   val className: String,
   val description: String,
@@ -31,21 +25,67 @@ enum class ContextUpdaterKind {
   ON_FAIL,
 }
 
-data class GraphNode(
-  val id: String,
-  val title: String,
-  val kind: GraphNodeKind,
-  val rules: List<RuleInfo> = emptyList(),
-  val ruleSet: RuleSet? = null,
-  val onPassContextUpdater: ContextUpdaterInfo? = null,
-  val onFailContextUpdater: ContextUpdaterInfo? = null,
-  val sourcePath: String? = null,
-)
+/** A node in a [RulesGraph]; each subtype carries only the data that its kind of node needs. */
+sealed interface GraphNode {
+  val id: String
+  val title: String
+
+  /** Path to the source file defining this node, used for links in the rendered graphs. */
+  val sourcePath: String?
+}
+
+data class RuleSetGraphNode(
+  override val id: String,
+  override val title: String,
+  val ruleSet: RuleSet,
+  val rules: List<RuleInfo>,
+  val onPassContextUpdater: ContextUpdaterInfo?,
+  val onFailContextUpdater: ContextUpdaterInfo?,
+  override val sourcePath: String?,
+) : GraphNode
+
+data class ContextUpdaterGraphNode(
+  override val id: String,
+  override val title: String,
+  override val sourcePath: String?,
+) : GraphNode
+
+/** A node that ends evaluation. */
+sealed interface OutcomeGraphNode : GraphNode
+
+/** An outcome that always returns the same status. */
+data class FixedOutcomeGraphNode(
+  override val id: String,
+  override val title: String,
+  override val sourcePath: String? = null,
+  /** Name of the status this outcome returns. */
+  val statusName: String,
+) : OutcomeGraphNode
+
+/** An outcome that returns the status already held in the evaluation context rather than a fixed one. */
+data class ContextOutcomeGraphNode(
+  override val id: String,
+  override val title: String,
+  override val sourcePath: String? = null,
+) : OutcomeGraphNode
+
+/** A call to another tree; its edges are keyed by the name of each status the called tree can return. */
+data class SubtreeGraphNode(
+  override val id: String,
+  override val title: String,
+  /** Name of the called tree, matching the [RulesGraph.treeName] of its own graph. */
+  val subtreeName: String,
+  override val sourcePath: String?,
+) : GraphNode
 
 data class GraphEdge(
   val from: String,
   val to: String,
-  val label: String,
+  /**
+   * should be unique for all edges originating from the same node
+   */
+  val branchKey: String,
+  val branchLabel: String = branchKey,
 )
 
 data class RulesGraph(

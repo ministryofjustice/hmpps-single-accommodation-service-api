@@ -4,7 +4,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.externalTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 import java.time.LocalDate
@@ -78,9 +78,9 @@ class EligibilityTreeResultTest {
     )
 
     @JvmStatic
-    fun upcomingStatuses() = allEligibilityTreeStatuses.filter { it.apiStatus.name in upcomingApiStatusNames }
+    fun upcomingStatuses() = externalTreeStatuses.filter { it.apiStatus?.name in upcomingApiStatusNames }
 
     @JvmStatic
-    fun nonUpcomingStatuses() = allEligibilityTreeStatuses.filterNot { it.apiStatus.name in upcomingApiStatusNames }
+    fun nonUpcomingStatuses() = externalTreeStatuses.filterNot { it.apiStatus?.name in upcomingApiStatusNames }
   }
 }
