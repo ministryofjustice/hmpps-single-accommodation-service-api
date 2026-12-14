@@ -18,7 +18,7 @@ class RuleSetNodeBuilderTest {
   private val ruleSet: RuleSet = mockk()
   private val engine: RulesEngine = mockk()
 
-  private fun outcomeNode(status: EligibilityTreeResultStatus) = FixedOutcomeNode(status, key = "TEST_${status.name}")
+  private fun outcomeNode(status: EligibilityTreeResultStatus) = FixedOutcomeNode(status, "TEST")
 
   @Test
   fun `onPass sets the onPass node and returns builder`() {
