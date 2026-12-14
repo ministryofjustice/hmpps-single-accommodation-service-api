@@ -31,10 +31,10 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
   /** Creates a [FixedOutcomeNode] that returns the given status. */
   fun outcome(status: S, url: String? = null) = FixedOutcomeNode(
     status = status,
-    key = "${treeInfo.id}_${status.name}",
+    treeId = treeInfo.id,
     url = url,
   )
 
   /** Creates a [ConfirmedOutcomeNode] that returns the current context's ServiceResult. */
-  fun confirmed() = ConfirmedOutcomeNode<S>()
+  fun confirmed() = ConfirmedOutcomeNode<S>(treeInfo.id)
 }

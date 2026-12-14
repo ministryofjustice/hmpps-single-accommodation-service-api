@@ -37,7 +37,6 @@ class DecisionTreeBuilderTest {
   fun `inline ruleSet preserves its name and ordered rules`() {
     val firstRule: Rule = mockk()
     val secondRule: Rule = mockk()
-    val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
     val outcome = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
 
     val node = builder.ruleSet("PASS if both rules pass", firstRule, secondRule)
@@ -55,7 +54,6 @@ class DecisionTreeBuilderTest {
   fun `inline ruleSet supports mutually exclusive rules`() {
     val firstRule: Rule = mockk()
     val secondRule: Rule = mockk()
-    val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
     val outcome = builder.confirmed()
 
     val node = builder.ruleSet("Check accommodation", firstRule, secondRule, rulesAreMutuallyExclusive = true)

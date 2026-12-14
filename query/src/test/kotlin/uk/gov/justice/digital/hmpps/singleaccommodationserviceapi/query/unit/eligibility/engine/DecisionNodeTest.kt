@@ -38,7 +38,7 @@ class DecisionNodeTest {
   inner class FixedOutcomeNodeTests {
     private fun fixedOutcome(status: EligibilityTreeResultStatus, url: String? = null) = FixedOutcomeNode(
       status = status,
-      key = "TEST_${status.name}",
+      treeId = "TEST",
       url = url,
     )
 
@@ -113,7 +113,7 @@ class DecisionNodeTest {
 
   @Nested
   inner class ConfirmedOutcomeNodeTests {
-    private val node = ConfirmedOutcomeNode<EligibilityTreeResultStatus>()
+    private val node = ConfirmedOutcomeNode<EligibilityTreeResultStatus>("TEST")
 
     @Test
     fun `returns the current result`() {
