@@ -127,7 +127,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
           )
         },
         "edges" to graph.edges.map { edge ->
-          mapOf("from" to edge.from, "to" to edge.to, "label" to edge.label)
+          mapOf("from" to edge.from, "to" to edge.to, "branchKey" to edge.branchKey, "branchLabel" to edge.branchLabel)
         },
       )
     },
@@ -296,9 +296,9 @@ __STATUS_CARD_PREVIEW__
       { selector: 'edge', style: {
         'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'width': 2, 'label': 'data(label)',
         'font-size': 10, 'text-background-color': '${RulesGraphColours.EDGE_LABEL_BACKGROUND}', 'text-background-opacity': 1, 'text-background-padding': 2 } },
-      { selector: 'edge[label = "PASS"]', style: { 'line-color': '${RulesGraphColours.PASS}', 'target-arrow-color': '${RulesGraphColours.PASS}', 'color': '${RulesGraphColours.PASS}' } },
-      { selector: 'edge[label = "FAIL"]', style: { 'line-color': '${RulesGraphColours.FAIL}', 'target-arrow-color': '${RulesGraphColours.FAIL}', 'color': '${RulesGraphColours.FAIL}' } },
-      { selector: 'edge[label = "CONTINUE"]', style: { 'line-color': '${RulesGraphColours.CONTINUE}', 'target-arrow-color': '${RulesGraphColours.CONTINUE}', 'color': '${RulesGraphColours.CONTINUE}' } },
+      { selector: 'edge[branchKey = "PASS"]', style: { 'line-color': '${RulesGraphColours.PASS}', 'target-arrow-color': '${RulesGraphColours.PASS}', 'color': '${RulesGraphColours.PASS}' } },
+      { selector: 'edge[branchKey = "FAIL"]', style: { 'line-color': '${RulesGraphColours.FAIL}', 'target-arrow-color': '${RulesGraphColours.FAIL}', 'color': '${RulesGraphColours.FAIL}' } },
+      { selector: 'edge[branchKey = "CONTINUE"]', style: { 'line-color': '${RulesGraphColours.CONTINUE}', 'target-arrow-color': '${RulesGraphColours.CONTINUE}', 'color': '${RulesGraphColours.CONTINUE}' } },
       { selector: '.faded, .search-faded', style: { 'opacity': 0.15 } },
       { selector: 'node:selected, node.search-match', style: {
         'border-width': 5, 'border-color': '${RulesGraphColours.SELECTED}' } },
@@ -324,7 +324,7 @@ __STATUS_CARD_PREVIEW__
     cy.add(currentTree.nodes.map(n => ({ group: 'nodes', data: {
       id: n.id, label: label(n), title: n.title, kind: n.kind } })));
     cy.add(currentTree.edges.map((e, i) => ({ group: 'edges', data: {
-      id: 'e' + i, source: e.from, target: e.to, label: e.label } })));
+      id: 'e' + i, source: e.from, target: e.to, label: e.branchLabel, branchKey: e.branchKey } })));
     runLayout();
     showTreeOverview();
   }
@@ -417,8 +417,8 @@ __STATUS_CARD_PREVIEW__
   }
 
   const ruleLink = r => sourceTextLink(r.description, r.sourcePath);
-  const updaterFor = route => route.label === 'PASS' ? route.ruleSet.onPass : route.ruleSet.onFail;
-  const routeCause = (route, rule) => nodeLink(route.ruleSet) + ' ' + badge(route.label) + (rule ? ' – ' + ruleLink(rule) : '');
+  const updaterFor = route => route.edge.branchKey === 'PASS' ? route.ruleSet.onPass : route.ruleSet.onFail;
+  const routeCause = (route, rule) => nodeLink(route.ruleSet) + ' ' + badge(route.edge.branchLabel) + (rule ? ' – ' + ruleLink(rule) : '');
 
   // Shows each distinct card once, listing every route (and rule) that leads to it above the card.
   function distinctCardsHtml(entries) {
@@ -435,7 +435,7 @@ __STATUS_CARD_PREVIEW__
   function routesInto(id) {
     return currentTree.edges.filter(e => e.to === id).flatMap(e => {
       const source = nodeById(e.from);
-      return source.kind === 'CONTEXT_UPDATER' ? routesInto(source.id) : [{ ruleSet: source, label: e.label }];
+      return source.kind === 'CONTEXT_UPDATER' ? routesInto(source.id) : [{ ruleSet: source, edge: e }];
     });
   }
 
@@ -468,7 +468,7 @@ __STATUS_CARD_PREVIEW__
     if (data.statuses[n.id]) {
       const outcome = { status: n.id };
       const failureRoutes = routes.filter(r =>
-        r.label === 'FAIL' && r.ruleSet.rules.some(rule => rule.failureReason));
+        r.edge.branchKey === 'FAIL' && r.ruleSet.rules.some(rule => rule.failureReason));
       if (!failureRoutes.length || !showsFailureReasons(n.id)) return cardHtml(outcome, []);
 
       const ruleSetGroups = new Map();
@@ -517,7 +517,7 @@ __STATUS_CARD_PREVIEW__
     cy.getElementById(n.id).predecessors('edge').forEach(e => {
       const source = nodeById(e.source().id());
       if (source.kind !== 'RULE_SET') return;
-      (updaterFor({ ruleSet: source, label: e.data('label') })?.outcomes || []).forEach(o => earlier.set(o.status, o));
+      (updaterFor({ ruleSet: source, edge: { branchKey: e.data('branchKey') } })?.outcomes || []).forEach(o => earlier.set(o.status, o));
     });
     if (!earlier.size) return '<p class="muted">Keeps the status from earlier in the tree; no status is set on the way here.</p>';
     return '<p class="muted">Keeps the status set earlier in the tree, so it could be any of these:</p>' +
@@ -639,11 +639,11 @@ __STATUS_CARD_PREVIEW__
         if (id === simTarget) break;
         const updater = status === 'PASS' ? n.onPass : n.onFail;
         if (updater) lastUpdater = updater;
-        edge = outEdges(id).find(e => e.label === status);
+        edge = outEdges(id).find(e => e.branchKey === status);
       } else if (n.kind === 'CONTEXT_UPDATER') {
         steps.push({ node: n });
         if (id === simTarget) break;
-        edge = outEdges(id).find(e => e.label === 'CONTINUE');
+        edge = outEdges(id).find(e => e.branchKey === 'CONTINUE');
       } else {
         steps.push({ node: n });
         break;
@@ -682,21 +682,21 @@ __STATUS_CARD_PREVIEW__
       const nextVisitedNodes = new Set(visitedNodes).add(nodeId);
       const edges = [...(outgoingEdges.get(nodeId) || [])];
       const preferred = node.rules.some(r => failing.has(r.className)) ? 'FAIL' : 'PASS';
-      edges.sort((a, b) => (a.label === preferred ? -1 : 0) - (b.label === preferred ? -1 : 0));
+      edges.sort((a, b) => (a.branchKey === preferred ? -1 : 0) - (b.branchKey === preferred ? -1 : 0));
       for (const edge of edges) {
         let nextPassedRules = passedRules;
         let nextFailureConstraints = failureConstraints;
         if (node.kind === 'RULE_SET') {
           const rules = node.rules.map(r => r.className);
-          if (edge.label === 'PASS') {
+          if (edge.branchKey === 'PASS') {
             nextPassedRules = new Set([...passedRules, ...rules]);
-          } else if (edge.label === 'FAIL' && rules.length) {
+          } else if (edge.branchKey === 'FAIL' && rules.length) {
             nextFailureConstraints = [...failureConstraints, rules];
           } else {
             continue;
           }
           if (nextFailureConstraints.some(rulesThatCanFail => rulesThatCanFail.every(rule => nextPassedRules.has(rule)))) continue;
-        } else if (node.kind !== 'CONTEXT_UPDATER' || edge.label !== 'CONTINUE') {
+        } else if (node.kind !== 'CONTEXT_UPDATER' || edge.branchKey !== 'CONTINUE') {
           continue;
         }
         const result = searchPath(edge.to, nextPassedRules, nextFailureConstraints, nextVisitedNodes);
