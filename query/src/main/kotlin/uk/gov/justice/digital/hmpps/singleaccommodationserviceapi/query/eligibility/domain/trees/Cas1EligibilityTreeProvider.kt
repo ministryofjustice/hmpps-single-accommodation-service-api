@@ -87,6 +87,7 @@ class Cas1EligibilityTreeProvider(
   private val builder by lazy { DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
+    id = "CAS1",
     fullName = "Approved Premises",
     description =
     "Works out whether the person is eligible for an Approved Premises (CAS1) placement and where they are in the " +
