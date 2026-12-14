@@ -69,6 +69,7 @@ Use this file as the default operating guide. Only search the repo when these in
 - Use Jakarta Bean Validation on controllers.
 - Use global exception handling with `@ControllerAdvice` / `@RestControllerAdvice`.
 - Use SLF4J logging via `LoggerFactory.getLogger(javaClass)`.
+- Document a property with a KDoc on the property itself, including primary-constructor `val`s, rather than in the class-level KDoc.
 - Prefer profile-based config for `local` and `test`.
 
 ## Testing
