@@ -19,8 +19,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.ContextUpdaterGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphEdge
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphNodeKind
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.OutcomeGraphNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RuleSetGraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphHtmlRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphMarkdownRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphWalker
@@ -240,7 +242,7 @@ class RulesGraphTest {
         .build()
 
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
-      val updaterNodes = graph.nodes.filter { it.kind == GraphNodeKind.CONTEXT_UPDATER }
+      val updaterNodes = graph.nodes.filterIsInstance<ContextUpdaterGraphNode>()
       assertThat(updaterNodes).hasSize(if (sameDestination) 1 else 2)
       updaterNodes.forEach { node ->
         val outgoing = graph.edges.filter { it.from == node.id }
@@ -307,7 +309,7 @@ class RulesGraphTest {
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
 
       val updaterNode = graph.nodes.single { it.title == updater.description }
-      assertThat(updaterNode.kind).isEqualTo(GraphNodeKind.OUTCOME)
+      assertThat(updaterNode).isInstanceOf(OutcomeGraphNode::class.java)
 
       val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
       assertThat(markdown).containsPattern("(?m)^ {2}class (.*,)?${updaterNode.id}(,.*)? outcomeNode$")
@@ -344,7 +346,7 @@ class RulesGraphTest {
         "ExampleEligibility->PASS->confirmed",
         "ExampleEligibility->FAIL->CAS1_NOT_ELIGIBLE",
       )
-      val ruleSetNode = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
+      val ruleSetNode = graph.nodes.filterIsInstance<RuleSetGraphNode>().single()
       assertThat(ruleSetNode.rules).extracting<String> { it.className }.containsExactly("StubRule")
       assertThat(ruleSetNode.rules).extracting<String> { it.description }.containsExactly("FAIL if example")
     }
@@ -361,7 +363,7 @@ class RulesGraphTest {
         .build()
 
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
-      val ruleSetNode = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
+      val ruleSetNode = graph.nodes.filterIsInstance<RuleSetGraphNode>().single()
 
       assertThat(ruleSetNode.rules.map { it.sourcePath }).containsExactly(
         "$RULES_PATH/rules/Cas1NoActiveApplicationRule.kt",
@@ -442,7 +444,7 @@ class RulesGraphTest {
 
       val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
       val contextUpdaterId = graph.nodes.single { it.title == "Set current status to 'Not started'" }.id
-      assertThat(graph.nodes.single { it.id == contextUpdaterId }.kind).isEqualTo(GraphNodeKind.CONTEXT_UPDATER)
+      assertThat(graph.nodes.single { it.id == contextUpdaterId }).isInstanceOf(ContextUpdaterGraphNode::class.java)
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge(
@@ -478,7 +480,7 @@ class RulesGraphTest {
 
       val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
       val contextUpdaterId = graph.nodes.single { it.title == "Set current status to 'Not started'" }.id
-      assertThat(graph.nodes.single { it.id == contextUpdaterId }.kind).isEqualTo(GraphNodeKind.CONTEXT_UPDATER)
+      assertThat(graph.nodes.single { it.id == contextUpdaterId }).isInstanceOf(ContextUpdaterGraphNode::class.java)
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge(

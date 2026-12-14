@@ -100,13 +100,18 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
           )
         },
         "nodes" to graph.nodes.map { node ->
+          val ruleSetNode = node as? RuleSetGraphNode
           mapOf(
             "id" to node.id,
             "title" to node.title,
             "label" to RulesGraphMarkdownRenderer.nodeLabel(node),
-            "kind" to node.kind.name,
-            "sourcePath" to githubSourceUrl(node.ruleSet?.let { sourceLinkPath(it::class) } ?: node.sourcePath),
-            "rules" to node.rules.map { rule ->
+            "kind" to when (node) {
+              is RuleSetGraphNode -> "RULE_SET"
+              is ContextUpdaterGraphNode -> "CONTEXT_UPDATER"
+              is OutcomeGraphNode -> "OUTCOME"
+            },
+            "sourcePath" to githubSourceUrl(node.sourcePath),
+            "rules" to ruleSetNode?.rules.orEmpty().map { rule ->
               mapOf(
                 "className" to rule.className,
                 "description" to rule.description,
@@ -114,8 +119,8 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
                 "sourcePath" to githubSourceUrl(rule.sourcePath),
               )
             },
-            "onPass" to node.onPassContextUpdater?.let(::updaterJson),
-            "onFail" to node.onFailContextUpdater?.let(::updaterJson),
+            "onPass" to ruleSetNode?.onPassContextUpdater?.let(::updaterJson),
+            "onFail" to ruleSetNode?.onFailContextUpdater?.let(::updaterJson),
           )
         },
         "edges" to graph.edges.map { edge ->
