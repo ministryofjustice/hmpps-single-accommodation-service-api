@@ -5,38 +5,38 @@ import java.util.UUID
 class PublicProtectionCheckerAggregate private constructor(
   private val id: UUID,
   private val caseId: UUID,
-  private val supervisionRequired: Boolean,
-  private val controlMeasuresSuitable: Boolean,
-  private val practicalSupportSufficient: Boolean,
+  private val isImminentRisk: Boolean,
+  private val otherMeasuresReduceRisk: Boolean?,
+  private val enhancedSupervisionNeeded: Boolean?,
 ) {
   companion object {
     fun create(
       caseId: UUID,
-      supervisionRequired: Boolean,
-      controlMeasuresSuitable: Boolean,
-      practicalSupportSufficient: Boolean,
+      isImminentRisk: Boolean,
+      otherMeasuresReduceRisk: Boolean?,
+      enhancedSupervisionNeeded: Boolean?,
     ) = PublicProtectionCheckerAggregate(
       id = UUID.randomUUID(),
       caseId = caseId,
-      supervisionRequired = supervisionRequired,
-      controlMeasuresSuitable = controlMeasuresSuitable,
-      practicalSupportSufficient = practicalSupportSufficient,
+      isImminentRisk = isImminentRisk,
+      otherMeasuresReduceRisk = otherMeasuresReduceRisk,
+      enhancedSupervisionNeeded = enhancedSupervisionNeeded,
     )
   }
 
   fun snapshot() = PublicProtectionCheckerSnapshot(
     id = id,
     caseId = caseId,
-    supervisionRequired = supervisionRequired,
-    controlMeasuresSuitable = controlMeasuresSuitable,
-    practicalSupportSufficient = practicalSupportSufficient,
+    isImminentRisk = isImminentRisk,
+    otherMeasuresReduceRisk = otherMeasuresReduceRisk,
+    enhancedSupervisionNeeded = enhancedSupervisionNeeded,
   )
 
   data class PublicProtectionCheckerSnapshot(
     val id: UUID,
     val caseId: UUID,
-    val supervisionRequired: Boolean,
-    val controlMeasuresSuitable: Boolean,
-    val practicalSupportSufficient: Boolean,
+    val isImminentRisk: Boolean,
+    val otherMeasuresReduceRisk: Boolean?,
+    val enhancedSupervisionNeeded: Boolean?,
   )
 }

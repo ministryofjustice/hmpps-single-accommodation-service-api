@@ -204,9 +204,9 @@ class DomainDataFactoryTest {
       } returns currentAccommodation
       val publicProtectionChecker = buildPublicProtectionCheckerEntity(sasCaseId = caseId)
       val publicProtectionCheckerAnswers = buildPublicProtectionCheckerAnswersDto(
-        supervisionRequired = publicProtectionChecker.supervisionRequired,
-        controlMeasuresSuitable = publicProtectionChecker.controlMeasuresSuitable,
-        practicalSupportSufficient = publicProtectionChecker.practicalSupportSufficient,
+        isImminentRisk = publicProtectionChecker.isImminentRisk,
+        otherMeasuresReduceRisk = publicProtectionChecker.otherMeasuresReduceRisk,
+        enhancedSupervisionNeeded = publicProtectionChecker.enhancedSupervisionNeeded,
       )
       every { publicProtectionCheckerQueryService.getAnswers(caseEntity) } returns publicProtectionCheckerAnswers
       val result = factory.buildDomainData(crn, orchestrationDto.data, caseEntity)

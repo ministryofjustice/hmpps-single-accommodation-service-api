@@ -16,9 +16,9 @@ class PpcAnswersNotPresentRuleTest {
   fun `submitted answers pass even when all answers are no`() {
     val data = buildDomainData(
       publicProtectionChecker = buildPublicProtectionCheckerAnswersDto(
-        supervisionRequired = false,
-        controlMeasuresSuitable = false,
-        practicalSupportSufficient = false,
+        isImminentRisk = false,
+        otherMeasuresReduceRisk = false,
+        enhancedSupervisionNeeded = false,
       ),
     )
 

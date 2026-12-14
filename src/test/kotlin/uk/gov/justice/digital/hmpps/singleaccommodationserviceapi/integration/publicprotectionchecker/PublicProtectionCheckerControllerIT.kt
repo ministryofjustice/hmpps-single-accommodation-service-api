@@ -32,9 +32,9 @@ class PublicProtectionCheckerControllerIT : IntegrationTestBase() {
 
   private val requestBody = """
     {
-      "supervisionRequired": true,
-      "controlMeasuresSuitable": false,
-      "practicalSupportSufficient": true
+      "isImminentRisk": true,
+      "otherMeasuresReduceRisk": false,
+      "enhancedSupervisionNeeded": true
     }
   """.trimIndent()
 
@@ -61,9 +61,9 @@ class PublicProtectionCheckerControllerIT : IntegrationTestBase() {
     assertThatJson(result).matchesExpectedJson("""{ "publicProtectionRequired": true }""")
 
     val persisted = publicProtectionCheckerRepository.findAllBySasCaseId(case.id).single()
-    assertThat(persisted.supervisionRequired).isTrue()
-    assertThat(persisted.controlMeasuresSuitable).isFalse()
-    assertThat(persisted.practicalSupportSufficient).isTrue()
+    assertThat(persisted.isImminentRisk).isTrue()
+    assertThat(persisted.otherMeasuresReduceRisk).isFalse()
+    assertThat(persisted.enhancedSupervisionNeeded).isTrue()
     assertThat(persisted.createdByUserId).isEqualTo(deliusUser.id)
     assertThat(persisted.createdAt).isNotNull()
     assertThat(persisted.lastUpdatedByUserId).isEqualTo(deliusUser.id)
@@ -90,9 +90,9 @@ class PublicProtectionCheckerControllerIT : IntegrationTestBase() {
       .bodyValue(
         """
         {
-          "supervisionRequired": false,
-          "controlMeasuresSuitable": false,
-          "practicalSupportSufficient": false
+          "isImminentRisk": false,
+          "otherMeasuresReduceRisk": false,
+          "enhancedSupervisionNeeded": false
         }
         """.trimIndent(),
       )
@@ -102,7 +102,7 @@ class PublicProtectionCheckerControllerIT : IntegrationTestBase() {
 
     val latest = publicProtectionCheckerRepository.findFirstBySasCaseIdOrderByCreatedAtDesc(case.id)
     assertThat(latest).isNotNull
-    assertThat(latest!!.supervisionRequired).isFalse()
+    assertThat(latest!!.isImminentRisk).isFalse()
   }
 
   @Test
@@ -112,9 +112,9 @@ class PublicProtectionCheckerControllerIT : IntegrationTestBase() {
       .bodyValue(
         """
         {
-          "supervisionRequired": false,
-          "controlMeasuresSuitable": false,
-          "practicalSupportSufficient": false
+          "isImminentRisk": false,
+          "otherMeasuresReduceRisk": false,
+          "enhancedSupervisionNeeded": false
         }
         """.trimIndent(),
       )

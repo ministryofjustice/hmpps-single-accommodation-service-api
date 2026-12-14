@@ -151,8 +151,15 @@ class EligibilityTransformerTest {
       assertThat(result).isEqualTo(expectedServiceResultOrder)
     }
 
-    @Test
-    fun `should miss out services with no action required`() {
+    @ParameterizedTest
+    @EnumSource(
+      value = PpcEligibilityTreeStatus::class,
+      names = [
+        "COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES",
+        "COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION",
+      ],
+    )
+    fun `should miss out services with no action required`(ppcStatus: PpcEligibilityTreeStatus) {
       val dtr = buildEligibilityTreeResult(
         serviceStatus = DtrEligibilityTreeStatus.ACCEPTED,
       )
@@ -172,7 +179,7 @@ class EligibilityTransformerTest {
         serviceStatus = PaEligibilityTreeStatus.COMPLETED,
       )
       val ppc = buildEligibilityTreeResult(
-        serviceStatus = PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_REQUIRED,
+        serviceStatus = ppcStatus,
       )
 
       val expectedServiceResultOrder = emptyList<EligibilityTreeResult<EligibilityTreeResultStatus>>()

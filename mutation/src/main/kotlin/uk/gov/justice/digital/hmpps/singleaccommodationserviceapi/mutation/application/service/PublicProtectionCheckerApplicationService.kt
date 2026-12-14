@@ -23,9 +23,9 @@ class PublicProtectionCheckerApplicationService(
     val case = caseRepository.findByCrn(crn).orThrowNotFound("crn" to crn)
     val aggregate = PublicProtectionCheckerAggregate.create(
       caseId = case.id,
-      supervisionRequired = command.supervisionRequired,
-      controlMeasuresSuitable = command.controlMeasuresSuitable,
-      practicalSupportSufficient = command.practicalSupportSufficient,
+      isImminentRisk = command.isImminentRisk,
+      otherMeasuresReduceRisk = command.otherMeasuresReduceRisk,
+      enhancedSupervisionNeeded = command.enhancedSupervisionNeeded,
     )
     return publicProtectionCheckerRepository.save(PublicProtectionCheckerMapper.toEntity(aggregate.snapshot()))
   }

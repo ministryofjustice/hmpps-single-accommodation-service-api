@@ -22,21 +22,21 @@ class PublicProtectionCheckerTransformerTest {
     "false, false, false",
   )
   fun `maps all public protection checker answers`(
-    supervisionRequired: Boolean,
-    controlMeasuresSuitable: Boolean,
-    practicalSupportSufficient: Boolean,
+    isImminentRisk: Boolean,
+    otherMeasuresReduceRisk: Boolean?,
+    enhancedSupervisionNeeded: Boolean?,
   ) {
     val entity = buildPublicProtectionCheckerEntity(
-      supervisionRequired = supervisionRequired,
-      controlMeasuresSuitable = controlMeasuresSuitable,
-      practicalSupportSufficient = practicalSupportSufficient,
+      isImminentRisk = isImminentRisk,
+      otherMeasuresReduceRisk = otherMeasuresReduceRisk,
+      enhancedSupervisionNeeded = enhancedSupervisionNeeded,
     )
 
     assertThat(transformer.toPublicProtectionCheckerAnswersDto(entity)).isEqualTo(
       PublicProtectionCheckerAnswersDto(
-        supervisionRequired = supervisionRequired,
-        controlMeasuresSuitable = controlMeasuresSuitable,
-        practicalSupportSufficient = practicalSupportSufficient,
+        isImminentRisk = isImminentRisk,
+        otherMeasuresReduceRisk = otherMeasuresReduceRisk,
+        enhancedSupervisionNeeded = enhancedSupervisionNeeded,
       ),
     )
   }
