@@ -19,6 +19,7 @@
     {
       "matchUpdateTypes": ["minor", "patch"],
       "excludePackageNames": [
+        "io.mockk:mockk",
         "io.swagger.parser.v3:swagger-parser",
         "org.webjars:swagger-ui",
         "org.springdoc:springdoc-openapi-starter-webmvc-ui",
