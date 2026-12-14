@@ -21,7 +21,7 @@ class RulesGraphWalker {
   val edges = mutableListOf<GraphEdge>()
 
   fun walk(provider: EligibilityTreeProvider<*>): RulesGraph = walk(
-    treeName = treeName(provider),
+    treeName = provider.treeInfo.name,
     root = provider.tree(),
     info = provider.treeInfo,
   )
@@ -50,14 +50,14 @@ class RulesGraphWalker {
           fromGraphNode = graphNode,
           toNode = node.onPass,
           contextUpdater = node.onPassContextUpdater,
-          edgeLabel = "PASS",
+          branchKey = "PASS",
         )
 
         addOutcomeEdge(
           fromGraphNode = graphNode,
           toNode = node.onFail,
           contextUpdater = node.onFailContextUpdater,
-          edgeLabel = "FAIL",
+          branchKey = "FAIL",
         )
       }
     }
@@ -68,17 +68,18 @@ class RulesGraphWalker {
     fromGraphNode: GraphNode,
     toNode: DecisionNode<*>,
     contextUpdater: ContextUpdater<*>?,
-    edgeLabel: String,
+    branchKey: String,
+    branchLabel: String = branchKey,
   ) {
     if (contextUpdater == null || contextUpdater === ContextUpdater.identity<EligibilityTreeResultStatus>()) {
       visit(toNode)
-      edges += GraphEdge(fromGraphNode.id, nodes.getValue(toNode).id, edgeLabel)
+      edges += GraphEdge(fromGraphNode.id, nodes.getValue(toNode).id, branchKey, branchLabel)
       return
     }
 
     if (contextUpdater.terminalNode) {
       val outcomeNode = nodes.getOrPut(contextUpdater) { contextUpdater.toOutcomeNode() }
-      edges += GraphEdge(fromGraphNode.id, outcomeNode.id, edgeLabel)
+      edges += GraphEdge(fromGraphNode.id, outcomeNode.id, branchKey, branchLabel)
       return
     }
 
@@ -88,21 +89,20 @@ class RulesGraphWalker {
     val contextUpdaterNode = nodes.getOrPut(key) {
       contextUpdater.toContextUpdaterNode(key, destinationId)
     }
-    edges += GraphEdge(fromGraphNode.id, contextUpdaterNode.id, edgeLabel)
+    edges += GraphEdge(fromGraphNode.id, contextUpdaterNode.id, branchKey, branchLabel)
     val continuation = GraphEdge(contextUpdaterNode.id, destinationId, "CONTINUE")
     if (continuation !in edges) edges += continuation
   }
 
-  private fun OutcomeNode<*>.toGraphNode() = GraphNode(
+  private fun OutcomeNode<*>.toGraphNode() = OutcomeGraphNode(
     id = ensureUniqueId(slug(key), this),
     title = name,
-    kind = GraphNodeKind.OUTCOME,
   )
 
-  private fun RuleSetNode<*>.toGraphNode() = GraphNode(
+  private fun RuleSetNode<*>.toGraphNode() = RuleSetGraphNode(
     id = ensureUniqueId(slug(ruleSetName), this),
     title = ruleSetName,
-    kind = GraphNodeKind.RULE_SET,
+    ruleSet = ruleSet,
     rules = ruleSet.getRules().map { rule ->
       RuleInfo(
         className = rule::class.simpleName
@@ -114,35 +114,26 @@ class RulesGraphWalker {
     },
     onPassContextUpdater = contextUpdaterInfo(onPassContextUpdater, ContextUpdaterKind.ON_PASS),
     onFailContextUpdater = contextUpdaterInfo(onFailContextUpdater, ContextUpdaterKind.ON_FAIL),
-    ruleSet = ruleSet,
+    sourcePath = sourceLinkPath(ruleSet::class),
   )
 
-  private fun ContextUpdater<*>.toOutcomeNode() = GraphNode(
+  private fun ContextUpdater<*>.toOutcomeNode() = OutcomeGraphNode(
     id = ensureUniqueId("outcome_" + slug(graphKey()), this),
     title = description,
-    kind = GraphNodeKind.OUTCOME,
     sourcePath = sourceLinkPath(this::class),
   )
 
-  private fun ContextUpdater<*>.toContextUpdaterNode(key: Any, destinationId: String) = GraphNode(
+  private fun ContextUpdater<*>.toContextUpdaterNode(key: Any, destinationId: String) = ContextUpdaterGraphNode(
     id = ensureUniqueId("updater_" + slug(graphKey()) + "_" + destinationId, key),
     title = description,
-    kind = GraphNodeKind.CONTEXT_UPDATER,
-    onPassContextUpdater = null,
-    onFailContextUpdater = null,
     sourcePath = sourceLinkPath(this::class),
   )
 
   // Ids come from the class name, or for anonymous (e.g. constant) updaters the status enum names they set,
   // never from the description, because distinct statuses can share a UI label.
   private fun ContextUpdater<*>.graphKey(): String = this::class.simpleName
-    ?: outcomes.values.map { it.serviceStatus.apiStatus.name }.distinct().joinToString("_")
+    ?: outcomes.values.map { it.serviceStatus.apiStatus?.name ?: it.serviceStatus.name }.distinct().joinToString("_")
       .let { if (it.isEmpty()) "anonymous" else "constant_$it" }
-
-  fun treeName(provider: EligibilityTreeProvider<*>): String = provider::class.simpleName
-    ?.removeSuffix("EligibilityTreeProvider")
-    ?.uppercase()
-    ?: provider.javaClass.simpleName
 
   private fun ensureUniqueId(base: String, node: Any): String {
     val existing = usedNodeIds[base]

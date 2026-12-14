@@ -21,6 +21,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.CAS1_UPCOMING_WEEKS
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1ApplicationTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
@@ -31,7 +33,10 @@ import java.time.LocalDate
 class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
   @Autowired
-  private lateinit var cas1Tree: Cas1EligibilityTreeProvider
+  private lateinit var cas1Tree: Cas1ApplicationTreeProvider
+
+  @Autowired
+  private lateinit var cas1EligibilityTree: Cas1EligibilityTreeProvider
 
   fun loadCas1EligibilityScenarios(): List<Cas1EligibilityScenario> {
     val rows = CsvReader().read("/cas1-eligibility-scenarios.csv")
@@ -97,37 +102,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
       clock.setNow(s.referenceDate)
 
-      val currentAccommodation = s.currentAccommodationType?.let {
-        buildAccommodationSummaryDto(
-          type = buildAccommodationTypeDto(code = it),
-          endDate = s.currentAccommodationEndDate,
-        )
-      }
-
-      val currentAccommodationTypeEntity = s.currentAccommodationType?.let {
-        buildAccommodationTypeEntity(
-          code = it,
-          isPrison = it == "HMP",
-          isCas1 = it == "A02",
-        )
-      }
-
-      val data = buildDomainData(
-        crn = s.testCaseId,
-        tierScore = s.tierScore,
-        sex = s.sex,
-        currentAccommodation = currentAccommodation,
-        currentAccommodationTypeEntity = currentAccommodationTypeEntity,
-        cas1Application = buildCas1ApplicationDomainData(
-          activeApplication = null,
-          currentOutcomeApplication = null,
-          currentOutcome = null,
-          historyExcludingCurrentOutcome = emptyList(),
-        ),
-        roshLevel = s.riskLevel?.let { buildRoshLevel(code = it.code) },
-      )
-
-      val result = eligibilityService.evaluate(cas1Tree, data)
+      val result = eligibilityService.evaluate(cas1Tree, eligibilityScenarioDomainData(s))
 
       assertThat(result.serviceStatus)
         .withFailMessage(
@@ -151,6 +126,37 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
       }
       assertThat(result.url).isEqualTo(expectedUrl)
 
+      assertThat(result.failureReasons)
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+            "reasons: ${s.expectedFailureReasons}",
+        )
+        .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
+    }
+  }
+
+  @Test
+  fun `should calculate eligibility for cas1 eligibility tree for all scenarios`() {
+    val scenarios = loadCas1EligibilityScenarios()
+
+    runScenarios(scenarios) { s ->
+      clock.setNow(s.referenceDate)
+
+      val result = eligibilityService.evaluate(cas1EligibilityTree, eligibilityScenarioDomainData(s))
+
+      val expectedStatus = if (s.expectedCas1Status == Cas1ApplicationTreeStatus.NOT_ELIGIBLE) {
+        Cas1EligibilityTreeStatus.NOT_ELIGIBLE
+      } else {
+        Cas1EligibilityTreeStatus.ELIGIBLE
+      }
+      assertThat(result.serviceStatus)
+        .withFailMessage(
+          "${s.testCaseId} - ${s.description}, Actual Status: ${result.serviceStatus}, Expected Status: " +
+            "$expectedStatus",
+        )
+        .isEqualTo(expectedStatus)
+      assertThat(result.actionStartDate).isNull()
+      assertThat(result.url).isNull()
       assertThat(result.failureReasons)
         .withFailMessage(
           "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
@@ -231,9 +237,9 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         "/applications/start" -> CAS1_APPLICATION_START_URL
         "/applications/{applicationId}" -> {
           val linksToExpiredOutcome = s.expectedCas1Status in listOf(
-            Cas1EligibilityTreeStatus.ARRIVED,
-            Cas1EligibilityTreeStatus.PLACEMENT_REQUEST_SUBMITTED,
-            Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
+            Cas1ApplicationTreeStatus.ARRIVED,
+            Cas1ApplicationTreeStatus.PLACEMENT_REQUEST_SUBMITTED,
+            Cas1ApplicationTreeStatus.PLACEMENT_BOOKED,
           )
           currentOutcomeApplication
             ?.takeIf { !s.isCurrentOutcomeStatusExpired || linksToExpiredOutcome }
@@ -245,6 +251,32 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
       assertThat(result.url).isEqualTo(expectedUrl)
     }
   }
+
+  private fun eligibilityScenarioDomainData(s: Cas1EligibilityScenario) = buildDomainData(
+    crn = s.testCaseId,
+    tierScore = s.tierScore,
+    sex = s.sex,
+    currentAccommodation = s.currentAccommodationType?.let {
+      buildAccommodationSummaryDto(
+        type = buildAccommodationTypeDto(code = it),
+        endDate = s.currentAccommodationEndDate,
+      )
+    },
+    currentAccommodationTypeEntity = s.currentAccommodationType?.let {
+      buildAccommodationTypeEntity(
+        code = it,
+        isPrison = it == "HMP",
+        isCas1 = it == "A02",
+      )
+    },
+    cas1Application = buildCas1ApplicationDomainData(
+      activeApplication = null,
+      currentOutcomeApplication = null,
+      currentOutcome = null,
+      historyExcludingCurrentOutcome = emptyList(),
+    ),
+    roshLevel = s.riskLevel?.let { buildRoshLevel(code = it.code) },
+  )
 
   private fun currentOutcomeApplication(
     scenario: Cas1ApplicationScenario,
@@ -269,7 +301,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val tierScore: String?,
     val currentAccommodationType: String?,
     val currentAccommodationEndDate: LocalDate?,
-    val expectedCas1Status: Cas1EligibilityTreeStatus?,
+    val expectedCas1Status: Cas1ApplicationTreeStatus?,
     val expectedCas1Url: String?,
     val expectedFailureReasons: List<FailureReason>,
   )
@@ -284,9 +316,9 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val isCurrentOutcomeStatusExpired: Boolean,
     val cas1RequestForPlacementStatus: Cas1RequestForPlacementStatus?,
     val cas1PlacementStatus: Cas1PlacementStatus?,
-    val expectedCas1Status: Cas1EligibilityTreeStatus?,
+    val expectedCas1Status: Cas1ApplicationTreeStatus?,
     val expectedCas1Url: String?,
   )
 }
 
-private fun cas1StatusOf(apiStatusName: String) = Cas1EligibilityTreeStatus.valueOf(apiStatusName.removePrefix("CAS1_"))
+private fun cas1StatusOf(apiStatusName: String) = Cas1ApplicationTreeStatus.valueOf(apiStatusName.removePrefix("CAS1_"))

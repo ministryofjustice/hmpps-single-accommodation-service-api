@@ -9,11 +9,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Se
 /**
  * The status of an [EligibilityTreeResult].
  *
- * Internal to the rules engine; each status declares the [ServiceStatusV2] it is exposed as in the API via [apiStatus]
+ * Internal to the rules engine; each status declares the [ServiceStatusV2] it is exposed as in the API via [apiStatus].
+ * Statuses of internal trees (see [EligibilityTreeInfo.isInternal]) are only consumed by other trees, so have no
+ * [apiStatus].
  */
 interface EligibilityTreeResultStatus {
   val name: String
-  val apiStatus: ServiceStatusV2
+  val apiStatus: ServiceStatusV2?
   val service: ServiceType
   val proposedAction: CaseActionType?
   val link: Link?

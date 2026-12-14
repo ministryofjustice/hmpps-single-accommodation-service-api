@@ -8,18 +8,61 @@ sealed interface DecisionNode<S : EligibilityTreeResultStatus> {
   fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S>
 }
 
-/**
- * Terminal node that returns a ServiceResult based on the current context.
- *
- * [key] is a stable identifier (e.g. a status enum name) used for graph node ids; [name] is the human-readable label,
- * which may be shared by several distinct outcomes.
- **/
-class OutcomeNode<S : EligibilityTreeResultStatus>(
-  val name: String = "unnamed",
-  val key: String = name,
-  private val outcome: (EvaluationContext<S>) -> EligibilityTreeResult<S>,
+/** Terminal node that returns a ServiceResult. **/
+sealed class OutcomeNode<S : EligibilityTreeResultStatus>(
+  /** Human-readable label, which may be shared by several distinct outcomes. */
+  val name: String,
+  /** Id of the tree this node belongs to; see [EligibilityTreeInfo.id]. */
+  val treeId: String,
+  /** Distinguishes this outcome from the others in the same tree; supplied by each subtype. */
+  keySuffix: String,
 ) : DecisionNode<S> {
-  override fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S> = outcome(context)
+  /**
+   * Stable identifier used for graph node ids: the tree id plus a subtype-specific suffix, so it can't be set
+   * inconsistently by callers. Unique across trees, and within a tree provided the suffixes are
+   * (a tree can have only one fixed outcome per status).
+   */
+  val key: String = "${treeId}_$keySuffix"
+}
+
+/**
+ * Outcome that always returns [status].
+ *
+ * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
+ */
+class FixedOutcomeNode<S : EligibilityTreeResultStatus>(
+  val status: S,
+  treeId: String,
+  private val url: String? = null,
+) : OutcomeNode<S>(name = status.uiStatusName, treeId = treeId, keySuffix = status.name) {
+  override fun eval(context: EvaluationContext<S>) = EligibilityTreeResult(
+    serviceStatus = status,
+    url = url,
+    failureReasons = if (status.hasFailureReasons) {
+      context.currentResult?.failureReasons ?: context.failureReasons
+    } else {
+      emptyList()
+    },
+  )
+}
+
+/**
+ * Outcome that returns the current context's ServiceResult, as set by an earlier context updater.
+ *
+ * Failure reasons are kept only if [EligibilityTreeResultStatus.hasFailureReasons] is true
+ */
+class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
+  OutcomeNode<S>(
+    name = "Current status",
+    treeId = treeId,
+    keySuffix = "confirmed",
+  ) {
+  override fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S> {
+    val result = requireNotNull(context.currentResult) {
+      "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
+    }
+    return if (result.serviceStatus.hasFailureReasons) result else result.copy(failureReasons = emptyList())
+  }
 }
 
 /**

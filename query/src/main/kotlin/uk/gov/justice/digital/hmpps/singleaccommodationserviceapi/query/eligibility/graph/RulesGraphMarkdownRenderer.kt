@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.externalTreeStatuses
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.internalTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 
 /**
@@ -58,6 +59,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Suppress("TooManyFunctions") // small private formatting helpers for each markdown section
 object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 
+  internal const val INTERNAL_TREE_NOTE =
+    "> **Internal tree.** This tree is only evaluated by other trees. Its outcomes are not returned by the API " +
+      "and have no corresponding eligibility card in the UI."
+
   @Suppress("LongMethod")
   override fun render(graphs: List<RulesGraph>): String = buildString {
     appendLine("# Eligibility rules graph")
@@ -77,6 +82,10 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     graphs.sortedBy { it.treeName }.forEach { graph ->
       appendLine("## ${graph.treeName}")
       appendLine()
+      if (graph.info?.isInternal == true) {
+        appendLine(INTERNAL_TREE_NOTE)
+        appendLine()
+      }
       appendLine("```mermaid")
       appendLine("""%%{init: {"flowchart": {"wrappingWidth": 800}}}%%""")
       appendLine("flowchart TD")
@@ -96,10 +105,10 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
        RulesetName2 -->|FAIL| notConfirmed
        */
       graph.edges.forEach { edge ->
-        appendLine("  ${edge.from} -->|${edge.label}| ${edge.to}")
+        appendLine("  ${edge.from} -->|${edge.branchLabel}| ${edge.to}")
       }
-      edgeStyles.forEach { (edgeLabel, colour) ->
-        val indexes = graph.edges.withIndex().filter { it.value.label == edgeLabel }.map { it.index }
+      edgeStyles.forEach { (branchKey, colour) ->
+        val indexes = graph.edges.withIndex().filter { it.value.branchKey == branchKey }.map { it.index }
         if (indexes.isNotEmpty()) {
           appendLine("  linkStyle ${indexes.joinToString(",")} stroke:$colour,stroke-width:2px")
         }
@@ -148,15 +157,15 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     }
   }
 
-  private fun label(node: GraphNode): String = when (node.kind) {
-    GraphNodeKind.RULE_SET -> nodeLabel(node)
-    GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER -> boldUiStatuses(nodeLabel(node))
+  private fun label(node: GraphNode): String = when (node) {
+    is RuleSetGraphNode -> nodeLabel(node)
+    is OutcomeGraphNode, is ContextUpdaterGraphNode -> boldUiStatuses(nodeLabel(node))
   }
 
   /** Plain-text node label, shared with [RulesGraphHtmlRenderer] so both graphs show the same content. */
-  internal fun nodeLabel(node: GraphNode): String = when (node.kind) {
-    GraphNodeKind.RULE_SET -> ruleSetLabel(node)
-    GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER -> node.title
+  internal fun nodeLabel(node: GraphNode): String = when (node) {
+    is RuleSetGraphNode -> ruleSetLabel(node)
+    is OutcomeGraphNode, is ContextUpdaterGraphNode -> node.title
   }
 
   private val edgeStyles =
@@ -174,14 +183,14 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
       "color:${RulesGraphColours.TEXT}",
   )
 
-  private fun nodeStyleClass(node: GraphNode): String = when (node.kind) {
-    GraphNodeKind.RULE_SET -> "ruleSetNode"
-    GraphNodeKind.OUTCOME -> "outcomeNode"
-    GraphNodeKind.CONTEXT_UPDATER -> "updaterNode"
+  private fun nodeStyleClass(node: GraphNode): String = when (node) {
+    is RuleSetGraphNode -> "ruleSetNode"
+    is OutcomeGraphNode -> "outcomeNode"
+    is ContextUpdaterGraphNode -> "updaterNode"
   }
 
   // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
-  private val uiStatusRegex = allEligibilityTreeStatuses
+  private val uiStatusRegex = (externalTreeStatuses + internalTreeStatuses)
     .map { it.uiStatusName }
     .distinct()
     .sortedByDescending { it.length }
@@ -192,14 +201,14 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 
   private fun mermaidShape(node: GraphNode): String {
     val text = escape(
-      if (node.kind == GraphNodeKind.RULE_SET) "<div style='text-align:left'>${label(node)}</div>" else label(node),
+      if (node is RuleSetGraphNode) "<div style='text-align:left'>${label(node)}</div>" else label(node),
     )
-    val roundBox = node.kind == GraphNodeKind.RULE_SET
+    val roundBox = node is RuleSetGraphNode
     return if (roundBox) "(\"$text\")" else "[\"$text\"]"
   }
 
-  private fun ruleSetLabel(node: GraphNode): String {
-    val rules = node.ruleSet?.getRules().orEmpty()
+  private fun ruleSetLabel(node: RuleSetGraphNode): String {
+    val rules = node.ruleSet.getRules()
     return when (rules.size) {
       0 -> "${node.title}\n(no rules - always pass)"
       1 -> node.title
@@ -208,28 +217,22 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
   }
 
   private fun renderNode(node: GraphNode): String = buildString {
-    if (node.kind == GraphNodeKind.CONTEXT_UPDATER) {
-      return ""
-    }
-
-    val kind = when (node.kind) {
-      GraphNodeKind.RULE_SET -> "RuleSet"
-      GraphNodeKind.OUTCOME -> "Outcome"
-    }
-    val ruleSetClassName = node.ruleSet?.javaClass?.simpleName?.let { " `$it`" } ?: ""
     val title = node.title.replace(Regex("""\s*\n\s*"""), " ")
-    append("**$title** ($kind)$ruleSetClassName")
-    if (node.kind == GraphNodeKind.RULE_SET) {
-      appendLine()
-      if (node.rules.isEmpty()) {
-        appendLine("- (no rules - always PASS)")
-      } else {
-        node.rules.forEach { rule ->
-          appendLine("- ${codeLink(rule.className, rule.sourcePath)}: ${rule.description}")
+    when (node) {
+      is ContextUpdaterGraphNode -> return ""
+      is OutcomeGraphNode -> append("**$title** (Outcome)")
+      is RuleSetGraphNode -> {
+        appendLine("**$title** (RuleSet) `${node.ruleSet.javaClass.simpleName}`")
+        if (node.rules.isEmpty()) {
+          appendLine("- (no rules - always PASS)")
+        } else {
+          node.rules.forEach { rule ->
+            appendLine("- ${codeLink(rule.className, rule.sourcePath)}: ${rule.description}")
+          }
         }
+        append(renderContextUpdaterForNode(node.onPassContextUpdater))
+        append(renderContextUpdaterForNode(node.onFailContextUpdater))
       }
-      append(renderContextUpdaterForNode(node.onPassContextUpdater))
-      append(renderContextUpdaterForNode(node.onFailContextUpdater))
     }
   }
 
@@ -273,7 +276,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 
     val byUpdater = linkedMapOf<Key, MutableList<UpdaterUse>>()
     graphs.sortedBy { it.treeName }.forEach { graph ->
-      graph.nodes.forEach { node ->
+      graph.nodes.filterIsInstance<RuleSetGraphNode>().forEach { node ->
         val contextUpdaters = listOfNotNull(node.onPassContextUpdater, node.onFailContextUpdater)
         contextUpdaters.forEach { updater ->
           byUpdater.getOrPut(Key(updater.name, updater.description, updater.outcomes, updater.kind)) { mutableListOf() }
@@ -298,7 +301,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 
     val byRule = linkedMapOf<Key, MutableList<Pair<String, String>>>()
     graphs.sortedBy { it.treeName }.forEach { graph ->
-      graph.nodes.forEach { node ->
+      graph.nodes.filterIsInstance<RuleSetGraphNode>().forEach { node ->
         node.rules.forEach { rule ->
           byRule.getOrPut(Key(rule.className, rule.description)) { mutableListOf() }
             .add(graph.treeName to node.title)
