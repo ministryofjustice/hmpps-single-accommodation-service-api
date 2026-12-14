@@ -1,6 +1,6 @@
 # How the DTR rules graph determines a status
 
-Date: 2026-11-25
+Date: 2026-12-16
 
 ## Purpose
 
@@ -80,29 +80,9 @@ The expiry check passes when the submission date is on or after today minus 26 w
 
 `DTR_UPSTREAM_ERROR` exists in `ServiceStatusV2` but is never returned by this tree.
 
-## Worked examples
+## Scenario fixtures
 
-All rows in `dtr-eligibility-scenarios.csv` use a reference date of 01/01/2025. The 26-week expiry boundary is therefore 03/07/2024 (live) and 02/07/2024 (expired). The 8-week boundary is 26/02/2025 (`DTR_NOT_STARTED`) and 27/02/2025 (`DTR_UPCOMING`, action start date 02/01/2025).
-
-| Scenario | Inputs | Path | Status |
-|---|---|---|---|
-| #2 | No referral, no next accommodation, ends 01/01/2025 | No referral → no next accommodation → within 8 weeks | `DTR_NOT_STARTED` |
-| #1 | No referral, next accommodation, ends 01/01/2025 | No referral → next accommodation | `DTR_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`) |
-| #13 | `SUBMITTED` on 04/07/2024, next accommodation | Live referral wins over next accommodation | `DTR_SUBMITTED` |
-| #23 | `ACCEPTED` on 03/07/2024, next accommodation | Submitted exactly 26 weeks ago, still live | `DTR_ACCEPTED` |
-| #32 | `NOT_ACCEPTED` on 03/07/2024, no next accommodation | Live → not accepted | `DTR_NOT_ACCEPTED` |
-| #18 | `SUBMITTED` on 02/07/2024, no next accommodation, ends 01/01/2025 | Expired → no next accommodation → within 8 weeks | `DTR_NOT_STARTED` |
-| #25 | `ACCEPTED` on 02/07/2024, next accommodation | Expired → next accommodation | `DTR_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`) |
-| #20 | `ACCEPTED`, no submission date, no next accommodation, ends 01/01/2025 | Missing submission date counts as expired | `DTR_NOT_STARTED` |
-| #104 | No referral, no next accommodation, ends 26/02/2025 | Exactly 8 weeks away, inclusive | `DTR_NOT_STARTED` |
-| #138 | No referral, no next accommodation, ends 27/02/2025 | 8 weeks + 1 day away | `DTR_UPCOMING` |
-| #150 | `SUBMITTED` on 04/07/2024, no next accommodation, ends 27/02/2025 | Live referral wins before timing is checked | `DTR_SUBMITTED` |
-| #162 | `ACCEPTED` on 02/07/2024, no next accommodation, ends 27/02/2025 | Expired → no next accommodation → too early | `DTR_UPCOMING` |
-| #70 | No referral, no next accommodation, ends 01/12/2024 | End date in the past counts as within 8 weeks | `DTR_NOT_STARTED` |
-| #172 | No referral, no next accommodation, no end date | Missing end date counts as within 8 weeks | `DTR_NOT_STARTED` |
-| #208 | `WITHDRAWN` on 04/07/2024, no next accommodation, ends 01/01/2025 | Withdrawn is not live, even with a recent submission | `DTR_NOT_STARTED` |
-| #205 | `WITHDRAWN`, no submission date, next accommodation | Withdrawn → next accommodation | `DTR_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`) |
-| #210 | `WITHDRAWN`, no submission date, no next accommodation, ends 27/02/2025 | Withdrawn → no next accommodation → too early | `DTR_UPCOMING` |
+The scenarios used to exercise this tree are in the [DTR eligibility scenarios](../../../../query/src/test/resources/dtr-eligibility-scenarios.csv).
 
 ## Inputs that determine the outcome
 

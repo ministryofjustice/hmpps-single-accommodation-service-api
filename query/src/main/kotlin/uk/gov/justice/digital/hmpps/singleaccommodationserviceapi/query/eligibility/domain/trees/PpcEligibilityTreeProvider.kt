@@ -1,13 +1,11 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1UpcomingOrStartableRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcEnhancedSupervisionNeededRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcHigherSupervisionQuestionCompleteRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcImminentRiskRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcManagingRiskQuestionCompleteRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcNoRiskWithOtherMeasuresRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcRequiredRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcStillRiskWithOtherMeasuresRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -20,11 +18,9 @@ class PpcEligibilityTreeProvider(
   private val builder: DecisionTreeBuilder<PpcEligibilityTreeStatus>,
   private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
   private val ppcImminentRiskRuleSet: PpcImminentRiskRuleSet,
-  private val ppcNoRiskWithOtherMeasuresRuleSet: PpcNoRiskWithOtherMeasuresRuleSet,
+  private val ppcStillRiskWithOtherMeasuresRuleSet: PpcStillRiskWithOtherMeasuresRuleSet,
   private val ppcEnhancedSupervisionNeededRuleSet: PpcEnhancedSupervisionNeededRuleSet,
-  private val ppcRequiredRuleSet: PpcRequiredRuleSet,
-  private val ppcManagingRiskQuestionCompleteRuleSet: PpcManagingRiskQuestionCompleteRuleSet,
-  private val ppcHigherSupervisionQuestionCompleteRuleSet: PpcHigherSupervisionQuestionCompleteRuleSet,
+  private val cas1UpcomingOrStartableRuleSet: Cas1UpcomingOrStartableRuleSet,
 ) : EligibilityTreeProvider<PpcEligibilityTreeStatus> {
 
   private val tree: DecisionNode<PpcEligibilityTreeStatus> by lazy { build() }
@@ -45,9 +41,11 @@ class PpcEligibilityTreeProvider(
     currentResult = null,
   )
 
+  @Suppress("LongMethod") // Keep the declarative decision tree wiring in one place.
   private fun build(): DecisionNode<PpcEligibilityTreeStatus> {
-    val notRequired = builder.outcome(PpcEligibilityTreeStatus.NOT_REQUIRED)
+    val hide = builder.outcome(PpcEligibilityTreeStatus.HIDE)
     val notStarted = builder.outcome(PpcEligibilityTreeStatus.NOT_STARTED)
+
     val completedPpNotRequired = builder.outcome(
       PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
     )
@@ -58,10 +56,10 @@ class PpcEligibilityTreeProvider(
       PpcEligibilityTreeStatus.COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,
     )
 
-    val ppcRequiredRuleSetNode = builder
-      .ruleSet(ppcRequiredRuleSet)
+    val cas1UpcomingOrStartableRuleSetNode = builder
+      .ruleSet(cas1UpcomingOrStartableRuleSet)
       .onPass(notStarted)
-      .onFail(notRequired)
+      .onFail(hide)
       .build()
 
     val ppcEnhancedSupervisionNeededRuleSetNode = builder
@@ -70,34 +68,22 @@ class PpcEligibilityTreeProvider(
       .onFail(completedPpRequiredOtherMeasures)
       .build()
 
-    val ppcHigherSupervisionQuestionCompleteRuleSetNode = builder
-      .ruleSet(ppcHigherSupervisionQuestionCompleteRuleSet)
+    val ppcStillRiskWithOtherMeasuresRuleSetNode = builder
+      .ruleSet(ppcStillRiskWithOtherMeasuresRuleSet)
       .onPass(ppcEnhancedSupervisionNeededRuleSetNode)
-      .onFail(notStarted)
-      .build()
-
-    val ppcNoRiskWithOtherMeasuresRuleSetNode = builder
-      .ruleSet(ppcNoRiskWithOtherMeasuresRuleSet)
-      .onPass(completedPpRequiredOtherMeasures)
-      .onFail(ppcHigherSupervisionQuestionCompleteRuleSetNode)
-      .build()
-
-    val ppcManagingRiskQuestionCompleteRuleSetNode = builder
-      .ruleSet(ppcManagingRiskQuestionCompleteRuleSet)
-      .onPass(ppcNoRiskWithOtherMeasuresRuleSetNode)
-      .onFail(notStarted)
+      .onFail(completedPpRequiredOtherMeasures)
       .build()
 
     val ppcImminentRiskRuleSetNode = builder
       .ruleSet(ppcImminentRiskRuleSet)
-      .onPass(ppcManagingRiskQuestionCompleteRuleSetNode)
+      .onPass(ppcStillRiskWithOtherMeasuresRuleSetNode)
       .onFail(completedPpNotRequired)
       .build()
 
     return builder
       .ruleSet(ppcAnswersPresentRuleSet)
       .onPass(ppcImminentRiskRuleSetNode)
-      .onFail(ppcRequiredRuleSetNode)
+      .onFail(cas1UpcomingOrStartableRuleSetNode)
       .build()
   }
 }

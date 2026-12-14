@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.domain.rules
 
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
@@ -17,6 +18,16 @@ import java.util.UUID
 
 class Cas1ApplicationNotInflightRuleTest {
   private val description = "FAIL if the CAS1 application is not in-flight"
+
+  @Test
+  fun `missing application fails`() {
+    val data = buildDomainData(
+      cas1Application = buildCas1ApplicationDomainData(activeApplication = null, currentOutcome = null),
+    )
+
+    assertThat(Cas1ApplicationNotInflightRule().evaluate(data))
+      .isEqualTo(RuleResult(description, RuleStatus.FAIL))
+  }
 
   @ParameterizedTest(name = "{0}")
   @EnumSource(

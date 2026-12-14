@@ -275,7 +275,7 @@ class EligibilityTransformerTest {
       dtr = buildEligibilityTreeResult(),
       crs = buildEligibilityTreeResult(),
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.HIDE),
       data = data,
     )
 
@@ -718,7 +718,7 @@ class EligibilityTransformerTest {
     dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
     crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
     pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
-    ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
+    ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.HIDE),
     data = data,
   ).cas1.cas1Application
 
@@ -847,7 +847,7 @@ class EligibilityTransformerTest {
         dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
         crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
         pa = buildEligibilityTreeResult(serviceStatus = PaEligibilityTreeStatus.NOT_STARTED),
-        ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
+        ppc = buildEligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.HIDE),
         data = data,
       ).cas1.cas1Application!!
 
@@ -891,7 +891,7 @@ class EligibilityTransformerTest {
       dtr = dtr,
       crs = buildEligibilityTreeResult(),
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.HIDE),
       data = data,
     )
 
@@ -919,7 +919,7 @@ class EligibilityTransformerTest {
       dtr = dtr,
       crs = buildEligibilityTreeResult(),
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.HIDE),
       data = data,
     )
 
@@ -944,7 +944,7 @@ class EligibilityTransformerTest {
       dtr = buildEligibilityTreeResult(),
       crs = crs,
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.HIDE),
       data = data,
     )
 
@@ -966,7 +966,7 @@ class EligibilityTransformerTest {
       dtr = buildEligibilityTreeResult(),
       crs = crs,
       pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.NOT_REQUIRED),
+      ppc = buildEligibilityTreeResult(PpcEligibilityTreeStatus.HIDE),
       data = data,
     )
 

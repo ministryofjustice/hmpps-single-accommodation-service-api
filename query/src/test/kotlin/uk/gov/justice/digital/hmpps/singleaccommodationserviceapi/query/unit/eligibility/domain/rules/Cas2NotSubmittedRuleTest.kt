@@ -15,6 +15,18 @@ class Cas2NotSubmittedRuleTest {
   private val description = "FAIL if the CAS2 application has not been submitted"
 
   @Test
+  fun `missing application fails`() {
+    val result = Cas2NotSubmittedRule().evaluate(buildDomainData(cas2Application = null))
+
+    assertThat(result).isEqualTo(
+      RuleResult(
+        description = description,
+        ruleStatus = RuleStatus.FAIL,
+      ),
+    )
+  }
+
+  @Test
   fun `application is submitted so rule passes`() {
     val data = buildDomainData(
       cas2Application = buildCas2ApplicationDomainData(

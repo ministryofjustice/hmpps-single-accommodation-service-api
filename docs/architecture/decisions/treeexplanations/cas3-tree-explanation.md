@@ -1,6 +1,6 @@
 # How the CAS3 rules graph determines a status
 
-Date: 2026-12-09
+Date: 2026-12-16
 
 ## Purpose
 
@@ -85,7 +85,7 @@ Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_N
 - **Next accommodation.** If a next accommodation is already recorded, the tree does not offer CAS3.
 - **ROSH level.** The tree requires a recorded ROSH level before offering CAS3. Any recorded level passes.
 - **Order of the checks.** Each check returns its own failure reason, and the first failure wins. Practitioners therefore see one reason at a time, current accommodation first.
-- **Eligibility comes before the DTR and CRS checks.** An ineligible person sees "not eligible", rather than being asked to submit a DTR or CRS referral for a service they cannot use (scenario 275 in the eligibility CSV, with no ROSH level, an expired DTR and a withdrawn CRS referral, returns `HAS_NO_ROSH_LEVEL` only).
+- **Eligibility comes before the DTR and CRS checks.** An ineligible person sees "not eligible", rather than being asked to submit a DTR or CRS referral for a service they cannot use (scenario 211 in the eligibility CSV, with no ROSH level, an expired DTR and a withdrawn CRS referral, returns `HAS_NO_ROSH_LEVEL` only).
 
 ### Stage 4: can a referral be started yet?
 
@@ -107,7 +107,7 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 - **Prerequisites after eligibility.** These checks only matter for someone who is eligible. They tell the practitioner which prerequisite is missing before a CAS3 referral can start.
 - **Both failures are reported together.** Because the DTR and CRS checks run in the same ruleset, the practitioner sees everything that is missing in one go rather than one item at a time.
 - **The status depends on sex.** For male people, the CRS-related statuses are the `_ACCOMMODATION` variants. There is no male-specific variant for a DTR-only failure, so both branches return `CAS3_CANNOT_START_YET_SUBMIT_DTR`. Unknown sex follows the non-male branch.
-- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 1357).
+- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 407).
 
 ### Stage 5: is it too early to act?
 
@@ -133,55 +133,20 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 | `CAS3_BOOKING_CANCELLED` | Any other active booking status, in practice `CANCELLED` (Stage 1) |
 | `CAS3_SUBMITTED` | No booking, assessment not `CLOSED` or rejected, application submitted (Stage 2) |
 | `CAS3_NOT_SUBMITTED` | No booking, application `IN_PROGRESS` (draft) (Stage 2); eligibility, DTR, CRS and timing are not checked |
-| `CAS3_NOT_STARTED_NEW` | Booking `DEPARTED` or `CLOSED`, or no booking and assessment `CLOSED`; passes Stages 3 to 5 |
-| `CAS3_REJECTED` | No booking and the referral was rejected; passes Stages 3 to 5 |
-| `CAS3_NOT_STARTED` | No CAS3 application; passes Stages 3 to 5 |
-| `CAS3_UPCOMING` | Would be one of the previous three, but the end date is more than 15 days away |
-| `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION` | Would be one of the provisional statuses or `CAS3_UPCOMING`, but the DTR and CRS checks both failed and sex is `M` |
+| `CAS3_NOT_STARTED_NEW` | Booking `DEPARTED` or `CLOSED`, or no booking and assessment `CLOSED`; eligible, prerequisites met and within 15 days |
+| `CAS3_REJECTED` | No booking and the referral was rejected; eligible, prerequisites met and within 15 days |
+| `CAS3_NOT_STARTED` | No CAS3 application; eligible, prerequisites met and within 15 days |
+| `CAS3_UPCOMING` | Eligible and prerequisites are met, but accommodation ends more than 15 days away |
+| `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION` | A provisional status passed Stage 3 eligibility, but both DTR and CRS checks failed and sex is `M` |
 | `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS` | As above, but sex is not `M` or not recorded |
-| `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` | Would be one of the provisional statuses or `CAS3_UPCOMING`, but only the CRS check failed and sex is `M` |
+| `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` | A provisional status passed Stage 3 eligibility, but only the CRS check failed and sex is `M` |
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS` | As above, but sex is not `M` or not recorded |
-| `CAS3_CANNOT_START_YET_SUBMIT_DTR` | Would be one of the provisional statuses or `CAS3_UPCOMING`, but only the DTR check failed (any sex) |
-| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, `CAS3_UPCOMING` or a `CAS3_CANNOT_START_YET_*` status, but a Stage 3 check failed |
+| `CAS3_CANNOT_START_YET_SUBMIT_DTR` | A provisional status passed Stage 3 eligibility, but only the DTR check failed (any sex) |
+| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, but a Stage 3 eligibility check failed |
 
-## Worked examples
+## Scenario fixtures
 
-Both scenario CSVs use a reference date of 01/01/2025. The 15-day boundary is 16/01/2025: an end date of 16/01/2025 is within 15 days, and 17/01/2025 is `CAS3_UPCOMING`. The 26-week DTR boundary is 03/07/2024: a submission on 03/07/2024 passes, and 02/07/2024 has expired.
-
-In `cas3-application-scenarios.csv`, every person is male, has ROSH level `LOW`, has no next accommodation, and has a DTR submitted on the reference date. "Eligible" means the current accommodation is a prison (`HMP`); "ineligible" means it is CAS3 accommodation. "Started" means the CRS referral is `LIVE`; "not started" means it is `WITHDRAWN`.
-
-In `cas3-eligibility-scenarios.csv`, there is no CAS3 application, so the provisional status is always `CAS3_NOT_STARTED`. Each testCaseId appears once per ROSH level (not recorded, `LOW`, `MEDIUM`, `HIGH`, `VERY_HIGH`), so the ROSH level is given with each example.
-
-| Scenario | Inputs | Path | Status |
-|---|---|---|---|
-| application #376 | Eligible, started, no application, no end date | No booking → no application → `NOT_STARTED` → Stages 3 to 5 pass | `CAS3_NOT_STARTED` |
-| application #876 | As #376, ends 16/01/2025 | As above; end date exactly 15 days away | `CAS3_NOT_STARTED` |
-| application #1376 | As #376, ends 17/01/2025 | As above, but the end date is 16 days away | `CAS3_UPCOMING` |
-| application #377 | Eligible, started, application `IN_PROGRESS` | Draft → not submitted | `CAS3_NOT_SUBMITTED` |
-| application #2 | Ineligible, not started, application `IN_PROGRESS` | Draft → not submitted; eligibility and CRS not checked | `CAS3_NOT_SUBMITTED` |
-| application #1377 | As #377, ends 17/01/2025 | Draft → not submitted; timing not checked | `CAS3_NOT_SUBMITTED` |
-| application #378 | Eligible, started, application `REJECTED`, no assessment | No assessment and application rejected → `REJECTED` → Stages 3 to 5 pass | `CAS3_REJECTED` |
-| application #485 | Eligible, started, application `SUBMITTED`, assessment `REJECTED` | Assessment rejected → `REJECTED` → Stages 3 to 5 pass | `CAS3_REJECTED` |
-| application #12 | Ineligible, not started, application `REJECTED`, assessment `IN_REVIEW` | Assessment present and not rejected → submitted; eligibility not checked | `CAS3_SUBMITTED` |
-| application #461 | Eligible, started, application `SUBMITTED`, assessment `CLOSED` | Assessment closed → `NOT_STARTED_NEW` → Stages 3 to 5 pass | `CAS3_NOT_STARTED_NEW` |
-| application #5 | Ineligible, not started, application `REJECTED`, assessment `CLOSED`, booking `ARRIVED` | Booking checked before assessment; eligibility not checked | `CAS3_ARRIVED` |
-| application #104 | Ineligible, not started, application `SUBMITTED`, assessment `READY_TO_PLACE`, booking `CANCELLED` | Active booking, not confirmed, arrived, provisional or not arrived | `CAS3_BOOKING_CANCELLED` |
-| application #482 | Eligible, started, application `SUBMITTED`, assessment `READY_TO_PLACE`, booking `DEPARTED` | Departed → `NOT_STARTED_NEW` → Stages 3 to 5 pass | `CAS3_NOT_STARTED_NEW` |
-| application #230 | Ineligible, started, application `SUBMITTED`, assessment `READY_TO_PLACE`, booking `CLOSED` | Closed → `NOT_STARTED_NEW` → CAS3 accommodation fails | `CAS3_NOT_ELIGIBLE` |
-| application #357 | Eligible, not started, application `SUBMITTED`, assessment `READY_TO_PLACE`, booking `DEPARTED` | Departed → `NOT_STARTED_NEW` → eligible → CRS not live, male | `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` |
-| application #1357 | As #357, ends 17/01/2025 | As above; Stage 4 wins before the timing check | `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` |
-| application #1482 | As #482, ends 17/01/2025 | Departed → `NOT_STARTED_NEW` → eligible → can start → too early | `CAS3_UPCOMING` |
-| eligibility #284 (ROSH `LOW`) | `HMP`, no next accommodation, DTR 03/07/2024, CRS `LIVE`, sex `M`, no end date | All checks pass; DTR exactly 26 weeks old | `CAS3_NOT_STARTED` |
-| eligibility #320 (ROSH `LOW`) | As #284, ends 16/01/2025 | Within 15 days | `CAS3_NOT_STARTED` |
-| eligibility #356 (ROSH `LOW`) | As #284, ends 17/01/2025 | More than 15 days away | `CAS3_UPCOMING` |
-| eligibility #392 (ROSH `LOW`) | Not prison, CAS1 or CAS2, otherwise as #284 | Current accommodation fails | `CAS3_NOT_ELIGIBLE` (`INVALID_CURRENT_ACCOMMODATION_TYPE`) |
-| eligibility #752 (ROSH `LOW`) | As #284, with a next accommodation | Next accommodation fails | `CAS3_NOT_ELIGIBLE` (`HAS_NEXT_ACCOMMODATION`) |
-| eligibility #275 (ROSH not recorded) | `HMP`, no next accommodation, DTR 02/07/2024, CRS `WITHDRAWN`, sex `M` | ROSH fails before DTR and CRS are checked | `CAS3_NOT_ELIGIBLE` (`HAS_NO_ROSH_LEVEL`) |
-| eligibility #272 (ROSH `LOW`) | `HMP`, no next accommodation, DTR 02/07/2024, CRS `LIVE`, sex `M` | DTR expired | `CAS3_CANNOT_START_YET_SUBMIT_DTR` (`DTR_REFERRAL_EXPIRED`) |
-| eligibility #71 (ROSH `HIGH`) | `A02`, no next accommodation, DTR 03/07/2024, CRS `WITHDRAWN`, sex `M` | CRS not live, male | `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` (`CRS_NOT_LIVE`) |
-| eligibility #72 (ROSH `HIGH`) | As #71, sex not `M` | CRS not live, not male | `CAS3_CANNOT_START_YET_SUBMIT_CRS` (`CRS_NOT_LIVE`) |
-| eligibility #218 (ROSH `MEDIUM`) | CAS2 (`A10`/`A11`), no next accommodation, no DTR, no CRS, sex `M`, ends 17/01/2025 | DTR and CRS fail, male; Stage 4 wins before timing | `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION` (`DTR_REFERRAL_EXPIRED`, `CRS_NOT_LIVE`) |
-| eligibility #217 (ROSH `MEDIUM`) | As #218, sex not recorded | DTR and CRS fail, unknown sex follows the non-male branch | `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS` (`DTR_REFERRAL_EXPIRED`, `CRS_NOT_LIVE`) |
+The scenarios used to exercise this tree are in the [CAS3 eligibility scenarios](../../../../query/src/test/resources/cas3-eligibility-scenarios.csv) and [CAS3 application scenarios](../../../../query/src/test/resources/cas3-application-scenarios.csv).
 
 ## Inputs that determine the outcome
 

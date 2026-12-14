@@ -1,6 +1,6 @@
 # How the PPC rules graph determines a status
 
-Date: 2026-11-30
+Date: 2026-12-16
 
 ## Purpose
 
@@ -12,7 +12,7 @@ This document explains how the PPC (Public protection checker) tree in the eligi
 - **Naming:** a ruleset is named after what you need to pass it (for example `NotMaleRuleSet` passes when the person is not male). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `PPC_NOT_STARTED`.
 - This tree has no context updaters. It starts with no provisional status, and every path ends at an outcome node.
-- The tree uses `PPC_NOT_REQUIRED` (meaning the checker does not need to be completed) rather than a "not eligible" status. None of the PPC rules set a failure reason, so every PPC result has an empty list of failure reasons.
+- The tree uses `PPC_HIDE` when the checker should not be shown. Every PPC result has an empty list of failure reasons.
 
 Evaluation always starts at the top and stops at the first outcome it reaches, so **earlier checks take priority over later ones**.
 
@@ -27,72 +27,76 @@ The tree has two stages. Stage 2 takes one of two branches depending on the resu
 | PPC answers are present (not null) | `publicProtectionChecker` | go to Stage 2a |
 | No PPC answers | `publicProtectionChecker` | go to Stage 2b |
 
-**Why first:** the answers are the only input the tree uses. Until they exist, there is nothing to say about whether public protection is needed; the only question is whether the checker still has to be completed. Once they exist, the result is always a "completed" status.
+**Why first:** once the answers exist, they alone decide the result. Until they exist, there is nothing to say about whether public protection is needed; the only question is whether the checker still has to be completed. Once they exist, the result is always a "completed" status.
 
 ### Stage 2a: do the answers identify a public protection need?
 
-Reached only when answers are present. All three rules in `PpcPublicProtectionNotRequiredRuleSet` are evaluated; each fails if its answer is `true`:
+Reached only when answers are present. The tree evaluates the answers in order and stops as soon as it reaches an outcome:
 
 | Check | Data read | Result |
 |---|---|---|
-| All three answers are `false` | `publicProtectionChecker.controlMeasuresSuitable`, `publicProtectionChecker.supervisionRequired`, `publicProtectionChecker.practicalSupportSufficient` | `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` |
-| Any one or more answers is `true` | as above | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
+| No imminent risk | `publicProtectionChecker.isImminentRisk` | `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` |
+| Imminent risk, but other measures reduce it | `publicProtectionChecker.otherMeasuresReduceRisk` | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES` |
+| Imminent risk, other measures do not reduce it, and enhanced supervision is needed | `publicProtectionChecker.enhancedSupervisionNeeded` | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` |
+| Imminent risk, other measures do not reduce it, and enhanced supervision is not needed | `publicProtectionChecker.enhancedSupervisionNeeded` | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES` |
 
 **Why:**
 
-- **Any `true` answer is enough.** The ruleset passes only when none of the three answers is `true`. The order of the three rules does not affect the result, because the outcome depends only on whether any of them fails and no failure reasons are recorded.
-- **Not required is the narrow case.** Public protection is reported as not required only when every answer is `false`. Every other combination of answers reports it as required.
-- **No null cases within the answers.** `PublicProtectionCheckerEntity` holds three non-nullable booleans, so once answers are present each question has a definite answer.
+- **Earlier answers determine which later answers are needed.** The other-measures answer is read only when there is imminent risk; enhanced supervision is read only when other measures do not reduce that risk.
+- **Follow-up answers can be null.** The scenario fixture uses only valid answer combinations. If a required follow-up is null when its rule is reached, the current tree throws rather than returning a status.
 
 ### Stage 2b: must the checker be completed?
 
-Reached only when there are no answers.
+Reached only when there are no answers. `Cas1UpcomingOrStartableRuleSet` evaluates the CAS1 tree **with its PPC stage skipped** (`Cas1EligibilityTreeProvider.treeIgnoringPpc()`) against the same data. It passes only for `CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`, which are the statuses where a CAS1 application could be started.
 
 | Check | Data read | Result |
 |---|---|---|
-| `PpcRequiredRuleSet` passes | none | `PPC_NOT_STARTED` |
-| `PpcRequiredRuleSet` fails | none | `PPC_NOT_REQUIRED` |
+| CAS1 tree, ignoring PPC, gives `CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` | everything the CAS1 tree reads (see the CAS1 tree explanation) | `PPC_NOT_STARTED` |
+| CAS1 tree, ignoring PPC, gives any other status | as above | `PPC_HIDE` |
 
-**Why:** this node separates "the checker should be started" from "the checker is not needed for this person". The PPC tree is a proof of concept. `PpcRequiredRuleSet` is a placeholder for the rules that decide who needs the checker; those rules will be added once the business has agreed them. Until then the ruleset has no rules, so it passes and every person without answers gets `PPC_NOT_STARTED`. The `PPC_NOT_REQUIRED` branch is already in place for when those rules arrive.
+**Why:**
+
+- **The final CAS1 status is used, not the provisional one.** The CAS1 tree sets "not started" and "application rejected" as provisional statuses and then checks eligibility and timing. `CAS1_UPCOMING` also passes the ruleset; `CAS1_NOT_ELIGIBLE` does not.
+- **The CAS1 PPC stage is skipped.** When a path reaches the PPC stage without answers, the full CAS1 tree returns `CAS1_HIDE`, masking whether a new CAS1 application could be started. The PPC-free variant is built by the same `Cas1EligibilityTreeProvider.build()` wiring, with the startable paths going straight to the eligibility and timing checks. It therefore never returns `CAS1_HIDE`; if it ever did, both CAS1 and PPC would be hidden, so `Cas1StatusNotUpcomingOrStartableRule` throws an `IllegalStateException` instead. A person who is otherwise eligible for CAS1 is prompted to complete the PPC (`PPC_NOT_STARTED`) while CAS1 itself shows `CAS1_HIDE`.
+- **The variant is not a separate graph.** It is used only by this ruleset, so the rules graph shows the full CAS1 tree only.
+- **`CAS1_PLACEMENT_REQUEST_REJECTED` does not count.** That status means the application was accepted but a placement request was rejected; a new application is not needed.
 
 ## Status summary
 
 | Status | Reached when |
 |---|---|
-| `PPC_NOT_STARTED` | No PPC answers and `PpcRequiredRuleSet` passes (all cases until its rules are agreed) |
-| `PPC_NOT_REQUIRED` | No PPC answers and `PpcRequiredRuleSet` fails (not returned until its rules are added) |
-| `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` | Answers present and all three are `false` |
-| `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` | Answers present and at least one is `true` |
+| `PPC_NOT_STARTED` | No PPC answers and the CAS1 status, ignoring PPC, is `CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` |
+| `PPC_HIDE` | No PPC answers and the CAS1 status, ignoring PPC, is anything else |
+| `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` | Answers present and imminent risk is `false` |
+| `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES` | Imminent risk is `true` and either other measures reduce risk or enhanced supervision is not needed |
+| `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` | Imminent risk is `true`, other measures do not reduce risk, and enhanced supervision is needed |
 
 `PPC_UPSTREAM_ERROR` also exists for PPC but is not produced by this tree.
 
-## Worked examples
+## Scenario fixtures
 
-The PPC scenarios have no dates and no reference date, so there are no date boundaries. The CSV covers the "no answers" case and all eight combinations of the three answers. Every scenario expects an empty list of failure reasons.
+The scenarios used to exercise this tree are in the [PPC eligibility scenarios](../../../../query/src/test/resources/ppc-eligibility-scenarios.csv).
 
-| Scenario | Inputs | Path | Status |
-|---|---|---|---|
-| ppc #1 | No answers | Stage 1 fails → Stage 2b passes (placeholder ruleset) | `PPC_NOT_STARTED` |
-| ppc #3 | `supervisionRequired` false, `controlMeasuresSuitable` false, `practicalSupportSufficient` false | Stage 1 passes → no answer is `true` | `PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED` |
-| ppc #4 | `supervisionRequired` false, `controlMeasuresSuitable` false, `practicalSupportSufficient` true | Stage 1 passes → practical support rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
-| ppc #5 | `supervisionRequired` false, `controlMeasuresSuitable` true, `practicalSupportSufficient` false | Stage 1 passes → control measure rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
-| ppc #6 | `supervisionRequired` true, `controlMeasuresSuitable` false, `practicalSupportSufficient` false | Stage 1 passes → supervision rule fails | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
-| ppc #9 | All three answers true | Stage 1 passes → all three rules fail | `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED` |
+The matrix stubs the CAS1 result ignoring PPC so it can exercise every PPC branch with every CAS1 status except `CAS1_HIDE`, which the variant cannot return (and which the rule rejects with an exception).
+
+`Cas1UpcomingOrStartableRuleSetTest` checks the real trees end to end, including that a startable or upcoming case with no PPC answers gives `CAS1_HIDE` and `PPC_NOT_STARTED`.
 
 ## Inputs that determine the outcome
 
-These are the scenario columns that feed the tree. Each maps to the `DomainData` field it populates. The scenario test requires either all three columns to be filled in or all three to be blank:
+The fixture crosses each of the five valid PPC answer combinations with every `Cas1EligibilityTreeStatus`. The test substitutes the selected CAS1 result while evaluating the real PPC rules and tree:
 
 | Scenario column | `DomainData` field |
 |---|---|
-| `supervisionRequired` | `publicProtectionChecker.supervisionRequired` (all three blank means `publicProtectionChecker` is null) |
-| `controlMeasuresSuitable` | `publicProtectionChecker.controlMeasuresSuitable` (all three blank means `publicProtectionChecker` is null) |
-| `practicalSupportSufficient` | `publicProtectionChecker.practicalSupportSufficient` (all three blank means `publicProtectionChecker` is null) |
+| `isImminentRisk` | `publicProtectionChecker.isImminentRisk` (all three blank means no PPC answers) |
+| `otherMeasuresReduceRisk` | `publicProtectionChecker.otherMeasuresReduceRisk` |
+| `enhancedSupervisionNeeded` | `publicProtectionChecker.enhancedSupervisionNeeded` |
+| `cas1TreeStatus` | Stubbed result of the CAS1 tree with its PPC stage skipped |
 
 The table below lists every value the scenarios in `ppc-eligibility-scenarios.csv` exercise. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
 
 | Input field | Scenario file(s) | Values exercised by scenarios |
 |---|---|---|
-| `supervisionRequired` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
-| `controlMeasuresSuitable` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
-| `practicalSupportSufficient` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
+| `isImminentRisk` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
+| `otherMeasuresReduceRisk` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
+| `enhancedSupervisionNeeded` | `ppc-eligibility-scenarios.csv` | _(blank)_, `false`, `true` |
+| `cas1TreeStatus` | `ppc-eligibility-scenarios.csv` | Every `Cas1EligibilityTreeStatus` except `HIDE` |

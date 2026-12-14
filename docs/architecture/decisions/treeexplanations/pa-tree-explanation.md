@@ -1,6 +1,6 @@
 # How the PA rules graph determines a status
 
-Date: 2026-12-09
+Date: 2026-12-16
 
 ## Purpose
 
@@ -63,18 +63,9 @@ A missing application passes its check, as does any status not listed: for CAS1 
 
 `PA_UPSTREAM_ERROR` is never returned by the tree. It is set outside the tree by `EligibilityTransformer.toFailedEligibilityDto` when the eligibility data cannot be built.
 
-## Worked examples
+## Scenario fixtures
 
-`pa-eligibility-scenarios.csv` has no reference date and the tree reads no dates, so there are no date boundaries. In the scenario test, `isSubmittedCas1 = TRUE` builds a CAS1 application with status `PLACEMENT_ALLOCATED`, and `isSubmittedCas3 = TRUE` builds a CAS3 application with status `SUBMITTED`.
-
-| Scenario | Inputs | Path | Status |
-|---|---|---|---|
-| PA #1 | Next accommodation, CAS1 and CAS3 active | Stage 1 passes; Stage 2 is not reached | `PA_COMPLETED` |
-| PA #7 | Next accommodation, no applications | Stage 1 passes | `PA_COMPLETED` |
-| PA #2 | No next accommodation, CAS1 and CAS3 active | Stage 1 fails → both Stage 2 rules fail | `PA_NOT_ELIGIBLE` (`SUITABLE_CAS1_APPLICATION`, `SUITABLE_CAS3_APPLICATION`) |
-| PA #4 | No next accommodation, CAS3 active | Stage 1 fails → CAS3 rule fails | `PA_NOT_ELIGIBLE` (`SUITABLE_CAS3_APPLICATION`) |
-| PA #6 | No next accommodation, CAS1 active | Stage 1 fails → CAS1 rule fails | `PA_NOT_ELIGIBLE` (`SUITABLE_CAS1_APPLICATION`) |
-| PA #8 | No next accommodation, no applications | Stage 1 fails → Stage 2 passes | `PA_NOT_STARTED` |
+The scenarios used to exercise this tree are in the [PA eligibility scenarios](../../../../query/src/test/resources/pa-eligibility-scenarios.csv).
 
 ## Inputs that determine the outcome
 

@@ -40,6 +40,10 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   CAS1_SUBMITTED["<b>Submitted</b>"]
   CAS1_INFO_REQUESTED["<b>Information requested</b>"]
   PASS_if_the_CAS1_application_status_is__Rejected_("<div style='text-align:left'>PASS if the CAS1 application status is 'Rejected'</div>")
+  PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
+  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release("<div style='text-align:left'>PASS if the person poses an imminent risk of serious harm to others on release</div>")
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release</div>")
+  PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release</div>")
   PASS_if_the_person_is_not_Male("<div style='text-align:left'>PASS if the person is not Male</div>")
   PASS_if_the_person_s_tier_is_A__B__C_or_D("<div style='text-align:left'>PASS if the person's tier is A, B, C or D</div>")
   PASS_if_the_person_is_in_prison_or_CAS1("<div style='text-align:left'>PASS if the person is in prison or CAS1</div>")
@@ -49,8 +53,9 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   outcome_Cas1UpcomingContextUpdater["<b>Upcoming</b>"]
   CAS1_NOT_ELIGIBLE["<b>Not eligible</b>"]
   PASS_if_the_person_s_tier_is_A__B_or_C("<div style='text-align:left'>PASS if the person's tier is A, B or C</div>")
-  updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male["Set current status to '<b>Application rejected</b>'"]
-  updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male["Set current status to '<b>Not started</b>'"]
+  CAS1_HIDE["<b>Hidden</b>"]
+  updater_Cas1RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Application rejected</b>'"]
+  updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
   PASS_if_the_CAS1_placement_status_is_not__Arrived_ -->|PASS| CAS1_PLACEMENT_BOOKED
   PASS_if_the_CAS1_placement_status_is_not__Arrived_ -->|FAIL| CAS1_ARRIVED
   PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_ -->|PASS| PASS_if_the_CAS1_placement_status_is_not__Arrived_
@@ -84,28 +89,36 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   PASS_if_the_person_s_tier_is_A__B_or_C -->|PASS| PASS_if_the_person_is_in_prison_or_CAS1
   PASS_if_the_person_s_tier_is_A__B_or_C -->|FAIL| CAS1_NOT_ELIGIBLE
   PASS_if_the_person_is_not_Male -->|FAIL| PASS_if_the_person_s_tier_is_A__B_or_C
-  PASS_if_the_CAS1_application_status_is__Rejected_ -->|PASS| updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male
-  updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male -->|CONTINUE| PASS_if_the_person_is_not_Male
-  PASS_if_the_CAS1_application_status_is__Rejected_ -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male
-  updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male -->|CONTINUE| PASS_if_the_person_is_not_Male
+  PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|PASS| PASS_if_the_person_is_not_Male
+  PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|FAIL| CAS1_NOT_ELIGIBLE
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release -->|PASS| PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release -->|FAIL| CAS1_NOT_ELIGIBLE
+  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release -->|PASS| PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release
+  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release -->|FAIL| CAS1_NOT_ELIGIBLE
+  PASS_if_PPC_answers_have_been_submitted -->|PASS| PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release
+  PASS_if_PPC_answers_have_been_submitted -->|FAIL| CAS1_HIDE
+  PASS_if_the_CAS1_application_status_is__Rejected_ -->|PASS| updater_Cas1RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas1RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
+  PASS_if_the_CAS1_application_status_is__Rejected_ -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
   PASS_if_the_CAS1_application_is_in_flight -->|FAIL| PASS_if_the_CAS1_application_status_is__Rejected_
   PASS_if_there_is_a_CAS1_request_for_placement_status -->|FAIL| PASS_if_the_CAS1_application_is_in_flight
   PASS_if_there_is_a_CAS1_placement -->|FAIL| PASS_if_there_is_a_CAS1_request_for_placement_status
   PASS_if_there_is_an_unexpired_CAS1_request_for_placement -->|PASS| PASS_if_there_is_a_CAS1_placement
   PASS_if_there_is_an_unexpired_CAS1_request_for_placement -->|FAIL| PASS_if_the_CAS1_application_is_in_flight
   PASS_if_there_is_an_active_CAS1_application -->|PASS| PASS_if_there_is_an_unexpired_CAS1_request_for_placement
-  PASS_if_there_is_an_active_CAS1_application -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male
+  PASS_if_there_is_an_active_CAS1_application -->|FAIL| updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted
   PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement -->|FAIL| PASS_if_there_is_an_active_CAS1_application
   PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_ -->|FAIL| PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement
-  linkStyle 0,2,3,4,6,8,9,11,13,14,15,17,20,21,23,25,27,29,30,33,40,42 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 1,5,7,10,12,16,18,19,22,24,26,28,31,32,35,37,38,39,41,43,44,45 stroke:#c0392b,stroke-width:2px
-  linkStyle 34,36 stroke:#0088ff,stroke-width:2px
+  linkStyle 0,2,3,4,6,8,9,11,13,14,15,17,20,21,23,25,27,29,30,33,35,37,39,41,48,50 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 1,5,7,10,12,16,18,19,22,24,26,28,31,32,34,36,38,40,43,45,46,47,49,51,52,53 stroke:#c0392b,stroke-width:2px
+  linkStyle 42,44 stroke:#0088ff,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_,PASS_if_the_CAS1_placement_status_is_not__Arrived_,PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement,PASS_if_there_is_an_active_CAS1_application,PASS_if_there_is_an_unexpired_CAS1_request_for_placement,PASS_if_there_is_a_CAS1_placement,PASS_if_the_CAS1_placement_status_is_not__Departed_,PASS_if_the_CAS1_placement_status_is_not__Cancelled_,PASS_if_there_is_a_CAS1_request_for_placement_status,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_,PASS_if_the_CAS1_application_is_in_flight,PASS_if_the_CAS1_application_has_not_been_submitted,PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_,PASS_if_the_CAS1_application_status_is_not__Requested_further_information_,PASS_if_the_CAS1_application_status_is__Rejected_,PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today,PASS_if_the_person_s_tier_is_A__B_or_C ruleSetNode
-  class CAS1_PLACEMENT_BOOKED,CAS1_ARRIVED,CAS1_PLACEMENT_REQUEST_SUBMITTED,CAS1_NOT_ARRIVED,CAS1_PLACEMENT_CANCELLED,CAS1_PLACEMENT_REQUEST_NOT_STARTED,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,CAS1_PLACEMENT_REQUEST_WITHDRAWN,CAS1_PLACEMENT_REQUEST_REJECTED,CAS1_NOT_SUBMITTED,CAS1_SUBMITTED,CAS1_INFO_REQUESTED,confirmed,outcome_Cas1UpcomingContextUpdater,CAS1_NOT_ELIGIBLE outcomeNode
-  class updater_Cas1RejectedContextUpdater_PASS_if_the_person_is_not_Male,updater_Cas1StartContextUpdater_PASS_if_the_person_is_not_Male updaterNode
+  class PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_,PASS_if_the_CAS1_placement_status_is_not__Arrived_,PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement,PASS_if_there_is_an_active_CAS1_application,PASS_if_there_is_an_unexpired_CAS1_request_for_placement,PASS_if_there_is_a_CAS1_placement,PASS_if_the_CAS1_placement_status_is_not__Departed_,PASS_if_the_CAS1_placement_status_is_not__Cancelled_,PASS_if_there_is_a_CAS1_request_for_placement_status,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_,PASS_if_the_CAS1_application_is_in_flight,PASS_if_the_CAS1_application_has_not_been_submitted,PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_,PASS_if_the_CAS1_application_status_is_not__Requested_further_information_,PASS_if_the_CAS1_application_status_is__Rejected_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release,PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release,PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release,PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today,PASS_if_the_person_s_tier_is_A__B_or_C ruleSetNode
+  class CAS1_PLACEMENT_BOOKED,CAS1_ARRIVED,CAS1_PLACEMENT_REQUEST_SUBMITTED,CAS1_NOT_ARRIVED,CAS1_PLACEMENT_CANCELLED,CAS1_PLACEMENT_REQUEST_NOT_STARTED,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,CAS1_PLACEMENT_REQUEST_WITHDRAWN,CAS1_PLACEMENT_REQUEST_REJECTED,CAS1_NOT_SUBMITTED,CAS1_SUBMITTED,CAS1_INFO_REQUESTED,confirmed,outcome_Cas1UpcomingContextUpdater,CAS1_NOT_ELIGIBLE,CAS1_HIDE outcomeNode
+  class updater_Cas1RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted updaterNode
 ```
 
 ### Nodes
@@ -202,6 +215,22 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
 
 
+**PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
+- [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
+
+
+**PASS if the person poses an imminent risk of serious harm to others on release** (RuleSet) `PpcImminentRiskRuleSet`
+- [`PpcNoImminentRiskRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoImminentRiskRule.kt): FAIL if the person does not pose an imminent risk of serious harm to others on release
+
+
+**PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release** (RuleSet) `PpcStillRiskWithOtherMeasuresRuleSet`
+- [`PpcNoRiskWithOtherMeasuresRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoRiskWithOtherMeasuresRule.kt): FAIL if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release
+
+
+**PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release** (RuleSet) `PpcEnhancedSupervisionNeededRuleSet`
+- [`PpcEnhancedSupervisionNotNeededRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcEnhancedSupervisionNotNeededRule.kt): FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release
+
+
 **PASS if the person is not Male** (RuleSet) `NotMaleRuleSet`
 - [`MaleRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/MaleRule.kt): FAIL if the person is Male
 
@@ -232,6 +261,8 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 **PASS if the person's tier is A, B or C** (RuleSet) `TierAToCRuleSet`
 - [`TierNotAToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToCRule.kt): FAIL if the person's tier is not A, B or C
 
+
+**Hidden** (Outcome)
 
 
 
@@ -823,38 +854,31 @@ FAIL if the CAS3 application is in-flight</div>")
 flowchart TD
   PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
   PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release("<div style='text-align:left'>PASS if the person poses an imminent risk of serious harm to others on release</div>")
-  PASS_if_Question_2__Managing_risks_and_needs__is_complete("<div style='text-align:left'>PASS if Question 2, Managing risks and needs, is complete</div>")
-  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release</div>")
-  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES["<b>Completed - Public Protection Required - Managed with Other Measures</b>"]
-  PASS_if_Question_3__Higher_levels_of_supervision__is_complete("<div style='text-align:left'>PASS if Question 3, Higher levels of supervision, is complete</div>")
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release</div>")
   PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release</div>")
   PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION["<b>Completed - Public Protection Required - Managed with Enhanced Supervision</b>"]
-  PPC_NOT_STARTED["<b>Not Started</b>"]
+  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES["<b>Completed - Public Protection Required - Managed with Other Measures</b>"]
   PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED["<b>Completed - Public Protection Not Required</b>"]
-  PASS_if_Public_Protection_Checker_must_be_completed("<div style='text-align:left'>PASS if Public Protection Checker must be completed
-(no rules - always pass)</div>")
-  PPC_NOT_REQUIRED["<b>Not Required</b>"]
-  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release -->|PASS| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+  PASS_if_the_CAS1_application_could_be_started("<div style='text-align:left'>PASS if the CAS1 application could be started</div>")
+  PPC_NOT_STARTED["<b>Not Started</b>"]
+  PPC_HIDE["<b>Hidden</b>"]
   PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|PASS| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
   PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|FAIL| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
-  PASS_if_Question_3__Higher_levels_of_supervision__is_complete -->|PASS| PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release
-  PASS_if_Question_3__Higher_levels_of_supervision__is_complete -->|FAIL| PPC_NOT_STARTED
-  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release -->|FAIL| PASS_if_Question_3__Higher_levels_of_supervision__is_complete
-  PASS_if_Question_2__Managing_risks_and_needs__is_complete -->|PASS| PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release
-  PASS_if_Question_2__Managing_risks_and_needs__is_complete -->|FAIL| PPC_NOT_STARTED
-  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release -->|PASS| PASS_if_Question_2__Managing_risks_and_needs__is_complete
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release -->|PASS| PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release
+  PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release -->|FAIL| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+  PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release -->|PASS| PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release
   PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release -->|FAIL| PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
   PASS_if_PPC_answers_have_been_submitted -->|PASS| PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release
-  PASS_if_Public_Protection_Checker_must_be_completed -->|PASS| PPC_NOT_STARTED
-  PASS_if_Public_Protection_Checker_must_be_completed -->|FAIL| PPC_NOT_REQUIRED
-  PASS_if_PPC_answers_have_been_submitted -->|FAIL| PASS_if_Public_Protection_Checker_must_be_completed
-  linkStyle 0,1,3,6,8,10,11 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 2,4,5,7,9,12,13 stroke:#c0392b,stroke-width:2px
+  PASS_if_the_CAS1_application_could_be_started -->|PASS| PPC_NOT_STARTED
+  PASS_if_the_CAS1_application_could_be_started -->|FAIL| PPC_HIDE
+  PASS_if_PPC_answers_have_been_submitted -->|FAIL| PASS_if_the_CAS1_application_could_be_started
+  linkStyle 0,2,4,6,7 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 1,3,5,8,9 stroke:#c0392b,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_PPC_answers_have_been_submitted,PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release,PASS_if_Question_2__Managing_risks_and_needs__is_complete,PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_be_enough_to_manage_a_person_s_risk_on_release,PASS_if_Question_3__Higher_levels_of_supervision__is_complete,PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release,PASS_if_Public_Protection_Checker_must_be_completed ruleSetNode
-  class PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION,PPC_NOT_STARTED,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,PPC_NOT_REQUIRED outcomeNode
+  class PASS_if_PPC_answers_have_been_submitted,PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release,PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release,PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release,PASS_if_the_CAS1_application_could_be_started ruleSetNode
+  class PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,PPC_NOT_STARTED,PPC_HIDE outcomeNode
 ```
 
 ### Nodes
@@ -867,18 +891,8 @@ flowchart TD
 - [`PpcNoImminentRiskRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoImminentRiskRule.kt): FAIL if the person does not pose an imminent risk of serious harm to others on release
 
 
-**PASS if Question 2, Managing risks and needs, is complete** (RuleSet) `PpcManagingRiskQuestionCompleteRuleSet`
-- [`PpcManagingRisksQuestionNotCompleteRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcManagingRisksQuestionNotCompleteRule.kt): FAIL if Question 2, Managing risks and needs, is not complete
-
-
-**PASS if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release** (RuleSet) `PpcNoRiskWithOtherMeasuresRuleSet`
-- [`PpcStillRiskWithOtherMeasuresRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcStillRiskWithOtherMeasuresRule.kt): FAIL if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release
-
-
-**Completed - Public Protection Required - Managed with Other Measures** (Outcome)
-
-**PASS if Question 3, Higher levels of supervision, is complete** (RuleSet) `PpcHigherSupervisionQuestionCompleteRuleSet`
-- [`PpcHigherSupervisionQuestionNotCompleteRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcHigherSupervisionQuestionNotCompleteRule.kt): FAIL if Question 3, Higher levels of supervision, is not complete
+**PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release** (RuleSet) `PpcStillRiskWithOtherMeasuresRuleSet`
+- [`PpcNoRiskWithOtherMeasuresRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoRiskWithOtherMeasuresRule.kt): FAIL if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release
 
 
 **PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release** (RuleSet) `PpcEnhancedSupervisionNeededRuleSet`
@@ -887,15 +901,17 @@ flowchart TD
 
 **Completed - Public Protection Required - Managed with Enhanced Supervision** (Outcome)
 
-**Not Started** (Outcome)
+**Completed - Public Protection Required - Managed with Other Measures** (Outcome)
 
 **Completed - Public Protection Not Required** (Outcome)
 
-**PASS if Public Protection Checker must be completed** (RuleSet) `PpcRequiredRuleSet`
-- (no rules - always PASS)
+**PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
+- [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
 
 
-**Not Required** (Outcome)
+**Not Started** (Outcome)
+
+**Hidden** (Outcome)
 
 ## Rule catalogue
 
@@ -918,6 +934,7 @@ flowchart TD
 | Cas1PlacementPresentRule | FAIL if there is a CAS1 placement | PASS if there is a submitted CAS1 request for placement without a placement | CAS1 |
 | Cas1RejectedRequestRule | FAIL if the CAS1 request for placement status is 'Request rejected' | PASS if the CAS1 request for placement status is not 'Request rejected' | CAS1 |
 | Cas1RequestForPlacementExpiredRule | FAIL if the CAS1 request for placement is expired | PASS if there is an unexpired CAS1 request for placement | CAS1 |
+| Cas1StatusNotUpcomingOrStartableRule | FAIL if the CAS1 status is not upcoming, not started or application rejected | PASS if the CAS1 application could be started | PPC |
 | Cas1WithdrawnRequestRule | FAIL if the CAS1 request for placement status is 'Request withdrawn' | PASS if the CAS1 request for placement status is not 'Request withdrawn' | CAS1 |
 | Cas2NotAssessedRule | FAIL if the CAS2 assessor has not yet set a status | PASS if the CAS2 assessment status is present | CAS2 |
 | Cas2NotAwaitingArrivalRule | FAIL if the CAS2 assessment status is not 'Awaiting arrival' | PASS if the CAS2 assessment status is 'Awaiting arrival' | CAS2 |
@@ -967,12 +984,10 @@ flowchart TD
 | NoHighRoshLevelRule | FAIL if the person has no 'High' ROSH level | PASS if the person has a 'High' ROSH level | CAS2 |
 | NoNextAccommodationRule | FAIL if the person has no next accommodation | PASS if the person has a next accommodation | PA |
 | NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS3 |
-| PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | PPC |
-| PpcEnhancedSupervisionNotNeededRule | FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release | PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release | PPC |
-| PpcHigherSupervisionQuestionNotCompleteRule | FAIL if Question 3, Higher levels of supervision, is not complete | PASS if Question 3, Higher levels of supervision, is complete | PPC |
-| PpcManagingRisksQuestionNotCompleteRule | FAIL if Question 2, Managing risks and needs, is not complete | PASS if Question 2, Managing risks and needs, is complete | PPC |
-| PpcNoImminentRiskRule | FAIL if the person does not pose an imminent risk of serious harm to others on release | PASS if the person poses an imminent risk of serious harm to others on release | PPC |
-| PpcStillRiskWithOtherMeasuresRule | FAIL if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release | PASS if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release | PPC |
+| PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | CAS1, PPC |
+| PpcEnhancedSupervisionNotNeededRule | FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release | PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release | CAS1, PPC |
+| PpcNoImminentRiskRule | FAIL if the person does not pose an imminent risk of serious harm to others on release | PASS if the person poses an imminent risk of serious harm to others on release | CAS1, PPC |
+| PpcNoRiskWithOtherMeasuresRule | FAIL if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release | PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release | CAS1, PPC |
 | TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1 |
 | TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1 |
 | TierNotBToCRule | FAIL if the person's tier is not B or C | PASS if the person is eligible | CAS2 |
