@@ -50,14 +50,14 @@ class RulesGraphWalker {
           fromGraphNode = graphNode,
           toNode = node.onPass,
           contextUpdater = node.onPassContextUpdater,
-          edgeLabel = "PASS",
+          branchKey = "PASS",
         )
 
         addOutcomeEdge(
           fromGraphNode = graphNode,
           toNode = node.onFail,
           contextUpdater = node.onFailContextUpdater,
-          edgeLabel = "FAIL",
+          branchKey = "FAIL",
         )
       }
     }
@@ -68,17 +68,18 @@ class RulesGraphWalker {
     fromGraphNode: GraphNode,
     toNode: DecisionNode<*>,
     contextUpdater: ContextUpdater<*>?,
-    edgeLabel: String,
+    branchKey: String,
+    branchLabel: String = branchKey,
   ) {
     if (contextUpdater == null || contextUpdater === ContextUpdater.identity<EligibilityTreeResultStatus>()) {
       visit(toNode)
-      edges += GraphEdge(fromGraphNode.id, nodes.getValue(toNode).id, edgeLabel)
+      edges += GraphEdge(fromGraphNode.id, nodes.getValue(toNode).id, branchKey, branchLabel)
       return
     }
 
     if (contextUpdater.terminalNode) {
       val outcomeNode = nodes.getOrPut(contextUpdater) { contextUpdater.toOutcomeNode() }
-      edges += GraphEdge(fromGraphNode.id, outcomeNode.id, edgeLabel)
+      edges += GraphEdge(fromGraphNode.id, outcomeNode.id, branchKey, branchLabel)
       return
     }
 
@@ -88,7 +89,7 @@ class RulesGraphWalker {
     val contextUpdaterNode = nodes.getOrPut(key) {
       contextUpdater.toContextUpdaterNode(key, destinationId)
     }
-    edges += GraphEdge(fromGraphNode.id, contextUpdaterNode.id, edgeLabel)
+    edges += GraphEdge(fromGraphNode.id, contextUpdaterNode.id, branchKey, branchLabel)
     val continuation = GraphEdge(contextUpdaterNode.id, destinationId, "CONTINUE")
     if (continuation !in edges) edges += continuation
   }
