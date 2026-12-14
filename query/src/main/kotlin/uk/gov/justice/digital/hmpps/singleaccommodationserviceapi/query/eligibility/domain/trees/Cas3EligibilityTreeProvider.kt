@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingStatus
@@ -37,11 +38,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class Cas3EligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<Cas3EligibilityTreeStatus>,
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val leavingOutside15Days: LeavingOutside15DaysRule,
   private val cas3UpcomingContextUpdater: Cas3UpcomingContextUpdater,
   private val cas3NoBooking: Cas3NoBookingRule,
@@ -73,6 +76,8 @@ class Cas3EligibilityTreeProvider(
 ) : EligibilityTreeProvider<Cas3EligibilityTreeStatus> {
 
   private val tree: DecisionNode<Cas3EligibilityTreeStatus> by lazy { build() }
+
+  private val builder by lazy { DecisionTreeBuilder<Cas3EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Temporary accommodation",

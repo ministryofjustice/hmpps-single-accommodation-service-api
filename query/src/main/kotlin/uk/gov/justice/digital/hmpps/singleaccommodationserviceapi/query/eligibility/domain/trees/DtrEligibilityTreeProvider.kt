@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DtrStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.DtrUpcomingContextUpdater
@@ -15,11 +16,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class DtrEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<DtrEligibilityTreeStatus>,
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val leavingOutside8Weeks: LeavingOutside8WeeksRule,
   private val dtrUpcomingContextUpdater: DtrUpcomingContextUpdater,
   private val dtrNotPresent: DtrNotPresentRule,
@@ -31,6 +34,8 @@ class DtrEligibilityTreeProvider(
 ) : EligibilityTreeProvider<DtrEligibilityTreeStatus> {
 
   private val tree: DecisionNode<DtrEligibilityTreeStatus> by lazy { build() }
+
+  private val builder by lazy { DecisionTreeBuilder<DtrEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     fullName = "Duty to Refer",
