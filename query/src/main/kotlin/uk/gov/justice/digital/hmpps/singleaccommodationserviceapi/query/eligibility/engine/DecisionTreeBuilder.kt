@@ -23,7 +23,7 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
    */
   fun outcome(status: S, url: String? = null) = OutcomeNode<S>(
     name = status.uiStatusName,
-    key = status.apiStatus.name,
+    key = "${treeInfo.id}_${status.name}",
   ) { ctx ->
     EligibilityTreeResult(
       serviceStatus = status,
