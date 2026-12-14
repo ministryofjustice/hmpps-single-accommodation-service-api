@@ -28,35 +28,13 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
     },
   )
 
-  /**
-   * Creates a terminal outcome node that returns the given status
-   *
-   * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
-   */
-  fun outcome(status: S, url: String? = null) = OutcomeNode<S>(
-    name = status.uiStatusName,
+  /** Creates a [FixedOutcomeNode] that returns the given status. */
+  fun outcome(status: S, url: String? = null) = FixedOutcomeNode(
+    status = status,
     key = "${treeInfo.id}_${status.name}",
-  ) { ctx ->
-    EligibilityTreeResult(
-      serviceStatus = status,
-      url = url,
-      failureReasons = if (status.hasFailureReasons) {
-        ctx.currentResult?.failureReasons ?: ctx.failureReasons
-      } else {
-        emptyList()
-      },
-    )
-  }
+    url = url,
+  )
 
-  /**
-   * Creates a terminal outcome node that returns the current context's ServiceResult.
-   *
-   * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
-   **/
-  fun confirmed() = OutcomeNode<S>(name = "Current status", key = "confirmed") { ctx ->
-    val result = requireNotNull(ctx.currentResult) {
-      "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
-    }
-    if (result.serviceStatus.hasFailureReasons) result else result.copy(failureReasons = emptyList())
-  }
+  /** Creates a [ConfirmedOutcomeNode] that returns the current context's ServiceResult. */
+  fun confirmed() = ConfirmedOutcomeNode<S>()
 }
