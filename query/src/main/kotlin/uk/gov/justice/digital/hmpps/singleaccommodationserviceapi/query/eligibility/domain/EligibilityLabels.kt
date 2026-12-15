@@ -10,7 +10,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 
 val Cas1RequestForPlacementStatus.statusLabel: String
   get() = when (this) {
-    Cas1RequestForPlacementStatus.REQUEST_UNSUBMITTED -> "Request unsubmitted"
     Cas1RequestForPlacementStatus.REQUEST_REJECTED -> "Request rejected"
     Cas1RequestForPlacementStatus.REQUEST_SUBMITTED -> "Request submitted"
     Cas1RequestForPlacementStatus.AWAITING_MATCH -> "Awaiting match"
