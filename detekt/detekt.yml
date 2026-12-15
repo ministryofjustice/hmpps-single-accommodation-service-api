@@ -1,6 +1,8 @@
 style:
   MagicNumber:
     ignoreEnums: true
+  MaxLineLength:
+    maxLineLength: 220
 complexity:
   LongMethod:
     ignoreAnnotated:

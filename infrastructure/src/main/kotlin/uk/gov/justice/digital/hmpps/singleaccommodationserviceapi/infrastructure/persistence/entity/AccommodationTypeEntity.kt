@@ -10,6 +10,11 @@ import org.hibernate.annotations.Cache
 import org.hibernate.annotations.CacheConcurrencyStrategy
 import java.util.UUID
 
+/**
+ * Reference data, managed via Flyway scripts
+ *
+ * Aligned with NDelius reference data (although names may differ)
+ */
 @Entity
 @Table(name = "accommodation_type")
 @Cache(usage = CacheConcurrencyStrategy.READ_ONLY)
@@ -17,6 +22,9 @@ data class AccommodationTypeEntity(
   @Id
   override val id: UUID,
   override val name: String,
+  /**
+   * Code used by NDelius
+   */
   @Column(name = "type_code")
   override val code: String,
   @Enumerated(EnumType.STRING)
