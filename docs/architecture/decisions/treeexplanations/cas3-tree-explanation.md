@@ -71,21 +71,25 @@ A CAS3 application has a submitted application for every status except `IN_PROGR
 
 ### Stage 3: is the person eligible for CAS3?
 
-Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW` or `CAS3_REJECTED`. The checks run in this order, and the first failure returns `CAS3_NOT_ELIGIBLE`:
+Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW` or `CAS3_REJECTED`. Missing PPC answers return `CAS3_HIDE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS3 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
 
-| Order | Check | Data read | Failure reason |
+| Order | Check | Data read | Result or next step |
 |---|---|---|---|
-| 1 | Current accommodation is a prison, CAS1 or CAS2 | `currentAccommodationTypeEntity.isPrison`, `.isCas1`, `.isCas2` | `INVALID_CURRENT_ACCOMMODATION_TYPE` |
-| 2 | No next accommodation is recorded | `nextAccommodations` | `HAS_NEXT_ACCOMMODATION` |
-| 3 | A ROSH level is recorded | `roshLevel` | `HAS_NO_ROSH_LEVEL` |
+| 1a | PPC answers have been submitted | `publicProtectionChecker` | If present (PASS), go to step 2; if missing (FAIL), go to step 1b |
+| 1b | A CAS1 application could be started: PPC-free CAS1 status is `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED` | PPC-free CAS1 tree | `CAS3_HIDE` on PASS (no failure reason); otherwise go to the current accommodation check (step 3) |
+| 2 | For completed answers, the PPC outcome does not require enhanced supervision | PPC decision tree | On failure, `CAS3_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`; otherwise go to step 3 |
+| 3 | Current accommodation is a prison, CAS1 or CAS2 | `currentAccommodationTypeEntity.isPrison`, `.isCas1`, `.isCas2` | `CAS3_NOT_ELIGIBLE` with `INVALID_CURRENT_ACCOMMODATION_TYPE` |
+| 4 | No next accommodation is recorded | `nextAccommodations` | `CAS3_NOT_ELIGIBLE` with `HAS_NEXT_ACCOMMODATION` |
+| 5 | A ROSH level is recorded | `roshLevel` | `CAS3_NOT_ELIGIBLE` with `HAS_NO_ROSH_LEVEL` |
 
 **Why:**
 
+- **PPC is conditional.** A new CAS3 referral is hidden for missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS3 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue. Drafts, submitted referrals and active bookings bypass these checks because they do not need a new referral.
 - **Current accommodation.** The tree only offers CAS3 to people currently in prison, CAS1 or CAS2 accommodation. Anyone else, including someone with no recorded accommodation type or already in CAS3, fails this check.
 - **Next accommodation.** If a next accommodation is already recorded, the tree does not offer CAS3.
 - **ROSH level.** The tree requires a recorded ROSH level before offering CAS3. Any recorded level passes.
-- **Order of the checks.** Each check returns its own failure reason, and the first failure wins. Practitioners therefore see one reason at a time, current accommodation first.
-- **Eligibility comes before the DTR and CRS checks.** An ineligible person sees "not eligible", rather than being asked to submit a DTR or CRS referral for a service they cannot use (scenario 211 in the eligibility CSV, with no ROSH level, an expired DTR and a withdrawn CRS referral, returns `HAS_NO_ROSH_LEVEL` only).
+- **Order of the checks.** After PPC, service eligibility starts with current accommodation and stops at the first failed check, returning only its reason.
+- **Eligibility comes before the DTR and CRS checks.** An ineligible person sees "not eligible", rather than being asked to submit a DTR or CRS referral for a service they cannot use (scenario 7231 in the eligibility CSV, with no ROSH level, an expired DTR and a withdrawn CRS referral, returns `HAS_NO_ROSH_LEVEL` only).
 
 ### Stage 4: can a referral be started yet?
 
@@ -107,7 +111,7 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 - **Prerequisites after eligibility.** These checks only matter for someone who is eligible. They tell the practitioner which prerequisite is missing before a CAS3 referral can start.
 - **Both failures are reported together.** Because the DTR and CRS checks run in the same ruleset, the practitioner sees everything that is missing in one go rather than one item at a time.
 - **The status depends on sex.** For male people, the CRS-related statuses are the `_ACCOMMODATION` variants. There is no male-specific variant for a DTR-only failure, so both branches return `CAS3_CANNOT_START_YET_SUBMIT_DTR`. Unknown sex follows the non-male branch.
-- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 407).
+- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 7427 in the eligibility CSV).
 
 ### Stage 5: is it too early to act?
 
@@ -143,10 +147,15 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS` | As above, but sex is not `M` or not recorded |
 | `CAS3_CANNOT_START_YET_SUBMIT_DTR` | A provisional status passed Stage 3 eligibility, but only the DTR check failed (any sex) |
 | `CAS3_NOT_ELIGIBLE` | Would be a provisional status, but a Stage 3 eligibility check failed |
+| `CAS3_HIDE` | Would be a provisional status, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started |
 
 ## Scenario fixtures
 
-The scenarios used to exercise this tree are in the [CAS3 eligibility scenarios](../../../../query/src/test/resources/cas3-eligibility-scenarios.csv) and [CAS3 application scenarios](../../../../query/src/test/resources/cas3-application-scenarios.csv).
+The [CAS3 eligibility fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-eligibility-scenarios.csv) contains 35,100 rows. The [CAS3 application fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-application-scenarios.csv) contains 15,000 rows. Both contain the five valid PPC answer states; combinations with a follow-up answer that the PPC flow would not ask have been removed. Expected status, URL and failure-reason columns are populated and asserted by the tests.
+
+Each fixture has rows for both `upcomingOrStartable` and `notUpcomingOrStartable`. The first represents `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; the second represents every other CAS1 status except `CAS1_HIDE`. The scenario runners expand these groups, map the PPC answer columns into `publicProtectionChecker`, and exercise the real eligibility tree flows, which consult the PPC tree when a new referral is needed.
+
+Separate tests check that closed or rejected referrals and cases with departed bookings go through the PPC checks, while drafts, submitted referrals and active bookings bypass them.
 
 ## Inputs that determine the outcome
 
@@ -166,13 +175,17 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 | `dtrSubmissionDate` | `dutyToRefer.submission.submissionDate` (blank means no DTR) |
 | `crsStatus` | `commissionedRehabilitativeServices.status` (blank means no CRS referral) |
 | `sexCode` | `sex` (`notM` runs once each for `N`, `F` and `NS`; blank means not recorded) |
+| `isImminentRisk` | `publicProtectionChecker.isImminentRisk` (blank means PPC answers were not submitted) |
+| `otherMeasuresReduceRisk` | `publicProtectionChecker.otherMeasuresReduceRisk` (blank means this follow-up was not asked) |
+| `enhancedSupervisionNeeded` | `publicProtectionChecker.enhancedSupervisionNeeded` (blank means this follow-up was not asked) |
 | `referenceDate` | today, via the injected `Clock` |
 
-The table below lists every value the scenarios in `cas3-eligibility-scenarios.csv` and `cas3-application-scenarios.csv` exercise. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
+The table below lists the values in `cas3-eligibility-scenarios.csv` and `cas3-application-scenarios.csv`. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
 
-| Input field | Scenario file(s) | Values exercised by scenarios |
+| Input field | Scenario file(s) | Values in the fixtures |
 |---|---|---|
 | `referenceDate` | `cas3-eligibility-scenarios.csv`<br>`cas3-application-scenarios.csv` | `01/01/2025` |
+| `cas1TreeStatus` | `cas3-eligibility-scenarios.csv`<br>`cas3-application-scenarios.csv` | `upcomingOrStartable`, `notUpcomingOrStartable` |
 | `RiskLevel` | `cas3-eligibility-scenarios.csv` | _(blank)_, `HIGH`, `LOW`, `MEDIUM`, `VERY_HIGH` |
 | `hasNextAccommodation` | `cas3-eligibility-scenarios.csv` | `FALSE`, `TRUE` |
 | `currentAccommodationType` | `cas3-eligibility-scenarios.csv` | _(blank)_, `A02`, `A10-A11`, `HMP`, `notPrisonCas1OrCas2` |
@@ -180,6 +193,9 @@ The table below lists every value the scenarios in `cas3-eligibility-scenarios.c
 | `dtrSubmissionDate` | `cas3-eligibility-scenarios.csv` | _(blank)_, `02/07/2024`, `03/07/2024` |
 | `crsStatus` | `cas3-eligibility-scenarios.csv` | _(blank)_, `LIVE`, `WITHDRAWN` |
 | `sexCode` | `cas3-eligibility-scenarios.csv` | _(blank)_, `M`, `notM` |
+| `isImminentRisk` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
+| `otherMeasuresReduceRisk` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
+| `enhancedSupervisionNeeded` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
 | `isEligible` | `cas3-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `isStarted` | `cas3-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `cas3ApplicationStatus` | `cas3-application-scenarios.csv` | _(blank)_, `IN_PROGRESS`, `REJECTED`, `REQUESTED_FURTHER_INFORMATION`, `SUBMITTED` |

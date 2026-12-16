@@ -97,16 +97,17 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 
 ### Stage 3: is the person eligible for CAS1?
 
-Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. Missing PPC answers produce `CAS1_HIDE`. If answers exist, the checks run in this order and the first failure returns `CAS1_NOT_ELIGIBLE`:
+Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first failed check ends evaluation. Missing PPC answers produce `CAS1_HIDE`; any later failure returns `CAS1_NOT_ELIGIBLE`:
 
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|
-| 1 | Imminent risk is recorded as `true` | `publicProtectionChecker.isImminentRisk` | `NO_IMMINENT_RISK` |
-| 2 | Other measures are not recorded as sufficient to reduce risk | `publicProtectionChecker.otherMeasuresReduceRisk` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
-| 3 | Enhanced supervision is not explicitly ruled out | `publicProtectionChecker.enhancedSupervisionNeeded` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
-| 4 | Sex is `M`: tier must be A–C. Any other value, including not recorded: tier must be A–D | `sex`, `tierScore` | `MALE_NOT_HIGH_RISK_TIER` / `NON_MALE_NOT_HIGH_RISK_TIER` |
-| 5 | Current accommodation is a prison or CAS1 | `currentAccommodationTypeEntity.isPrison`, `.isCas1` | `NOT_IN_PRISON_OR_CAS1_ACCOMMODATION` |
-| 6 | A ROSH level is recorded | `roshLevel` | `HAS_NO_ROSH_LEVEL` |
+| 1 | PPC answers have been submitted | `publicProtectionChecker` | None (`CAS1_HIDE`) |
+| 2 | Imminent risk is recorded as `true` | `publicProtectionChecker.isImminentRisk` | `NO_IMMINENT_RISK` |
+| 3 | Other measures are not sufficient to reduce risk (`false`) | `publicProtectionChecker.otherMeasuresReduceRisk` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
+| 4 | Enhanced supervision is needed (`true`) | `publicProtectionChecker.enhancedSupervisionNeeded` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
+| 5 | Sex is `M`: tier must be A–C. Any other value, including not recorded: tier must be A–D | `sex`, `tierScore` | `MALE_NOT_HIGH_RISK_TIER` / `NON_MALE_NOT_HIGH_RISK_TIER` |
+| 6 | Current accommodation is a prison or CAS1 | `currentAccommodationTypeEntity.isPrison`, `.isCas1` | `NOT_IN_PRISON_OR_CAS1_ACCOMMODATION` |
+| 7 | A ROSH level is recorded | `roshLevel` | `HAS_NO_ROSH_LEVEL` |
 
 **Why:**
 
@@ -153,7 +154,7 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1
 
 ## Scenario fixtures
 
-The scenarios used to exercise this tree are in the [CAS1 eligibility scenarios](../../../../query/src/test/resources/cas1-eligibility-scenarios.csv) and [CAS1 application scenarios](../../../../query/src/test/resources/cas1-application-scenarios.csv).
+The scenarios used to exercise this tree are in the [CAS1 eligibility scenarios](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas1-eligibility-scenarios.csv) and [CAS1 application scenarios](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas1-application-scenarios.csv).
 
 ## Inputs that determine the outcome
 

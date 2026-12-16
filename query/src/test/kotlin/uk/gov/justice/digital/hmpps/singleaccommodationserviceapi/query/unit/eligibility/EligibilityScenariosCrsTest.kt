@@ -42,11 +42,7 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
           expectedCrsStatus = row["expectedCrsStatus"]?.let(::crsStatusOf),
           expectedCrsUrl = row["expectedCrsUrl"]?.takeIf { it.isNotBlank() },
           crsSubmissionDate = row["crsSubmissionDate"]?.toLocalDate(),
-          expectedFailureReasons = row["expectedFailureReasons"]
-            ?.takeIf { it.isNotBlank() }
-            ?.split(",")
-            ?.map { FailureReason.valueOf(it.trim()) }
-            ?: emptyList(),
+          expectedFailureReasons = row.expectedFailureReasons(),
         )
       } catch (e: Exception) {
         throw IllegalStateException("Row $idx failed: $row", e)

@@ -238,10 +238,10 @@ fun expectedGetEligibilityV2Cas3BlockedResponse(
     "crn": "$crn",
     "cas1": {
       "serviceResult": {
-        "serviceStatus": "CAS1_HIDE",
+        "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["NO_IMMINENT_RISK"]
       },
       "actionPosition": -1,
       "cas1Application": null
@@ -251,9 +251,7 @@ fun expectedGetEligibilityV2Cas3BlockedResponse(
         "serviceStatus": "CAS2_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": [
-          "INVALID_TIER"
-        ]
+        "failureReasons": ["INVALID_TIER"]
       },
       "actionPosition": -1,
       "cas2Application": null
@@ -323,7 +321,7 @@ fun expectedGetEligibilityV2Cas3BlockedResponse(
     },
     "ppc": {
       "serviceResult": {
-        "serviceStatus": "PPC_HIDE",
+        "serviceStatus": "PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED",
         "actionStartDate": null,
         "url": null,
         "failureReasons": []
@@ -419,9 +417,7 @@ fun expectedGetEligibilityV2TierNotFoundResponse(
         "serviceStatus": "CAS2_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": [
-          "INVALID_TIER"
-        ]
+        "failureReasons": ["INVALID_TIER"]
       },
       "actionPosition": -1,
       "cas2Application": null
@@ -660,9 +656,7 @@ fun expectedGetEligibilityV2FailureReasonResponse(
         "serviceStatus": "CAS2_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": [
-          "INVALID_TIER"
-        ]
+        "failureReasons": ["INVALID_TIER"]
       },
       "actionPosition": -1,
       "cas2Application": null
@@ -783,9 +777,7 @@ fun expectedGetEligibilityV2NoPrisonerResponse(
         "serviceStatus": "CAS2_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": [
-          "HAS_NO_HIGH_ROSH_LEVEL"
-        ]
+        "failureReasons": ["HAS_NO_HIGH_ROSH_LEVEL"]
       },
       "actionPosition": -1,
       "cas2Application": null
@@ -994,9 +986,7 @@ fun expectedGetEligibilityV2ApplicationsNoContentResponse(
         "serviceStatus": "CAS2_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": [
-          "INVALID_TIER"
-        ]
+        "failureReasons": ["INVALID_TIER"]
       },
       "actionPosition": -1,
       "cas2Application": null
@@ -1006,9 +996,7 @@ fun expectedGetEligibilityV2ApplicationsNoContentResponse(
         "serviceStatus": "CAS3_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": [
-          "HAS_NO_ROSH_LEVEL"
-        ]
+        "failureReasons": ["HAS_NO_ROSH_LEVEL"]
       },
       "actionPosition": -1,
       "cas3Application": null

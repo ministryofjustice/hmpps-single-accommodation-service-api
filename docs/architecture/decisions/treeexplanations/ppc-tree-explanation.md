@@ -44,6 +44,7 @@ Reached only when answers are present. The tree evaluates the answers in order a
 
 - **Earlier answers determine which later answers are needed.** The other-measures answer is read only when there is imminent risk; enhanced supervision is read only when other measures do not reduce that risk.
 - **Follow-up answers can be null.** The scenario fixture uses only valid answer combinations. If a required follow-up is null when its rule is reached, the current tree throws rather than returning a status.
+- **CAS2 and CAS3 conditionally require the checker.** On paths that need a new application or referral, they hide the service only when answers are missing and the PPC-free CAS1 result is `CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. If answers are missing and CAS1 is not startable, they skip the PPC check and continue their own eligibility rules. With completed answers, only `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` stops them with `PPC_ENHANCED_SUPERVISION_REQUIRED`; both other completed outcomes let eligibility checks continue.
 
 ### Stage 2b: must the checker be completed?
 
@@ -58,7 +59,8 @@ Reached only when there are no answers. `Cas1UpcomingOrStartableRuleSet` evaluat
 
 - **The final CAS1 status is used, not the provisional one.** The CAS1 tree sets "not started" and "application rejected" as provisional statuses and then checks eligibility and timing. `CAS1_UPCOMING` also passes the ruleset; `CAS1_NOT_ELIGIBLE` does not.
 - **The CAS1 PPC stage is skipped.** When a path reaches the PPC stage without answers, the full CAS1 tree returns `CAS1_HIDE`, masking whether a new CAS1 application could be started. The PPC-free variant is built by the same `Cas1EligibilityTreeProvider.build()` wiring, with the startable paths going straight to the eligibility and timing checks. It therefore never returns `CAS1_HIDE`; if it ever did, both CAS1 and PPC would be hidden, so `Cas1StatusNotUpcomingOrStartableRule` throws an `IllegalStateException` instead. A person who is otherwise eligible for CAS1 is prompted to complete the PPC (`PPC_NOT_STARTED`) while CAS1 itself shows `CAS1_HIDE`.
-- **The variant is not a separate graph.** It is used only by this ruleset, so the rules graph shows the full CAS1 tree only.
+- **The variant is not a separate graph.** The graph shows the full CAS1 tree. The shared `Cas1UpcomingOrStartableRuleSet` evaluates the PPC-free variant internally.
+- **CAS2 and CAS3 do not trigger the PPC prompt.** Their own new-work paths return `CAS2_HIDE` or `CAS3_HIDE` only when the PPC tree would return `PPC_NOT_STARTED`. When the PPC tree returns `PPC_HIDE`, they continue their normal eligibility checks without PPC answers.
 - **`CAS1_PLACEMENT_REQUEST_REJECTED` does not count.** That status means the application was accepted but a placement request was rejected; a new application is not needed.
 
 ## Status summary
@@ -75,15 +77,13 @@ Reached only when there are no answers. `Cas1UpcomingOrStartableRuleSet` evaluat
 
 ## Scenario fixtures
 
-The scenarios used to exercise this tree are in the [PPC eligibility scenarios](../../../../query/src/test/resources/ppc-eligibility-scenarios.csv).
+The scenarios used to exercise this tree are in the [PPC eligibility scenarios](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/ppc-eligibility-scenarios.csv).
 
 The matrix stubs the CAS1 result ignoring PPC so it can exercise every PPC branch with every CAS1 status except `CAS1_HIDE`, which the variant cannot return (and which the rule rejects with an exception).
 
-`Cas1UpcomingOrStartableRuleSetTest` checks the real trees end to end, including that a startable or upcoming case with no PPC answers gives `CAS1_HIDE` and `PPC_NOT_STARTED`.
-
 ## Inputs that determine the outcome
 
-The fixture crosses each of the five valid PPC answer combinations with every `Cas1EligibilityTreeStatus`. The test substitutes the selected CAS1 result while evaluating the real PPC rules and tree:
+The fixture crosses each of the five valid PPC answer combinations with every `Cas1EligibilityTreeStatus` except `HIDE`. The test substitutes the selected CAS1 result while evaluating the real PPC rules and tree:
 
 | Scenario column | `DomainData` field |
 |---|---|

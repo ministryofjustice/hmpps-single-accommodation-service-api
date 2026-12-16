@@ -15,7 +15,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1RequestForPlacementStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.SexCode
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1ExternalRequestForPlacementOutcomeDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
@@ -127,11 +126,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     publicProtectionChecker = publicProtectionChecker,
     expectedCas1Status = row["expectedCas1Status"]?.let(::cas1StatusOf),
     expectedCas1Url = row["expectedCas1Url"],
-    expectedFailureReasons = row["expectedFailureReasons"]
-      ?.takeIf { it.isNotBlank() }
-      ?.split(",")
-      ?.map { FailureReason.valueOf(it.trim()) }
-      ?: emptyList(),
+    expectedFailureReasons = row.expectedFailureReasons(),
   )
 
   fun loadCas1ApplicationScenarios(): List<Cas1ApplicationScenario> = CsvReader()
@@ -171,13 +166,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         )
       }
 
-      val currentAccommodationTypeEntity = s.currentAccommodationType?.let {
-        buildAccommodationTypeEntity(
-          code = it,
-          isPrison = it == "HMP",
-          isCas1 = it == "A02",
-        )
-      }
+      val currentAccommodationTypeEntity = s.currentAccommodationType?.toAccommodationTypeEntity()
 
       val data = buildDomainData(
         crn = s.testCaseId,
@@ -272,7 +261,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
           type = buildAccommodationTypeDto(code = "A02"),
           endDate = s.currentAccommodationEndDate,
         ),
-        currentAccommodationTypeEntity = buildAccommodationTypeEntity(code = "A02", isCas1 = true),
+        currentAccommodationTypeEntity = "A02".toAccommodationTypeEntity(),
         cas1Application = cas1ApplicationDomainData,
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
         publicProtectionChecker = buildPublicProtectionCheckerAnswersDto(

@@ -4,6 +4,7 @@ import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import tools.jackson.databind.json.JsonMapper
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import java.nio.file.Files
@@ -51,6 +52,10 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
 
   private val jsonMapper = JsonMapper.builder().build()
   private val cardPreview = requireNotNull(javaClass.getResource("/eligibility/status-card-preview.html")).readText()
+
+  // The UI bundle has no list of failure reasons, so a reason counts as recognised if the UI code mentions it.
+  private val uiFailureReasons = FailureReason.entries.map { it.name }
+    .filter { Regex("\\b$it\\b").containsMatchIn(cardPreview) }
   private val markdownExtensions = listOf(TablesExtension.create())
   private val markdownParser = Parser.builder().extensions(markdownExtensions).build()
   private val markdownRenderer =
@@ -78,12 +83,14 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     masterAdr: String? = null,
   ): Map<String, Any?> = mapOf(
     "masterAdr" to masterAdr?.let { markdownRenderer.render(markdownParser.parse(it)) },
+    "uiFailureReasons" to uiFailureReasons,
     "statuses" to allEligibilityTreeStatuses.associate { status ->
       status.apiStatus.name to mapOf(
         "service" to status.service.name,
         "text" to status.uiStatusName,
         "linkText" to status.link?.text,
         "upcoming" to status.isUpcoming,
+        "hasFailureReasons" to status.hasFailureReasons,
       )
     },
     "trees" to graphs.sortedBy { it.treeName }.map { graph ->
@@ -106,6 +113,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
             "label" to RulesGraphMarkdownRenderer.nodeLabel(node),
             "kind" to node.kind.name,
             "sourcePath" to githubSourceUrl(node.ruleSet?.let { sourceLinkPath(it::class) } ?: node.sourcePath),
+            "rulesAreMutuallyExclusive" to (node.ruleSet?.rulesAreMutuallyExclusive == true),
             "rules" to node.rules.map { rule ->
               mapOf(
                 "className" to rule.className,
@@ -174,6 +182,8 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #tree-explanation { border-bottom: 1px solid #ddd; padding-bottom: 12px; margin-bottom: 12px; }
   .explanation summary { cursor: pointer; font-weight: bold; }
   .explanation .explanation-content { overflow-wrap: anywhere; }
+  .result code { overflow-wrap: anywhere; }
+  .card-warning { border-left: 4px solid #d4351c; padding: 8px; background: #fdf2f2; }
   .explanation pre { overflow-x: auto; }
   .explanation-warning { border-left: 4px solid #d4351c; padding: 8px; background: #fdf2f2; }
   #panel .kind { margin: 0 0 2px; }
@@ -326,23 +336,30 @@ __STATUS_CARD_PREVIEW__
   const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome' };
   const nodeLink = n => sourceTextLink(n.title, n.sourcePath);
   const nodeById = id => currentTree.nodes.find(x => x.id === id);
+  const showsFailureReasons = status => data.statuses[status]?.hasFailureReasons === true;
+  const enumHtml = value => '<code>' + esc(value) + '</code>';
+  const isUnsupportedUiStatus = (error, outcome) => error.message === 'Unsupported UI status: ' + outcome.status;
 
   function outcomePreviewHtml(outcome, reasons, inTrace = false) {
+    const status = '<p class="card-status"><b>Service status:</b> ' + enumHtml(outcome.status) + '</p>';
     const meta = data.statuses[outcome.status];
-    if (!meta) return '<p>Card preview unavailable for status ' + esc(outcome.status) + '.</p>';
+    if (!meta) return status + '<p>Card preview unavailable.</p>';
 
+    const serviceName = orderedTrees.find(tree => tree.name === meta.service)?.fullName || meta.service;
+    const outcomeText = '<p><b>Outcome:</b> ' + esc(serviceName) + ' &ndash; ' + esc(meta.text) + '</p>';
     const unavailable = () => {
-      const serviceName = orderedTrees.find(tree => tree.name === meta.service)?.fullName || meta.service;
-      const heading = inTrace ? '<h3>' + esc(meta.text) + '</h3><h4>Cards</h4>' : '';
-      return heading + '<p>' + esc(serviceName) + ': <b>' + esc(meta.text) +
-        '</b>. The UI has no corresponding eligibility card.</p>' + outcomeActionHtml(outcome, meta);
+      const heading = inTrace ? '<h3>' + esc(meta.text) + '</h3>' : '';
+      return heading + status + outcomeText +
+        '<p class="card-warning">The UI does not recognise this service status. Frontend work is still needed to display it.</p>' +
+        outcomeFooterHtml(outcome, reasons, false);
     };
 
     let preview;
     try {
+      StatusCardPreview.graphServiceResult(outcome, reasons, data.statuses);
       preview = statusCardPreview(outcome, reasons);
     } catch (error) {
-      if (error.message === 'Unsupported UI status: ' + outcome.status ||
+      if (isUnsupportedUiStatus(error, outcome) ||
           error.message === 'No eligibility card for service: ' + meta.service) return unavailable();
       throw error;
     }
@@ -351,12 +368,31 @@ __STATUS_CARD_PREVIEW__
     template.innerHTML = preview || '';
     const heading = template.content.querySelector('.sas-card__head h3');
     // Older UI exports can render a card with an empty heading for an unsupported service.
-    if (!preview?.trim() || (heading && !heading.textContent.trim())) return unavailable();
+    if (heading && !heading.textContent.trim()) return unavailable();
 
-    return preview + outcomeActionHtml(outcome, meta);
+    const hasCard = !!template.content.querySelector('.status-card-preview');
+    const body = hasCard ? preview : outcomeText + '<p class="muted">The UI deliberately shows no card for this outcome.</p>';
+    return status + body + (hasCard ? unrecognisedReasonsHtml(outcome, reasons) : '') +
+      outcomeFooterHtml(outcome, reasons, hasCard);
   }
 
-  function outcomeActionHtml(outcome, meta) {
+  function unrecognisedReasonsHtml(outcome, reasons) {
+    if (!showsFailureReasons(outcome.status)) return '';
+    const failureReasons = [...new Set(outcome.failureReasons?.length ? outcome.failureReasons : reasons)];
+    const unrecognised = failureReasons.filter(reason => !data.uiFailureReasons.includes(reason));
+    if (!unrecognised.length) return '';
+    return '<p class="card-warning">The UI does not recognise ' + unrecognised.map(enumHtml).join(', ') +
+      '. Frontend work is still needed to display ' + (unrecognised.length === 1 ? 'it' : 'them') + '.</p>';
+  }
+
+  function outcomeFooterHtml(outcome, reasons, hasCard = true) {
+    const failureReasons = [...new Set(outcome.failureReasons?.length ? outcome.failureReasons : reasons)];
+    if (showsFailureReasons(outcome.status) && failureReasons.length) {
+      const label = failureReasons.length === 1 ? 'Failure reason' : 'Failure reasons';
+      return '<p class="card-action"><b>' + label + ':</b> ' + failureReasons.map(enumHtml).join(', ') + '</p>';
+    }
+    if (!hasCard) return '';
+
     try {
       return statusActionPreview(outcome);
     } catch (error) {
@@ -370,6 +406,16 @@ __STATUS_CARD_PREVIEW__
 
   const cardHtml = (outcome, reasons) => '<div class="trace-outcomes"><div class="result">' +
     outcomePreviewHtml(outcome, reasons) + '</div></div>';
+
+  function outcomeTagHtml(outcome, text) {
+    try {
+      return statusCardTag(outcome);
+    } catch (error) {
+      if (isUnsupportedUiStatus(error, outcome)) return esc(text);
+      throw error;
+    }
+  }
+
   const ruleLink = r => sourceTextLink(r.description, r.sourcePath);
   const updaterFor = route => route.label === 'PASS' ? route.ruleSet.onPass : route.ruleSet.onFail;
   const routeCause = (route, rule) => nodeLink(route.ruleSet) + ' ' + badge(route.label) + (rule ? ' – ' + ruleLink(rule) : '');
@@ -396,7 +442,8 @@ __STATUS_CARD_PREVIEW__
   function reasonText(reason) {
     const rules = [...new Map(currentTree.nodes.flatMap(n => n.rules)
       .filter(r => r.failureReason === reason).map(r => [r.className, r])).values()];
-    return rules.length ? rules.map(ruleLink).join(' or ') : esc(reason);
+    return rules.length ? rules.map(rule => sourceTextLink(
+      rule.description.replace(/^FAIL if\s+/i, ''), rule.sourcePath)).join(' or ') : esc(reason);
   }
 
   const updaterOutcomeHtml = o =>
@@ -422,14 +469,16 @@ __STATUS_CARD_PREVIEW__
       const outcome = { status: n.id };
       const failureRoutes = routes.filter(r =>
         r.label === 'FAIL' && r.ruleSet.rules.some(rule => rule.failureReason));
-      if (!failureRoutes.length || !n.id.endsWith('_NOT_ELIGIBLE')) return cardHtml(outcome, []);
+      if (!failureRoutes.length || !showsFailureReasons(n.id)) return cardHtml(outcome, []);
 
       const ruleSetGroups = new Map();
       failureRoutes.forEach(route => {
         const rulesWithFailureReasons = route.ruleSet.rules.filter(rule => rule.failureReason);
-        const combinations = rulesWithFailureReasons.reduce(
-          (subsets, rule) => subsets.concat(subsets.map(subset => [...subset, rule])),
-          [[]]);
+        const combinations = route.ruleSet.rulesAreMutuallyExclusive
+          ? [[], ...rulesWithFailureReasons.map(rule => [rule])]
+          : rulesWithFailureReasons.reduce(
+            (subsets, rule) => subsets.concat(subsets.map(subset => [...subset, rule])),
+            [[]]);
         const cards = new Map();
         combinations.slice(1).forEach(rules => {
           const failureReasons = [...new Set(rules.map(rule => rule.failureReason))].sort();
@@ -443,9 +492,7 @@ __STATUS_CARD_PREVIEW__
         const key = JSON.stringify(cardList);
         const group = ruleSetGroups.get(key) || {
           cards: new Map(cardList.map(renderedCard => [renderedCard, { renderedCard, conditions: new Map() }])),
-          ruleSets: new Map(),
         };
-        group.ruleSets.set(route.ruleSet.id, route.ruleSet);
         cards.forEach((card, renderedCard) => {
           const groupedCard = group.cards.get(renderedCard);
           card.conditions.forEach((rules, condition) =>
@@ -454,17 +501,14 @@ __STATUS_CARD_PREVIEW__
         ruleSetGroups.set(key, group);
       });
 
-      return [...ruleSetGroups.values()].map(({ cards, ruleSets }) => {
-        const sets = [...ruleSets.values()];
-        const heading = sets.length === 1 ? 'Shown when this rule set fails:' : 'Shown when these rule sets fail:';
-        const conditions = sets.map(node => '<li>' + nodeLink(node) + '</li>').join('');
+      return [...ruleSetGroups.values()].map(({ cards }) => {
         const cardsHtml = [...cards.values()].map(({ renderedCard, conditions: cardConditions }) => {
           const triggers = [...cardConditions.values()].map(({ ruleSet, rules }) =>
             '<li>' + nodeLink(ruleSet) + ': ' + rules.map(ruleLink).join(' and ') + '</li>').join('');
           return '<div class="route"><p>Shown when these rules fail:</p><ul>' + triggers + '</ul>' +
             renderedCard + '</div>';
         }).join('');
-        return '<div class="route"><p>' + heading + '</p><ul>' + conditions + '</ul>' + cardsHtml + '</div>';
+        return cardsHtml;
       }).join('');
     }
     const updaterCards = updaterCardsHtml(routes);
@@ -714,7 +758,7 @@ __STATUS_CARD_PREVIEW__
       if (updater) {
         const statuses = [...new Map(updater.outcomes.map(o => [data.statuses[o.status]?.text, o])).entries()]
           .filter(([text]) => text).sort((a, b) => b[0].length - a[0].length);
-        const labels = new Map(statuses.map(([text, outcome]) => [esc(text), statusCardTag(outcome)]));
+        const labels = new Map(statuses.map(([text, outcome]) => [esc(text), outcomeTagHtml(outcome, text)]));
         if (labels.size) {
           const pattern = [...labels.keys()].map(text => text.replace(/[.*+?^${'$'}{}()|[\]\\]/g, '\\${'$'}&')).join('|');
           description = description.replace(new RegExp(pattern, 'g'), match => labels.get(match));

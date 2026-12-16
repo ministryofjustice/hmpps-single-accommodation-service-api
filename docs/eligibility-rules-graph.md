@@ -291,6 +291,8 @@ flowchart TD
   CAS2_MORE_INFORMATION_NEEDED["<b>More information needed</b>"]
   CAS2_AWAITING_DECISION["<b>Awaiting decision</b>"]
   PASS_if_the_CAS2_assessment_status_is__Offer_declined_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Offer declined'</div>")
+  PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
+  PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision("<div style='text-align:left'>PASS if the PPC outcome does not require enhanced supervision</div>")
   PASS_if_the_person_is_eligible("<div style='text-align:left'>FAIL if the person is under 18 years old
 FAIL if the person's tier is not B or C
 FAIL if the person has sexual offence registrations</div>")
@@ -304,13 +306,15 @@ FAIL if the person is in the community</div>")
   confirmed["Current status"]
   outcome_Cas2UpcomingContextUpdater["<b>Upcoming</b>"]
   CAS2_NOT_ELIGIBLE["<b>Not eligible</b>"]
-  updater_Cas2OfferDeclinedContextUpdater_PASS_if_the_person_is_eligible["Set current status to '<b>Offer declined or withdrawn</b>'"]
+  PASS_if_the_CAS1_application_could_be_started("<div style='text-align:left'>PASS if the CAS1 application could be started</div>")
+  CAS2_HIDE["<b>Hidden</b>"]
+  updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Offer declined or withdrawn</b>'"]
   PASS_if_the_CAS2_assessment_status_is__Cancelled_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Cancelled'</div>")
-  updater_Cas2CancelledContextUpdater_PASS_if_the_person_is_eligible["Set current status to '<b>Cancelled</b>'"]
-  updater_Cas2WithdrawnContextUpdater_PASS_if_the_person_is_eligible["Set current status to '<b>Withdrawn</b>'"]
+  updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Cancelled</b>'"]
+  updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Withdrawn</b>'"]
   CAS2_SUBMITTED["<b>Submitted</b>"]
   CAS2_NOT_SUBMITTED["<b>Not submitted</b>"]
-  updater_Cas2NotStartedContextUpdater_PASS_if_the_person_is_eligible["Set current status to '<b>Not started</b>'"]
+  updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
   PASS_if_the_CAS2_arrival_timestamp_is_present -->|PASS| CAS2_ARRIVED
   PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_ -->|PASS| CAS2_AWAITING_ARRIVAL
   PASS_if_the_CAS2_assessment_status_is__Offer_accepted_ -->|PASS| CAS2_OFFER_ACCEPTED
@@ -336,12 +340,18 @@ FAIL if the person is in the community</div>")
   PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date -->|FAIL| CAS2_NOT_ELIGIBLE
   PASS_if_the_person_is_eligible -->|PASS| PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date
   PASS_if_the_person_is_eligible -->|FAIL| CAS2_NOT_ELIGIBLE
-  PASS_if_the_CAS2_assessment_status_is__Offer_declined_ -->|PASS| updater_Cas2OfferDeclinedContextUpdater_PASS_if_the_person_is_eligible
-  updater_Cas2OfferDeclinedContextUpdater_PASS_if_the_person_is_eligible -->|CONTINUE| PASS_if_the_person_is_eligible
-  PASS_if_the_CAS2_assessment_status_is__Cancelled_ -->|PASS| updater_Cas2CancelledContextUpdater_PASS_if_the_person_is_eligible
-  updater_Cas2CancelledContextUpdater_PASS_if_the_person_is_eligible -->|CONTINUE| PASS_if_the_person_is_eligible
-  PASS_if_the_CAS2_assessment_status_is__Cancelled_ -->|FAIL| updater_Cas2WithdrawnContextUpdater_PASS_if_the_person_is_eligible
-  updater_Cas2WithdrawnContextUpdater_PASS_if_the_person_is_eligible -->|CONTINUE| PASS_if_the_person_is_eligible
+  PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision -->|PASS| PASS_if_the_person_is_eligible
+  PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision -->|FAIL| CAS2_NOT_ELIGIBLE
+  PASS_if_PPC_answers_have_been_submitted -->|PASS| PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision
+  PASS_if_the_CAS1_application_could_be_started -->|PASS| CAS2_HIDE
+  PASS_if_the_CAS1_application_could_be_started -->|FAIL| PASS_if_the_person_is_eligible
+  PASS_if_PPC_answers_have_been_submitted -->|FAIL| PASS_if_the_CAS1_application_could_be_started
+  PASS_if_the_CAS2_assessment_status_is__Offer_declined_ -->|PASS| updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
+  PASS_if_the_CAS2_assessment_status_is__Cancelled_ -->|PASS| updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
+  PASS_if_the_CAS2_assessment_status_is__Cancelled_ -->|FAIL| updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
   PASS_if_the_CAS2_assessment_status_is__Offer_declined_ -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Cancelled_
   PASS_if_the_CAS2_assessment_status_is_in_flight -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Offer_declined_
   PASS_if_the_CAS2_assessment_status_is_present -->|PASS| PASS_if_the_CAS2_assessment_status_is_in_flight
@@ -349,17 +359,17 @@ FAIL if the person is in the community</div>")
   PASS_if_the_CAS2_application_is_submitted -->|PASS| PASS_if_the_CAS2_assessment_status_is_present
   PASS_if_the_CAS2_application_is_submitted -->|FAIL| CAS2_NOT_SUBMITTED
   PASS_if_a_CAS2_application_exists -->|PASS| PASS_if_the_CAS2_application_is_submitted
-  PASS_if_a_CAS2_application_exists -->|FAIL| updater_Cas2NotStartedContextUpdater_PASS_if_the_person_is_eligible
-  updater_Cas2NotStartedContextUpdater_PASS_if_the_person_is_eligible -->|CONTINUE| PASS_if_the_person_is_eligible
-  linkStyle 0,1,2,3,4,5,12,13,15,17,19,21,23,25,27,33,35,37 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 6,7,8,9,10,11,14,16,18,20,22,24,29,31,32,34,36,38 stroke:#c0392b,stroke-width:2px
-  linkStyle 26,28,30,39 stroke:#0088ff,stroke-width:2px
+  PASS_if_a_CAS2_application_exists -->|FAIL| updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
+  linkStyle 0,1,2,3,4,5,12,13,15,17,19,21,23,25,27,28,31,33,39,41,43 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 6,7,8,9,10,11,14,16,18,20,22,24,26,29,30,35,37,38,40,42,44 stroke:#c0392b,stroke-width:2px
+  linkStyle 32,34,36,45 stroke:#0088ff,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_in_flight,PASS_if_the_CAS2_arrival_timestamp_is_present,PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a__High__ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
-  class CAS2_ARRIVED,CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_SUBMITTED,CAS2_NOT_SUBMITTED outcomeNode
-  class updater_Cas2OfferDeclinedContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2CancelledContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2WithdrawnContextUpdater_PASS_if_the_person_is_eligible,updater_Cas2NotStartedContextUpdater_PASS_if_the_person_is_eligible updaterNode
+  class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_in_flight,PASS_if_the_CAS2_arrival_timestamp_is_present,PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a__High__ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS1_application_could_be_started,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
+  class CAS2_ARRIVED,CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_HIDE,CAS2_SUBMITTED,CAS2_NOT_SUBMITTED outcomeNode
+  class updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted updaterNode
 ```
 
 ### Nodes
@@ -424,6 +434,14 @@ FAIL if the person is in the community</div>")
 - PASS: [`Cas2OfferDeclinedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2OfferDeclinedContextUpdater.kt) - Set current status to 'Offer declined or withdrawn'
 
 
+**PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
+- [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
+
+
+**PASS if the PPC outcome does not require enhanced supervision** (RuleSet) `PpcEnhancedSupervisionNotRequiredRuleSet`
+- [`PpcStatusEnhancedSupervisionRequiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcStatusEnhancedSupervisionRequiredRule.kt): FAIL if the public protection checker outcome requires enhanced supervision
+
+
 **PASS if the person is eligible** (RuleSet) `PersonEligibleRuleSet`
 - [`Under18Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Under18Rule.kt): FAIL if the person is under 18 years old
 - [`TierNotBToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotBToCRule.kt): FAIL if the person's tier is not B or C
@@ -458,6 +476,12 @@ FAIL if the person is in the community</div>")
 **Upcoming** (Outcome)
 
 **Not eligible** (Outcome)
+
+**PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
+- [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
+
+
+**Hidden** (Outcome)
 
 
 
@@ -494,6 +518,8 @@ FAIL if the CAS3 booking status is 'Closed'</div>")
   PASS_if_the_CAS3_booking_status_is__Not_arrived_("<div style='text-align:left'>PASS if the CAS3 booking status is 'Not arrived'</div>")
   CAS3_NOT_ARRIVED["<b>Not arrived</b>"]
   CAS3_BOOKING_CANCELLED["<b>Booking cancelled</b>"]
+  PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
+  PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision("<div style='text-align:left'>PASS if the PPC outcome does not require enhanced supervision</div>")
   PASS_if_the_person_is_in_CAS1__CAS2_or_prison("<div style='text-align:left'>PASS if the person is in CAS1, CAS2 or prison</div>")
   PASS_if_the_person_has_no_next_accommodation("<div style='text-align:left'>PASS if the person has no next accommodation</div>")
   PASS_if_the_person_has_a_ROSH_level("<div style='text-align:left'>PASS if the person has a ROSH level</div>")
@@ -506,7 +532,9 @@ FAIL if there is no live CRS referral</div>")
   outcome_Cas3CannotStartNotMaleContextUpdater["<b>Cannot start yet</b>"]
   outcome_Cas3CannotStartMaleContextUpdater["<b>Cannot start yet</b>"]
   CAS3_NOT_ELIGIBLE["<b>Not eligible</b>"]
-  updater_Cas3NotStartedNewContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison["Set current status to '<b>Not started</b>'"]
+  PASS_if_the_CAS1_application_could_be_started("<div style='text-align:left'>PASS if the CAS1 application could be started</div>")
+  CAS3_HIDE["<b>Hidden</b>"]
+  updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
   PASS_if_the_CAS3_assessment_status_is_not__Closed_("<div style='text-align:left'>PASS if the CAS3 assessment status is not 'Closed'</div>")
   PASS_if_the_CAS3_referral_has_not_been_rejected("<div style='text-align:left'>FAIL if the CAS3 assessment status is 'Rejected'
 FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected'</div>")
@@ -514,8 +542,8 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
   CAS3_SUBMITTED["<b>Submitted</b>"]
   PASS_if_a_CAS3_application_exists("<div style='text-align:left'>PASS if a CAS3 application exists</div>")
   CAS3_NOT_SUBMITTED["<b>Not submitted</b>"]
-  updater_Cas3NotStartedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison["Set current status to '<b>Not started</b>'"]
-  updater_Cas3RejectedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison["Set current status to '<b>Rejected</b>'"]
+  updater_Cas3NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
+  updater_Cas3RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Rejected</b>'"]
   PASS_if_the_CAS3_booking_status_is__Confirmed_ -->|PASS| CAS3_BOOKING_CONFIRMED
   PASS_if_the_CAS3_booking_status_is__Arrived_ -->|PASS| CAS3_ARRIVED
   PASS_if_the_CAS3_booking_status_is__Provisional_ -->|PASS| CAS3_BEDSPACE_OFFERED
@@ -537,29 +565,35 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
   PASS_if_the_person_has_no_next_accommodation -->|FAIL| CAS3_NOT_ELIGIBLE
   PASS_if_the_person_is_in_CAS1__CAS2_or_prison -->|PASS| PASS_if_the_person_has_no_next_accommodation
   PASS_if_the_person_is_in_CAS1__CAS2_or_prison -->|FAIL| CAS3_NOT_ELIGIBLE
-  PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_ -->|FAIL| updater_Cas3NotStartedNewContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison
-  updater_Cas3NotStartedNewContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison -->|CONTINUE| PASS_if_the_person_is_in_CAS1__CAS2_or_prison
+  PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision -->|PASS| PASS_if_the_person_is_in_CAS1__CAS2_or_prison
+  PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision -->|FAIL| CAS3_NOT_ELIGIBLE
+  PASS_if_PPC_answers_have_been_submitted -->|PASS| PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision
+  PASS_if_the_CAS1_application_could_be_started -->|PASS| CAS3_HIDE
+  PASS_if_the_CAS1_application_could_be_started -->|FAIL| PASS_if_the_person_is_in_CAS1__CAS2_or_prison
+  PASS_if_PPC_answers_have_been_submitted -->|FAIL| PASS_if_the_CAS1_application_could_be_started
+  PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_ -->|FAIL| updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
   PASS_if_there_is_a_CAS3_booking_status -->|PASS| PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_
   PASS_if_the_CAS3_application_is_submitted -->|PASS| CAS3_SUBMITTED
   PASS_if_a_CAS3_application_exists -->|PASS| CAS3_NOT_SUBMITTED
-  PASS_if_a_CAS3_application_exists -->|FAIL| updater_Cas3NotStartedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison
-  updater_Cas3NotStartedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison -->|CONTINUE| PASS_if_the_person_is_in_CAS1__CAS2_or_prison
+  PASS_if_a_CAS3_application_exists -->|FAIL| updater_Cas3NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas3NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
   PASS_if_the_CAS3_application_is_submitted -->|FAIL| PASS_if_a_CAS3_application_exists
   PASS_if_the_CAS3_referral_has_not_been_rejected -->|PASS| PASS_if_the_CAS3_application_is_submitted
-  PASS_if_the_CAS3_referral_has_not_been_rejected -->|FAIL| updater_Cas3RejectedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison
-  updater_Cas3RejectedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison -->|CONTINUE| PASS_if_the_person_is_in_CAS1__CAS2_or_prison
+  PASS_if_the_CAS3_referral_has_not_been_rejected -->|FAIL| updater_Cas3RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted
+  updater_Cas3RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
   PASS_if_the_CAS3_assessment_status_is_not__Closed_ -->|PASS| PASS_if_the_CAS3_referral_has_not_been_rejected
-  PASS_if_the_CAS3_assessment_status_is_not__Closed_ -->|FAIL| updater_Cas3NotStartedNewContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison
+  PASS_if_the_CAS3_assessment_status_is_not__Closed_ -->|FAIL| updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted
   PASS_if_there_is_a_CAS3_booking_status -->|FAIL| PASS_if_the_CAS3_assessment_status_is_not__Closed_
-  linkStyle 0,1,2,3,8,9,11,12,15,17,19,23,24,25,29,32 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 4,5,6,7,10,13,14,16,18,20,21,26,28,30,33,34 stroke:#c0392b,stroke-width:2px
-  linkStyle 22,27,31 stroke:#0088ff,stroke-width:2px
+  linkStyle 0,1,2,3,8,9,11,12,15,17,19,21,23,24,29,30,31,35,38 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 4,5,6,7,10,13,14,16,18,20,22,25,26,27,32,34,36,39,40 stroke:#c0392b,stroke-width:2px
+  linkStyle 28,33,37 stroke:#0088ff,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_there_is_a_CAS3_booking_status,PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_,PASS_if_the_CAS3_booking_status_is__Confirmed_,PASS_if_the_CAS3_booking_status_is__Arrived_,PASS_if_the_CAS3_booking_status_is__Provisional_,PASS_if_the_CAS3_booking_status_is__Not_arrived_,PASS_if_the_person_is_in_CAS1__CAS2_or_prison,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_DTR_was_submitted_in_the_last_26_weeks_and_there_is_a_live_CRS_referral,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_person_is_not_Male,PASS_if_the_CAS3_assessment_status_is_not__Closed_,PASS_if_the_CAS3_referral_has_not_been_rejected,PASS_if_the_CAS3_application_is_submitted,PASS_if_a_CAS3_application_exists ruleSetNode
-  class CAS3_BOOKING_CONFIRMED,CAS3_ARRIVED,CAS3_BEDSPACE_OFFERED,CAS3_NOT_ARRIVED,CAS3_BOOKING_CANCELLED,confirmed,outcome_Cas3UpcomingContextUpdater,outcome_Cas3CannotStartNotMaleContextUpdater,outcome_Cas3CannotStartMaleContextUpdater,CAS3_NOT_ELIGIBLE,CAS3_SUBMITTED,CAS3_NOT_SUBMITTED outcomeNode
-  class updater_Cas3NotStartedNewContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison,updater_Cas3NotStartedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison,updater_Cas3RejectedContextUpdater_PASS_if_the_person_is_in_CAS1__CAS2_or_prison updaterNode
+  class PASS_if_there_is_a_CAS3_booking_status,PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_,PASS_if_the_CAS3_booking_status_is__Confirmed_,PASS_if_the_CAS3_booking_status_is__Arrived_,PASS_if_the_CAS3_booking_status_is__Provisional_,PASS_if_the_CAS3_booking_status_is__Not_arrived_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision,PASS_if_the_person_is_in_CAS1__CAS2_or_prison,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_DTR_was_submitted_in_the_last_26_weeks_and_there_is_a_live_CRS_referral,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_person_is_not_Male,PASS_if_the_CAS1_application_could_be_started,PASS_if_the_CAS3_assessment_status_is_not__Closed_,PASS_if_the_CAS3_referral_has_not_been_rejected,PASS_if_the_CAS3_application_is_submitted,PASS_if_a_CAS3_application_exists ruleSetNode
+  class CAS3_BOOKING_CONFIRMED,CAS3_ARRIVED,CAS3_BEDSPACE_OFFERED,CAS3_NOT_ARRIVED,CAS3_BOOKING_CANCELLED,confirmed,outcome_Cas3UpcomingContextUpdater,outcome_Cas3CannotStartNotMaleContextUpdater,outcome_Cas3CannotStartMaleContextUpdater,CAS3_NOT_ELIGIBLE,CAS3_HIDE,CAS3_SUBMITTED,CAS3_NOT_SUBMITTED outcomeNode
+  class updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas3NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas3RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted updaterNode
 ```
 
 ### Nodes
@@ -600,6 +634,14 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 
 **Booking cancelled** (Outcome)
 
+**PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
+- [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
+
+
+**PASS if the PPC outcome does not require enhanced supervision** (RuleSet) `PpcEnhancedSupervisionNotRequiredRuleSet`
+- [`PpcStatusEnhancedSupervisionRequiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcStatusEnhancedSupervisionRequiredRule.kt): FAIL if the public protection checker outcome requires enhanced supervision
+
+
 **PASS if the person is in CAS1, CAS2 or prison** (RuleSet) `CurrentAccommodationPrisonCas1OrCas2RuleSet`
 - [`CurrentAccommodationNotPrisonCas1OrCas2Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationNotPrisonCas1OrCas2Rule.kt): FAIL if the person is not in CAS1, CAS2 or prison
 
@@ -637,6 +679,12 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 **Cannot start yet** (Outcome)
 
 **Not eligible** (Outcome)
+
+**PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
+- [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
+
+
+**Hidden** (Outcome)
 
 
 
@@ -934,7 +982,7 @@ flowchart TD
 | Cas1PlacementPresentRule | FAIL if there is a CAS1 placement | PASS if there is a submitted CAS1 request for placement without a placement | CAS1 |
 | Cas1RejectedRequestRule | FAIL if the CAS1 request for placement status is 'Request rejected' | PASS if the CAS1 request for placement status is not 'Request rejected' | CAS1 |
 | Cas1RequestForPlacementExpiredRule | FAIL if the CAS1 request for placement is expired | PASS if there is an unexpired CAS1 request for placement | CAS1 |
-| Cas1StatusNotUpcomingOrStartableRule | FAIL if the CAS1 status is not upcoming, not started or application rejected | PASS if the CAS1 application could be started | PPC |
+| Cas1StatusNotUpcomingOrStartableRule | FAIL if the CAS1 status is not upcoming, not started or application rejected | PASS if the CAS1 application could be started | CAS2, CAS3, PPC |
 | Cas1WithdrawnRequestRule | FAIL if the CAS1 request for placement status is 'Request withdrawn' | PASS if the CAS1 request for placement status is not 'Request withdrawn' | CAS1 |
 | Cas2NotAssessedRule | FAIL if the CAS2 assessor has not yet set a status | PASS if the CAS2 assessment status is present | CAS2 |
 | Cas2NotAwaitingArrivalRule | FAIL if the CAS2 assessment status is not 'Awaiting arrival' | PASS if the CAS2 assessment status is 'Awaiting arrival' | CAS2 |
@@ -984,10 +1032,11 @@ flowchart TD
 | NoHighRoshLevelRule | FAIL if the person has no 'High' ROSH level | PASS if the person has a 'High' ROSH level | CAS2 |
 | NoNextAccommodationRule | FAIL if the person has no next accommodation | PASS if the person has a next accommodation | PA |
 | NoRoshLevelRule | FAIL if the person has no ROSH level | PASS if the person has a ROSH level | CAS1, CAS3 |
-| PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | CAS1, PPC |
+| PpcAnswersNotPresentRule | FAIL if PPC answers have not been submitted | PASS if PPC answers have been submitted | CAS1, CAS2, CAS3, PPC |
 | PpcEnhancedSupervisionNotNeededRule | FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release | PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release | CAS1, PPC |
 | PpcNoImminentRiskRule | FAIL if the person does not pose an imminent risk of serious harm to others on release | PASS if the person poses an imminent risk of serious harm to others on release | CAS1, PPC |
 | PpcNoRiskWithOtherMeasuresRule | FAIL if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release | PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release | CAS1, PPC |
+| PpcStatusEnhancedSupervisionRequiredRule | FAIL if the public protection checker outcome requires enhanced supervision | PASS if the PPC outcome does not require enhanced supervision | CAS2, CAS3 |
 | TierNotAToCRule | FAIL if the person's tier is not A, B or C | PASS if the person's tier is A, B or C | CAS1 |
 | TierNotAToDRule | FAIL if the person's tier is not A, B, C or D | PASS if the person's tier is A, B, C or D | CAS1 |
 | TierNotBToCRule | FAIL if the person's tier is not B or C | PASS if the person is eligible | CAS2 |

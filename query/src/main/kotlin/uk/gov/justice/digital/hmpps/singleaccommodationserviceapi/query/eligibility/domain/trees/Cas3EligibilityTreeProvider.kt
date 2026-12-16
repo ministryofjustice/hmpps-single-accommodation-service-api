@@ -7,6 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3NotStartedNewContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3RejectedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3UpcomingContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1UpcomingOrStartableRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas3ActiveBookingRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas3ArrivedBookingRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas3AssessmentNotClosedRuleSet
@@ -23,6 +24,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.LeavingWithin15DaysRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotMaleRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcEnhancedSupervisionNotRequiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -55,6 +58,9 @@ class Cas3EligibilityTreeProvider(
   private val hasRoshLevelRuleSet: HasRoshLevelRuleSet,
   private val cas3ActiveBookingRuleSet: Cas3ActiveBookingRuleSet,
   private val notMaleRuleSet: NotMaleRuleSet,
+  private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
+  private val cas1UpcomingOrStartableRuleSet: Cas1UpcomingOrStartableRuleSet,
+  private val ppcEnhancedSupervisionNotRequiredRuleSet: PpcEnhancedSupervisionNotRequiredRuleSet,
 ) : EligibilityTreeProvider<Cas3EligibilityTreeStatus> {
 
   private val tree: DecisionNode<Cas3EligibilityTreeStatus> by lazy { build() }
@@ -80,6 +86,7 @@ class Cas3EligibilityTreeProvider(
   private fun build(): DecisionNode<Cas3EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcome(Cas3EligibilityTreeStatus.NOT_ELIGIBLE)
+    val hide = builder.outcome(Cas3EligibilityTreeStatus.HIDE)
     val bookingConfirmed = builder.outcome(Cas3EligibilityTreeStatus.BOOKING_CONFIRMED)
     val arrived = builder.outcome(Cas3EligibilityTreeStatus.ARRIVED)
     val bedspaceOffered = builder.outcome(Cas3EligibilityTreeStatus.BEDSPACE_OFFERED)
@@ -124,6 +131,24 @@ class Cas3EligibilityTreeProvider(
       .onFail(notEligible)
       .build()
 
+    val ppcEnhancedSupervisionNotRequiredRuleSetNode = builder
+      .ruleSet(ppcEnhancedSupervisionNotRequiredRuleSet)
+      .onPass(currentAccommodationPrisonCas1OrCas2RuleSetNode)
+      .onFail(notEligible)
+      .build()
+
+    val cas1UpcomingOrStartableRuleSetNode = builder
+      .ruleSet(cas1UpcomingOrStartableRuleSet)
+      .onPass(hide)
+      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode)
+      .build()
+
+    val ppcAnswersPresentRuleSetNode = builder
+      .ruleSet(ppcAnswersPresentRuleSet)
+      .onPass(ppcEnhancedSupervisionNotRequiredRuleSetNode)
+      .onFail(cas1UpcomingOrStartableRuleSetNode)
+      .build()
+
     val cas3NotArrivedBookingRuleSetNode = builder
       .ruleSet(cas3NotArrivedBookingRuleSet)
       .onPass(notArrived)
@@ -151,7 +176,7 @@ class Cas3EligibilityTreeProvider(
     val cas3PresentRuleSetNode = builder
       .ruleSet(cas3PresentRuleSet)
       .onPass(notSubmitted)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(
+      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(
         cas3NotStartedContextUpdater,
       )
       .build()
@@ -165,13 +190,13 @@ class Cas3EligibilityTreeProvider(
     val cas3NotRejectedRuleSetNode = builder
       .ruleSet(cas3NotRejectedRuleSet)
       .onPass(cas3SubmittedRuleSetNode)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(cas3RejectedContextUpdater)
+      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas3RejectedContextUpdater)
       .build()
 
     val cas3AssessmentNotClosedRuleSetNode = builder
       .ruleSet(cas3AssessmentNotClosedRuleSet)
       .onPass(cas3NotRejectedRuleSetNode)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(
+      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(
         cas3NotStartedNewContextUpdater,
       )
       .build()
@@ -179,7 +204,7 @@ class Cas3EligibilityTreeProvider(
     val cas3ActiveBookingRuleSetNode = builder
       .ruleSet(cas3ActiveBookingRuleSet)
       .onPass(cas3ConfirmedBookingRuleSetNode)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode).applyContextUpdaterOnFailure(
+      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(
         cas3NotStartedNewContextUpdater,
       )
       .build()

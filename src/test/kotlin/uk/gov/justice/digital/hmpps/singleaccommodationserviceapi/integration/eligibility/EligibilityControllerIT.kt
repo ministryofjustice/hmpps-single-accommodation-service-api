@@ -49,6 +49,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildDutyToReferEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildIdentifiers
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildPrisoner
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildPublicProtectionCheckerEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildTier
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.withCrn
@@ -374,6 +375,7 @@ class EligibilityControllerIT : IntegrationTestBase() {
         withPrisonNumber(prisonNumber)
       }
       caseRepository.save(entity)
+      publicProtectionCheckerRepository.save(buildPublicProtectionCheckerEntity(sasCaseId = entity.id))
 
       PrisonerSearchStubs.getPrisonerOKResponse(
         prisonNumber = prisonNumber,
