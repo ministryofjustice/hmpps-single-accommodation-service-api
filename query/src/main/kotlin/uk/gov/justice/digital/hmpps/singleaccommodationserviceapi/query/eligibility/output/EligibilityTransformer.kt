@@ -86,7 +86,7 @@ object EligibilityTransformer {
     crs: EligibilityTreeResult<EligibilityTreeResultStatus>,
     pa: EligibilityTreeResult<EligibilityTreeResultStatus>,
     ppc: EligibilityTreeResult<EligibilityTreeResultStatus> =
-      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
+      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.HIDE),
   ) = listOf(dtr, crs, ppc, cas1, cas2, cas3, pa)
     .filter { it.serviceStatus.proposedAction != null }
     .sortedWith(compareBy(nullsLast()) { it.actionStartDate })
@@ -108,7 +108,7 @@ object EligibilityTransformer {
     pa: EligibilityTreeResult<EligibilityTreeResultStatus>,
     data: DomainData,
     ppc: EligibilityTreeResult<EligibilityTreeResultStatus> =
-      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.NOT_REQUIRED),
+      EligibilityTreeResult(serviceStatus = PpcEligibilityTreeStatus.HIDE),
   ): EligibilityV2Dto {
     val serviceResultActionOrder = getServiceResultActionOrder(cas1, cas2, cas3, dtr, crs, pa, ppc)
 

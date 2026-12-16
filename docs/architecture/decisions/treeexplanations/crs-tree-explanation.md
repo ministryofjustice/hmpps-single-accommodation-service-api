@@ -1,6 +1,6 @@
 # How the CRS rules graph determines a status
 
-Date: 2026-12-08
+Date: 2026-12-16
 
 ## Purpose
 
@@ -80,26 +80,9 @@ If both checks pass, evaluation goes to Stage 3.
 | `CRS_UPCOMING_ACCOMMODATION_REFERRAL` | Would be `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL`, but the end date is more than 12 weeks away |
 | `CRS_UPCOMING_REFERRAL` | Would be `CRS_NOT_STARTED_REFERRAL`, but the end date is more than 12 weeks away |
 
-## Worked examples
+## Scenario fixtures
 
-The scenario CSV uses a reference date of 01/01/2025, so the 12-week boundary is 26/03/2025. Scenarios use an end date of either 01/01/2025 (within 12 weeks), 01/07/2025 (outside 12 weeks) or none. Blank sex means not recorded, and a blank settled type means no accommodation type is recorded.
-
-| Scenario | Inputs | Path | Status |
-|---|---|---|---|
-| crs #1 | Referral `LIVE`, ends 01/01/2025 | Live referral | `CRS_SUBMITTED` |
-| crs #17 | Referral `LIVE`, ends 01/07/2025 | Live referral; timing not checked | `CRS_SUBMITTED` |
-| crs #30 | Referral `LIVE`, `SETTLED`, ends 01/07/2025 | Live referral; settled not checked | `CRS_SUBMITTED` |
-| crs #12 | Referral `LIVE`, has next accommodation | Live referral; next accommodation not checked | `CRS_SUBMITTED` |
-| crs #4 | Referral `COMPLETED`, ends 01/01/2025 | Not live → not settled → no next accommodation → within 12 weeks | `CRS_NOT_STARTED_REFERRAL` |
-| crs #5 | Referral `WITHDRAWN`, ends 01/01/2025 | As above | `CRS_NOT_STARTED_REFERRAL` |
-| crs #11 | No referral, no end date | Not live → not settled → no next accommodation → no end date | `CRS_NOT_STARTED_REFERRAL` |
-| crs #20 | Sex `M`, no referral, ends 01/01/2025 | Not live → not settled → no next accommodation → within 12 weeks | `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL` |
-| crs #26 | No referral, `SETTLED` | Not live → settled | `CRS_NOT_REQUIRED` (`IS_SETTLED`), with CRS UI URL |
-| crs #28 | No referral, `SETTLED`, has next accommodation | Not live → settled; next accommodation not checked | `CRS_NOT_REQUIRED` (`IS_SETTLED`), with CRS UI URL |
-| crs #13 | No referral, has next accommodation | Not live → not settled → has next accommodation | `CRS_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`), with CRS UI URL (ignored by the UI) |
-| crs #16 | No referral, ends 01/07/2025 | Not live → not settled → no next accommodation → more than 12 weeks away | `CRS_UPCOMING_REFERRAL` |
-| crs #42 | No referral, `TRANSIENT`, ends 01/07/2025 | `TRANSIENT` passes the settled check → too early | `CRS_UPCOMING_REFERRAL` |
-| crs #19 | Sex `M`, no referral, ends 01/07/2025 | As #16, male | `CRS_UPCOMING_ACCOMMODATION_REFERRAL` |
+The scenarios used to exercise this tree are in the [CRS eligibility scenarios](../../../../query/src/test/resources/crs-eligibility-scenarios.csv).
 
 ## Inputs that determine the outcome
 

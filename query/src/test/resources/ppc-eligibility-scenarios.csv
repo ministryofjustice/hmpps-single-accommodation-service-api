@@ -1,20 +1,81 @@
-testCaseId,description,isImminentRisk,otherMeasuresReduceRisk,enhancedSupervisionNeeded,expectedPpcStatus
-1,,,,,PPC_NOT_STARTED
-2,,true,,,PPC_NOT_STARTED
-3,,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-4,,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
-5,,false,true,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-6,,true,false,,PPC_NOT_STARTED
-7,,false,false,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-8,,true,,true,PPC_NOT_STARTED
-9,,false,,true,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-10,,true,true,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
-11,,false,true,true,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-12,,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
-13,,false,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-14,,true,,false,PPC_NOT_STARTED
-15,,false,,false,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-16,,true,true,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
-17,,false,true,false,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
-18,,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
-19,,false,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+testCaseId,description,cas1TreeStatus,isImminentRisk,otherMeasuresReduceRisk,enhancedSupervisionNeeded,expectedPpcStatus
+1,No PPC answers are recorded; the checker is hidden when CAS1 is PLACEMENT_BOOKED.,CAS1_PLACEMENT_BOOKED,,,,PPC_HIDE
+2,No PPC answers are recorded; the checker can be started when CAS1 is UPCOMING.,CAS1_UPCOMING,,,,PPC_NOT_STARTED
+3,No PPC answers are recorded; the checker can be started when CAS1 is NOT_STARTED.,CAS1_NOT_STARTED,,,,PPC_NOT_STARTED
+4,No PPC answers are recorded; the checker is hidden when CAS1 is NOT_SUBMITTED.,CAS1_NOT_SUBMITTED,,,,PPC_HIDE
+5,No PPC answers are recorded; the checker is hidden when CAS1 is INFO_REQUESTED.,CAS1_INFO_REQUESTED,,,,PPC_HIDE
+6,No PPC answers are recorded; the checker is hidden when CAS1 is SUBMITTED.,CAS1_SUBMITTED,,,,PPC_HIDE
+7,No PPC answers are recorded; the checker is hidden when CAS1 is NOT_ARRIVED.,CAS1_NOT_ARRIVED,,,,PPC_HIDE
+8,No PPC answers are recorded; the checker is hidden when CAS1 is PLACEMENT_CANCELLED.,CAS1_PLACEMENT_CANCELLED,,,,PPC_HIDE
+9,No PPC answers are recorded; the checker is hidden when CAS1 is PLACEMENT_REQUEST_NOT_STARTED.,CAS1_PLACEMENT_REQUEST_NOT_STARTED,,,,PPC_HIDE
+10,No PPC answers are recorded; the checker is hidden when CAS1 is PLACEMENT_REQUEST_NOT_SUBMITTED.,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,,,,PPC_HIDE
+11,No PPC answers are recorded; the checker is hidden when CAS1 is PLACEMENT_REQUEST_WITHDRAWN.,CAS1_PLACEMENT_REQUEST_WITHDRAWN,,,,PPC_HIDE
+12,No PPC answers are recorded; the checker is hidden when CAS1 is PLACEMENT_REQUEST_SUBMITTED.,CAS1_PLACEMENT_REQUEST_SUBMITTED,,,,PPC_HIDE
+13,No PPC answers are recorded; the checker is hidden when CAS1 is PLACEMENT_REQUEST_REJECTED.,CAS1_PLACEMENT_REQUEST_REJECTED,,,,PPC_HIDE
+14,No PPC answers are recorded; the checker can be started when CAS1 is APPLICATION_REJECTED.,CAS1_APPLICATION_REJECTED,,,,PPC_NOT_STARTED
+15,No PPC answers are recorded; the checker is hidden when CAS1 is ARRIVED.,CAS1_ARRIVED,,,,PPC_HIDE
+16,No PPC answers are recorded; the checker is hidden when CAS1 is NOT_ELIGIBLE.,CAS1_NOT_ELIGIBLE,,,,PPC_HIDE
+17,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status PLACEMENT_BOOKED does not change the completed result.,CAS1_PLACEMENT_BOOKED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+18,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status UPCOMING does not change the completed result.,CAS1_UPCOMING,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+19,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status NOT_STARTED does not change the completed result.,CAS1_NOT_STARTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+20,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status NOT_SUBMITTED does not change the completed result.,CAS1_NOT_SUBMITTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+21,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status INFO_REQUESTED does not change the completed result.,CAS1_INFO_REQUESTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+22,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status SUBMITTED does not change the completed result.,CAS1_SUBMITTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+23,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status NOT_ARRIVED does not change the completed result.,CAS1_NOT_ARRIVED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+24,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status PLACEMENT_CANCELLED does not change the completed result.,CAS1_PLACEMENT_CANCELLED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+25,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status PLACEMENT_REQUEST_NOT_STARTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_STARTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+26,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status PLACEMENT_REQUEST_NOT_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+27,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status PLACEMENT_REQUEST_WITHDRAWN does not change the completed result.,CAS1_PLACEMENT_REQUEST_WITHDRAWN,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+28,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status PLACEMENT_REQUEST_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_SUBMITTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+29,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status PLACEMENT_REQUEST_REJECTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_REJECTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+30,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status APPLICATION_REJECTED does not change the completed result.,CAS1_APPLICATION_REJECTED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+31,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status ARRIVED does not change the completed result.,CAS1_ARRIVED,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+32,The completed checker identifies no imminent risk and no need for public protection measures. CAS1 status NOT_ELIGIBLE does not change the completed result.,CAS1_NOT_ELIGIBLE,false,,,PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED
+33,There is imminent risk but other measures can manage it. CAS1 status PLACEMENT_BOOKED does not change the completed result.,CAS1_PLACEMENT_BOOKED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+34,There is imminent risk but other measures can manage it. CAS1 status UPCOMING does not change the completed result.,CAS1_UPCOMING,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+35,There is imminent risk but other measures can manage it. CAS1 status NOT_STARTED does not change the completed result.,CAS1_NOT_STARTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+36,There is imminent risk but other measures can manage it. CAS1 status NOT_SUBMITTED does not change the completed result.,CAS1_NOT_SUBMITTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+37,There is imminent risk but other measures can manage it. CAS1 status INFO_REQUESTED does not change the completed result.,CAS1_INFO_REQUESTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+38,There is imminent risk but other measures can manage it. CAS1 status SUBMITTED does not change the completed result.,CAS1_SUBMITTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+39,There is imminent risk but other measures can manage it. CAS1 status NOT_ARRIVED does not change the completed result.,CAS1_NOT_ARRIVED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+40,There is imminent risk but other measures can manage it. CAS1 status PLACEMENT_CANCELLED does not change the completed result.,CAS1_PLACEMENT_CANCELLED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+41,There is imminent risk but other measures can manage it. CAS1 status PLACEMENT_REQUEST_NOT_STARTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_STARTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+42,There is imminent risk but other measures can manage it. CAS1 status PLACEMENT_REQUEST_NOT_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+43,There is imminent risk but other measures can manage it. CAS1 status PLACEMENT_REQUEST_WITHDRAWN does not change the completed result.,CAS1_PLACEMENT_REQUEST_WITHDRAWN,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+44,There is imminent risk but other measures can manage it. CAS1 status PLACEMENT_REQUEST_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_SUBMITTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+45,There is imminent risk but other measures can manage it. CAS1 status PLACEMENT_REQUEST_REJECTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_REJECTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+46,There is imminent risk but other measures can manage it. CAS1 status APPLICATION_REJECTED does not change the completed result.,CAS1_APPLICATION_REJECTED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+47,There is imminent risk but other measures can manage it. CAS1 status ARRIVED does not change the completed result.,CAS1_ARRIVED,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+48,There is imminent risk but other measures can manage it. CAS1 status NOT_ELIGIBLE does not change the completed result.,CAS1_NOT_ELIGIBLE,true,true,,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+49,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status PLACEMENT_BOOKED does not change the completed result.,CAS1_PLACEMENT_BOOKED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+50,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status UPCOMING does not change the completed result.,CAS1_UPCOMING,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+51,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status NOT_STARTED does not change the completed result.,CAS1_NOT_STARTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+52,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status NOT_SUBMITTED does not change the completed result.,CAS1_NOT_SUBMITTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+53,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status INFO_REQUESTED does not change the completed result.,CAS1_INFO_REQUESTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+54,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status SUBMITTED does not change the completed result.,CAS1_SUBMITTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+55,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status NOT_ARRIVED does not change the completed result.,CAS1_NOT_ARRIVED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+56,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status PLACEMENT_CANCELLED does not change the completed result.,CAS1_PLACEMENT_CANCELLED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+57,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status PLACEMENT_REQUEST_NOT_STARTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_STARTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+58,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status PLACEMENT_REQUEST_NOT_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+59,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status PLACEMENT_REQUEST_WITHDRAWN does not change the completed result.,CAS1_PLACEMENT_REQUEST_WITHDRAWN,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+60,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status PLACEMENT_REQUEST_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_SUBMITTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+61,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status PLACEMENT_REQUEST_REJECTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_REJECTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+62,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status APPLICATION_REJECTED does not change the completed result.,CAS1_APPLICATION_REJECTED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+63,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status ARRIVED does not change the completed result.,CAS1_ARRIVED,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+64,Other measures cannot manage the imminent risk and enhanced supervision is needed. CAS1 status NOT_ELIGIBLE does not change the completed result.,CAS1_NOT_ELIGIBLE,true,false,true,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
+65,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status PLACEMENT_BOOKED does not change the completed result.,CAS1_PLACEMENT_BOOKED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+66,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status UPCOMING does not change the completed result.,CAS1_UPCOMING,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+67,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status NOT_STARTED does not change the completed result.,CAS1_NOT_STARTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+68,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status NOT_SUBMITTED does not change the completed result.,CAS1_NOT_SUBMITTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+69,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status INFO_REQUESTED does not change the completed result.,CAS1_INFO_REQUESTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+70,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status SUBMITTED does not change the completed result.,CAS1_SUBMITTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+71,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status NOT_ARRIVED does not change the completed result.,CAS1_NOT_ARRIVED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+72,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status PLACEMENT_CANCELLED does not change the completed result.,CAS1_PLACEMENT_CANCELLED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+73,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status PLACEMENT_REQUEST_NOT_STARTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_STARTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+74,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status PLACEMENT_REQUEST_NOT_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+75,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status PLACEMENT_REQUEST_WITHDRAWN does not change the completed result.,CAS1_PLACEMENT_REQUEST_WITHDRAWN,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+76,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status PLACEMENT_REQUEST_SUBMITTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_SUBMITTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+77,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status PLACEMENT_REQUEST_REJECTED does not change the completed result.,CAS1_PLACEMENT_REQUEST_REJECTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+78,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status APPLICATION_REJECTED does not change the completed result.,CAS1_APPLICATION_REJECTED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+79,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status ARRIVED does not change the completed result.,CAS1_ARRIVED,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
+80,Public protection measures are still needed but enhanced supervision is not indicated. CAS1 status NOT_ELIGIBLE does not change the completed result.,CAS1_NOT_ELIGIBLE,true,false,false,PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES

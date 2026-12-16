@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.el
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcEnhancedSupervisionNotNeededRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
@@ -16,12 +17,16 @@ class PpcEnhancedSupervisionNotNeededRuleTest {
       "manage a person's risk on release"
 
   @ParameterizedTest
-  @CsvSource("true, PASS", "false, FAIL", ", PASS")
+  @CsvSource("true, PASS", "false, FAIL")
   fun `rule fails only when enhanced supervision is not needed`(answer: Boolean?, expectedStatus: RuleStatus) {
     val answers = buildPublicProtectionCheckerAnswersDto(enhancedSupervisionNeeded = answer)
 
     assertThat(rule.evaluate(buildDomainData(publicProtectionChecker = answers))).isEqualTo(
-      RuleResult(description, expectedStatus),
+      RuleResult(
+        description,
+        expectedStatus,
+        failureReason = if (answer == false) FailureReason.RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES else null,
+      ),
     )
   }
 }

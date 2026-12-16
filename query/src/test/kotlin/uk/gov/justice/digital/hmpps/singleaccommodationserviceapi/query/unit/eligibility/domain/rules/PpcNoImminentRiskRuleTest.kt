@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.el
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcNoImminentRiskRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
@@ -19,7 +20,11 @@ class PpcNoImminentRiskRuleTest {
     val answers = buildPublicProtectionCheckerAnswersDto(isImminentRisk = answer)
 
     assertThat(rule.evaluate(buildDomainData(publicProtectionChecker = answers))).isEqualTo(
-      RuleResult(description, expectedStatus),
+      RuleResult(
+        description,
+        expectedStatus,
+        failureReason = if (answer == false) FailureReason.NO_IMMINENT_RISK else null,
+      ),
     )
   }
 }

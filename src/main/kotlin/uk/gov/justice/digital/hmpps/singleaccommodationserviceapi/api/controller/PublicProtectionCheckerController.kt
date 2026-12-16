@@ -33,6 +33,8 @@ class PublicProtectionCheckerController(
       ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,
       ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION,
     )
+
+    // TODO remove response as it is no longer needed by UI
     val response = PpcCommandResponse(publicProtectionRequired = publicProtectionRequired)
     return ResponseEntity(response, HttpStatus.CREATED)
   }

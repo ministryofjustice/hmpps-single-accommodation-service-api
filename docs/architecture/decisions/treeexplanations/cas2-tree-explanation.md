@@ -1,6 +1,6 @@
 # How the CAS2 rules graph determines a status
 
-Date: 2026-12-09
+Date: 2026-12-16
 
 ## Purpose
 
@@ -129,36 +129,9 @@ Checks with the same order number are rules in the same ruleset. All of them are
 | `CAS2_UPCOMING` | Would be one of the previous four, but the end date is more than 15 days away |
 | `CAS2_NOT_ELIGIBLE` | Would be one of the four provisional statuses above, but a Stage 3 check failed |
 
-## Worked examples
+## Scenario fixtures
 
-The scenario CSVs use a reference date of 01/01/2025, so the 15-day boundary is 16/01/2025. An end date of 17/01/2025 is one day outside it and gives an action start date of 02/01/2025. Every row in `cas2-eligibility-scenarios.csv` has no CAS2 application and a unique sequential `testCaseId`; each row's description records its ROSH level. Some rows expand into multiple scenarios in the test, for example tier B or C.
-
-"Eligible" in `cas2-application-scenarios.csv` means aged exactly 18, tier B, no sexual offence registrations, ROSH HIGH, no next accommodation and in CAS1 accommodation (`A02`). "Ineligible" means the same, but the accommodation is also flagged as CAS2, so Stage 3 fails with `IN_CAS2_ACCOMMODATION`.
-
-| Scenario | Inputs | Path | Status |
-|---|---|---|---|
-| application #13 | Eligible, not submitted, no end date | Draft → not submitted | `CAS2_NOT_SUBMITTED` |
-| application #1 | Ineligible, not submitted | Draft → not submitted; eligibility not checked | `CAS2_NOT_SUBMITTED` |
-| application #53 | Eligible, not submitted, ends 17/01/2025 | Draft → not submitted; timing not checked | `CAS2_NOT_SUBMITTED` |
-| application #2 | Ineligible, submitted, no assessment status | Submitted, nobody has acted yet; eligibility not checked | `CAS2_SUBMITTED` |
-| application #54 | Eligible, submitted, no assessment status, ends 17/01/2025 | As above; timing not checked | `CAS2_SUBMITTED` |
-| application #10 | Ineligible, submitted, `placeOffered` | Active status → not arrived → place offered; eligibility not checked | `CAS2_PLACE_OFFERED` |
-| application #12 | Ineligible, submitted, `awaitingArrival`, marked as arrived | Active status → arrival checked first | `CAS2_ARRIVED` |
-| application #17 | Eligible, submitted, `cancelled` | Closed → `CANCELLED` → eligible → no end date | `CAS2_CANCELLED` |
-| application #5 | Ineligible, submitted, `cancelled` | Closed → `CANCELLED` → CAS2 accommodation fails | `CAS2_NOT_ELIGIBLE` |
-| application #20 | Eligible, submitted, `offerDeclined` | Closed → `OFFER_DECLINED_OR_WITHDRAWN` → eligible | `CAS2_OFFER_DECLINED_OR_WITHDRAWN` |
-| application #47 | Eligible, submitted, `withdrawn`, ends 16/01/2025 | Closed → `WITHDRAWN` → eligible → exactly 15 days | `CAS2_WITHDRAWN` |
-| application #55 | Eligible, submitted, `cancelled`, ends 17/01/2025 | Closed → `CANCELLED` → eligible → too early | `CAS2_UPCOMING` |
-| eligibility #284 (ROSH `HIGH`) | `HMP`, ends 16/01/2025, tier B or C, date of birth unknown, no registrations, no next accommodation | No application → `NOT_STARTED` → Stage 3 passes → exactly 15 days | `CAS2_NOT_STARTED` |
-| eligibility #304 (ROSH `HIGH`) | As #284, but ends 17/01/2025 | As above, but too early | `CAS2_UPCOMING` |
-| eligibility #282 (ROSH `LOW`) | Same otherwise-eligible inputs as #284 | Fails the HIGH ROSH check | `CAS2_NOT_ELIGIBLE` (`HAS_NO_HIGH_ROSH_LEVEL`) |
-| eligibility #262 (ROSH `LOW`) | `HMP`, no end date, tier B or C | In prison without a release date; this earlier check takes precedence over ROSH | `CAS2_NOT_ELIGIBLE` (`IN_PRISON_NO_RELEASE_DATE`) |
-| eligibility #662 (ROSH `LOW`) | Under 18, tier `MISSING`/`NOT_SUPERVISED`, sexual offence registrations, no accommodation recorded | Person ruleset fails on all three rules; accommodation never checked | `CAS2_NOT_ELIGIBLE` (`UNDER_18`, `INVALID_TIER`, `SEXUAL_OFFENCE_REGISTRATIONS_PRESENT`) |
-| eligibility #422 (ROSH `LOW`) | `A02`, ends 16/01/2025, tier not recorded | Missing tier fails before the ROSH check | `CAS2_NOT_ELIGIBLE` (`INVALID_TIER`) |
-| eligibility #22 (ROSH `LOW`) | `A01A`, no end date, tier B or C | Not prison, CAS1, CAS2 or CAS3 | `CAS2_NOT_ELIGIBLE` (`IN_COMMUNITY`) |
-| eligibility #142 (ROSH `LOW`) | `A10` or `A11`, no end date, tier B or C | In CAS2 accommodation | `CAS2_NOT_ELIGIBLE` (`IN_CAS2_ACCOMMODATION`) |
-| eligibility #1246 (no ROSH) | `HMP`, ends 16/01/2025, next accommodation recorded | Next accommodation is checked before ROSH | `CAS2_NOT_ELIGIBLE` (`HAS_NEXT_ACCOMMODATION`) |
-| eligibility #81 (no ROSH) | `A02`, no end date, tier B or C, no next accommodation | Every earlier check passes → no HIGH ROSH level | `CAS2_NOT_ELIGIBLE` (`HAS_NO_HIGH_ROSH_LEVEL`) |
+The scenarios used to exercise this tree are in the [CAS2 eligibility scenarios](../../../../query/src/test/resources/cas2-eligibility-scenarios.csv) and [CAS2 application scenarios](../../../../query/src/test/resources/cas2-application-scenarios.csv).
 
 ## Inputs that determine the outcome
 

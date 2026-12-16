@@ -4,10 +4,12 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.RiskLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationTypeDto
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
@@ -37,33 +39,100 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val rows = CsvReader().read("/cas1-eligibility-scenarios.csv")
 
     return rows.flatMapIndexed { idx, row ->
-      val accommodationTypes = row["currentAccommodationType"].expandCurrentAccommodationType()
-
       try {
-        accommodationTypes.map { accommodationType ->
-          Cas1EligibilityScenario(
-            testCaseId = row["testCaseId"]!!,
-            description = row["description"],
-            referenceDate = row["referenceDate"]!!.toLocalDate(),
-            riskLevel = row["RiskLevel"]?.let { RiskLevel.valueOf(it) },
-            sex = row["sex"]?.let { SexCode.valueOf(it) },
-            tierScore = row["tierScore"],
-            currentAccommodationType = accommodationType,
-            currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-            expectedCas1Status = row["expectedCas1Status"]?.let(::cas1StatusOf),
-            expectedCas1Url = row["expectedCas1Url"],
-            expectedFailureReasons = row["expectedFailureReasons"]
-              ?.takeIf { it.isNotBlank() }
-              ?.split(",")
-              ?.map { FailureReason.valueOf(it.trim()) }
-              ?: emptyList(),
-          )
-        }
+        expandCas1EligibilityScenario(row)
       } catch (e: Exception) {
         throw IllegalStateException("Row $idx failed: $row", e)
       }
     }
   }
+
+  private fun expandCas1EligibilityScenario(row: Map<String, String>): List<Cas1EligibilityScenario> {
+    val accommodationTypes = row["currentAccommodationType"].expandCurrentAccommodationType()
+    val publicProtectionChecker = buildPublicProtectionChecker(row)
+    val sexCodes = expandSexCode(row.getValue("sex"))
+    val riskLevels = expandRiskLevel(row.getValue("RiskLevel"))
+    val tierScores = expandTierScore(row.getValue("tierScore"))
+
+    return accommodationTypes.flatMap { accommodationType ->
+      sexCodes.flatMap { sexCode ->
+        riskLevels.flatMap { riskLevel ->
+          tierScores.map { tierScore ->
+            buildCas1EligibilityScenario(
+              row,
+              accommodationType,
+              sexCode,
+              riskLevel,
+              tierScore,
+              publicProtectionChecker,
+            )
+          }
+        }
+      }
+    }
+  }
+
+  private fun buildPublicProtectionChecker(row: Map<String, String>): PublicProtectionCheckerAnswersDto? {
+    val isImminentRisk = row.getValue("isImminentRisk")?.toBooleanStrict()
+    val otherMeasuresReduceRisk = row.getValue("otherMeasuresReduceRisk")?.toBooleanStrict()
+    val enhancedSupervisionNeeded = row.getValue("enhancedSupervisionNeeded")?.toBooleanStrict()
+    require(isImminentRisk != null || (otherMeasuresReduceRisk == null && enhancedSupervisionNeeded == null)) {
+      "Follow-up PPC answers require isImminentRisk"
+    }
+    return isImminentRisk?.let {
+      buildPublicProtectionCheckerAnswersDto(
+        isImminentRisk = it,
+        otherMeasuresReduceRisk = otherMeasuresReduceRisk,
+        enhancedSupervisionNeeded = enhancedSupervisionNeeded,
+      )
+    }
+  }
+
+  private fun expandSexCode(value: String): List<SexCode?> = when (value) {
+    "M" -> listOf(SexCode.M)
+    "notM" -> listOf(null, SexCode.F, SexCode.N, SexCode.NS)
+    else -> error("Expected M or notM for sex, got $value")
+  }
+
+  private fun expandRiskLevel(value: String): List<RiskLevel?> = when (value) {
+    "true" -> RiskLevel.entries
+    "false" -> listOf(null)
+    else -> error("Expected true or false for RiskLevel, got $value")
+  }
+
+  private fun expandTierScore(value: String): List<String?> = when (value) {
+    "aToC" -> listOf("A", "B", "C")
+    "D" -> listOf("D")
+    "eToG" -> listOf("E", "F", "G")
+    "missingOrNotSupervised" -> listOf(null, "MISSING", "NOT_SUPERVISED")
+    else -> error("Expected a tier group, got $value")
+  }
+
+  private fun buildCas1EligibilityScenario(
+    row: Map<String, String>,
+    accommodationType: String?,
+    sexCode: SexCode?,
+    riskLevel: RiskLevel?,
+    tierScore: String?,
+    publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
+  ) = Cas1EligibilityScenario(
+    testCaseId = row["testCaseId"]!!,
+    description = row["description"],
+    referenceDate = row["referenceDate"]!!.toLocalDate(),
+    riskLevel = riskLevel,
+    sex = sexCode,
+    tierScore = tierScore,
+    currentAccommodationType = accommodationType,
+    currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
+    publicProtectionChecker = publicProtectionChecker,
+    expectedCas1Status = row["expectedCas1Status"]?.let(::cas1StatusOf),
+    expectedCas1Url = row["expectedCas1Url"],
+    expectedFailureReasons = row["expectedFailureReasons"]
+      ?.takeIf { it.isNotBlank() }
+      ?.split(",")
+      ?.map { FailureReason.valueOf(it.trim()) }
+      ?: emptyList(),
+  )
 
   fun loadCas1ApplicationScenarios(): List<Cas1ApplicationScenario> = CsvReader()
     .read("/cas1-application-scenarios.csv")
@@ -91,9 +160,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
   @Test
   fun `should calculate eligibility for cas1 for all scenarios`() {
-    val scenarios = loadCas1EligibilityScenarios()
-
-    runScenarios(scenarios) { s ->
+    runScenarios(loadCas1EligibilityScenarios()) { s ->
 
       clock.setNow(s.referenceDate)
 
@@ -125,6 +192,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
           historyExcludingCurrentOutcome = emptyList(),
         ),
         roshLevel = s.riskLevel?.let { buildRoshLevel(code = it.code) },
+        publicProtectionChecker = s.publicProtectionChecker,
       )
 
       val result = eligibilityService.evaluate(cas1Tree, data)
@@ -207,6 +275,11 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         currentAccommodationTypeEntity = buildAccommodationTypeEntity(code = "A02", isCas1 = true),
         cas1Application = cas1ApplicationDomainData,
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
+        publicProtectionChecker = buildPublicProtectionCheckerAnswersDto(
+          isImminentRisk = true,
+          otherMeasuresReduceRisk = false,
+          enhancedSupervisionNeeded = true,
+        ),
       )
 
       val result = eligibilityService.evaluate(cas1Tree, data)
@@ -269,6 +342,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val tierScore: String?,
     val currentAccommodationType: String?,
     val currentAccommodationEndDate: LocalDate?,
+    val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
     val expectedCas1Status: Cas1EligibilityTreeStatus?,
     val expectedCas1Url: String?,
     val expectedFailureReasons: List<FailureReason>,
