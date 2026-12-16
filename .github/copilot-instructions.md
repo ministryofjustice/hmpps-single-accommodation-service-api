@@ -14,6 +14,7 @@ Use this file as the default operating guide. Only search the repo when these in
 - Do **not** get sidetracked by warnings, recommendations, or cleanup opportunities unless the task explicitly asks for them.
 - Do **not** manually format or reformat code as part of unrelated changes; rely on running `./gradlew ktlintFormat --no-daemon` when formatting is needed.
 - Focus solely on the task you were asked to do, and keep changes as small and targeted as possible.
+- Do not document individual scripts in `README.md` unless explicitly asked.
 
 ## Commits, pushes and git state
 - **Never commit or push anything unless the user explicitly asks you to.** Leave changes uncommitted in the working tree.
