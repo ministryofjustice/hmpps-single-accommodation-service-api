@@ -110,7 +110,6 @@ data class Cas1StaffDto(
 )
 
 enum class Cas1RequestForPlacementStatus(val casValue: String) {
-  REQUEST_UNSUBMITTED("request_unsubmitted"),
   REQUEST_REJECTED("request_rejected"),
   REQUEST_SUBMITTED("request_submitted"),
   AWAITING_MATCH("awaiting_match"),
