@@ -18,6 +18,11 @@ class PublicProtectionCheckerApplicationService(
   private val caseRepository: CaseRepository,
 ) {
   @Transactional
+  fun deletePublicProtectionChecks(crn: String) {
+    publicProtectionCheckerRepository.deleteAllByCrn(crn)
+  }
+
+  @Transactional
   fun createPublicProtectionCheck(crn: String, command: PpcCommand): PublicProtectionCheckerEntity {
     userService.authorizeAndRetrieveUser()
     val case = caseRepository.findByCrn(crn).orThrowNotFound("crn" to crn)

@@ -77,6 +77,20 @@ The event contract covers probation address created, updated and deleted events,
 and probation record updated, merged and deleted events.
 CI publishes both contracts with the same SAS app version and branch for CPR provider verification.
 
+## Reset public protection checks (dev/test only)
+
+Run `bash scripts/delete-public-protection-checker.sh <dev|test> <CRN>` (for example,
+`bash scripts/delete-public-protection-checker.sh dev A123456`) to delete all public protection
+checks linked to that CRN, including archived cases. Other case data is unchanged.
+If the case or checks do not exist, the operation does nothing.
+
+The script uses the same Kubernetes admin credentials and authentication helper as
+`scripts/replay-failed-inbox-events.sh` and requires `kubectl`, `jq` and `curl`.
+The admin-only `DELETE /admin/public-protection-checker/{crn}` endpoint returns `204`.
+`AdminJobController` uses `EnvironmentService.isDevOrTest()` to check the
+`spring.profiles.active` property (configured by `SPRING_PROFILES_ACTIVE`)
+and returns `403` unless `dev` or `test` is active (both deployed dev and test use `dev`).
+
 ## Coding Notes
 
 1. At the early stages of this project it's best to look at `CaseController.getCases()` endpoint as this follows the
