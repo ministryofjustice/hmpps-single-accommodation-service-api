@@ -87,8 +87,8 @@ If the case or checks do not exist, the operation does nothing.
 The script uses the same Kubernetes admin credentials and authentication helper as
 `scripts/replay-failed-inbox-events.sh` and requires `kubectl`, `jq` and `curl`.
 The admin-only `DELETE /admin/public-protection-checker/{crn}` endpoint returns `204`.
-`AdminJobController` uses `EnvironmentService.isDevOrTest()` to check the
-`spring.profiles.active` property (configured by `SPRING_PROFILES_ACTIVE`)
+`AdminJobController` uses `EnvironmentService.isDevOrTest()` to check Spring's
+active profiles (configured by `SPRING_PROFILES_ACTIVE`)
 and returns `403` unless `dev` or `test` is active (both deployed dev and test use `dev`).
 
 ## Coding Notes

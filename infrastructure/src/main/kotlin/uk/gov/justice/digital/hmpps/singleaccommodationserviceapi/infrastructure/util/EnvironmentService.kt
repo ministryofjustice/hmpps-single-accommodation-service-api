@@ -7,7 +7,5 @@ import org.springframework.stereotype.Service
 class EnvironmentService(
   private val environment: Environment,
 ) {
-  fun isDevOrTest(): Boolean = environment.getProperty("spring.profiles.active")
-    ?.split(",")
-    ?.any { it.trim() in setOf("dev", "test") } == true
+  fun isDevOrTest(): Boolean = environment.activeProfiles.any { it == "dev" || it == "test" }
 }

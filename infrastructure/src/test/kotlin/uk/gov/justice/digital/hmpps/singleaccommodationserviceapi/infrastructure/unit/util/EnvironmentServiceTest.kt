@@ -9,25 +9,26 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 
 class EnvironmentServiceTest {
   @ParameterizedTest
-  @ValueSource(strings = ["dev", "test", "dev,other", "other, test"])
-  fun `should identify dev or test from the active profiles property`(profiles: String) {
-    val environment = MockEnvironment().withProperty("spring.profiles.active", profiles)
+  @ValueSource(strings = ["dev", "test", "dev,other", "other,test"])
+  fun `should identify dev or test from active profiles`(profiles: String) {
+    val environment = MockEnvironment()
+    environment.setActiveProfiles(*profiles.split(",").toTypedArray())
 
     assertThat(EnvironmentService(environment).isDevOrTest()).isTrue()
   }
 
   @ParameterizedTest
-  @ValueSource(strings = ["prod", "preprod", "local", "", "development", "testing", "prod,other"])
-  fun `should reject other profile property values`(profiles: String) {
-    val environment = MockEnvironment().withProperty("spring.profiles.active", profiles)
+  @ValueSource(strings = ["prod", "preprod", "local", "development", "testing", "prod,other"])
+  fun `should reject other active profiles`(profiles: String) {
+    val environment = MockEnvironment()
+    environment.setActiveProfiles(*profiles.split(",").toTypedArray())
 
     assertThat(EnvironmentService(environment).isDevOrTest()).isFalse()
   }
 
   @Test
-  fun `should reject a missing property even when test is an active profile`() {
+  fun `should reject when no profiles are active`() {
     val environment = MockEnvironment()
-    environment.setActiveProfiles("test")
 
     assertThat(EnvironmentService(environment).isDevOrTest()).isFalse()
   }

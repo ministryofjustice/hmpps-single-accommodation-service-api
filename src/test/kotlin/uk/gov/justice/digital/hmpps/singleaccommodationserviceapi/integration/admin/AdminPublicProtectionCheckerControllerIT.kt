@@ -7,15 +7,12 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.core.env.ConfigurableEnvironment
-import org.springframework.core.env.MapPropertySource
-import org.springframework.test.context.TestPropertySource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCaseEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildPublicProtectionCheckerEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.withCrn
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.PublicProtectionCheckerRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.IntegrationTestBase
 
-@TestPropertySource(properties = ["spring.profiles.active=test"])
 class AdminPublicProtectionCheckerControllerIT : IntegrationTestBase() {
   @Autowired
   private lateinit var publicProtectionCheckerRepository: PublicProtectionCheckerRepository
@@ -114,14 +111,12 @@ class AdminPublicProtectionCheckerControllerIT : IntegrationTestBase() {
   @ParameterizedTest
   @ValueSource(strings = ["dev", "test"])
   fun `should allow deletion in dev and test`(profile: String) {
-    val propertySourceName = "public-protection-checker-test"
+    val originalProfiles = environment.activeProfiles
     try {
-      environment.propertySources.addFirst(
-        MapPropertySource(propertySourceName, mapOf("spring.profiles.active" to profile)),
-      )
+      environment.setActiveProfiles(profile)
       deleteChecks()
     } finally {
-      environment.propertySources.remove(propertySourceName)
+      environment.setActiveProfiles(*originalProfiles)
     }
   }
 
@@ -130,12 +125,10 @@ class AdminPublicProtectionCheckerControllerIT : IntegrationTestBase() {
   fun `should reject deletion outside dev and test`(profile: String) {
     val case = caseRepository.save(buildCaseEntity { withCrn(crn) })
     publicProtectionCheckerRepository.save(buildPublicProtectionCheckerEntity(sasCaseId = case.id))
-    val propertySourceName = "public-protection-checker-test"
+    val originalProfiles = environment.activeProfiles
 
     try {
-      environment.propertySources.addFirst(
-        MapPropertySource(propertySourceName, mapOf("spring.profiles.active" to profile)),
-      )
+      environment.setActiveProfiles(*listOf(profile).filter { it.isNotEmpty() }.toTypedArray())
 
       webTestClient.delete().uri("/admin/public-protection-checker/{crn}", crn)
         .withClientCredentialsJwt(roles = adminRoles)
@@ -147,7 +140,7 @@ class AdminPublicProtectionCheckerControllerIT : IntegrationTestBase() {
 
       assertThat(publicProtectionCheckerRepository.findAllBySasCaseId(case.id)).hasSize(1)
     } finally {
-      environment.propertySources.remove(propertySourceName)
+      environment.setActiveProfiles(*originalProfiles)
     }
   }
 
