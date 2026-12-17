@@ -36,7 +36,7 @@ data class GraphNode(
   val title: String,
   val kind: GraphNodeKind,
   val rules: List<RuleInfo> = emptyList(),
-  val ruleSet: RuleSet? = null,
+  val ruleSet: RuleSet<*>? = null,
   val onPassContextUpdater: ContextUpdaterInfo? = null,
   val onFailContextUpdater: ContextUpdaterInfo? = null,
   val sourcePath: String? = null,

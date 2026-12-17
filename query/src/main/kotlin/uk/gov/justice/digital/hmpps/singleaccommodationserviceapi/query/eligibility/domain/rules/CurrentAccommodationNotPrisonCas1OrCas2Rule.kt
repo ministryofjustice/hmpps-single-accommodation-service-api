@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class CurrentAccommodationNotPrisonCas1OrCas2Rule : Rule {
+class CurrentAccommodationNotPrisonCas1OrCas2Rule : Rule<DomainData> {
   override val description = "FAIL if the person is not in CAS1, CAS2 or prison"
   override val failureReason = FailureReason.INVALID_CURRENT_ACCOMMODATION_TYPE
 

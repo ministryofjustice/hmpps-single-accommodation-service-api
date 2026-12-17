@@ -1,48 +1,48 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
-class RuleSetNodeBuilder<S : EligibilityTreeResultStatus>(
+class RuleSetNodeBuilder<S : EligibilityTreeResultStatus, I>(
   private var name: String,
-  private val ruleSet: RuleSet,
+  private val ruleSet: RuleSet<I>,
   private val engine: RulesEngine,
 ) {
-  private var onFailContextUpdater: ContextUpdater<S>? = null
-  private var onPassContextUpdater: ContextUpdater<S>? = null
-  private var onPassNode: DecisionNode<S>? = null
-  private var onFailNode: DecisionNode<S>? = null
+  private var onFailContextUpdater: ContextUpdater<I, S>? = null
+  private var onPassContextUpdater: ContextUpdater<I, S>? = null
+  private var onPassNode: DecisionNode<I, S>? = null
+  private var onFailNode: DecisionNode<I, S>? = null
 
-  fun onPass(node: DecisionNode<S>): RuleSetNodeBuilder<S> {
+  fun onPass(node: DecisionNode<I, S>): RuleSetNodeBuilder<S, I> {
     onPassNode = node
     return this
   }
 
-  fun onFail(node: DecisionNode<S>): RuleSetNodeBuilder<S> {
+  fun onFail(node: DecisionNode<I, S>): RuleSetNodeBuilder<S, I> {
     onFailNode = node
     return this
   }
 
-  fun applyContextUpdaterOnPass(updater: ContextUpdater<S>): RuleSetNodeBuilder<S> {
+  fun applyContextUpdaterOnPass(updater: ContextUpdater<I, S>): RuleSetNodeBuilder<S, I> {
     onPassContextUpdater = updater
     return this
   }
 
-  fun applyContextUpdaterOnFailure(updater: ContextUpdater<S>): RuleSetNodeBuilder<S> {
+  fun applyContextUpdaterOnFailure(updater: ContextUpdater<I, S>): RuleSetNodeBuilder<S, I> {
     onFailContextUpdater = updater
     return this
   }
 
-  fun propagateContextOnFailure(): RuleSetNodeBuilder<S> {
+  fun propagateContextOnFailure(): RuleSetNodeBuilder<S, I> {
     onFailContextUpdater = ContextUpdater.identity()
     return this
   }
 
-  fun setConstantServiceResultOnFailure(result: EligibilityTreeResult<S>): RuleSetNodeBuilder<S> {
+  fun setConstantServiceResultOnFailure(result: EligibilityTreeResult<S>): RuleSetNodeBuilder<S, I> {
     onFailContextUpdater = ContextUpdater.constant(result)
     return this
   }
 
-  fun onPassAndFail(node: DecisionNode<S>): RuleSetNodeBuilder<S> = onPass(node).onFail(node)
+  fun onPassAndFail(node: DecisionNode<I, S>): RuleSetNodeBuilder<S, I> = onPass(node).onFail(node)
 
-  fun build(): RuleSetNode<S> = RuleSetNode(
+  fun build(): RuleSetNode<S, I> = RuleSetNode(
     ruleSetName = name,
     ruleSet = ruleSet,
     engine = engine,

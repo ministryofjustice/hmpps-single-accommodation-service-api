@@ -144,7 +144,7 @@ class EligibilityService(
   }
 
   internal fun <S : EligibilityTreeResultStatus> evaluate(
-    provider: EligibilityTreeProvider<S>,
+    provider: EligibilityTreeProvider<DomainData, S>,
     data: DomainData,
   ): EligibilityTreeResult<S> {
     val result = provider.tree().eval(provider.initialContext(data))
@@ -154,7 +154,7 @@ class EligibilityService(
   private fun <S : EligibilityTreeResultStatus> evaluate(
     line: String,
     data: DomainData,
-    provider: EligibilityTreeProvider<S>,
+    provider: EligibilityTreeProvider<DomainData, S>,
   ): EligibilityTreeResult<S> {
     log.debug("Calculating {} eligibility for CRN: {}}", line, data.crn)
     return evaluate(provider, data).also {

@@ -11,11 +11,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class ContextUpdaterTest {
-  private val context = EvaluationContext<EligibilityTreeResultStatus>(
+  private val context = EvaluationContext<EligibilityTreeResultStatus, DomainData>(
     data = buildDomainData(),
     currentResult = buildEligibilityTreeResult(
       serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
@@ -32,9 +33,9 @@ class ContextUpdaterTest {
     @Test
     fun `update passes failure reasons to toServiceResult context`() {
       var reasonsSeenByToServiceResult: List<FailureReason> = emptyList()
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
+          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> {
           reasonsSeenByToServiceResult = context.currentResult!!.failureReasons
           return buildEligibilityTreeResult(
@@ -50,9 +51,9 @@ class ContextUpdaterTest {
 
     @Test
     fun `update does not propagate failure reasons by default`() {
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
+          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
           serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
@@ -65,11 +66,11 @@ class ContextUpdaterTest {
 
     @Test
     fun `update propagates failure reasons when configured`() {
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
         override val propagatesFailureReasons: Boolean = true
 
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
+          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
           serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
@@ -87,14 +88,14 @@ class ContextUpdaterTest {
     fun `constant updater replaces service result and does not propagate failure reasons`() {
       val constantResult = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.ACCEPTED)
 
-      val result = ContextUpdater.constant(constantResult).update(context, failureReasons)
+      val result = ContextUpdater.constant<DomainData, EligibilityTreeResultStatus>(constantResult).update(context, failureReasons)
 
       Assertions.assertThat(result.currentResult).isEqualTo(constantResult)
     }
 
     @Test
     fun `identity updater keeps current result fields and propagates failure reasons`() {
-      val result = ContextUpdater.identity<EligibilityTreeResultStatus>().update(context, failureReasons)
+      val result = ContextUpdater.identity<DomainData, EligibilityTreeResultStatus>().update(context, failureReasons)
 
       Assertions.assertThat(result.currentResult!!.serviceStatus).isEqualTo(context.currentResult!!.serviceStatus)
       Assertions.assertThat(result.currentResult.failureReasons).containsExactlyElementsOf(failureReasons)
@@ -102,14 +103,14 @@ class ContextUpdaterTest {
 
     @Test
     fun `identity updater throws a clear error when currentResult has not been set`() {
-      val contextWithoutResult = EvaluationContext<EligibilityTreeResultStatus>(
+      val contextWithoutResult = EvaluationContext<EligibilityTreeResultStatus, DomainData>(
         data = buildDomainData(),
         currentResult = null,
       )
 
       Assertions.assertThatIllegalArgumentException()
         .isThrownBy {
-          ContextUpdater.identity<EligibilityTreeResultStatus>().update(contextWithoutResult, failureReasons)
+          ContextUpdater.identity<DomainData, EligibilityTreeResultStatus>().update(contextWithoutResult, failureReasons)
         }
         .withMessageContaining("identity")
     }

@@ -10,7 +10,7 @@ import java.time.LocalDate
  * * - [ContextUpdater.constant] - Always set the value of [EvaluationContext.currentResult] to the same given value
  * * - [ContextUpdater.identity] - Leaves the [EvaluationContext.currentResult] as-is
  */
-abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
+abstract class ContextUpdater<I, S : EligibilityTreeResultStatus> {
   open val propagatesFailureReasons: Boolean = false
   open val outcomes: Map<String, EligibilityTreeResultSpec<S>> get() = emptyMap()
   open val terminalNode: Boolean get() = false
@@ -31,7 +31,7 @@ abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
       }
     }
 
-  fun update(context: EvaluationContext<S>, failureReasons: List<FailureReason> = emptyList()): EvaluationContext<S> {
+  fun update(context: EvaluationContext<S, I>, failureReasons: List<FailureReason> = emptyList()): EvaluationContext<S, I> {
     // expose the failing RuleSet failure reasons on the context so updaters can branch on which rules failed
     val contextWithFailureReasons = context.copy(
       currentResult = context.currentResult?.copy(failureReasons = failureReasons),
@@ -48,7 +48,7 @@ abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
     )
   }
 
-  protected abstract fun toServiceResult(context: EvaluationContext<S>): EligibilityTreeResult<S>
+  protected abstract fun toServiceResult(context: EvaluationContext<S, I>): EligibilityTreeResult<S>
 
   protected fun outcome(
     key: String,
@@ -56,24 +56,12 @@ abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
   ): EligibilityTreeResult<S> = outcomes.getValue(key).toResult(actionStartDate)
 
   companion object {
-
-    private val identity = object : ContextUpdater<EligibilityTreeResultStatus>() {
-      override val propagatesFailureReasons = true
-      override val description = "identity"
-      override fun toServiceResult(
-        context: EvaluationContext<EligibilityTreeResultStatus>,
-      ): EligibilityTreeResult<EligibilityTreeResultStatus> {
-        val current = requireNotNull(context.currentResult) {
-          "identity ContextUpdater requires currentResult to already be set, but it was null"
-        }
-        return current.copy(failureReasons = emptyList())
-      }
-    }
+    fun <I, S : EligibilityTreeResultStatus> identity(): ContextUpdater<I, S> = Identity<I, S>()
 
     /** Always set the value of [EvaluationContext.currentResult] to the same given value */
-    fun <S : EligibilityTreeResultStatus> constant(
+    fun <I, S : EligibilityTreeResultStatus> constant(
       result: EligibilityTreeResult<S>,
-    ): ContextUpdater<S> = object : ContextUpdater<S>() {
+    ): ContextUpdater<I, S> = object : ContextUpdater<I, S>() {
       override val description = "Set current status to '${result.serviceStatus.uiStatusName}'"
 
       override val outcomes = mapOf(
@@ -84,16 +72,19 @@ abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
         ),
       )
 
-      override fun toServiceResult(context: EvaluationContext<S>): EligibilityTreeResult<S> = result
+      override fun toServiceResult(context: EvaluationContext<S, I>): EligibilityTreeResult<S> = result
     }
 
-    /**
-     * Leaves the [EvaluationContext.currentResult] unchanged and propagates failure reasons.
-     *
-     * A single shared instance is returned for all status types,
-     * which is safe because it only copies the current result.
-     */
-    @Suppress("UNCHECKED_CAST")
-    fun <S : EligibilityTreeResultStatus> identity(): ContextUpdater<S> = identity as ContextUpdater<S>
+    internal class Identity<I, S : EligibilityTreeResultStatus> : ContextUpdater<I, S>() {
+      override val propagatesFailureReasons = true
+      override val description = "identity"
+
+      override fun toServiceResult(context: EvaluationContext<S, I>): EligibilityTreeResult<S> {
+        val current = requireNotNull(context.currentResult) {
+          "identity ContextUpdater requires currentResult to already be set, but it was null"
+        }
+        return current.copy(failureReasons = emptyList())
+      }
+    }
   }
 }

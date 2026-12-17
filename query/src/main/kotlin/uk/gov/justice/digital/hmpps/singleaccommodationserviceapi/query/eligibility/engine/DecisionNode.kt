@@ -3,9 +3,9 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import org.slf4j.LoggerFactory
 
 /** All nodes are Decision Nodes **/
-sealed interface DecisionNode<S : EligibilityTreeResultStatus> {
+sealed interface DecisionNode<in I, S : EligibilityTreeResultStatus> {
   /** Evaluates this node and returns the final ServiceResult. */
-  fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S>
+  fun eval(context: EvaluationContext<S, I>): EligibilityTreeResult<S>
 }
 
 /** Terminal node that returns a ServiceResult. **/
@@ -16,7 +16,7 @@ sealed class OutcomeNode<S : EligibilityTreeResultStatus>(
   val treeId: String,
   /** Distinguishes this outcome from the others in the same tree; supplied by each subtype. */
   keySuffix: String,
-) : DecisionNode<S> {
+) : DecisionNode<Any?, S> {
   /**
    * Stable identifier used for graph node ids: the tree id plus a subtype-specific suffix, so it can't be set
    * inconsistently by callers. Unique across trees, and within a tree provided the suffixes are
@@ -35,7 +35,7 @@ class FixedOutcomeNode<S : EligibilityTreeResultStatus>(
   treeId: String,
   private val url: String? = null,
 ) : OutcomeNode<S>(name = status.uiStatusName, treeId = treeId, keySuffix = status.name) {
-  override fun eval(context: EvaluationContext<S>) = EligibilityTreeResult(
+  override fun eval(context: EvaluationContext<S, Any?>) = EligibilityTreeResult(
     serviceStatus = status,
     url = url,
     failureReasons = if (status.hasFailureReasons) {
@@ -57,7 +57,7 @@ class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
     treeId = treeId,
     keySuffix = "confirmed",
   ) {
-  override fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S> {
+  override fun eval(context: EvaluationContext<S, Any?>): EligibilityTreeResult<S> {
     val result = requireNotNull(context.currentResult) {
       "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
     }
@@ -68,21 +68,21 @@ class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
 /**
  * Node that executes a RuleSet and branches based on the result.
  */
-class RuleSetNode<S : EligibilityTreeResultStatus>(
+class RuleSetNode<S : EligibilityTreeResultStatus, I>(
   val ruleSetName: String,
-  val ruleSet: RuleSet,
+  val ruleSet: RuleSet<I>,
   private val engine: RulesEngine,
-  val onPass: DecisionNode<S>,
-  val onPassContextUpdater: ContextUpdater<S>?,
-  val onFail: DecisionNode<S>,
-  val onFailContextUpdater: ContextUpdater<S>?,
-) : DecisionNode<S> {
+  val onPass: DecisionNode<I, S>,
+  val onPassContextUpdater: ContextUpdater<I, S>?,
+  val onFail: DecisionNode<I, S>,
+  val onFailContextUpdater: ContextUpdater<I, S>?,
+) : DecisionNode<I, S> {
 
   companion object {
     private val log = LoggerFactory.getLogger(RuleSetNode::class.java)
   }
 
-  override fun eval(context: EvaluationContext<S>): EligibilityTreeResult<S> {
+  override fun eval(context: EvaluationContext<S, I>): EligibilityTreeResult<S> {
     log.debug("Executing RuleSet: $ruleSetName")
 
     val ruleSetResult = engine.execute(ruleSet, context.data).also {

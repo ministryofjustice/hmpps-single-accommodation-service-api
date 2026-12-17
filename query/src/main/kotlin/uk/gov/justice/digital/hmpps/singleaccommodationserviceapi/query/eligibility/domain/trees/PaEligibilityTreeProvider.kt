@@ -20,11 +20,11 @@ class PaEligibilityTreeProvider(
   private val cas1ApplicationInflight: Cas1ApplicationInflightRule,
   private val cas3ApplicationInflight: Cas3ApplicationInflightRule,
   private val noNextAccommodation: NoNextAccommodationRule,
-) : EligibilityTreeProvider<PaEligibilityTreeStatus> {
+) : EligibilityTreeProvider<DomainData, PaEligibilityTreeStatus> {
 
-  private val tree: DecisionNode<PaEligibilityTreeStatus> by lazy { build() }
+  private val tree: DecisionNode<DomainData, PaEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<PaEligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<PaEligibilityTreeStatus, DomainData>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "PA",
@@ -35,16 +35,16 @@ class PaEligibilityTreeProvider(
     displayOrder = 6,
   )
 
-  override fun tree(): DecisionNode<PaEligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<DomainData, PaEligibilityTreeStatus> = tree
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<PaEligibilityTreeStatus> = EvaluationContext(
+  ): EvaluationContext<PaEligibilityTreeStatus, DomainData> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode<PaEligibilityTreeStatus> {
+  private fun build(): DecisionNode<DomainData, PaEligibilityTreeStatus> {
     val notEligible = builder.outcome(PaEligibilityTreeStatus.NOT_ELIGIBLE)
     val completed = builder.outcome(PaEligibilityTreeStatus.COMPLETED)
     val notStarted = builder.outcome(PaEligibilityTreeStatus.NOT_STARTED)

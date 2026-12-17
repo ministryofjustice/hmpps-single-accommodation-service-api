@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class DtrNotAcceptedRule : Rule {
+class DtrNotAcceptedRule : Rule<DomainData> {
   override val description = "FAIL if the DTR status is not '${DtrStatus.ACCEPTED.title}'"
 
   override fun evaluate(data: DomainData): RuleResult {

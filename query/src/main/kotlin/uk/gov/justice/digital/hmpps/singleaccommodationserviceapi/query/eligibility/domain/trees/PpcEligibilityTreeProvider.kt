@@ -24,11 +24,11 @@ class PpcEligibilityTreeProvider(
   private val ppcNoRiskWithOtherMeasures: PpcNoRiskWithOtherMeasuresRule,
   private val ppcEnhancedSupervisionNotNeeded: PpcEnhancedSupervisionNotNeededRule,
   private val cas1StatusNotUpcomingOrStartable: Cas1StatusNotUpcomingOrStartableRule,
-) : EligibilityTreeProvider<PpcEligibilityTreeStatus> {
+) : EligibilityTreeProvider<DomainData, PpcEligibilityTreeStatus> {
 
-  private val tree: DecisionNode<PpcEligibilityTreeStatus> by lazy { build() }
+  private val tree: DecisionNode<DomainData, PpcEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<PpcEligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<PpcEligibilityTreeStatus, DomainData>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "PPC",
@@ -38,17 +38,17 @@ class PpcEligibilityTreeProvider(
     displayOrder = 7,
   )
 
-  override fun tree(): DecisionNode<PpcEligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<DomainData, PpcEligibilityTreeStatus> = tree
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<PpcEligibilityTreeStatus> = EvaluationContext(
+  ): EvaluationContext<PpcEligibilityTreeStatus, DomainData> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod") // Keep the declarative decision tree wiring in one place.
-  private fun build(): DecisionNode<PpcEligibilityTreeStatus> {
+  private fun build(): DecisionNode<DomainData, PpcEligibilityTreeStatus> {
     val hide = builder.outcome(PpcEligibilityTreeStatus.HIDE)
     val notStarted = builder.outcome(PpcEligibilityTreeStatus.NOT_STARTED)
 

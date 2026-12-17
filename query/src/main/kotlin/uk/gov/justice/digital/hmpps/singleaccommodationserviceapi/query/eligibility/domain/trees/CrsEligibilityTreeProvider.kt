@@ -28,13 +28,13 @@ class CrsEligibilityTreeProvider(
   private val leavingOutside12Weeks: LeavingOutside12WeeksRule,
   private val crsUpcomingContextUpdater: CrsUpcomingContextUpdater,
   @Value($$"${service.commissioned-rehabilitative-services-ui.base-url}") crsUiBaseUrl: String,
-) : EligibilityTreeProvider<CrsEligibilityTreeStatus> {
+) : EligibilityTreeProvider<DomainData, CrsEligibilityTreeStatus> {
 
   val url = crsUiBaseUrl
 
-  private val tree: DecisionNode<CrsEligibilityTreeStatus> by lazy { build() }
+  private val tree: DecisionNode<DomainData, CrsEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<CrsEligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<CrsEligibilityTreeStatus, DomainData>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "CRS",
@@ -45,16 +45,16 @@ class CrsEligibilityTreeProvider(
     displayOrder = 5,
   )
 
-  override fun tree(): DecisionNode<CrsEligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<DomainData, CrsEligibilityTreeStatus> = tree
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<CrsEligibilityTreeStatus> = EvaluationContext(
+  ): EvaluationContext<CrsEligibilityTreeStatus, DomainData> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode<CrsEligibilityTreeStatus> {
+  private fun build(): DecisionNode<DomainData, CrsEligibilityTreeStatus> {
     val confirmed = builder.confirmed()
     val notRequired = builder.outcome(CrsEligibilityTreeStatus.NOT_REQUIRED, url)
     val submitted = builder.outcome(CrsEligibilityTreeStatus.SUBMITTED, url)

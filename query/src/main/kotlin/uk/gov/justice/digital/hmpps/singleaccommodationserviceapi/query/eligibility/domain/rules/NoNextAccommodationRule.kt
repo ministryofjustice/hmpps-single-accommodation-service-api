@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class NoNextAccommodationRule : Rule {
+class NoNextAccommodationRule : Rule<DomainData> {
   override val description = "FAIL if the person has no next accommodation"
 
   override fun evaluate(data: DomainData) = RuleResult(

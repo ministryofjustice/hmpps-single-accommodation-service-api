@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas3AssessmentClosedRule : Rule {
+class Cas3AssessmentClosedRule : Rule<DomainData> {
   override val description = "FAIL if the CAS3 assessment status is '${Cas3AssessmentStatus.CLOSED.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {

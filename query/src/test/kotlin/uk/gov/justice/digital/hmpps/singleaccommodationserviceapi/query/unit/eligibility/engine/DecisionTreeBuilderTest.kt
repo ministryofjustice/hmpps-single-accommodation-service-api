@@ -16,16 +16,17 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetNodeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 
 class DecisionTreeBuilderTest {
   private val engine: RulesEngine = mockk()
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, buildEligibilityTreeInfo(id = "CRS"))
+  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus, DomainData>(engine, buildEligibilityTreeInfo(id = "CRS"))
 
   @Test
   fun `ruleSet creates and returns RuleSetNodeBuilder`() {
-    val ruleSet: RuleSet = mockk()
+    val ruleSet: RuleSet<DomainData> = mockk()
     every { ruleSet.name } returns "TestRuleSet"
 
     val result = builder.ruleSet(ruleSet)
@@ -35,8 +36,8 @@ class DecisionTreeBuilderTest {
 
   @Test
   fun `inline ruleSet preserves its name and ordered rules`() {
-    val firstRule: Rule = mockk()
-    val secondRule: Rule = mockk()
+    val firstRule: Rule<DomainData> = mockk()
+    val secondRule: Rule<DomainData> = mockk()
     val outcome = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
 
     val node = builder.ruleSet("PASS if both rules pass", firstRule, secondRule)
@@ -52,8 +53,8 @@ class DecisionTreeBuilderTest {
 
   @Test
   fun `inline ruleSet supports mutually exclusive rules`() {
-    val firstRule: Rule = mockk()
-    val secondRule: Rule = mockk()
+    val firstRule: Rule<DomainData> = mockk()
+    val secondRule: Rule<DomainData> = mockk()
     val outcome = builder.confirmed()
 
     val node = builder.ruleSet("Check accommodation", firstRule, secondRule, rulesAreMutuallyExclusive = true)
@@ -83,7 +84,7 @@ class DecisionTreeBuilderTest {
     assertThat(result).isInstanceOf(FixedOutcomeNode::class.java)
     assertThat(result.status).isEqualTo(CrsEligibilityTreeStatus.SUBMITTED)
     assertThat(result.key).isEqualTo("CRS_SUBMITTED")
-    val context = EvaluationContext<EligibilityTreeResultStatus>(data = buildDomainData(), currentResult = null)
+    val context = EvaluationContext<EligibilityTreeResultStatus, DomainData>(data = buildDomainData(), currentResult = null)
     assertThat(result.eval(context).url).isEqualTo("https://example.com/crs")
   }
 

@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class PpcAnswersNotPresentRule : Rule {
+class PpcAnswersNotPresentRule : Rule<DomainData> {
   override val description = "FAIL if PPC answers have not been submitted"
 
   override fun evaluate(data: DomainData) = RuleResult(

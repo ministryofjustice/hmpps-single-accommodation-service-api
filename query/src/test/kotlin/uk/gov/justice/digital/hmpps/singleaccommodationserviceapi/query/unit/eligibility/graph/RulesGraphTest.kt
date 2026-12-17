@@ -27,6 +27,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.TreeExplanation
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadScenarioChangeDates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadTreeExplanations
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRule
@@ -39,8 +40,8 @@ class RulesGraphTest {
 
   private val engine = RulesEngine(DefaultRuleSetEvaluator())
   private val treeInfo = buildEligibilityTreeInfo(id = "CAS1")
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, treeInfo)
-  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, treeInfo)
+  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus, DomainData>(engine, treeInfo)
+  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus, DomainData>(engine, treeInfo)
 
   @Nested
   inner class TreeExplanationTests {
@@ -296,11 +297,11 @@ class RulesGraphTest {
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
     fun `terminal context updater ends its branch as an outcome`(onPass: Boolean) {
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
         override val terminalNode = true
         override val description = "Terminal updater"
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
+          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
         ) = EligibilityTreeResult(
           serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
         )

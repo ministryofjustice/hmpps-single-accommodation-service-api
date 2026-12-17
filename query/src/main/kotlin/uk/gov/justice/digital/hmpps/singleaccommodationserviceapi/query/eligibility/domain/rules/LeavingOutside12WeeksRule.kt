@@ -10,7 +10,7 @@ import java.time.Clock
 import java.time.LocalDate
 
 @Component
-class LeavingOutside12WeeksRule(val clock: Clock) : Rule {
+class LeavingOutside12WeeksRule(val clock: Clock) : Rule<DomainData> {
   override val description = "FAIL if the leaving date is more than 12 weeks from today"
 
   override fun evaluate(data: DomainData): RuleResult {
