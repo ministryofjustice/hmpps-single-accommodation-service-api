@@ -166,7 +166,7 @@ class EligibilityRulesGraphGenerationTest {
             val cas2FirstEligibilityCheck =
               cas2Nodes.single { it["title"].asText() == "PASS if the person is eligible" }
             val cas2Edges = trees.getValue("CAS2")["edges"].toList().map {
-              Triple(it["from"].asText(), it["label"].asText(), it["to"].asText())
+              Triple(it["from"].asText(), it["branchKey"].asText(), it["to"].asText())
             }
             assertThat(cas2Edges).contains(
               Triple(cas2PpcRequired["id"].asText(), "PASS", "CAS2_HIDE"),
@@ -219,7 +219,7 @@ class EligibilityRulesGraphGenerationTest {
             }
             val cas3FirstEligibilityCheck = cas3Nodes.single { it["title"].asText() == "PASS if the person is in CAS1, CAS2 or prison" }
             val cas3Edges = trees.getValue("CAS3")["edges"].toList().map {
-              Triple(it["from"].asText(), it["label"].asText(), it["to"].asText())
+              Triple(it["from"].asText(), it["branchKey"].asText(), it["to"].asText())
             }
             assertThat(cas3Edges).contains(
               Triple(cas3PpcRequired["id"].asText(), "PASS", "CAS3_HIDE"),

@@ -14,9 +14,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
@@ -67,12 +67,12 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
       val cas1Context = EvaluationContext<Cas1EligibilityTreeStatus>(data = data, currentResult = null)
       clearMocks(cas1Tree)
       every { cas1Tree.initialContext(data) } returns cas1Context
-      every { cas1Tree.treeIgnoringPpc() } returns OutcomeNode {
-        EligibilityTreeResult(
-          serviceStatus = scenario.cas1TreeStatus,
-          actionStartDate = if (scenario.cas1TreeStatus.isUpcoming) LocalDate.of(2026, 1, 1) else null,
-        )
-      }
+      val node = mockk<DecisionNode<Cas1EligibilityTreeStatus>>()
+      every { node.eval(any()) } returns EligibilityTreeResult(
+        serviceStatus = scenario.cas1TreeStatus,
+        actionStartDate = if (scenario.cas1TreeStatus.isUpcoming) LocalDate.of(2026, 1, 1) else null,
+      )
+      every { cas1Tree.treeIgnoringPpc() } returns node
       val result = eligibilityService.evaluate(ppcTree, data)
 
       assertThat(result.serviceStatus).isEqualTo(scenario.expectedPpcStatus)

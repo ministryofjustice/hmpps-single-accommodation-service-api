@@ -10,9 +10,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Fa
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcStatusEnhancedSupervisionRequiredRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
@@ -44,12 +44,14 @@ class PpcStatusEnhancedSupervisionRequiredRuleTest {
   ) {
     val data = buildDomainData()
     val context = EvaluationContext<PpcEligibilityTreeStatus>(data = data, currentResult = null)
+    val node = mockk<DecisionNode<PpcEligibilityTreeStatus>>()
+    every { node.eval(any()) } answers {
+      assertThat(firstArg<EvaluationContext<PpcEligibilityTreeStatus>>()).isSameAs(context)
+      EligibilityTreeResult(serviceStatus = status)
+    }
     val tree = mockk<PpcEligibilityTreeProvider> {
       every { initialContext(data) } returns context
-      every { tree() } returns OutcomeNode {
-        assertThat(it).isSameAs(context)
-        EligibilityTreeResult(serviceStatus = status)
-      }
+      every { tree() } returns node
     }
 
     assertThat(PpcStatusEnhancedSupervisionRequiredRule(tree).evaluate(data))
