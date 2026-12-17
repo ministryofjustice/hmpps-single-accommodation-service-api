@@ -71,6 +71,7 @@ Use this file as the default operating guide. Only search the repo when these in
 - Use global exception handling with `@ControllerAdvice` / `@RestControllerAdvice`.
 - Use SLF4J logging via `LoggerFactory.getLogger(javaClass)`.
 - Prefer profile-based config for `local` and `test`.
+- Avoid `@Suppress` where possible; fix the detekt finding instead.
 
 ## Testing
 - Unit tests are plain JVM tests: use JUnit 5, AssertJ, and MockK with factories/builders; avoid loading Spring unless a test explicitly needs it.
