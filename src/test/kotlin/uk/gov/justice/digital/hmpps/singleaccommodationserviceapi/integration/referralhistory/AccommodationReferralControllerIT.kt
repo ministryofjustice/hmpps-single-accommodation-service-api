@@ -194,7 +194,7 @@ class AccommodationReferralControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod", "MaxLineLength")
+  @Suppress("LongMethod")
   fun `getApplicationHistory includes completed, archived and rejected with a withdrawal reason external referrals and excludes submitted and accepted ones`() {
     val crn = "X12345"
 

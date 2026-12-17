@@ -124,7 +124,6 @@ class OffenderManagementAllocationChangedHandlerTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should create case and process OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when case is unknown and allocated user exists`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
     every {
@@ -152,7 +151,6 @@ class OffenderManagementAllocationChangedHandlerTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should create case and process OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when case is unknown and prison is onboarded with no staff code`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
     every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(
@@ -201,7 +199,6 @@ class OffenderManagementAllocationChangedHandlerTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should ignore OFFENDER_MANAGEMENT_ALLOCATION_CHANGED message when case is unknown and prison is not onboarded with no staff code`() {
     every { caseRepository.findByPrisonNumber(prisonNumber) } returns null
     every { inboxEventHelper.toDomainEvent(any()) } returns offenderAllocationChangedEvent(

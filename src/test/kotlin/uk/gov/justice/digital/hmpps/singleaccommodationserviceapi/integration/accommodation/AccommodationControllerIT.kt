@@ -630,7 +630,6 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should return 404 when accommodation not found with ROLE_SINGLE_ACCOMMODATION_SERVICE__CORE_PERSON_RECORD role`() {
     val nonExistentId = UUID.randomUUID()
 

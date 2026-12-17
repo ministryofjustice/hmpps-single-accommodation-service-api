@@ -474,7 +474,7 @@ class DutyToReferQueryServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod", "MaxLineLength")
+    @Suppress("LongMethod")
     fun `should show correct local authority for in between updates when LA does not change and when LA is then updated later`() {
       val initialLa = buildLocalAuthorityAreaEntity(id = UUID.randomUUID(), name = "Cherwell")
       val firstLa = buildLocalAuthorityAreaEntity(id = UUID.randomUUID(), name = "Oxford")
