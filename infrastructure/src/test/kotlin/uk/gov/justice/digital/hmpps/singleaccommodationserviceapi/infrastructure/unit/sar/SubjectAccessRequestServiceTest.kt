@@ -112,7 +112,11 @@ class SubjectAccessRequestServiceTest {
         dutyToReferRepository.findAllForSar(caseEntity.id, any(), any())
       } returns listOf(dutyToRefer)
 
-      every { userRepository.findAll() } returns emptyList()
+      every {
+        userRepository.findAllById(
+          setOf(unknownUser1Id, unknownUser2Id, unknownUser3Id, unknownUser4Id, unknownUser5Id, unknownUser6Id),
+        )
+      } returns emptyList()
       every { accommodationTypeRepository.findAll() } returns listOf(accommodationType)
       every { localAuthorityAreaRepository.findAll() } returns listOf(localAuthority)
 
@@ -206,7 +210,11 @@ class SubjectAccessRequestServiceTest {
         dutyToReferRepository.findAllForSar(caseEntity.id, any(), any())
       } returns listOf(dutyToRefer)
 
-      every { userRepository.findAll() } returns listOf(
+      every {
+        userRepository.findAllById(
+          setOf(paCreator.id, paUpdater.id, noteCreator.id, noteUpdater.id, dtrCreator.id, dtrUpdater.id),
+        )
+      } returns listOf(
         dtrCreator,
         dtrUpdater,
         paCreator,
@@ -291,7 +299,7 @@ class SubjectAccessRequestServiceTest {
       )
 
       assertThat(result).isNull()
-      verify(exactly = 0) { userRepository.findAll() }
+      verify(exactly = 0) { userRepository.findAllById(any()) }
     }
 
     @Test
@@ -442,7 +450,7 @@ class SubjectAccessRequestServiceTest {
   }
 
   private fun stubLookups() {
-    every { userRepository.findAll() } returns emptyList()
+    every { userRepository.findAllById(any()) } returns emptyList()
     every { accommodationTypeRepository.findAll() } returns emptyList()
     every { localAuthorityAreaRepository.findAll() } returns emptyList()
   }

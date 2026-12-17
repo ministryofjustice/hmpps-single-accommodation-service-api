@@ -81,22 +81,22 @@ class SubjectAccessRequestService(
   ): Map<String, Any>? {
     if (crn == null && prisonNumber == null) return null
 
-    val caseData = caseRepository.findCasesForSubjectAccessRequest(crn = crn, prisonNumber = prisonNumber)
+    val cases = caseRepository.findCasesForSubjectAccessRequest(crn = crn, prisonNumber = prisonNumber)
       .mapNotNull { getCaseData(it, startDate, endDate) }
-    if (caseData.isEmpty()) return null
+    if (cases.isEmpty()) return null
 
     val lookups = SarLookups(
-      users = userRepository.findAll().associateBy { it.id },
+      users = userRepository.findAllById(getUserIds(cases)).associateBy { it.id },
       accTypes = accommodationTypeRepository.findAll().associateBy { it.id },
       laas = localAuthorityAreaRepository.findAll().associateBy { it.id },
     )
 
-    val mappedCases = caseData.map { mapCaseData(it, lookups) }
+    val casesSarData = cases.map { mapCaseData(it, lookups) }
 
     // TODO group items by CRN in the response and SAR template once a prison number can map to multiple cases
     return mapOf(
-      "ProposedAccommodations" to mappedCases.flatMap { it.accommodations },
-      "DutyToRefer" to mappedCases.flatMap { it.dutyToRefers },
+      "ProposedAccommodations" to casesSarData.flatMap { it.accommodations },
+      "DutyToRefer" to casesSarData.flatMap { it.dutyToRefers },
     )
   }
 
@@ -108,6 +108,11 @@ class SubjectAccessRequestService(
 
     return CaseSarData(caseEntity.latestCrn(), accommodations, dutyToRefers)
   }
+
+  private fun getUserIds(cases: List<CaseSarData>): Set<UUID> = cases
+    .flatMap { it.accommodations + it.accommodations.flatMap { pa -> pa.notes } + it.dutyToRefers }
+    .flatMap { listOf(it.createdByUserId, it.lastUpdatedByUserId) }
+    .toSet()
 
   @Suppress("LongMethod", "CyclomaticComplexMethod")
   private fun mapCaseData(caseData: CaseSarData, lookups: SarLookups): MappedCaseSarData {
