@@ -81,3 +81,5 @@ case-list:
 frontend:
   duty-to-refer:
     view: https://single-accommodation-service-dev.hmpps.service.justice.gov.uk/cases/#crn/dtr/#dtrId/details
+  commissioned-rehabilitative-services:
+    find-interventions: https://hmpps-interventions-ui-dev.apps.live-1.cloud-platform.service.justice.gov.uk/find-interventions
