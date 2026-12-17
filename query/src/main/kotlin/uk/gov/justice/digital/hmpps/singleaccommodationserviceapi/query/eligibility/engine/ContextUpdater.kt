@@ -31,7 +31,7 @@ abstract class ContextUpdater<I, S : EligibilityTreeResultStatus> {
       }
     }
 
-  fun update(context: EvaluationContext<S, I>, failureReasons: List<FailureReason> = emptyList()): EvaluationContext<S, I> {
+  fun update(context: EvaluationContext<I, S>, failureReasons: List<FailureReason> = emptyList()): EvaluationContext<I, S> {
     // expose the failing RuleSet failure reasons on the context so updaters can branch on which rules failed
     val contextWithFailureReasons = context.copy(
       currentResult = context.currentResult?.copy(failureReasons = failureReasons),
@@ -48,7 +48,7 @@ abstract class ContextUpdater<I, S : EligibilityTreeResultStatus> {
     )
   }
 
-  protected abstract fun toServiceResult(context: EvaluationContext<S, I>): EligibilityTreeResult<S>
+  protected abstract fun toServiceResult(context: EvaluationContext<I, S>): EligibilityTreeResult<S>
 
   protected fun outcome(
     key: String,
@@ -72,14 +72,14 @@ abstract class ContextUpdater<I, S : EligibilityTreeResultStatus> {
         ),
       )
 
-      override fun toServiceResult(context: EvaluationContext<S, I>): EligibilityTreeResult<S> = result
+      override fun toServiceResult(context: EvaluationContext<I, S>): EligibilityTreeResult<S> = result
     }
 
     internal class Identity<I, S : EligibilityTreeResultStatus> : ContextUpdater<I, S>() {
       override val propagatesFailureReasons = true
       override val description = "identity"
 
-      override fun toServiceResult(context: EvaluationContext<S, I>): EligibilityTreeResult<S> {
+      override fun toServiceResult(context: EvaluationContext<I, S>): EligibilityTreeResult<S> {
         val current = requireNotNull(context.currentResult) {
           "identity ContextUpdater requires currentResult to already be set, but it was null"
         }

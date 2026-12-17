@@ -21,7 +21,7 @@ class Cas1UpcomingContextUpdater : ContextUpdater<DomainData, Cas1EligibilityTre
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<Cas1EligibilityTreeStatus, DomainData>) = outcome(
+  override fun toServiceResult(context: EvaluationContext<DomainData, Cas1EligibilityTreeStatus>) = outcome(
     key = upcoming,
     actionStartDate = context.data.currentAccommodation!!.endDate!!.minusWeeks(
       CAS1_UPCOMING_WEEKS,

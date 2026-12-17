@@ -4,13 +4,13 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
  * Generic builder for constructing the decision tree described by [treeInfo]. Allows declaratively to chain rulesets
  * and outcomes.
  */
-class DecisionTreeBuilder<S : EligibilityTreeResultStatus, I>(
+class DecisionTreeBuilder<I, S : EligibilityTreeResultStatus>(
   private val engine: RulesEngine,
   val treeInfo: EligibilityTreeInfo,
 ) {
   fun ruleSet(
     ruleSet: RuleSet<I>,
-  ) = RuleSetNodeBuilder<S, I>(
+  ) = RuleSetNodeBuilder<I, S>(
     name = ruleSet.name,
     ruleSet = ruleSet,
     engine = engine,
@@ -20,7 +20,7 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus, I>(
     name: String,
     vararg rules: Rule<I>,
     rulesAreMutuallyExclusive: Boolean = false,
-  ): RuleSetNodeBuilder<S, I> = ruleSet(
+  ): RuleSetNodeBuilder<I, S> = ruleSet(
     object : RuleSet<I> {
       override val name: String = name
       override val rulesAreMutuallyExclusive: Boolean = rulesAreMutuallyExclusive

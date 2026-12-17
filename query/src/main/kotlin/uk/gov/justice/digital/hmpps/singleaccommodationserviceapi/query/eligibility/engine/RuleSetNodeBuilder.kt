@@ -1,6 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
-class RuleSetNodeBuilder<S : EligibilityTreeResultStatus, I>(
+class RuleSetNodeBuilder<I, S : EligibilityTreeResultStatus>(
   private var name: String,
   private val ruleSet: RuleSet<I>,
   private val engine: RulesEngine,
@@ -10,39 +10,39 @@ class RuleSetNodeBuilder<S : EligibilityTreeResultStatus, I>(
   private var onPassNode: DecisionNode<I, S>? = null
   private var onFailNode: DecisionNode<I, S>? = null
 
-  fun onPass(node: DecisionNode<I, S>): RuleSetNodeBuilder<S, I> {
+  fun onPass(node: DecisionNode<I, S>): RuleSetNodeBuilder<I, S> {
     onPassNode = node
     return this
   }
 
-  fun onFail(node: DecisionNode<I, S>): RuleSetNodeBuilder<S, I> {
+  fun onFail(node: DecisionNode<I, S>): RuleSetNodeBuilder<I, S> {
     onFailNode = node
     return this
   }
 
-  fun applyContextUpdaterOnPass(updater: ContextUpdater<I, S>): RuleSetNodeBuilder<S, I> {
+  fun applyContextUpdaterOnPass(updater: ContextUpdater<I, S>): RuleSetNodeBuilder<I, S> {
     onPassContextUpdater = updater
     return this
   }
 
-  fun applyContextUpdaterOnFailure(updater: ContextUpdater<I, S>): RuleSetNodeBuilder<S, I> {
+  fun applyContextUpdaterOnFailure(updater: ContextUpdater<I, S>): RuleSetNodeBuilder<I, S> {
     onFailContextUpdater = updater
     return this
   }
 
-  fun propagateContextOnFailure(): RuleSetNodeBuilder<S, I> {
+  fun propagateContextOnFailure(): RuleSetNodeBuilder<I, S> {
     onFailContextUpdater = ContextUpdater.identity()
     return this
   }
 
-  fun setConstantServiceResultOnFailure(result: EligibilityTreeResult<S>): RuleSetNodeBuilder<S, I> {
+  fun setConstantServiceResultOnFailure(result: EligibilityTreeResult<S>): RuleSetNodeBuilder<I, S> {
     onFailContextUpdater = ContextUpdater.constant(result)
     return this
   }
 
-  fun onPassAndFail(node: DecisionNode<I, S>): RuleSetNodeBuilder<S, I> = onPass(node).onFail(node)
+  fun onPassAndFail(node: DecisionNode<I, S>): RuleSetNodeBuilder<I, S> = onPass(node).onFail(node)
 
-  fun build(): RuleSetNode<S, I> = RuleSetNode(
+  fun build(): RuleSetNode<I, S> = RuleSetNode(
     ruleSetName = name,
     ruleSet = ruleSet,
     engine = engine,

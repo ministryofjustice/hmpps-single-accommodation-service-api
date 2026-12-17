@@ -27,7 +27,7 @@ class CrsUpcomingContextUpdater : ContextUpdater<DomainData, CrsEligibilityTreeS
   )
 
   override fun toServiceResult(
-    context: EvaluationContext<CrsEligibilityTreeStatus, DomainData>,
+    context: EvaluationContext<DomainData, CrsEligibilityTreeStatus>,
   ): EligibilityTreeResult<CrsEligibilityTreeStatus> {
     val key = if (context.data.sex == SexCode.M) upcomingMale else upcomingNonMale
 

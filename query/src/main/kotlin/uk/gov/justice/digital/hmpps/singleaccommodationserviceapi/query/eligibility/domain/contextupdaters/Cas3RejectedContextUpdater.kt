@@ -18,5 +18,5 @@ class Cas3RejectedContextUpdater : ContextUpdater<DomainData, Cas3EligibilityTre
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<Cas3EligibilityTreeStatus, DomainData>) = outcome(rejected)
+  override fun toServiceResult(context: EvaluationContext<DomainData, Cas3EligibilityTreeStatus>) = outcome(rejected)
 }

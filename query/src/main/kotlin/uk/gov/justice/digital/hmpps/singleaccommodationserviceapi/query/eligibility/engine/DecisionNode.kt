@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory
 /** All nodes are Decision Nodes **/
 sealed interface DecisionNode<in I, S : EligibilityTreeResultStatus> {
   /** Evaluates this node and returns the final ServiceResult. */
-  fun eval(context: EvaluationContext<S, I>): EligibilityTreeResult<S>
+  fun eval(context: EvaluationContext<I, S>): EligibilityTreeResult<S>
 }
 
 /** Terminal node that returns a ServiceResult. **/
@@ -35,7 +35,7 @@ class FixedOutcomeNode<S : EligibilityTreeResultStatus>(
   treeId: String,
   private val url: String? = null,
 ) : OutcomeNode<S>(name = status.uiStatusName, treeId = treeId, keySuffix = status.name) {
-  override fun eval(context: EvaluationContext<S, Any?>) = EligibilityTreeResult(
+  override fun eval(context: EvaluationContext<Any?, S>) = EligibilityTreeResult(
     serviceStatus = status,
     url = url,
     failureReasons = if (status.hasFailureReasons) {
@@ -57,7 +57,7 @@ class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
     treeId = treeId,
     keySuffix = "confirmed",
   ) {
-  override fun eval(context: EvaluationContext<S, Any?>): EligibilityTreeResult<S> {
+  override fun eval(context: EvaluationContext<Any?, S>): EligibilityTreeResult<S> {
     val result = requireNotNull(context.currentResult) {
       "confirmed() reached without a currentResult being set - a context updater is missing earlier in the tree"
     }
@@ -68,7 +68,7 @@ class ConfirmedOutcomeNode<S : EligibilityTreeResultStatus>(treeId: String) :
 /**
  * Node that executes a RuleSet and branches based on the result.
  */
-class RuleSetNode<S : EligibilityTreeResultStatus, I>(
+class RuleSetNode<I, S : EligibilityTreeResultStatus>(
   val ruleSetName: String,
   val ruleSet: RuleSet<I>,
   private val engine: RulesEngine,
@@ -82,7 +82,7 @@ class RuleSetNode<S : EligibilityTreeResultStatus, I>(
     private val log = LoggerFactory.getLogger(RuleSetNode::class.java)
   }
 
-  override fun eval(context: EvaluationContext<S, I>): EligibilityTreeResult<S> {
+  override fun eval(context: EvaluationContext<I, S>): EligibilityTreeResult<S> {
     log.debug("Executing RuleSet: $ruleSetName")
 
     val ruleSetResult = engine.execute(ruleSet, context.data).also {

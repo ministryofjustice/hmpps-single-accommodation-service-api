@@ -65,7 +65,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
           )
         }
       val data = buildDomainData(crn = scenario.testCaseId, publicProtectionChecker = publicProtectionChecker)
-      val cas1Context = EvaluationContext<Cas1EligibilityTreeStatus, DomainData>(data = data, currentResult = null)
+      val cas1Context = EvaluationContext<DomainData, Cas1EligibilityTreeStatus>(data = data, currentResult = null)
       clearMocks(cas1Tree)
       every { cas1Tree.initialContext(data) } returns cas1Context
       val node = mockk<DecisionNode<DomainData, Cas1EligibilityTreeStatus>>()

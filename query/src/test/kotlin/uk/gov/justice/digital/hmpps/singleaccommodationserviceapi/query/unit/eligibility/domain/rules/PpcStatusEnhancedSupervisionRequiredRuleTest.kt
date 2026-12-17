@@ -44,10 +44,10 @@ class PpcStatusEnhancedSupervisionRequiredRuleTest {
     expectedFailureReason: FailureReason? = null,
   ) {
     val data = buildDomainData()
-    val context = EvaluationContext<PpcEligibilityTreeStatus, DomainData>(data = data, currentResult = null)
+    val context = EvaluationContext<DomainData, PpcEligibilityTreeStatus>(data = data, currentResult = null)
     val node = mockk<DecisionNode<DomainData, PpcEligibilityTreeStatus>>()
     every { node.eval(any()) } answers {
-      assertThat(firstArg<EvaluationContext<PpcEligibilityTreeStatus, DomainData>>()).isSameAs(context)
+      assertThat(firstArg<EvaluationContext<DomainData, PpcEligibilityTreeStatus>>()).isSameAs(context)
       EligibilityTreeResult(serviceStatus = status)
     }
     val tree = mockk<PpcEligibilityTreeProvider> {

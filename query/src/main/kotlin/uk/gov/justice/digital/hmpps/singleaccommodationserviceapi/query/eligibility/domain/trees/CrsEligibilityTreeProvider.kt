@@ -34,7 +34,7 @@ class CrsEligibilityTreeProvider(
 
   private val tree: DecisionNode<DomainData, CrsEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<CrsEligibilityTreeStatus, DomainData>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<DomainData, CrsEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "CRS",
@@ -49,7 +49,7 @@ class CrsEligibilityTreeProvider(
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<CrsEligibilityTreeStatus, DomainData> = EvaluationContext(
+  ): EvaluationContext<DomainData, CrsEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )

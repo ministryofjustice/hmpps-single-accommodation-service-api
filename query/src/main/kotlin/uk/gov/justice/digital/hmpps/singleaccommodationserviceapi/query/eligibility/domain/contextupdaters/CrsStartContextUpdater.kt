@@ -31,7 +31,7 @@ class CrsStartContextUpdater(
   )
 
   override fun toServiceResult(
-    context: EvaluationContext<CrsEligibilityTreeStatus, DomainData>,
+    context: EvaluationContext<DomainData, CrsEligibilityTreeStatus>,
   ) = if (context.data.sex == SexCode.M) {
     outcome(notStartedMale)
   } else {

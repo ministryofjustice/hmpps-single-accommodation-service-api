@@ -18,7 +18,7 @@ class DtrUpcomingContextUpdater : ContextUpdater<DomainData, DtrEligibilityTreeS
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<DtrEligibilityTreeStatus, DomainData>) = outcome(
+  override fun toServiceResult(context: EvaluationContext<DomainData, DtrEligibilityTreeStatus>) = outcome(
     key = upcoming,
     actionStartDate = context.data.currentAccommodation!!.endDate!!.minusWeeks(ACTION_START_WEEKS_BEFORE_END),
   )

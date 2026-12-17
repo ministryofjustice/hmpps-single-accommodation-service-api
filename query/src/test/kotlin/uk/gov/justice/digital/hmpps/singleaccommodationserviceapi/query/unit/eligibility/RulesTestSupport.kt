@@ -24,7 +24,7 @@ class StubRuleSet(
 
 class StubContextUpdater : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
   override fun toServiceResult(
-    context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
+    context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
   ) = context.currentResult!!.copy(
     serviceStatus = Cas1EligibilityTreeStatus.UPCOMING,
   )

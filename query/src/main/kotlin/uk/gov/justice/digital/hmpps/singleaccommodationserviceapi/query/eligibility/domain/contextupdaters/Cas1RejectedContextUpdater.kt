@@ -21,6 +21,6 @@ class Cas1RejectedContextUpdater : ContextUpdater<DomainData, Cas1EligibilityTre
   override val terminalNode = false
 
   override fun toServiceResult(
-    context: EvaluationContext<Cas1EligibilityTreeStatus, DomainData>,
+    context: EvaluationContext<DomainData, Cas1EligibilityTreeStatus>,
   ) = outcome(applicationRejected)
 }

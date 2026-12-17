@@ -80,7 +80,7 @@ class Cas2EligibilityTreeProvider(
 
   private val tree: DecisionNode<DomainData, Cas2EligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<Cas2EligibilityTreeStatus, DomainData>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<DomainData, Cas2EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "CAS2",
@@ -95,7 +95,7 @@ class Cas2EligibilityTreeProvider(
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<Cas2EligibilityTreeStatus, DomainData> = EvaluationContext(
+  ): EvaluationContext<DomainData, Cas2EligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )

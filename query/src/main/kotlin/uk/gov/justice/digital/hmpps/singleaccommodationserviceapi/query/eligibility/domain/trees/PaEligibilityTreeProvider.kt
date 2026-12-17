@@ -23,7 +23,7 @@ class PaEligibilityTreeProvider(
 
   private val tree: DecisionNode<PaEligibilityInput, PaEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<PaEligibilityTreeStatus, PaEligibilityInput>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<PaEligibilityInput, PaEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "PA",
@@ -38,7 +38,7 @@ class PaEligibilityTreeProvider(
 
   override fun initialContext(
     data: PaEligibilityInput,
-  ): EvaluationContext<PaEligibilityTreeStatus, PaEligibilityInput> = EvaluationContext(
+  ): EvaluationContext<PaEligibilityInput, PaEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )

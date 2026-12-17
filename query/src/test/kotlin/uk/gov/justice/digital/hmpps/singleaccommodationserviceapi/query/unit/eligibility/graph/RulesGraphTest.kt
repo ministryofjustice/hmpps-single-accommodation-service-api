@@ -40,8 +40,8 @@ class RulesGraphTest {
 
   private val engine = RulesEngine(DefaultRuleSetEvaluator())
   private val treeInfo = buildEligibilityTreeInfo(id = "CAS1")
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus, DomainData>(engine, treeInfo)
-  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus, DomainData>(engine, treeInfo)
+  private val builder = DecisionTreeBuilder<DomainData, EligibilityTreeResultStatus>(engine, treeInfo)
+  private val cas1Builder = DecisionTreeBuilder<DomainData, Cas1EligibilityTreeStatus>(engine, treeInfo)
 
   @Nested
   inner class TreeExplanationTests {
@@ -301,7 +301,7 @@ class RulesGraphTest {
         override val terminalNode = true
         override val description = "Terminal updater"
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
+          context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
         ) = EligibilityTreeResult(
           serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
         )

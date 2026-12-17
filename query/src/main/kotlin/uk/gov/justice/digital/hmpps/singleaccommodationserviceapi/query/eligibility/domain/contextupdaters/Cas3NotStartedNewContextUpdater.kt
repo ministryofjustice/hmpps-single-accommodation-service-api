@@ -18,5 +18,5 @@ class Cas3NotStartedNewContextUpdater : ContextUpdater<DomainData, Cas3Eligibili
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<Cas3EligibilityTreeStatus, DomainData>) = outcome(notStartedNew)
+  override fun toServiceResult(context: EvaluationContext<DomainData, Cas3EligibilityTreeStatus>) = outcome(notStartedNew)
 }

@@ -33,7 +33,7 @@ class Cas3CannotStartMaleContextUpdater : ContextUpdater<DomainData, Cas3Eligibi
   )
 
   override fun toServiceResult(
-    context: EvaluationContext<Cas3EligibilityTreeStatus, DomainData>,
+    context: EvaluationContext<DomainData, Cas3EligibilityTreeStatus>,
   ): EligibilityTreeResult<Cas3EligibilityTreeStatus> {
     val currentFailureReasons = context.failureReasons.toSet()
     return outcomes.values

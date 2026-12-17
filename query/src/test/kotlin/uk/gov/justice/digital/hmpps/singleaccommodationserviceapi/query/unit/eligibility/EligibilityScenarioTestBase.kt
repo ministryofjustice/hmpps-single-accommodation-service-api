@@ -217,7 +217,7 @@ abstract class EligibilityScenarioTestBase {
   ) {
     val node = mockk<DecisionNode<DomainData, Cas1EligibilityTreeStatus>>()
     every { node.eval(any()) } answers {
-      val context = firstArg<EvaluationContext<Cas1EligibilityTreeStatus, DomainData>>()
+      val context = firstArg<EvaluationContext<DomainData, Cas1EligibilityTreeStatus>>()
       val (status, referenceDate) = outcomeForCrn(context.data.crn)
       EligibilityTreeResult(
         serviceStatus = status,

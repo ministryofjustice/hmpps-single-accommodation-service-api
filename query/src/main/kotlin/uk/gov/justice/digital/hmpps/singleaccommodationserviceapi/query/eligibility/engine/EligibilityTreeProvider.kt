@@ -18,5 +18,5 @@ interface EligibilityTreeProvider<I, S : EligibilityTreeResultStatus> {
   fun tree(): DecisionNode<I, S>
 
   /** The initial [EvaluationContext] to evaluate the tree against for [data]. */
-  fun initialContext(data: I): EvaluationContext<S, I>
+  fun initialContext(data: I): EvaluationContext<I, S>
 }

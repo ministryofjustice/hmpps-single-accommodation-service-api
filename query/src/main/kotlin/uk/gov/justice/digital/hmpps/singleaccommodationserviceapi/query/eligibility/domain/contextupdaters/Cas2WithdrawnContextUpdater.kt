@@ -18,5 +18,5 @@ class Cas2WithdrawnContextUpdater : ContextUpdater<DomainData, Cas2EligibilityTr
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<Cas2EligibilityTreeStatus, DomainData>) = outcome(withdrawn)
+  override fun toServiceResult(context: EvaluationContext<DomainData, Cas2EligibilityTreeStatus>) = outcome(withdrawn)
 }

@@ -51,6 +51,14 @@ outcomes or context updaters that produce statuses the tree does not declare.
 `Cas1EligibilityTreeStatus`). Entries in tree-specific enums omit the service prefix; graph keys use the API status
 name (e.g. `CAS1_NOT_ELIGIBLE`).
 
+### Input type
+
+The engine types also take an input type parameter `I`, declared before `S` (e.g.
+`EligibilityTreeProvider<I, S>`, `DecisionNode<I, S>`, `EvaluationContext<I, S>`). `I` is the data the tree
+evaluates: `DomainData` or a tree-specific input such as `PaEligibilityInput`. Rules declare `Rule<I>` using the
+narrowest type they need (e.g. `Rule<HasNextAccommodation>`), so a rule can be shared by any tree whose input
+implements that interface.
+
 ### Cross-tree checks
 
 The CAS2 and CAS3 trees share PPC gates before their existing eligibility checks on paths that need a new application
@@ -139,7 +147,7 @@ graph TD
 ### Building a Chain Tree (CAS1)
 
 ```kotlin
-val treeBuilder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine)
+val treeBuilder = DecisionTreeBuilder<DomainData, Cas1EligibilityTreeStatus>(engine, treeInfo)
 val contextUpdater = Cas1ContextUpdater()
 
 val confirmed = treeBuilder.confirmed()

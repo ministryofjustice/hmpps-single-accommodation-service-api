@@ -28,7 +28,7 @@ class PpcEligibilityTreeProvider(
 
   private val tree: DecisionNode<DomainData, PpcEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<PpcEligibilityTreeStatus, DomainData>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<DomainData, PpcEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "PPC",
@@ -42,7 +42,7 @@ class PpcEligibilityTreeProvider(
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<PpcEligibilityTreeStatus, DomainData> = EvaluationContext(
+  ): EvaluationContext<DomainData, PpcEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )

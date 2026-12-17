@@ -22,7 +22,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 
 class DecisionTreeBuilderTest {
   private val engine: RulesEngine = mockk()
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus, DomainData>(engine, buildEligibilityTreeInfo(id = "CRS"))
+  private val builder = DecisionTreeBuilder<DomainData, EligibilityTreeResultStatus>(engine, buildEligibilityTreeInfo(id = "CRS"))
 
   @Test
   fun `ruleSet creates and returns RuleSetNodeBuilder`() {
@@ -84,7 +84,7 @@ class DecisionTreeBuilderTest {
     assertThat(result).isInstanceOf(FixedOutcomeNode::class.java)
     assertThat(result.status).isEqualTo(CrsEligibilityTreeStatus.SUBMITTED)
     assertThat(result.key).isEqualTo("CRS_SUBMITTED")
-    val context = EvaluationContext<EligibilityTreeResultStatus, DomainData>(data = buildDomainData(), currentResult = null)
+    val context = EvaluationContext<DomainData, EligibilityTreeResultStatus>(data = buildDomainData(), currentResult = null)
     assertThat(result.eval(context).url).isEqualTo("https://example.com/crs")
   }
 

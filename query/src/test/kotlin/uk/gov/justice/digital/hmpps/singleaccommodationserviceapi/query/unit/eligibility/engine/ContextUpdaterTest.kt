@@ -16,7 +16,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class ContextUpdaterTest {
-  private val context = EvaluationContext<EligibilityTreeResultStatus, DomainData>(
+  private val context = EvaluationContext<DomainData, EligibilityTreeResultStatus>(
     data = buildDomainData(),
     currentResult = buildEligibilityTreeResult(
       serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
@@ -35,7 +35,7 @@ class ContextUpdaterTest {
       var reasonsSeenByToServiceResult: List<FailureReason> = emptyList()
       val updater = object : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
+          context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> {
           reasonsSeenByToServiceResult = context.currentResult!!.failureReasons
           return buildEligibilityTreeResult(
@@ -53,7 +53,7 @@ class ContextUpdaterTest {
     fun `update does not propagate failure reasons by default`() {
       val updater = object : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
+          context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
           serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
@@ -70,7 +70,7 @@ class ContextUpdaterTest {
         override val propagatesFailureReasons: Boolean = true
 
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus, DomainData>,
+          context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
         ): EligibilityTreeResult<EligibilityTreeResultStatus> = buildEligibilityTreeResult(
           serviceStatus = Cas3EligibilityTreeStatus.CANNOT_START_YET_SUBMIT_DTR_CRS,
         )
@@ -103,7 +103,7 @@ class ContextUpdaterTest {
 
     @Test
     fun `identity updater throws a clear error when currentResult has not been set`() {
-      val contextWithoutResult = EvaluationContext<EligibilityTreeResultStatus, DomainData>(
+      val contextWithoutResult = EvaluationContext<DomainData, EligibilityTreeResultStatus>(
         data = buildDomainData(),
         currentResult = null,
       )

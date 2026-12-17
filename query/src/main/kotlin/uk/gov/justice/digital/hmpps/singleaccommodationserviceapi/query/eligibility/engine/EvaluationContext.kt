@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Fa
  * Contains the domain data and the current best-known ServiceResult.
  *
  */
-data class EvaluationContext<S : EligibilityTreeResultStatus, out I>(
+data class EvaluationContext<out I, S : EligibilityTreeResultStatus>(
   val data: I,
   /**
    * Will be `null` until a [ContextUpdater] sets a concrete status
