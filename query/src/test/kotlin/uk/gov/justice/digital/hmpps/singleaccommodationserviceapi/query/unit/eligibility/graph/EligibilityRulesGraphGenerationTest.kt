@@ -57,14 +57,25 @@ class EligibilityRulesGraphGenerationTest {
                 "left of the rules.",
               "(name === 'CAS1' || name === 'CAS3') && tree.fullName ? tree.fullName + ' (' + name + ')'",
               "name === 'CAS2' ? 'Short-term accommodation (CAS2)'",
+              """<p class="card-warning">The UI does not recognise this service status. Frontend work is still needed to display it.</p>""",
+              """<p class="muted">The UI deliberately shows no card for this outcome.</p>""",
             )
             assertThat(html).doesNotContain("All trees (home page)", "Click a node to see its rules", "<h2>Trace</h2>")
+            assertThat(html).doesNotContain("Shown when this rule set fails:", "Shown when these rule sets fail:")
             val json = html.substringAfter("""<script type="application/json" id="graph-data">""").substringBefore(
               "</script>",
             )
             val data = JsonMapper.builder().build().readTree(json)
             val trees = data["trees"].associateBy { it["name"].asText() }
             assertThat(data["statuses"]["CAS1_NOT_STARTED"].has("actionType")).isFalse()
+            val statuses = data["statuses"]
+            assertThat(statuses["CAS3_CANNOT_START_YET_SUBMIT_DTR"].path("hasFailureReasons").asBoolean()).isTrue()
+            assertThat(statuses["DTR_NOT_REQUIRED"].path("hasFailureReasons").asBoolean()).isTrue()
+            assertThat(statuses["PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED"].path("hasFailureReasons").asBoolean(true))
+              .isFalse()
+            val uiFailureReasons = data["uiFailureReasons"].toList().map { it.asText() }
+            assertThat(uiFailureReasons).contains("HAS_NEXT_ACCOMMODATION", "INVALID_TIER")
+            assertThat(uiFailureReasons).doesNotContain("PPC_ENHANCED_SUPERVISION_REQUIRED")
             val outcomes = trees.values
               .flatMap { it["nodes"].toList() }
               .flatMap { node -> listOf(node["onPass"], node["onFail"]) }
@@ -132,7 +143,35 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Cancelled'",
               "Set current status to 'Withdrawn'",
               "Not submitted",
+              "Hidden",
+              "PASS if the CAS1 application could be started",
+              "PASS if PPC answers have been submitted",
+              "PASS if the PPC outcome does not require enhanced supervision",
             )
+            val cas2PpcRequired =
+              cas2Nodes.single { it["title"].asText() == "PASS if the CAS1 application could be started" }
+            assertThat(cas2PpcRequired["rules"].single()["description"].asText())
+              .isEqualTo("FAIL if the CAS1 status is not upcoming, not started or application rejected")
+            val cas2PpcAnswers =
+              cas2Nodes.single { it["title"].asText() == "PASS if PPC answers have been submitted" }
+            val cas2PpcNode = cas2Nodes.single {
+              it["title"].asText() == "PASS if the PPC outcome does not require enhanced supervision"
+            }
+            val cas2FirstEligibilityCheck =
+              cas2Nodes.single { it["title"].asText() == "PASS if the person is eligible" }
+            val cas2Edges = trees.getValue("CAS2")["edges"].toList().map {
+              Triple(it["from"].asText(), it["label"].asText(), it["to"].asText())
+            }
+            assertThat(cas2Edges).contains(
+              Triple(cas2PpcRequired["id"].asText(), "PASS", "CAS2_HIDE"),
+              Triple(cas2PpcRequired["id"].asText(), "FAIL", cas2FirstEligibilityCheck["id"].asText()),
+              Triple(cas2PpcAnswers["id"].asText(), "PASS", cas2PpcNode["id"].asText()),
+              Triple(cas2PpcAnswers["id"].asText(), "FAIL", cas2PpcRequired["id"].asText()),
+              Triple(cas2PpcNode["id"].asText(), "PASS", cas2FirstEligibilityCheck["id"].asText()),
+              Triple(cas2PpcNode["id"].asText(), "FAIL", "CAS2_NOT_ELIGIBLE"),
+            )
+            assertThat(cas2PpcNode["rules"].single()["failureReason"].asText())
+              .isEqualTo("PPC_ENHANCED_SUPERVISION_REQUIRED")
             val cas2Updater =
               cas2Nodes.single { it["title"].asText() == "Set current status to 'Offer declined or withdrawn'" }
             assertThat(
@@ -159,7 +198,33 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Not started'",
               "Not submitted",
               "Set current status to 'Rejected'",
+              "Hidden",
+              "PASS if the CAS1 application could be started",
+              "PASS if PPC answers have been submitted",
+              "PASS if the PPC outcome does not require enhanced supervision",
             )
+            val cas3PpcRequired =
+              cas3Nodes.single { it["title"].asText() == "PASS if the CAS1 application could be started" }
+            assertThat(cas3PpcRequired["rules"].single()["description"].asText())
+              .isEqualTo("FAIL if the CAS1 status is not upcoming, not started or application rejected")
+            val cas3PpcAnswers = cas3Nodes.single { it["title"].asText() == "PASS if PPC answers have been submitted" }
+            val cas3PpcSupervision = cas3Nodes.single {
+              it["title"].asText() == "PASS if the PPC outcome does not require enhanced supervision"
+            }
+            val cas3FirstEligibilityCheck = cas3Nodes.single { it["title"].asText() == "PASS if the person is in CAS1, CAS2 or prison" }
+            val cas3Edges = trees.getValue("CAS3")["edges"].toList().map {
+              Triple(it["from"].asText(), it["label"].asText(), it["to"].asText())
+            }
+            assertThat(cas3Edges).contains(
+              Triple(cas3PpcRequired["id"].asText(), "PASS", "CAS3_HIDE"),
+              Triple(cas3PpcRequired["id"].asText(), "FAIL", cas3FirstEligibilityCheck["id"].asText()),
+              Triple(cas3PpcAnswers["id"].asText(), "PASS", cas3PpcSupervision["id"].asText()),
+              Triple(cas3PpcAnswers["id"].asText(), "FAIL", cas3PpcRequired["id"].asText()),
+              Triple(cas3PpcSupervision["id"].asText(), "PASS", cas3FirstEligibilityCheck["id"].asText()),
+              Triple(cas3PpcSupervision["id"].asText(), "FAIL", "CAS3_NOT_ELIGIBLE"),
+            )
+            assertThat(cas3PpcSupervision["rules"].single()["failureReason"].asText())
+              .isEqualTo("PPC_ENHANCED_SUPERVISION_REQUIRED")
             val notArrived =
               cas3Nodes.single { it["title"].asText() == "PASS if the CAS3 booking status is 'Not arrived'" }
             assertThat(notArrived["label"].asText()).isEqualTo(notArrived["title"].asText())

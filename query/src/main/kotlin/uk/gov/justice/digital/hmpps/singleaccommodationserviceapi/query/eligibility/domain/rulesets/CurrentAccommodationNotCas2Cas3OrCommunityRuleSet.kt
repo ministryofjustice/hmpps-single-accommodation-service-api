@@ -22,4 +22,6 @@ class CurrentAccommodationNotCas2Cas3OrCommunityRuleSet(
   override val name: String = "PASS if the person is not in CAS2, CAS3 or the community"
 
   override fun getRules(): List<Rule> = rules
+
+  override val rulesAreMutuallyExclusive: Boolean = true
 }

@@ -51,6 +51,23 @@ outcomes or context updaters that produce statuses the tree does not declare.
 `Cas1EligibilityTreeStatus`). Entries in tree-specific enums omit the service prefix; graph keys use the API status
 name (e.g. `CAS1_NOT_ELIGIBLE`).
 
+### Cross-tree checks
+
+The CAS2 and CAS3 trees share PPC gates before their existing eligibility checks on paths that need a new application
+or referral. When `PpcAnswersPresentRuleSet` passes, evaluation goes to `PpcEnhancedSupervisionNotRequiredRuleSet`,
+which evaluates the PPC tree with the same `DomainData` and fails only when its completed result requires enhanced
+supervision. When answers are missing, `PpcAnswersPresentRuleSet` fails and evaluation goes to
+`Cas1UpcomingOrStartableRuleSet`. That ruleset passes if the PPC-free CAS1 tree returns `UPCOMING`, `NOT_STARTED` or
+`APPLICATION_REJECTED`, producing `HIDE` in CAS2 and CAS3. Otherwise, service-specific eligibility continues without
+checking the PPC outcome. The PPC tree uses the same CAS1 ruleset when answers are missing to decide whether to return
+`PPC_NOT_STARTED` or `PPC_HIDE`.
+
+### Failure combinations in the graph
+
+Set `RuleSet.rulesAreMutuallyExclusive` to `true` only when at most one rule can fail for valid inputs, as with the
+CAS2 current accommodation checks. This changes how the interactive graph previews failure reasons, not how the engine
+evaluates rules or collects reasons.
+
 ## How It Works
 
 ### Tree Evaluation Flow
@@ -66,10 +83,11 @@ flowchart TD
     
     Execute --> Result{RuleSet Result?}
     
-    Result -->|PASS| PassEval[Evaluate onPass node<br/>context unchanged]
-    Result -->|FAIL| Update[Update Context<br/>via ContextUpdater]
+    Result -->|PASS| PassUpdate[Apply onPass updater<br/>if configured]
+    PassUpdate --> PassEval[Evaluate onPass node]
+    Result -->|FAIL| FailUpdate[Apply onFail updater<br/>if configured]
     
-    Update --> FailEval[Evaluate onFail node<br/>with updated context]
+    FailUpdate --> FailEval[Evaluate onFail node]
     
     PassEval --> Eval
     FailEval --> Eval
@@ -78,7 +96,8 @@ flowchart TD
     
     style Start fill:#e1f5ff
     style Execute fill:#fff4e1
-    style Update fill:#fce4ec
+    style PassUpdate fill:#fce4ec
+    style FailUpdate fill:#fce4ec
     style Return fill:#c8e6c9
     style End fill:#c8e6c9
 ```
@@ -89,8 +108,8 @@ flowchart TD
 2. **Evaluate Root Node**: Call `tree.eval(initialContext)`
 3. **RuleSetNode Execution**:
     - Execute ruleset using `RulesEngine`
-    - If **PASS**: Evaluate `onPass` node with current context (unchanged)
-    - If **FAIL**: Update context using `ContextUpdater`, then evaluate `onFail` node
+    - Follow the matching **PASS** or **FAIL** edge
+    - Apply that edge's `ContextUpdater` if configured, then evaluate its next node
 4. **OutcomeNode**: Return final `ServiceResult`
 
 ### Example: CAS1 Tree Structure
@@ -162,7 +181,9 @@ val tree = treeBuilder
 
 ### PASS vs FAIL Behavior
 
-Context is only updated when a ruleset fails. This ensures:
+Each PASS and FAIL edge can have its own context updater. If the selected edge has none, evaluation continues with the
+current context. Trees use these updaters to set provisional statuses on either branch before checking later rules:
 
-- PASS results return immediately with the current "best known" state
-- FAIL results update state before continuing to next ruleset
+- A PASS or FAIL result does not by itself determine whether evaluation is finished; the selected node may be an
+  outcome or another ruleset.
+- An updater can set the status before evaluation continues, and later rulesets can replace or preserve it.

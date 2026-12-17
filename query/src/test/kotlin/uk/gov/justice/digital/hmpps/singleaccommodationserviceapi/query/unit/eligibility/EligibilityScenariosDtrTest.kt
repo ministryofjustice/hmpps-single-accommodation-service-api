@@ -15,8 +15,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
-import kotlin.text.isNotBlank
-import kotlin.text.split
 
 class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
 
@@ -37,11 +35,7 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
           dtrStatus = row["dtrStatus"]?.let { DtrStatus.valueOf(it) },
           dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
           expectedDtrStatus = row["expectedDtrStatus"]?.let(::dtrStatusOf),
-          expectedFailureReasons = row["expectedFailureReasons"]
-            ?.takeIf { it.isNotBlank() }
-            ?.split(",")
-            ?.map { FailureReason.valueOf(it.trim()) }
-            ?: emptyList(),
+          expectedFailureReasons = row.expectedFailureReasons(),
         )
       } catch (e: Exception) {
         throw IllegalStateException("Row $idx failed: $row", e)

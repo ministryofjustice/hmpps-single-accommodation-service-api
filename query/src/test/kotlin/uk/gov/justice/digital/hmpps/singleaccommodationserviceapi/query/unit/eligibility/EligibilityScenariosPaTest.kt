@@ -43,11 +43,7 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
           isSubmittedCas1 = row["isSubmittedCas1"]!!,
           isSubmittedCas3 = row["isSubmittedCas3"]!!,
           expectedPaStatus = row["expectedPaStatus"]?.let(::paStatusOf),
-          expectedFailureReasons = row["expectedFailureReasons"]
-            ?.takeIf { it.isNotBlank() }
-            ?.split(",")
-            ?.map { FailureReason.valueOf(it.trim()) }
-            ?: emptyList(),
+          expectedFailureReasons = row.expectedFailureReasons(),
         )
       } catch (e: Exception) {
         throw IllegalStateException("Row $idx failed: $row", e)

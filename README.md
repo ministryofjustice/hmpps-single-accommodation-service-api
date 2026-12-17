@@ -168,12 +168,16 @@ The steps are also available in the [pull request checklist](./.github/pull_requ
 ## Rules Engine
 
 `GET /cases/{crn}/v2/eligibility` returns `EligibilityV2Dto` in the standard API response envelope. It exposes
-service-specific status codes (such as `CAS1_NOT_ELIGIBLE`) and per-service action positions instead of a top-level
-`caseActions` list. The original `GET /cases/{crn}/eligibility` retains its existing response format. Both endpoints
-require the probation practitioner role.
+service-specific status codes (such as `CAS1_NOT_ELIGIBLE`) and per-service action positions. The endpoint requires
+the probation practitioner role. The generated OpenAPI schema is available at `/v3/api-docs`.
 
-The eligibility rules engine is in the codebase, you can extract a markdown version, (complete with mermaid diagrams) of
-the rules engine by running the following command:
+When a case reaches the checks for starting a new CAS2 application or CAS3 referral, missing Public Protection
+Checker (PPC) answers return `CAS2_HIDE` or `CAS3_HIDE`. These results have no URL or action start date, an empty
+`failureReasons` list and an `actionPosition` of `-1`. If the PPC outcome requires enhanced supervision, the result
+is `CAS2_NOT_ELIGIBLE` or `CAS3_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`. Other completed PPC outcomes
+allow eligibility checks to continue. Drafts and in-flight work bypass these checks.
+
+Generate the rules graph from the code by running:
 
 ```bash
 ./gradlew :query:generateEligibilityRulesGraphs
@@ -196,11 +200,20 @@ The home page and sidebar warn when the latest committed change to that tree's `
 Explanation, not proof it is incorrect. The graph generator considers committed changes only: regenerate the graph after
 committing scenario changes to update the warning. For a shallow checkout, it fetches the missing history from `origin`
 before checking dates, which requires access to the remote.
-Use **Search...** in the tree toolbar to highlight all matching nodes and dim the rest of the graph, including in *
-*Simulate** mode. The search includes node labels, rule descriptions and failure reasons; outside simulation, click a
+Use **Search...** in the tree toolbar to highlight all matching nodes and dim the rest of the graph, including in
+**Simulate** mode. The search includes node labels, rule descriptions and failure reasons; outside simulation, click a
 node to see its details and incoming paths.
 In **Simulate** mode, click a node with rules to set them all to FAIL, or all to PASS if they are already all failing.
-You can still toggle individual rules in the sidebar.
+You can still toggle individual rules in the sidebar. Each outcome panel shows its `ServiceStatusV2` enum value above
+the preview. Outcomes whose status enum sets `hasFailureReasons`, including CAS3 **Cannot start yet**, show applicable
+`FailureReason` enum values in place of an action. The graph previews possible combinations of failures from the same
+ruleset. Rulesets marked as having mutually exclusive failures show each reason separately.
+
+If the imported UI preview recognises a status but renders no card, the panel says the outcome is deliberately hidden.
+A red warning flags an unrecognised status or, when a card renders for a status that carries failure reasons, an
+unrecognised failure reason. A reason counts as recognised if the preview bundle mentions its enum anywhere. This avoids
+flagging deliberately generic text, but does not check whether a specific service handles that reason.
+
 GitHub Pages must be configured to deploy from `main` and `/docs`; `docs/.nojekyll` disables Jekyll processing for these
 static files without changing the existing application deployment workflows.
 

@@ -6,6 +6,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2OfferDeclinedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2UpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2WithdrawnContextUpdater
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1UpcomingOrStartableRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2AssessedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2AwaitingArrivalRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2CancelledRuleSet
@@ -24,6 +25,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoNextAccommodationRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotInPrisonWithoutReleaseDateRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PersonEligibleRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcEnhancedSupervisionNotRequiredRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -38,6 +41,9 @@ class Cas2EligibilityTreeProvider(
   private val cas2UpcomingContextUpdater: Cas2UpcomingContextUpdater,
   private val cas2ActiveRuleSet: Cas2InFlightRuleSet,
   private val personEligibleRuleSet: PersonEligibleRuleSet,
+  private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
+  private val cas1UpcomingOrStartableRuleSet: Cas1UpcomingOrStartableRuleSet,
+  private val ppcEnhancedSupervisionNotRequiredRuleSet: PpcEnhancedSupervisionNotRequiredRuleSet,
   private val notInPrisonWithoutReleaseDateRuleSet: NotInPrisonWithoutReleaseDateRuleSet,
   private val currentAccommodationNotCas2Cas3OrCommunityRuleSet: CurrentAccommodationNotCas2Cas3OrCommunityRuleSet,
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
@@ -81,6 +87,7 @@ class Cas2EligibilityTreeProvider(
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
   private fun build(): DecisionNode<Cas2EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
+    val hide = builder.outcome(Cas2EligibilityTreeStatus.HIDE)
     val notEligible = builder.outcome(Cas2EligibilityTreeStatus.NOT_ELIGIBLE)
     val placeOffered = builder.outcome(Cas2EligibilityTreeStatus.PLACE_OFFERED)
     val awaitingDecision = builder.outcome(Cas2EligibilityTreeStatus.AWAITING_DECISION)
@@ -127,6 +134,24 @@ class Cas2EligibilityTreeProvider(
       .onFail(notEligible)
       .build()
 
+    val ppcEnhancedSupervisionNotRequiredRuleSetNode = builder
+      .ruleSet(ppcEnhancedSupervisionNotRequiredRuleSet)
+      .onPass(personEligibleRuleSetNode)
+      .onFail(notEligible)
+      .build()
+
+    val cas1UpcomingOrStartableRuleSetNode = builder
+      .ruleSet(cas1UpcomingOrStartableRuleSet)
+      .onPass(hide)
+      .onFail(personEligibleRuleSetNode)
+      .build()
+
+    val ppcAnswersPresentRuleSetNode = builder
+      .ruleSet(ppcAnswersPresentRuleSet)
+      .onPass(ppcEnhancedSupervisionNotRequiredRuleSetNode)
+      .onFail(cas1UpcomingOrStartableRuleSetNode)
+      .build()
+
     val cas2MoreInformationRequestedRuleSetNode = builder
       .ruleSet(cas2MoreInformationRequestedRuleSet)
       .onPass(moreInformationNeeded)
@@ -165,13 +190,13 @@ class Cas2EligibilityTreeProvider(
 
     val cas2CancelledRuleSetNode = builder
       .ruleSet(cas2CancelledRuleSet)
-      .onPass(personEligibleRuleSetNode).applyContextUpdaterOnPass(cas2CancelledContextUpdater)
-      .onFail(personEligibleRuleSetNode).applyContextUpdaterOnFailure(cas2WithdrawnContextUpdater)
+      .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2CancelledContextUpdater)
+      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas2WithdrawnContextUpdater)
       .build()
 
     val cas2OfferDeclinedRuleSetNode = builder
       .ruleSet(cas2OfferDeclinedRuleSet)
-      .onPass(personEligibleRuleSetNode).applyContextUpdaterOnPass(cas2OfferDeclinedContextUpdater)
+      .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2OfferDeclinedContextUpdater)
       .onFail(cas2CancelledRuleSetNode)
       .build()
 
@@ -196,7 +221,7 @@ class Cas2EligibilityTreeProvider(
     return builder
       .ruleSet(cas2PresentRuleSet)
       .onPass(cas2SubmittedRuleSetNode)
-      .onFail(personEligibleRuleSetNode).applyContextUpdaterOnFailure(cas2NotStartedContextUpdater)
+      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas2NotStartedContextUpdater)
       .build()
   }
 }
