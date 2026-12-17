@@ -123,11 +123,11 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 ### Nodes
 
-**PASS if the CAS1 placement status is 'Arrived' or 'Upcoming'** (RuleSet) `Cas1ActivePlacementRuleSet`
+**PASS if the CAS1 placement status is 'Arrived' or 'Upcoming'** (RuleSet)
 - [`Cas1PlacementNotActiveRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1PlacementNotActiveRule.kt): FAIL if the CAS1 placement status is not 'Arrived' or 'Upcoming'
 
 
-**PASS if the CAS1 placement status is not 'Arrived'** (RuleSet) `Cas1NotArrivedPlacementRuleSet`
+**PASS if the CAS1 placement status is not 'Arrived'** (RuleSet)
 - [`Cas1ArrivedPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ArrivedPlacementRule.kt): FAIL if the CAS1 placement status is 'Arrived'
 
 
@@ -135,31 +135,31 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 **Arrived** (Outcome)
 
-**PASS if there is a submitted CAS1 request for placement without a placement** (RuleSet) `Cas1SubmittedRequestWithoutPlacementRuleSet`
+**PASS if there is a submitted CAS1 request for placement without a placement** (RuleSet)
 - [`Cas1PlacementPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1PlacementPresentRule.kt): FAIL if there is a CAS1 placement
 - [`Cas1NoPlacementRequestSubmittedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoPlacementRequestSubmittedRule.kt): FAIL if the CAS1 request for placement status is not 'Request submitted', 'Awaiting match', 'Placement booked'
 
 
 **Placement request submitted** (Outcome)
 
-**PASS if there is an active CAS1 application** (RuleSet) `Cas1ActiveApplicationPresentRuleSet`
+**PASS if there is an active CAS1 application** (RuleSet)
 - [`Cas1NoActiveApplicationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoActiveApplicationRule.kt): FAIL if there is no active CAS1 application
 - FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
 
 
-**PASS if there is an unexpired CAS1 request for placement** (RuleSet) `Cas1RequestForPlacementNotExpiredRuleSet`
+**PASS if there is an unexpired CAS1 request for placement** (RuleSet)
 - [`Cas1RequestForPlacementExpiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1RequestForPlacementExpiredRule.kt): FAIL if the CAS1 request for placement is expired
 
 
-**PASS if there is a CAS1 placement** (RuleSet) `Cas1PlacementRuleSet`
+**PASS if there is a CAS1 placement** (RuleSet)
 - [`Cas1NoPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoPlacementRule.kt): FAIL if there is no CAS1 placement
 
 
-**PASS if the CAS1 placement status is not 'Departed'** (RuleSet) `Cas1NotDepartedPlacementRuleSet`
+**PASS if the CAS1 placement status is not 'Departed'** (RuleSet)
 - [`Cas1DepartedPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1DepartedPlacementRule.kt): FAIL if the CAS1 placement status is 'Departed'
 
 
-**PASS if the CAS1 placement status is not 'Cancelled'** (RuleSet) `Cas1NotCancelledPlacementRuleSet`
+**PASS if the CAS1 placement status is not 'Cancelled'** (RuleSet)
 - [`Cas1CancelledPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1CancelledPlacementRule.kt): FAIL if the CAS1 placement status is 'Cancelled'
 
 
@@ -169,15 +169,15 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 **Placement request not started** (Outcome)
 
-**PASS if there is a CAS1 request for placement status** (RuleSet) `Cas1RequestForPlacementRuleSet`
+**PASS if there is a CAS1 request for placement status** (RuleSet)
 - [`Cas1NoRequestForPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoRequestForPlacementRule.kt): FAIL if there is no CAS1 request for placement
 
 
-**PASS if the CAS1 request for placement status is not 'Request rejected'** (RuleSet) `Cas1NotRejectedRequestRuleSet`
+**PASS if the CAS1 request for placement status is not 'Request rejected'** (RuleSet)
 - [`Cas1RejectedRequestRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1RejectedRequestRule.kt): FAIL if the CAS1 request for placement status is 'Request rejected'
 
 
-**PASS if the CAS1 request for placement status is not 'Request withdrawn'** (RuleSet) `Cas1NotWithdrawnRequestRuleSet`
+**PASS if the CAS1 request for placement status is not 'Request withdrawn'** (RuleSet)
 - [`Cas1WithdrawnRequestRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1WithdrawnRequestRule.kt): FAIL if the CAS1 request for placement status is 'Request withdrawn'
 
 
@@ -187,21 +187,21 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 **Placement request rejected** (Outcome)
 
-**PASS if the CAS1 application is in-flight** (RuleSet) `Cas1ApplicationInflightRuleSet`
+**PASS if the CAS1 application is in-flight** (RuleSet)
 - [`Cas1ApplicationNotInflightRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationNotInflightRule.kt): FAIL if the CAS1 application is not in-flight
 
 
-**PASS if the CAS1 application has not been submitted** (RuleSet) `Cas1ApplicationNotSubmittedRuleSet`
+**PASS if the CAS1 application has not been submitted** (RuleSet)
 - [`Cas1ApplicationSubmittedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationSubmittedRule.kt): FAIL if the CAS1 application has been submitted
 
 
 **Not submitted** (Outcome)
 
-**PASS if the CAS1 application status is not 'Pending placement request'** (RuleSet) `Cas1NotPendingPlacementRequestRuleSet`
+**PASS if the CAS1 application status is not 'Pending placement request'** (RuleSet)
 - [`Cas1PendingPlacementRequestRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1PendingPlacementRequestRule.kt): FAIL if the CAS1 application status is 'Pending placement request'
 
 
-**PASS if the CAS1 application status is not 'Requested further information'** (RuleSet) `Cas1MoreInfoNotRequestedRuleSet`
+**PASS if the CAS1 application status is not 'Requested further information'** (RuleSet)
 - [`Cas1MoreInfoRequestedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1MoreInfoRequestedRule.kt): FAIL if the CAS1 application status is 'Requested further information'
 
 
@@ -209,45 +209,45 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 **Information requested** (Outcome)
 
-**PASS if the CAS1 application status is 'Rejected'** (RuleSet) `Cas1ApplicationRejectedRuleSet`
+**PASS if the CAS1 application status is 'Rejected'** (RuleSet)
 - [`Cas1ApplicationNotRejectedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationNotRejectedRule.kt): FAIL if the CAS1 application status is not 'Rejected'
 - PASS: [`Cas1RejectedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1RejectedContextUpdater.kt) - Set current status to 'Application rejected'
 - FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
 
 
-**PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
+**PASS if PPC answers have been submitted** (RuleSet)
 - [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
 
 
-**PASS if the person poses an imminent risk of serious harm to others on release** (RuleSet) `PpcImminentRiskRuleSet`
+**PASS if the person poses an imminent risk of serious harm to others on release** (RuleSet)
 - [`PpcNoImminentRiskRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoImminentRiskRule.kt): FAIL if the person does not pose an imminent risk of serious harm to others on release
 
 
-**PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release** (RuleSet) `PpcStillRiskWithOtherMeasuresRuleSet`
+**PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release** (RuleSet)
 - [`PpcNoRiskWithOtherMeasuresRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoRiskWithOtherMeasuresRule.kt): FAIL if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release
 
 
-**PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release** (RuleSet) `PpcEnhancedSupervisionNeededRuleSet`
+**PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release** (RuleSet)
 - [`PpcEnhancedSupervisionNotNeededRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcEnhancedSupervisionNotNeededRule.kt): FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release
 
 
-**PASS if the person is not Male** (RuleSet) `NotMaleRuleSet`
+**PASS if the person is not Male** (RuleSet)
 - [`MaleRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/MaleRule.kt): FAIL if the person is Male
 
 
-**PASS if the person's tier is A, B, C or D** (RuleSet) `TierAToDRuleSet`
+**PASS if the person's tier is A, B, C or D** (RuleSet)
 - [`TierNotAToDRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToDRule.kt): FAIL if the person's tier is not A, B, C or D
 
 
-**PASS if the person is in prison or CAS1** (RuleSet) `CurrentAccommodationPrisonOrCas1RuleSet`
+**PASS if the person is in prison or CAS1** (RuleSet)
 - [`CurrentAccommodationNotPrisonOrCas1Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationNotPrisonOrCas1Rule.kt): FAIL if the person is not in prison or CAS1
 
 
-**PASS if the person has a ROSH level** (RuleSet) `HasRoshLevelRuleSet`
+**PASS if the person has a ROSH level** (RuleSet)
 - [`NoRoshLevelRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoRoshLevelRule.kt): FAIL if the person has no ROSH level
 
 
-**PASS if the leaving date is missing or within 28 weeks of today** (RuleSet) `LeavingWithin28WeeksRuleSet`
+**PASS if the leaving date is missing or within 28 weeks of today** (RuleSet)
 - [`LeavingOutside28WeeksRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/LeavingOutside28WeeksRule.kt): FAIL if the leaving date is more than 28 weeks from today
 - FAIL: [`Cas1UpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1UpcomingContextUpdater.kt) - Upcoming
 
@@ -258,7 +258,7 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 **Not eligible** (Outcome)
 
-**PASS if the person's tier is A, B or C** (RuleSet) `TierAToCRuleSet`
+**PASS if the person's tier is A, B or C** (RuleSet)
 - [`TierNotAToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToCRule.kt): FAIL if the person's tier is not A, B or C
 
 

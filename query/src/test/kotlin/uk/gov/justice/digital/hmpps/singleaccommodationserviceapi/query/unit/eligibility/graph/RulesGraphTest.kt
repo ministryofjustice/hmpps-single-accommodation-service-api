@@ -208,6 +208,20 @@ class RulesGraphTest {
   @Nested
   inner class WalkerTests {
     @Test
+    fun `markdown omits a class name for an inline ruleset`() {
+      val outcome = builder.confirmed()
+      val root = builder.ruleSet("Check eligibility", StubRule("FAIL if example"))
+        .onPass(outcome)
+        .onFail(outcome)
+        .build()
+
+      val markdown = RulesGraphMarkdownRenderer.render(listOf(RulesGraphWalker().walk("EXAMPLE", root)))
+
+      assertThat(markdown).contains("**Check eligibility** (RuleSet)\n")
+        .doesNotContain("**Check eligibility** (RuleSet) ``")
+    }
+
+    @Test
     fun `both renderers label an empty ruleset with its name and explain why it passes`() {
       val ruleSet = StubRuleSet(rules = emptyList(), name = "Check eligibility")
       val root = builder.ruleSet(ruleSet)

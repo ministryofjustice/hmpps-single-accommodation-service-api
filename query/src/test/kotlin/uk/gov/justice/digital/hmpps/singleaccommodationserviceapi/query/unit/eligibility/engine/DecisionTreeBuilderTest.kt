@@ -13,6 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetNodeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
@@ -31,6 +32,24 @@ class DecisionTreeBuilderTest {
     val result = builder.ruleSet(ruleSet)
 
     assertThat(result).isInstanceOf(RuleSetNodeBuilder::class.java)
+  }
+
+  @Test
+  fun `inline ruleSet preserves its name and ordered rules`() {
+    val firstRule: Rule = mockk()
+    val secondRule: Rule = mockk()
+    val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
+    val outcome = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+
+    val node = builder.ruleSet("PASS if both rules pass", firstRule, secondRule)
+      .onPass(outcome)
+      .onFail(outcome)
+      .build()
+
+    assertThat(node.ruleSetName).isEqualTo("PASS if both rules pass")
+    assertThat(node.ruleSet.name).isEqualTo(node.ruleSetName)
+    assertThat(node.ruleSet.getRules()).containsExactly(firstRule, secondRule)
+    assertThat(node.ruleSet.rulesAreMutuallyExclusive).isFalse()
   }
 
   @Test
