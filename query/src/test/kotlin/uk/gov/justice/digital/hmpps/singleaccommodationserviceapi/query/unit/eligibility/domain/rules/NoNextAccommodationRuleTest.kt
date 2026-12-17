@@ -4,6 +4,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoNextAccommodationRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.toPaEligibilityInput
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 
@@ -14,7 +15,7 @@ class NoNextAccommodationRuleTest {
       nextAccommodations = listOf(buildAccommodationSummaryDto()),
     )
 
-    val result = NoNextAccommodationRule().evaluate(data)
+    val result = NoNextAccommodationRule().evaluate(data.toPaEligibilityInput())
 
     assertThat(result.ruleStatus).isEqualTo(RuleStatus.PASS)
   }
@@ -25,7 +26,7 @@ class NoNextAccommodationRuleTest {
       nextAccommodations = emptyList(),
     )
 
-    val result = NoNextAccommodationRule().evaluate(data)
+    val result = NoNextAccommodationRule().evaluate(data.toPaEligibilityInput())
 
     assertThat(result.ruleStatus).isEqualTo(RuleStatus.FAIL)
   }
