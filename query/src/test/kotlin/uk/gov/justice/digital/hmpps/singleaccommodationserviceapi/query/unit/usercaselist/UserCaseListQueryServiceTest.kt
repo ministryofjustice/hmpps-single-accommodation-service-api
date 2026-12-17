@@ -437,7 +437,6 @@ class UserCaseListQueryServiceTest {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `sorts search history newest first and preserves custom membership for full and limited access cases`() {
     val settled =
       buildCaseEntity(
@@ -747,7 +746,6 @@ class UserCaseListQueryServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `combines all filters`() {
       stubCases(
         buildCaseEntity(

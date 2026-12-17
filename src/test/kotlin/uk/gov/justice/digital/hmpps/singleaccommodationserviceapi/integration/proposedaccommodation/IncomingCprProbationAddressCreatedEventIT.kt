@@ -68,7 +68,6 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
 
   @ParameterizedTest
   @EnumSource(value = AddressStatusCode::class, names = ["PR", "PR1"])
-  @Suppress("LongMethod", "MaxLineLength")
   fun `should create a new proposed accommodation record when CRN matches a case, address status is PR and SAS does NOT already have a matching record`(
     proposedAddressStatusCode: AddressStatusCode,
   ) {
@@ -161,7 +160,6 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
-  @Suppress("LongMethod", "MaxLineLength")
   fun `should update the existing matching record for idempotency when SAS already has a record for the created address`() {
     val startDate = LocalDate.now(ZoneOffset.UTC).minusDays(20)
     val sasOriginProposedAccommodationEntity = buildProposedAccommodationEntity(
@@ -294,7 +292,6 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should ignore incoming HMPPS CPR_PROBATION_ADDRESS_CREATED domain event when the CRN does NOT match a SAS case`() {
     val unmatchedCrn = UUID.randomUUID().toString()
 
@@ -317,7 +314,6 @@ class IncomingCprProbationAddressCreatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should ignore incoming HMPPS CPR_PROBATION_ADDRESS_CREATED domain event when the address status is NOT PR or PR1 and SAS does NOT have a matching record`() {
     val mainAddressInCpr = buildCanonicalAddress(
       cprAddressId = cprAddressId,

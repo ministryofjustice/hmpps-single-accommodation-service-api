@@ -21,7 +21,6 @@ import java.time.LocalDate
 
 class AccommodationReferralTransformerTest {
   @Test
-  @Suppress("LongMethod")
   fun `should transform orchestration dto to list of accommodation referral dtos`() {
     val orchestrationDto = buildAccommodationReferralOrchestrationDto()
 

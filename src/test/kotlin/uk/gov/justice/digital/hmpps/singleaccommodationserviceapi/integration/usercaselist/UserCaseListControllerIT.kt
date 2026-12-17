@@ -608,7 +608,6 @@ class UserCaseListControllerIT : IntegrationTestBase() {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `returns the cases with an upstream failure and a false limited access flag when delius case summaries are unavailable`() {
       addToUserCaseList(caseRepository.save(buildCaseEntity(firstName = "Joe") { withCrn("A123456") }).id)
       ProbationAccessControlStubs.postUserAccessForCrns(

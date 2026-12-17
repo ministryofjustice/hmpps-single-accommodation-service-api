@@ -63,7 +63,6 @@ class CaseProjectionRefreshIT : DomainEventIntegrationTestBase() {
     mode = EnumSource.Mode.EXCLUDE,
     names = ["PROBATION_USER_USERNAME_CHANGED"],
   )
-  @Suppress("LongMethod")
   fun `should refresh case based on event type`(eventType: IncomingHmppsDomainEventType) {
     val crn = UUID.randomUUID().toString()
     val prisonNumber = UUID.randomUUID().toString()

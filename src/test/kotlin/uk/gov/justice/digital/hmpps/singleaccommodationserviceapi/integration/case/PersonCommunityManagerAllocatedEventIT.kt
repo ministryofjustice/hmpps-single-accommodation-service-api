@@ -89,7 +89,6 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should process incoming CASE_ALLOCATED domain event as PROCESSED when case already exists - this is duplicate event scenario to prove idempotency`() {
     val existing = caseRepository.save(buildCaseEntity(tierScore = "A3") { withCrn(crn) })
     val responses = WiremockStubber().setupCaseOrchestrationStubs(crn, prisonNumber)
@@ -113,7 +112,6 @@ class PersonCommunityManagerAllocatedEventIT : DomainEventIntegrationTestBase() 
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should process incoming CASE_ALLOCATED domain event as NOT_PROCESSED when case is NOT allocated to a SAS onboarded team`() {
     ProbationIntegrationDeliusStubs.postCaseSummariesOKResponse(
       response = CaseSummaries(

@@ -183,7 +183,6 @@ class AccommodationReferralServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should filter out PENDING and ACCEPTED referrals correctly`() {
       // For CAS1, CAS2 and CAS3: Filter PENDING and ACCEPTED. Keep others (e.g. REJECTED, WITHDRAWN, etc.)
       // For DTR: Filter PENDING only. Keep others (including ACCEPTED).

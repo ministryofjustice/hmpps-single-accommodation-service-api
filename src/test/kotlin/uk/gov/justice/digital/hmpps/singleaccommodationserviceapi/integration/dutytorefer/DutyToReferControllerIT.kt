@@ -913,7 +913,6 @@ class DutyToReferControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should return DTR timeline when it is created, a note is added, and it is updated twice`() {
     val initialLocalAuthorityArea = localAuthorityArea
     val updatedLocalAuthorityArea = localAuthorityAreaRepository.findAllByActiveIsTrueOrderByName().last()

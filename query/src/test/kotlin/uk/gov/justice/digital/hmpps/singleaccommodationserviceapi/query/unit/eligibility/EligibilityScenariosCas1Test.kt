@@ -218,7 +218,6 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should calculate application for cas1 for all scenarios`() {
     val scenarios = loadCas1ApplicationScenarios()
 

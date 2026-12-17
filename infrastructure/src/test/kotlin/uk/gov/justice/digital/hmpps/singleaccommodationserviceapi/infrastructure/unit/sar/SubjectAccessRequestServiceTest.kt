@@ -59,7 +59,6 @@ class SubjectAccessRequestServiceTest {
   inner class UnknownUserFallback {
 
     @Test
-    @Suppress("LongMethod")
     fun `defaults createdBy and lastUpdatedBy to Unknown when user ids are not found in userRepository`() {
       val crn = "X123456"
       val caseEntity = buildCaseEntity { withCrn(crn) }
@@ -153,7 +152,6 @@ class SubjectAccessRequestServiceTest {
   inner class KnownUserMapping {
 
     @Test
-    @Suppress("LongMethod")
     fun `maps usernames correctly when user ids match existing users in userRepository`() {
       val crn = "X123456"
       val caseEntity = buildCaseEntity { withCrn(crn) }

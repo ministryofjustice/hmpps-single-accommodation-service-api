@@ -102,7 +102,6 @@ class DomainDataFactoryTest {
     val crn = "ABC123"
 
     @Test
-    @Suppress("LongMethod")
     fun `returns correct DomainData`() {
       val endDate = LocalDate.now().plusDays(1)
       val expectedTier = "A1"

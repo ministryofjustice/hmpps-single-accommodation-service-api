@@ -474,7 +474,6 @@ class DutyToReferQueryServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod", "MaxLineLength")
     fun `should show correct local authority for in between updates when LA does not change and when LA is then updated later`() {
       val initialLa = buildLocalAuthorityAreaEntity(id = UUID.randomUUID(), name = "Cherwell")
       val firstLa = buildLocalAuthorityAreaEntity(id = UUID.randomUUID(), name = "Oxford")
@@ -629,7 +628,6 @@ class DutyToReferQueryServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should merge multiple notes from different authors with audit history sorted descending`() {
       val localAuthorityAreaId = UUID.randomUUID()
       val user1Id = UUID.randomUUID()

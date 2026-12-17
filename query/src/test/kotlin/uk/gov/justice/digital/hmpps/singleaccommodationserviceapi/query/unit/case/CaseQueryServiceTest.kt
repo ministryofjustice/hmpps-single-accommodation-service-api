@@ -400,7 +400,6 @@ class CaseQueryServiceTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `should only return cases assigned to the given username, falling back to delius when the row has no assigned user`() {
       val otherStaff = buildOfficer(username = "OtherUsername")
       every { caseRepository.mapByCrns(any()) } returns mapOf(
@@ -574,7 +573,6 @@ class CaseQueryServiceTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `should return a full case with limitedAccess when the user can see a case that has exclusions or restrictions`() {
       stubGetCase(buildCaseOrchestrationDto(crn = crnOne, case = buildCase(crn = crnOne, limitedAccess = true)))
 

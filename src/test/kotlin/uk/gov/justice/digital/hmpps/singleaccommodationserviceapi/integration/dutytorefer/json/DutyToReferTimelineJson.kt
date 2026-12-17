@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.dutytorefer.json
 
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.utils.TestData
 import java.util.UUID
 
 fun expectedGetDutyToReferTimelineResponse(
@@ -60,7 +61,7 @@ fun expectedGetDutyToReferTimelineResponse(
 }
 """.trimIndent()
 
-@Suppress("LongMethod")
+@TestData
 fun expectedGetDutyToReferTimelineResponse(
   dutyToReferId: UUID,
   caseId: UUID,

@@ -56,7 +56,6 @@ class IncomingCprProbationAddressDeletedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should process incoming HMPPS CPR_PROBATION_ADDRESS_DELETED domain event and soft-delete related record when SAS has a matching record`() {
     val preExistingProposedAccommodation = buildProposedAccommodationEntity(
       cprAddressId = cprAddressId,
@@ -93,7 +92,6 @@ class IncomingCprProbationAddressDeletedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should ignore incoming HMPPS CPR_PROBATION_ADDRESS_DELETED domain event when SAS does NOT have a matching record`() {
     val preExistingProposedAccommodation = buildProposedAccommodationEntity(
       cprAddressId = cprAddressId,

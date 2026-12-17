@@ -228,7 +228,6 @@ class DutyToReferAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `addNote should throw NoteIsGreaterThanMaxLengthException domain exception when note is greater than 4000 chars`() {
     assertThrows<NoteIsGreaterThanMaxLengthException> {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
@@ -270,7 +269,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to WITHDRAWN with OTHER reason but no text should throw DutyToReferWithdrawalReasonRequiredException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonRequiredException> {
@@ -287,7 +285,6 @@ class DutyToReferAggregateTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["", " ", "   ", "\t", "\n"])
-    @Suppress("MaxLineLength")
     fun `update to WITHDRAWN with OTHER reason and blank text should throw DutyToReferWithdrawalReasonRequiredException`(text: String) {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonRequiredException> {
@@ -303,7 +300,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to WITHDRAWN with OTHER reason text exceeding 4000 chars should throw DutyToReferWithdrawalReasonOtherGreaterThanMaxLengthException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonOtherGreaterThanMaxLengthException> {
@@ -319,7 +315,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to WITHDRAWN with non-OTHER reason and text should throw DutyToReferWithdrawalReasonNotApplicableException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonNotApplicableException> {
@@ -335,7 +330,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to non-WITHDRAWN status with withdrawal reason should throw DutyToReferWithdrawalReasonNotApplicableException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonNotApplicableException> {
@@ -350,7 +344,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to non-WITHDRAWN status with withdrawal reason other should throw DutyToReferWithdrawalReasonNotApplicableException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonNotApplicableException> {
@@ -365,7 +358,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to non-WITHDRAWN status with both withdrawal fields should throw DutyToReferWithdrawalReasonNotApplicableException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonNotApplicableException> {
@@ -381,7 +373,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to WITHDRAWN without reason but with reason other should throw DutyToReferWithdrawalReasonRequiredException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferWithdrawalReasonRequiredException> {
@@ -455,7 +446,6 @@ class DutyToReferAggregateTest {
 
     @ParameterizedTest
     @EnumSource(value = DtrStatus::class, names = ["ACCEPTED", "NOT_ACCEPTED"])
-    @Suppress("MaxLineLength")
     fun `update to ACCEPTED or NOT_ACCEPTED without an outcome reason should throw DutyToReferOutcomeReasonRequiredException`(status: DtrStatus) {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferOutcomeReasonRequiredException> {
@@ -470,7 +460,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to ACCEPTED with a NOT_ACCEPTED outcome reason should throw DutyToReferOutcomeReasonNotApplicableException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferOutcomeReasonNotApplicableException> {
@@ -485,7 +474,6 @@ class DutyToReferAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `update to NOT_ACCEPTED with an ACCEPTED outcome reason should throw DutyToReferOutcomeReasonNotApplicableException`() {
       val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
       assertThrows<DutyToReferOutcomeReasonNotApplicableException> {
@@ -738,7 +726,6 @@ class DutyToReferAggregateTest {
 
   @ParameterizedTest
   @ValueSource(strings = ["", " ", "   ", "\t", "\n"])
-  @Suppress("MaxLineLength")
   fun `updateDutyToRefer should clear an existing outcomeNote when a blank outcomeNote is provided on an outcome status`(note: String) {
     val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
     aggregate.updateDutyToRefer(
@@ -796,7 +783,6 @@ class DutyToReferAggregateTest {
 
   @ParameterizedTest
   @ValueSource(strings = ["", " ", "   ", "\t", "\n"])
-  @Suppress("MaxLineLength")
   fun `updateDutyToRefer should clear an existing submissionNote when a blank submissionNote is provided on an outcome status`(note: String) {
     val aggregate = createDutyToRefer(submissionNote = "Original submission note")
 
@@ -832,7 +818,6 @@ class DutyToReferAggregateTest {
 
   @ParameterizedTest
   @EnumSource(DtrStatus::class, names = ["SUBMITTED", "WITHDRAWN"])
-  @Suppress("MaxLineLength")
   fun `updateDutyToRefer should throw DutyToReferOutcomeNoteNotApplicableException when outcomeNote provided for non-outcome status`(status: DtrStatus) {
     val aggregate = hydrateAndCreateDutyToRefer(DtrStatus.SUBMITTED)
     assertThrows<DutyToReferOutcomeNoteNotApplicableException> {
@@ -849,7 +834,6 @@ class DutyToReferAggregateTest {
 
   @ParameterizedTest
   @EnumSource(DtrStatus::class, mode = EnumSource.Mode.EXCLUDE, names = ["ACCEPTED", "NOT_ACCEPTED"])
-  @Suppress("MaxLineLength")
   fun `updateDutyToRefer should throw DutyToReferOutcomeReasonNotApplicableException when withdrawing a DTR with outcomes that didn't use to be ACCEPTED or NOT_ACCEPTED`(prevStatus: DtrStatus) {
     val aggregate = hydrateAndCreateDutyToRefer(prevStatus)
     assertThrows<DutyToReferOutcomeReasonNotApplicableException> {
@@ -887,7 +871,6 @@ class DutyToReferAggregateTest {
 
   @ParameterizedTest
   @EnumSource(DtrStatus::class, names = ["ACCEPTED", "NOT_ACCEPTED"])
-  @Suppress("MaxLineLength")
   fun `updateDutyToRefer withdrawing does not allow change in outcome reason with prev status of accepted or not accepted`(prevStatus: DtrStatus) {
     val aggregate = hydrateAndCreateDutyToRefer(prevStatus)
     assertThrows<DutyToReferOutcomeReasonChangedOnWithdrawal> {

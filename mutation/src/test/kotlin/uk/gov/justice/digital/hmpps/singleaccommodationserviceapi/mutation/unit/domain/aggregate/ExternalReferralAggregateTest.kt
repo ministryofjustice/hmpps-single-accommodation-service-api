@@ -163,7 +163,6 @@ class ExternalReferralAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `addNote should throw NoteIsGreaterThanMaxLengthException domain exception when note is greater than 4000 chars`() {
     assertThrows<NoteIsGreaterThanMaxLengthException> {
       val aggregate = hydrateAndCreateReferral()
@@ -488,7 +487,6 @@ class ExternalReferralAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `updateExternalReferralWithdrawal clears a previously set other reason when the reason changes from ANOTHER_REASON`() {
     val aggregate = hydrateAndCreateReferral()
     aggregate.updateExternalReferralWithdrawal(

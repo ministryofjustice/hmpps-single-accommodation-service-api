@@ -328,7 +328,6 @@ class ExternalReferralQueryServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should merge multiple notes from different authors with audit history sorted descending`() {
       val user1Id = UUID.randomUUID()
       val user2Id = UUID.randomUUID()

@@ -175,7 +175,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should throw AccommodationVerificationNotPassedException domain exception when verification not passes and trying to set as next accommodation`() {
     assertThrows<AccommodationVerificationNotPassedException> {
       hydrateAndCreateProposedAccommodation(
@@ -188,7 +187,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should downgrade next accommodation status to NO when verification failed and trying to set as next accommodation xxx`() {
     val aggregate = hydrateAndCreateProposedAccommodation(
       verificationStatus = VerificationStatus.FAILED,
@@ -405,7 +403,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should not add AccommodationUpdatedDomainEvent when registered with CPR and SAS update but no relevant CPR fields change`() {
     val aggregate = hydrateAggregate(
       cprAddressId = UUID.randomUUID(),
@@ -440,7 +437,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should not add AccommodationUpdatedDomainEvent when not registered with CPR and SAS update to relevant CPR fields`() {
     val aggregate = hydrateAggregate(
       startDate = startDate,
@@ -474,7 +470,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should add AccommodationUpdatedDomainEvent when accommodation source is DELIUS and SAS updates the address data`() {
     val aggregate = hydrateAggregate(
       cprAddressId = UUID.randomUUID(),
@@ -552,7 +547,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should add AccommodationDeletedDomainEvent when registered with CPR and verification changes from passed to failed`() {
     val aggregate = hydrateAggregate(
       cprAddressId = UUID.randomUUID(),
@@ -594,7 +588,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should not add AccommodationDeletedDomainEvent when not registered with CPR and next accommodation changes to NO`() {
     val aggregate = hydrateAggregate(
       startDate = startDate,
@@ -665,7 +658,6 @@ class ProposedAccommodationAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `should throw AccommodationPersonCannotArriveException when proposed accommodation is not registered with CPR`() {
       val aggregate = hydrateAggregate(
         cprAddressId = null,
@@ -687,7 +679,6 @@ class ProposedAccommodationAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `should throw AccommodationPersonCannotArriveException when proposed accommodation is not next accommodation`() {
       val aggregate = hydrateAggregate(
         cprAddressId = UUID.randomUUID(),
@@ -752,7 +743,6 @@ class ProposedAccommodationAggregateTest {
   inner class ArrivePersonAtProposedAccommodationWithoutVerification {
     @ParameterizedTest
     @EnumSource(value = AddressStatusCode::class, names = ["PR", "PR1"])
-    @Suppress("MaxLineLength")
     fun `should arrive person at not next proposed accommodation when registered with CPR and proposed address status and checks passed`(
       addressStatusCode: AddressStatusCode,
     ) {
@@ -789,7 +779,6 @@ class ProposedAccommodationAggregateTest {
 
     @ParameterizedTest
     @EnumSource(value = AddressStatusCode::class, names = ["PR", "PR1"])
-    @Suppress("MaxLineLength")
     fun `should arrive person at not next proposed accommodation when registered with CPR and proposed address status and not yet checked`(
       addressStatusCode: AddressStatusCode,
     ) {
@@ -826,7 +815,6 @@ class ProposedAccommodationAggregateTest {
 
     @ParameterizedTest
     @EnumSource(value = AddressStatusCode::class, names = ["PR", "PR1"])
-    @Suppress("MaxLineLength")
     fun `should arrive person at to be decided proposed accommodation when registered with CPR and proposed address status and not yet checked`(
       addressStatusCode: AddressStatusCode,
     ) {
@@ -884,7 +872,6 @@ class ProposedAccommodationAggregateTest {
     }
 
     @Test
-    @Suppress("MaxLineLength")
     fun `should throw AccommodationPersonCannotArriveException when proposed accommodation is not registered with CPR`() {
       val aggregate = hydrateAggregate(
         cprAddressId = null,
@@ -994,7 +981,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `addNote should throw NoteIsGreaterThanMaxLengthException domain exception when note is greater than 4000 chars`() {
     assertThrows<NoteIsGreaterThanMaxLengthException> {
       val aggregate = hydrateAggregate(
@@ -1032,7 +1018,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should syncProposedAccommodation for create scenario (where exists in nDelius and not SAS) and not add AccommodationUpdatedDomainEvent domain event to list`() {
     val caseId = UUID.randomUUID()
     val cprAddressId = UUID.randomUUID()
@@ -1094,7 +1079,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("LongMethod", "MaxLineLength")
   fun `should syncProposedAccommodation for update scenario (where exists in both nDelius and SAS) and not add AccommodationUpdatedDomainEvent domain event to list`() {
     val caseId = UUID.randomUUID()
     val commonCprAddressId = UUID.randomUUID()
@@ -1258,7 +1242,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should add AccommodationUpdatedDomainEvent when registered with CPR and accommodationType changes from non-null to null`() {
     val aggregate = hydrateAggregate(
       cprAddressId = UUID.randomUUID(),
@@ -1298,7 +1281,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should add AccommodationUpdatedDomainEvent when registered with CPR and accommodationType changes from null to non-null`() {
     val aggregate = hydrateAggregate(
       cprAddressId = UUID.randomUUID(),
@@ -1430,7 +1412,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should syncProposedAccommodation for update scenario when accommodationType is null`() {
     val caseId = UUID.randomUUID()
     val commonCprAddressId = UUID.randomUUID()

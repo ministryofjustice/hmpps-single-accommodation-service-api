@@ -290,7 +290,6 @@ class EligibilityTransformerTest {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should transform to eligibility`() {
     val today = LocalDate.now()
     val now = OffsetDateTime.now()

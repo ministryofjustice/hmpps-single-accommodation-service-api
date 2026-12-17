@@ -12,7 +12,6 @@ import java.io.File
 class EligibilityRulesGraphGenerationTest {
 
   @Test
-  @Suppress("LongMethod")
   fun `standalone graph generation passes all eligibility trees to the renderer`() {
     bootAndGenerate(
       renderPaths = listOf(

@@ -95,7 +95,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should get empty list when get proposed-accommodations by crn when there are two 'Confirmed' SAS Proposed Accommodations only with no postcodes - no sync required`() {
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = true) { withCrn(crn) })
     val olderEntityAccommodationTypeEntity =
@@ -148,7 +147,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should get empty list when get proposed-accommodations by crn when there are two 'Confirmed' SAS Proposed Accommodations only with end dates in the past or today - no sync required`() {
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = true) { withCrn(crn) })
     val olderEntityAccommodationTypeEntity =
@@ -203,7 +201,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod", "MaxLineLength")
   fun `should get proposed-accommodations by crn when there are two 'Unconfirmed' SAS Proposed Accommodations only - no sync required`() {
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = true) { withCrn(crn) })
     val olderEntityAccommodationTypeEntity =
@@ -268,7 +265,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should NOT insert Delius origin 'Main' accommodation record as should only insert Delius origin 'Proposed' accommodation records`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -294,7 +290,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should insert Delius origin 'Proposed' accommodation record with all data when does not exist in SAS database`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -308,7 +303,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should NOT insert Delius origin 'Proposed' accommodation record when the accommodation type is a non-Probation type`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -344,7 +338,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should sync all data on SAS 'Proposed' accommodation record when someone has changed all the data on the 'Proposed' accommodation record in nDelius`() {
     val (response, updatedRecord, updatedAccommodationTypeEntity) =
       shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
@@ -385,7 +378,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should sync all data on SAS 'Proposed' accommodation record when someone has transitioned the 'Proposed' accommodation record in nDelius to be the 'Main' accommodation record`() {
     val (response, _, _) =
       shouldSyncAllDataInSASAccommodationRecordWhenSomeoneHasChangedAllDataOnTheDeliusAccommodationRecord(
@@ -532,7 +524,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should sync SAS record when there are some further updates in Delius even after SAS updates the record`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -872,7 +863,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   )
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should return expected proposed accommodation timeline for Delius Origin records and show further Delius update`() {
     val crn = "X12345"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -892,7 +882,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should return expected proposed accommodation timeline for Delius Origin records and show further Delius updates`() {
     val crn = "X12345"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })
@@ -956,7 +945,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("MaxLineLength")
   fun `should return expected proposed accommodation timeline for Delius Origin record with further Delius update and the final SAS update also`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })

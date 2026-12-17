@@ -124,7 +124,6 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should calculate application for cas3 for all scenarios`() {
     val scenarios = loadCas3ApplicationScenarios()
     stubCas1Outcomes()
@@ -194,7 +193,6 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should calculate eligibility for cas3 for all scenarios`() {
     val scenarios = loadCas3EligibilityScenarios()
     stubCas1Outcomes()
