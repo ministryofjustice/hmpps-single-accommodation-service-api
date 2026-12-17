@@ -374,54 +374,54 @@ FAIL if the person is in the community</div>")
 
 ### Nodes
 
-**PASS if a CAS2 application exists** (RuleSet) `Cas2PresentRuleSet`
+**PASS if a CAS2 application exists** (RuleSet)
 - [`Cas2NotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotPresentRule.kt): FAIL if no CAS2 application exists
 - FAIL: [`Cas2NotStartedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2NotStartedContextUpdater.kt) - Set current status to 'Not started'
 
 
-**PASS if the CAS2 application is submitted** (RuleSet) `Cas2SubmittedRuleSet`
+**PASS if the CAS2 application is submitted** (RuleSet)
 - [`Cas2NotSubmittedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotSubmittedRule.kt): FAIL if the CAS2 application has not been submitted
 
 
-**PASS if the CAS2 assessment status is present** (RuleSet) `Cas2AssessedRuleSet`
+**PASS if the CAS2 assessment status is present** (RuleSet)
 - [`Cas2NotAssessedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotAssessedRule.kt): FAIL if the CAS2 assessor has not yet set a status
 
 
-**PASS if the CAS2 assessment status is in-flight** (RuleSet) `Cas2InFlightRuleSet`
+**PASS if the CAS2 assessment status is in-flight** (RuleSet)
 - [`Cas2NotInflightRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotInflightRule.kt): FAIL if the CAS2 assessment status is not in-flight
 
 
-**PASS if the CAS2 arrival timestamp is present** (RuleSet) `Cas2MarkedAsArrivedRuleSet`
+**PASS if the CAS2 arrival timestamp is present** (RuleSet)
 - [`Cas2NotMarkedAsArrivedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotMarkedAsArrivedRule.kt): FAIL if the person has not arrived
 
 
 **Arrived** (Outcome)
 
-**PASS if the CAS2 assessment status is 'Awaiting arrival'** (RuleSet) `Cas2AwaitingArrivalRuleSet`
+**PASS if the CAS2 assessment status is 'Awaiting arrival'** (RuleSet)
 - [`Cas2NotAwaitingArrivalRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotAwaitingArrivalRule.kt): FAIL if the CAS2 assessment status is not 'Awaiting arrival'
 
 
 **Awaiting arrival** (Outcome)
 
-**PASS if the CAS2 assessment status is 'Offer accepted'** (RuleSet) `Cas2OfferAcceptedRuleSet`
+**PASS if the CAS2 assessment status is 'Offer accepted'** (RuleSet)
 - [`Cas2NotOfferAcceptedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotOfferAcceptedRule.kt): FAIL if the CAS2 assessment status is not 'Offer accepted'
 
 
 **Offer accepted** (Outcome)
 
-**PASS if the CAS2 assessment status is 'Place offered'** (RuleSet) `Cas2PlaceOfferedRuleSet`
+**PASS if the CAS2 assessment status is 'Place offered'** (RuleSet)
 - [`Cas2NotPlaceOfferedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotPlaceOfferedRule.kt): FAIL if the CAS2 assessment status is not 'Place offered'
 
 
 **Place offered** (Outcome)
 
-**PASS if the CAS2 assessment status is 'On waiting list'** (RuleSet) `Cas2OnWaitingListRuleSet`
+**PASS if the CAS2 assessment status is 'On waiting list'** (RuleSet)
 - [`Cas2NotOnWaitingListRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotOnWaitingListRule.kt): FAIL if the CAS2 assessment status is not 'On waiting list'
 
 
 **On waiting list** (Outcome)
 
-**PASS if the CAS2 assessment status is 'More information needed'** (RuleSet) `Cas2MoreInformationRequestedRuleSet`
+**PASS if the CAS2 assessment status is 'More information needed'** (RuleSet)
 - [`Cas2NotMoreInformationRequestedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotMoreInformationRequestedRule.kt): FAIL if the CAS2 assessment status is not 'More information needed'
 
 
@@ -429,44 +429,44 @@ FAIL if the person is in the community</div>")
 
 **Awaiting decision** (Outcome)
 
-**PASS if the CAS2 assessment status is 'Offer declined'** (RuleSet) `Cas2OfferDeclinedRuleSet`
+**PASS if the CAS2 assessment status is 'Offer declined'** (RuleSet)
 - [`Cas2NotOfferDeclinedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotOfferDeclinedRule.kt): FAIL if the CAS2 assessment status is not 'Offer declined'
 - PASS: [`Cas2OfferDeclinedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2OfferDeclinedContextUpdater.kt) - Set current status to 'Offer declined or withdrawn'
 
 
-**PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
+**PASS if PPC answers have been submitted** (RuleSet)
 - [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
 
 
-**PASS if the PPC outcome does not require enhanced supervision** (RuleSet) `PpcEnhancedSupervisionNotRequiredRuleSet`
+**PASS if the PPC outcome does not require enhanced supervision** (RuleSet)
 - [`PpcStatusEnhancedSupervisionRequiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcStatusEnhancedSupervisionRequiredRule.kt): FAIL if the public protection checker outcome requires enhanced supervision
 
 
-**PASS if the person is eligible** (RuleSet) `PersonEligibleRuleSet`
+**PASS if the person is eligible** (RuleSet)
 - [`Under18Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Under18Rule.kt): FAIL if the person is under 18 years old
 - [`TierNotBToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotBToCRule.kt): FAIL if the person's tier is not B or C
 - [`HasSexualOffenceRegistrationsRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/HasSexualOffenceRegistrationsRule.kt): FAIL if the person has sexual offence registrations
 
 
-**PASS if the person is not in prison, or is in prison with no release date** (RuleSet) `NotInPrisonWithoutReleaseDateRuleSet`
+**PASS if the person is not in prison, or is in prison with no release date** (RuleSet)
 - [`InPrisonNoReleaseDateRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/InPrisonNoReleaseDateRule.kt): FAIL if the person is in prison and the release date is missing
 
 
-**PASS if the person is not in CAS2, CAS3 or the community** (RuleSet) `CurrentAccommodationNotCas2Cas3OrCommunityRuleSet`
+**PASS if the person is not in CAS2, CAS3 or the community** (RuleSet)
 - [`CurrentAccommodationTypeIsCas3Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationTypeIsCas3Rule.kt): FAIL if the person is in CAS3
 - [`CurrentAccommodationTypeIsCas2Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationTypeIsCas2Rule.kt): FAIL if the person is in CAS2
 - [`CurrentAccommodationTypeIsCommunityRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationTypeIsCommunityRule.kt): FAIL if the person is in the community
 
 
-**PASS if the person has no next accommodation** (RuleSet) `NoNextAccommodationRuleSet`
+**PASS if the person has no next accommodation** (RuleSet)
 - [`HasNextAccommodationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/HasNextAccommodationRule.kt): FAIL if the person has a next accommodation
 
 
-**PASS if the person has a 'High' ROSH level** (RuleSet) `HasHighRoshLevelRuleSet`
+**PASS if the person has a 'High' ROSH level** (RuleSet)
 - [`NoHighRoshLevelRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoHighRoshLevelRule.kt): FAIL if the person has no 'High' ROSH level
 
 
-**PASS if the leaving date is missing or within 15 days of today** (RuleSet) `LeavingWithin15DaysRuleSet`
+**PASS if the leaving date is missing or within 15 days of today** (RuleSet)
 - [`LeavingOutside15DaysRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/LeavingOutside15DaysRule.kt): FAIL if the leaving date is more than 15 days from today
 - FAIL: [`Cas2UpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2UpcomingContextUpdater.kt) - Upcoming
 
@@ -477,7 +477,7 @@ FAIL if the person is in the community</div>")
 
 **Not eligible** (Outcome)
 
-**PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
+**PASS if the CAS1 application could be started** (RuleSet)
 - [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
 
 
@@ -485,7 +485,7 @@ FAIL if the person is in the community</div>")
 
 
 
-**PASS if the CAS2 assessment status is 'Cancelled'** (RuleSet) `Cas2CancelledRuleSet`
+**PASS if the CAS2 assessment status is 'Cancelled'** (RuleSet)
 - [`Cas2NotCancelledRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotCancelledRule.kt): FAIL if the CAS2 assessment status is not 'Cancelled'
 - PASS: [`Cas2CancelledContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2CancelledContextUpdater.kt) - Set current status to 'Cancelled'
 - FAIL: [`Cas2WithdrawnContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2WithdrawnContextUpdater.kt) - Set current status to 'Withdrawn'
@@ -598,35 +598,35 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 
 ### Nodes
 
-**PASS if there is a CAS3 booking status** (RuleSet) `Cas3HasBookingRuleSet`
+**PASS if there is a CAS3 booking status** (RuleSet)
 - [`Cas3NoBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NoBookingRule.kt): FAIL if there is no CAS3 booking status
 
 
-**PASS if the CAS3 booking status is not 'Departed' or 'Closed'** (RuleSet) `Cas3ActiveBookingRuleSet`
+**PASS if the CAS3 booking status is not 'Departed' or 'Closed'** (RuleSet)
 - [`Cas3DepartedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3DepartedBookingRule.kt): FAIL if the CAS3 booking status is 'Departed'
 - [`Cas3ClosedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3ClosedBookingRule.kt): FAIL if the CAS3 booking status is 'Closed'
 - FAIL: [`Cas3NotStartedNewContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedNewContextUpdater.kt) - Set current status to 'Not started'
 
 
-**PASS if the CAS3 booking status is 'Confirmed'** (RuleSet) `Cas3ConfirmedBookingRuleSet`
+**PASS if the CAS3 booking status is 'Confirmed'** (RuleSet)
 - [`Cas3NotConfirmedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotConfirmedBookingRule.kt): FAIL if the CAS3 booking status is not 'Confirmed'
 
 
 **Booking confirmed** (Outcome)
 
-**PASS if the CAS3 booking status is 'Arrived'** (RuleSet) `Cas3ArrivedBookingRuleSet`
+**PASS if the CAS3 booking status is 'Arrived'** (RuleSet)
 - [`Cas3NotArrivedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotArrivedBookingRule.kt): FAIL if the CAS3 booking status is not 'Arrived'
 
 
 **Arrived** (Outcome)
 
-**PASS if the CAS3 booking status is 'Provisional'** (RuleSet) `Cas3ProvisionalBookingRuleSet`
+**PASS if the CAS3 booking status is 'Provisional'** (RuleSet)
 - [`Cas3NotProvisionalBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotProvisionalBookingRule.kt): FAIL if the CAS3 booking status is not 'Provisional'
 
 
 **Bedspace offered** (Outcome)
 
-**PASS if the CAS3 booking status is 'Not arrived'** (RuleSet) `Cas3NotArrivedBookingRuleSet`
+**PASS if the CAS3 booking status is 'Not arrived'** (RuleSet)
 - [`Cas3NotNotArrivedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotNotArrivedBookingRule.kt): FAIL if the CAS3 booking status is anything other than 'Not arrived'
 
 
@@ -634,32 +634,32 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 
 **Booking cancelled** (Outcome)
 
-**PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
+**PASS if PPC answers have been submitted** (RuleSet)
 - [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
 
 
-**PASS if the PPC outcome does not require enhanced supervision** (RuleSet) `PpcEnhancedSupervisionNotRequiredRuleSet`
+**PASS if the PPC outcome does not require enhanced supervision** (RuleSet)
 - [`PpcStatusEnhancedSupervisionRequiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcStatusEnhancedSupervisionRequiredRule.kt): FAIL if the public protection checker outcome requires enhanced supervision
 
 
-**PASS if the person is in CAS1, CAS2 or prison** (RuleSet) `CurrentAccommodationPrisonCas1OrCas2RuleSet`
+**PASS if the person is in CAS1, CAS2 or prison** (RuleSet)
 - [`CurrentAccommodationNotPrisonCas1OrCas2Rule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CurrentAccommodationNotPrisonCas1OrCas2Rule.kt): FAIL if the person is not in CAS1, CAS2 or prison
 
 
-**PASS if the person has no next accommodation** (RuleSet) `NoNextAccommodationRuleSet`
+**PASS if the person has no next accommodation** (RuleSet)
 - [`HasNextAccommodationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/HasNextAccommodationRule.kt): FAIL if the person has a next accommodation
 
 
-**PASS if the person has a ROSH level** (RuleSet) `HasRoshLevelRuleSet`
+**PASS if the person has a ROSH level** (RuleSet)
 - [`NoRoshLevelRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoRoshLevelRule.kt): FAIL if the person has no ROSH level
 
 
-**PASS if the DTR was submitted in the last 26 weeks and there is a live CRS referral** (RuleSet) `DtrNotExpiredAndCrsLiveRuleSet`
+**PASS if the DTR was submitted in the last 26 weeks and there is a live CRS referral** (RuleSet)
 - [`DtrExpiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/DtrExpiredRule.kt): FAIL if the DTR submission date is missing or more than 26 weeks ago
 - [`CrsNotLiveRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CrsNotLiveRule.kt): FAIL if there is no live CRS referral
 
 
-**PASS if the leaving date is missing or within 15 days of today** (RuleSet) `LeavingWithin15DaysRuleSet`
+**PASS if the leaving date is missing or within 15 days of today** (RuleSet)
 - [`LeavingOutside15DaysRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/LeavingOutside15DaysRule.kt): FAIL if the leaving date is more than 15 days from today
 - FAIL: [`Cas3UpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3UpcomingContextUpdater.kt) - Upcoming
 
@@ -668,7 +668,7 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 
 **Upcoming** (Outcome)
 
-**PASS if the person is not Male** (RuleSet) `NotMaleRuleSet`
+**PASS if the person is not Male** (RuleSet)
 - [`MaleRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/MaleRule.kt): FAIL if the person is Male
 - PASS: [`Cas3CannotStartNotMaleContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3CannotStartNotMaleContextUpdater.kt) - Cannot start yet
 - FAIL: [`Cas3CannotStartMaleContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3CannotStartMaleContextUpdater.kt) - Cannot start yet
@@ -680,7 +680,7 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 
 **Not eligible** (Outcome)
 
-**PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
+**PASS if the CAS1 application could be started** (RuleSet)
 - [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
 
 
@@ -688,24 +688,24 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 
 
 
-**PASS if the CAS3 assessment status is not 'Closed'** (RuleSet) `Cas3AssessmentNotClosedRuleSet`
+**PASS if the CAS3 assessment status is not 'Closed'** (RuleSet)
 - [`Cas3AssessmentClosedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3AssessmentClosedRule.kt): FAIL if the CAS3 assessment status is 'Closed'
 - FAIL: [`Cas3NotStartedNewContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedNewContextUpdater.kt) - Set current status to 'Not started'
 
 
-**PASS if the CAS3 referral has not been rejected** (RuleSet) `Cas3NotRejectedRuleSet`
+**PASS if the CAS3 referral has not been rejected** (RuleSet)
 - [`Cas3AssessmentRejectedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3AssessmentRejectedRule.kt): FAIL if the CAS3 assessment status is 'Rejected'
 - [`Cas3ApplicationRejectedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3ApplicationRejectedRule.kt): FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected'
 - FAIL: [`Cas3RejectedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3RejectedContextUpdater.kt) - Set current status to 'Rejected'
 
 
-**PASS if the CAS3 application is submitted** (RuleSet) `Cas3SubmittedRuleSet`
+**PASS if the CAS3 application is submitted** (RuleSet)
 - [`Cas3NotSubmittedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotSubmittedRule.kt): FAIL if the CAS3 application is not submitted
 
 
 **Submitted** (Outcome)
 
-**PASS if a CAS3 application exists** (RuleSet) `Cas3PresentRuleSet`
+**PASS if a CAS3 application exists** (RuleSet)
 - [`Cas3NotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotPresentRule.kt): FAIL if the person has no CAS3 application
 - FAIL: [`Cas3NotStartedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedContextUpdater.kt) - Set current status to 'Not started'
 
@@ -752,22 +752,22 @@ flowchart TD
 
 ### Nodes
 
-**PASS if there is a live CRS referral** (RuleSet) `CrsLiveRuleSet`
+**PASS if there is a live CRS referral** (RuleSet)
 - [`CrsNotLiveRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CrsNotLiveRule.kt): FAIL if there is no live CRS referral
 - FAIL: [`CrsStartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/CrsStartContextUpdater.kt) - Set current status to 'Not started'
 
 
 **Submitted** (Outcome)
 
-**PASS if person is not settled** (RuleSet) `NotSettledRuleSet`
+**PASS if person is not settled** (RuleSet)
 - [`IsSettledRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/IsSettledRule.kt): FAIL if the person is settled
 
 
-**PASS if the person has no next accommodation** (RuleSet) `NoNextAccommodationRuleSet`
+**PASS if the person has no next accommodation** (RuleSet)
 - [`HasNextAccommodationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/HasNextAccommodationRule.kt): FAIL if the person has a next accommodation
 
 
-**PASS if the leaving date is missing or within 12 weeks of today** (RuleSet) `LeavingWithin12WeeksRuleSet`
+**PASS if the leaving date is missing or within 12 weeks of today** (RuleSet)
 - [`LeavingOutside12WeeksRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/LeavingOutside12WeeksRule.kt): FAIL if the leaving date is more than 12 weeks from today
 - FAIL: [`CrsUpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/CrsUpcomingContextUpdater.kt) - Upcoming
 
@@ -819,19 +819,19 @@ FAIL if the DTR submission date is missing or more than 26 weeks ago</div>")
 
 ### Nodes
 
-**PASS if the DTR is relevant** (RuleSet) `DtrPresentNotWithdrawnOrExpiredRuleSet`
+**PASS if the DTR is relevant** (RuleSet)
 - [`DtrNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/DtrNotPresentRule.kt): FAIL if the DTR status is missing
 - [`DtrWithdrawnRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/DtrWithdrawnRule.kt): FAIL if the DTR status is 'Withdrawn'
 - [`DtrExpiredRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/DtrExpiredRule.kt): FAIL if the DTR submission date is missing or more than 26 weeks ago
 
 
-**PASS if the DTR status is 'Accepted'** (RuleSet) `DtrAcceptedRuleSet`
+**PASS if the DTR status is 'Accepted'** (RuleSet)
 - [`DtrNotAcceptedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/DtrNotAcceptedRule.kt): FAIL if the DTR status is not 'Accepted'
 
 
 **Accepted** (Outcome)
 
-**PASS if the DTR status is 'Not Accepted'** (RuleSet) `DtrNotAcceptedRuleSet`
+**PASS if the DTR status is 'Not Accepted'** (RuleSet)
 - [`DtrNotNotAcceptedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/DtrNotNotAcceptedRule.kt): FAIL if the DTR status is not 'Not Accepted'
 
 
@@ -839,11 +839,11 @@ FAIL if the DTR submission date is missing or more than 26 weeks ago</div>")
 
 **Submitted** (Outcome)
 
-**PASS if the person has no next accommodation** (RuleSet) `NoNextAccommodationRuleSet`
+**PASS if the person has no next accommodation** (RuleSet)
 - [`HasNextAccommodationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/HasNextAccommodationRule.kt): FAIL if the person has a next accommodation
 
 
-**PASS if the leaving date is missing or within 8 weeks of today** (RuleSet) `LeavingWithin8WeeksRuleSet`
+**PASS if the leaving date is missing or within 8 weeks of today** (RuleSet)
 - [`LeavingOutside8WeeksRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/LeavingOutside8WeeksRule.kt): FAIL if the leaving date is more than 8 weeks from today
 - FAIL: [`DtrUpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/DtrUpcomingContextUpdater.kt) - Upcoming
 
@@ -880,13 +880,13 @@ FAIL if the CAS3 application is in-flight</div>")
 
 ### Nodes
 
-**PASS if the person has a next accommodation** (RuleSet) `HasNextAccommodationRuleSet`
+**PASS if the person has a next accommodation** (RuleSet)
 - [`NoNextAccommodationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/NoNextAccommodationRule.kt): FAIL if the person has no next accommodation
 
 
 **Completed** (Outcome)
 
-**PASS if the CAS1 application is not active and the CAS3 application is not active** (RuleSet) `NoActiveCas1OrCas3ApplicationsRuleSet`
+**PASS if the CAS1 application is not active and the CAS3 application is not active** (RuleSet)
 - [`Cas1ApplicationInflightRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationInflightRule.kt): FAIL if the CAS1 application is in-flight
 - [`Cas3ApplicationInflightRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3ApplicationInflightRule.kt): FAIL if the CAS3 application is in-flight
 
@@ -931,19 +931,19 @@ flowchart TD
 
 ### Nodes
 
-**PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
+**PASS if PPC answers have been submitted** (RuleSet)
 - [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
 
 
-**PASS if the person poses an imminent risk of serious harm to others on release** (RuleSet) `PpcImminentRiskRuleSet`
+**PASS if the person poses an imminent risk of serious harm to others on release** (RuleSet)
 - [`PpcNoImminentRiskRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoImminentRiskRule.kt): FAIL if the person does not pose an imminent risk of serious harm to others on release
 
 
-**PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release** (RuleSet) `PpcStillRiskWithOtherMeasuresRuleSet`
+**PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release** (RuleSet)
 - [`PpcNoRiskWithOtherMeasuresRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcNoRiskWithOtherMeasuresRule.kt): FAIL if licence conditions, along with stable accommodation and support, would be enough to manage a person's risk on release
 
 
-**PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release** (RuleSet) `PpcEnhancedSupervisionNeededRuleSet`
+**PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release** (RuleSet)
 - [`PpcEnhancedSupervisionNotNeededRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcEnhancedSupervisionNotNeededRule.kt): FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release
 
 
@@ -953,7 +953,7 @@ flowchart TD
 
 **Completed - Public Protection Not Required** (Outcome)
 
-**PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
+**PASS if the CAS1 application could be started** (RuleSet)
 - [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
 
 

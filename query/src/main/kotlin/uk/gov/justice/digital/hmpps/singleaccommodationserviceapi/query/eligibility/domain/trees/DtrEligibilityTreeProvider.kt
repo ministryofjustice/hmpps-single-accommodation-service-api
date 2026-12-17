@@ -1,12 +1,15 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.DtrStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.DtrUpcomingContextUpdater
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.DtrAcceptedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.DtrNotAcceptedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.DtrPresentNotWithdrawnOrExpiredRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.LeavingWithin8WeeksRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoNextAccommodationRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrExpiredRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrNotAcceptedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrNotNotAcceptedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrNotPresentRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrWithdrawnRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasNextAccommodationRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.LeavingOutside8WeeksRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -17,12 +20,14 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Component
 class DtrEligibilityTreeProvider(
   private val builder: DecisionTreeBuilder<DtrEligibilityTreeStatus>,
-  private val leavingWithin8WeeksRuleSet: LeavingWithin8WeeksRuleSet,
+  private val leavingOutside8Weeks: LeavingOutside8WeeksRule,
   private val dtrUpcomingContextUpdater: DtrUpcomingContextUpdater,
-  private val dtrPresentNotWithdrawnOrExpiredRuleSet: DtrPresentNotWithdrawnOrExpiredRuleSet,
-  private val dtrAcceptedRuleSet: DtrAcceptedRuleSet,
-  private val dtrNotAcceptedRuleSet: DtrNotAcceptedRuleSet,
-  private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
+  private val dtrNotPresent: DtrNotPresentRule,
+  private val dtrWithdrawn: DtrWithdrawnRule,
+  private val dtrExpired: DtrExpiredRule,
+  private val dtrNotAccepted: DtrNotAcceptedRule,
+  private val dtrNotNotAccepted: DtrNotNotAcceptedRule,
+  private val hasNextAccommodation: HasNextAccommodationRule,
 ) : EligibilityTreeProvider<DtrEligibilityTreeStatus> {
 
   private val tree: DecisionNode<DtrEligibilityTreeStatus> by lazy { build() }
@@ -52,9 +57,9 @@ class DtrEligibilityTreeProvider(
     val accepted = builder.outcome(DtrEligibilityTreeStatus.ACCEPTED)
     val notAccepted = builder.outcome(DtrEligibilityTreeStatus.NOT_ACCEPTED)
 
-    // runs when person is eligible (no next accommodation) and has no active dtrPresentNotWithdrawnOrExpiredRuleSet
+    // Runs when the person has no next accommodation and no active DTR.
     val leavingWithin8WeeksRuleSetNode = builder
-      .ruleSet(leavingWithin8WeeksRuleSet)
+      .ruleSet("PASS if the leaving date is missing or within 8 weeks of today", leavingOutside8Weeks)
       .applyContextUpdaterOnFailure(dtrUpcomingContextUpdater)
       .onPass(notStarted)
       .onFail(confirmed)
@@ -62,27 +67,26 @@ class DtrEligibilityTreeProvider(
 
     //  has next accommodation to produce NOT_REQUIRED
     val noNextAccommodationRuleSetNode = builder
-      .ruleSet(noNextAccommodationRuleSet)
+      .ruleSet("PASS if the person has no next accommodation", hasNextAccommodation)
       .onPass(leavingWithin8WeeksRuleSetNode)
       .onFail(notRequired)
       .build()
 
     val dtrNotAcceptedRuleSetNode = builder
-      .ruleSet(dtrNotAcceptedRuleSet)
+      .ruleSet("PASS if the DTR status is '${DtrStatus.NOT_ACCEPTED.title}'", dtrNotNotAccepted)
       .onPass(notAccepted)
       .onFail(submitted)
       .build()
 
     val dtrAcceptedRuleSetNode = builder
-      .ruleSet(dtrAcceptedRuleSet)
+      .ruleSet("PASS if the DTR status is '${DtrStatus.ACCEPTED.title}'", dtrNotAccepted)
       .onPass(accepted)
       .onFail(dtrNotAcceptedRuleSetNode)
       .build()
 
-    // runs when there is an active dtrPresentNotWithdrawnOrExpiredRuleSet
-    // we do not care about the 8 week release window - surface the dtrPresentNotWithdrawnOrExpiredRuleSet
+    // An active DTR takes precedence over the 8-week release window.
     return builder
-      .ruleSet(dtrPresentNotWithdrawnOrExpiredRuleSet)
+      .ruleSet("PASS if the DTR is relevant", dtrNotPresent, dtrWithdrawn, dtrExpired)
       .onPass(dtrAcceptedRuleSetNode)
       .onFail(noNextAccommodationRuleSetNode)
       .build()

@@ -19,9 +19,14 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
     engine = engine,
   )
 
-  fun ruleSet(name: String, vararg rules: Rule): RuleSetNodeBuilder<S> = ruleSet(
+  fun ruleSet(
+    name: String,
+    vararg rules: Rule,
+    rulesAreMutuallyExclusive: Boolean = false,
+  ): RuleSetNodeBuilder<S> = ruleSet(
     object : RuleSet {
       override val name: String = name
+      override val rulesAreMutuallyExclusive: Boolean = rulesAreMutuallyExclusive
       override fun getRules(): List<Rule> = rules.toList()
     },
   )

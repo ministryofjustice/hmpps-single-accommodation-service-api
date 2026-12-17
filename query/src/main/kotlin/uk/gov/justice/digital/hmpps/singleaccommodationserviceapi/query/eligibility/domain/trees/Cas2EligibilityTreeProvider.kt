@@ -1,32 +1,38 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2CancelledContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2NotStartedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2OfferDeclinedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2UpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2WithdrawnContextUpdater
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas1UpcomingOrStartableRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2AssessedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2AwaitingArrivalRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2CancelledRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2InFlightRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2MarkedAsArrivedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2MoreInformationRequestedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2OfferAcceptedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2OfferDeclinedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2OnWaitingListRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2PlaceOfferedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2PresentRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2SubmittedRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.CurrentAccommodationNotCas2Cas3OrCommunityRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasHighRoshLevelRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.LeavingWithin15DaysRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoNextAccommodationRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NotInPrisonWithoutReleaseDateRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PersonEligibleRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcAnswersPresentRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.PpcEnhancedSupervisionNotRequiredRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1StatusNotUpcomingOrStartableRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotAssessedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotAwaitingArrivalRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotCancelledRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotInflightRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotMarkedAsArrivedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotMoreInformationRequestedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotOfferAcceptedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotOfferDeclinedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotOnWaitingListRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotPlaceOfferedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotPresentRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotSubmittedRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationTypeIsCas2Rule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationTypeIsCas3Rule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationTypeIsCommunityRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasNextAccommodationRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasSexualOffenceRegistrationsRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.InPrisonNoReleaseDateRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.LeavingOutside15DaysRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoHighRoshLevelRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcAnswersNotPresentRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcStatusEnhancedSupervisionRequiredRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.TierNotBToCRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Under18Rule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.statusLabel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -37,32 +43,36 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Component
 class Cas2EligibilityTreeProvider(
   private val builder: DecisionTreeBuilder<Cas2EligibilityTreeStatus>,
-  private val leavingWithin15DaysRuleSet: LeavingWithin15DaysRuleSet,
+  private val leavingOutside15Days: LeavingOutside15DaysRule,
   private val cas2UpcomingContextUpdater: Cas2UpcomingContextUpdater,
-  private val cas2ActiveRuleSet: Cas2InFlightRuleSet,
-  private val personEligibleRuleSet: PersonEligibleRuleSet,
-  private val ppcAnswersPresentRuleSet: PpcAnswersPresentRuleSet,
-  private val cas1UpcomingOrStartableRuleSet: Cas1UpcomingOrStartableRuleSet,
-  private val ppcEnhancedSupervisionNotRequiredRuleSet: PpcEnhancedSupervisionNotRequiredRuleSet,
-  private val notInPrisonWithoutReleaseDateRuleSet: NotInPrisonWithoutReleaseDateRuleSet,
-  private val currentAccommodationNotCas2Cas3OrCommunityRuleSet: CurrentAccommodationNotCas2Cas3OrCommunityRuleSet,
-  private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
-  private val hasHighRoshLevelRuleSet: HasHighRoshLevelRuleSet,
-  private val cas2AwaitingArrivalRuleSet: Cas2AwaitingArrivalRuleSet,
-  private val cas2MarkedAsArrivedRuleSet: Cas2MarkedAsArrivedRuleSet,
-  private val cas2PlaceOfferedRuleSet: Cas2PlaceOfferedRuleSet,
-  private val cas2OfferAcceptedRuleSet: Cas2OfferAcceptedRuleSet,
-  private val cas2OnWaitingListRuleSet: Cas2OnWaitingListRuleSet,
-  private val cas2MoreInformationRequestedRuleSet: Cas2MoreInformationRequestedRuleSet,
-  private val cas2PresentRuleSet: Cas2PresentRuleSet,
-  private val cas2AssessedRuleSet: Cas2AssessedRuleSet,
-  private val cas2SubmittedRuleSet: Cas2SubmittedRuleSet,
+  private val cas2NotInflight: Cas2NotInflightRule,
+  private val under18: Under18Rule,
+  private val tierNotBToC: TierNotBToCRule,
+  private val hasSexualOffenceRegistrations: HasSexualOffenceRegistrationsRule,
+  private val ppcAnswersNotPresent: PpcAnswersNotPresentRule,
+  private val cas1StatusNotUpcomingOrStartable: Cas1StatusNotUpcomingOrStartableRule,
+  private val ppcEnhancedSupervisionRequired: PpcStatusEnhancedSupervisionRequiredRule,
+  private val inPrisonNoReleaseDate: InPrisonNoReleaseDateRule,
+  private val currentAccommodationTypeIsCas3: CurrentAccommodationTypeIsCas3Rule,
+  private val currentAccommodationTypeIsCas2: CurrentAccommodationTypeIsCas2Rule,
+  private val currentAccommodationTypeIsCommunity: CurrentAccommodationTypeIsCommunityRule,
+  private val hasNextAccommodation: HasNextAccommodationRule,
+  private val noHighRoshLevel: NoHighRoshLevelRule,
+  private val cas2NotAwaitingArrival: Cas2NotAwaitingArrivalRule,
+  private val cas2NotMarkedAsArrived: Cas2NotMarkedAsArrivedRule,
+  private val cas2NotPlaceOffered: Cas2NotPlaceOfferedRule,
+  private val cas2NotOfferAccepted: Cas2NotOfferAcceptedRule,
+  private val cas2NotOnWaitingList: Cas2NotOnWaitingListRule,
+  private val cas2NotMoreInformationRequested: Cas2NotMoreInformationRequestedRule,
+  private val cas2NotPresent: Cas2NotPresentRule,
+  private val cas2NotAssessed: Cas2NotAssessedRule,
+  private val cas2NotSubmitted: Cas2NotSubmittedRule,
   private val cas2NotStartedContextUpdater: Cas2NotStartedContextUpdater,
   private val cas2CancelledContextUpdater: Cas2CancelledContextUpdater,
   private val cas2WithdrawnContextUpdater: Cas2WithdrawnContextUpdater,
   private val cas2OfferDeclinedContextUpdater: Cas2OfferDeclinedContextUpdater,
-  private val cas2OfferDeclinedRuleSet: Cas2OfferDeclinedRuleSet,
-  private val cas2CancelledRuleSet: Cas2CancelledRuleSet,
+  private val cas2NotOfferDeclined: Cas2NotOfferDeclinedRule,
+  private val cas2NotCancelled: Cas2NotCancelledRule,
 ) : EligibilityTreeProvider<Cas2EligibilityTreeStatus> {
 
   private val tree: DecisionNode<Cas2EligibilityTreeStatus> by lazy { build() }
@@ -99,127 +109,136 @@ class Cas2EligibilityTreeProvider(
     val submitted = builder.outcome(Cas2EligibilityTreeStatus.SUBMITTED)
     val notSubmitted = builder.outcome(Cas2EligibilityTreeStatus.NOT_SUBMITTED)
     val leavingWithin15DaysRuleSetNode = builder
-      .ruleSet(leavingWithin15DaysRuleSet)
+      .ruleSet("PASS if the leaving date is missing or within 15 days of today", leavingOutside15Days)
       .onPass(confirmed)
       .onFail(confirmed).applyContextUpdaterOnFailure(cas2UpcomingContextUpdater)
       .build()
 
     val hasHighRoshLevelRuleSetNode = builder
-      .ruleSet(hasHighRoshLevelRuleSet)
+      .ruleSet("PASS if the person has a 'High' ROSH level", noHighRoshLevel)
       .onPass(leavingWithin15DaysRuleSetNode)
       .onFail(notEligible)
       .build()
 
     val noNextAccommodationRuleSetNode = builder
-      .ruleSet(noNextAccommodationRuleSet)
+      .ruleSet("PASS if the person has no next accommodation", hasNextAccommodation)
       .onPass(hasHighRoshLevelRuleSetNode)
       .onFail(notEligible)
       .build()
 
     val currentAccommodationNotCas2Cas3OrCommunityRuleSetNode = builder
-      .ruleSet(currentAccommodationNotCas2Cas3OrCommunityRuleSet)
+      .ruleSet(
+        "PASS if the person is not in CAS2, CAS3 or the community",
+        currentAccommodationTypeIsCas3,
+        currentAccommodationTypeIsCas2,
+        currentAccommodationTypeIsCommunity,
+        rulesAreMutuallyExclusive = true,
+      )
       .onPass(noNextAccommodationRuleSetNode)
       .onFail(notEligible)
       .build()
 
     val notInPrisonWithoutReleaseDateRuleSetNode = builder
-      .ruleSet(notInPrisonWithoutReleaseDateRuleSet)
+      .ruleSet("PASS if the person is not in prison, or is in prison with no release date", inPrisonNoReleaseDate)
       .onPass(currentAccommodationNotCas2Cas3OrCommunityRuleSetNode)
       .onFail(notEligible)
       .build()
 
     val personEligibleRuleSetNode = builder
-      .ruleSet(personEligibleRuleSet)
+      .ruleSet("PASS if the person is eligible", under18, tierNotBToC, hasSexualOffenceRegistrations)
       .onPass(notInPrisonWithoutReleaseDateRuleSetNode)
       .onFail(notEligible)
       .build()
 
     val ppcEnhancedSupervisionNotRequiredRuleSetNode = builder
-      .ruleSet(ppcEnhancedSupervisionNotRequiredRuleSet)
+      .ruleSet("PASS if the PPC outcome does not require enhanced supervision", ppcEnhancedSupervisionRequired)
       .onPass(personEligibleRuleSetNode)
       .onFail(notEligible)
       .build()
 
     val cas1UpcomingOrStartableRuleSetNode = builder
-      .ruleSet(cas1UpcomingOrStartableRuleSet)
+      .ruleSet("PASS if the CAS1 application could be started", cas1StatusNotUpcomingOrStartable)
       .onPass(hide)
       .onFail(personEligibleRuleSetNode)
       .build()
 
     val ppcAnswersPresentRuleSetNode = builder
-      .ruleSet(ppcAnswersPresentRuleSet)
+      .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
       .onPass(ppcEnhancedSupervisionNotRequiredRuleSetNode)
       .onFail(cas1UpcomingOrStartableRuleSetNode)
       .build()
 
     val cas2MoreInformationRequestedRuleSetNode = builder
-      .ruleSet(cas2MoreInformationRequestedRuleSet)
+      .ruleSet(
+        "PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.MORE_INFO_REQUESTED.statusLabel}'",
+        cas2NotMoreInformationRequested,
+      )
       .onPass(moreInformationNeeded)
       .onFail(awaitingDecision)
       .build()
 
     val cas2OnWaitingListRuleSetNode = builder
-      .ruleSet(cas2OnWaitingListRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.ON_WAITING_LIST.statusLabel}'", cas2NotOnWaitingList)
       .onPass(onWaitingList)
       .onFail(cas2MoreInformationRequestedRuleSetNode)
       .build()
 
     val cas2PlaceOfferedRuleSetNode = builder
-      .ruleSet(cas2PlaceOfferedRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.PLACE_OFFERED.statusLabel}'", cas2NotPlaceOffered)
       .onPass(placeOffered)
       .onFail(cas2OnWaitingListRuleSetNode)
       .build()
 
     val cas2OfferAcceptedRuleSetNode = builder
-      .ruleSet(cas2OfferAcceptedRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.OFFER_ACCEPTED.statusLabel}'", cas2NotOfferAccepted)
       .onPass(offerAccepted)
       .onFail(cas2PlaceOfferedRuleSetNode)
       .build()
 
     val cas2AwaitingArrivalRuleSetNode = builder
-      .ruleSet(cas2AwaitingArrivalRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.AWAITING_ARRIVAL.statusLabel}'", cas2NotAwaitingArrival)
       .onPass(awaitingArrival)
       .onFail(cas2OfferAcceptedRuleSetNode)
       .build()
 
     val cas2MarkedAsArrivedRuleSetNode = builder
-      .ruleSet(cas2MarkedAsArrivedRuleSet)
+      .ruleSet("PASS if the CAS2 arrival timestamp is present", cas2NotMarkedAsArrived)
       .onPass(arrived)
       .onFail(cas2AwaitingArrivalRuleSetNode)
       .build()
 
     val cas2CancelledRuleSetNode = builder
-      .ruleSet(cas2CancelledRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.CANCELLED.statusLabel}'", cas2NotCancelled)
       .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2CancelledContextUpdater)
       .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas2WithdrawnContextUpdater)
       .build()
 
     val cas2OfferDeclinedRuleSetNode = builder
-      .ruleSet(cas2OfferDeclinedRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.OFFER_DECLINED.statusLabel}'", cas2NotOfferDeclined)
       .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2OfferDeclinedContextUpdater)
       .onFail(cas2CancelledRuleSetNode)
       .build()
 
     val cas2ActiveRuleSetNode = builder
-      .ruleSet(cas2ActiveRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is in-flight", cas2NotInflight)
       .onPass(cas2MarkedAsArrivedRuleSetNode)
       .onFail(cas2OfferDeclinedRuleSetNode)
       .build()
 
     val cas2AssessedRuleSetNode = builder
-      .ruleSet(cas2AssessedRuleSet)
+      .ruleSet("PASS if the CAS2 assessment status is present", cas2NotAssessed)
       .onPass(cas2ActiveRuleSetNode)
       .onFail(submitted)
       .build()
 
     val cas2SubmittedRuleSetNode = builder
-      .ruleSet(cas2SubmittedRuleSet)
+      .ruleSet("PASS if the CAS2 application is submitted", cas2NotSubmitted)
       .onPass(cas2AssessedRuleSetNode)
       .onFail(notSubmitted)
       .build()
 
     return builder
-      .ruleSet(cas2PresentRuleSet)
+      .ruleSet("PASS if a CAS2 application exists", cas2NotPresent)
       .onPass(cas2SubmittedRuleSetNode)
       .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas2NotStartedContextUpdater)
       .build()

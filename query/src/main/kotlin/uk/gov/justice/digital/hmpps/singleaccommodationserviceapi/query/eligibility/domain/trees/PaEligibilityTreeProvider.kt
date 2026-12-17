@@ -1,8 +1,9 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.HasNextAccommodationRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.NoActiveCas1OrCas3ApplicationsRuleSet
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1ApplicationInflightRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3ApplicationInflightRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoNextAccommodationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
@@ -13,8 +14,9 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Component
 class PaEligibilityTreeProvider(
   private val builder: DecisionTreeBuilder<PaEligibilityTreeStatus>,
-  private val noActiveCas1OrCas3ApplicationsRuleSet: NoActiveCas1OrCas3ApplicationsRuleSet,
-  private val hasNextAccommodationRuleSet: HasNextAccommodationRuleSet,
+  private val cas1ApplicationInflight: Cas1ApplicationInflightRule,
+  private val cas3ApplicationInflight: Cas3ApplicationInflightRule,
+  private val noNextAccommodation: NoNextAccommodationRule,
 ) : EligibilityTreeProvider<PaEligibilityTreeStatus> {
 
   private val tree: DecisionNode<PaEligibilityTreeStatus> by lazy { build() }
@@ -42,13 +44,17 @@ class PaEligibilityTreeProvider(
     val notStarted = builder.outcome(PaEligibilityTreeStatus.NOT_STARTED)
 
     val noActiveCas1OrCas3ApplicationsRuleSetNode = builder
-      .ruleSet(noActiveCas1OrCas3ApplicationsRuleSet)
+      .ruleSet(
+        "PASS if the CAS1 application is not active and the CAS3 application is not active",
+        cas1ApplicationInflight,
+        cas3ApplicationInflight,
+      )
       .onPass(notStarted)
       .onFail(notEligible)
       .build()
 
     return builder
-      .ruleSet(hasNextAccommodationRuleSet)
+      .ruleSet("PASS if the person has a next accommodation", noNextAccommodation)
       .onPass(completed)
       .onFail(noActiveCas1OrCas3ApplicationsRuleSetNode)
       .build()
