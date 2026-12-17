@@ -32,6 +32,7 @@ generic-service:
     EVENT_DETAILS-URL_DUTY-TO-REFER: https://single-accommodation-service-api.hmpps.service.justice.gov.uk/event-details/duty-to-refers/#id
 
     FRONTEND_DUTY-TO-REFER_VIEW: https://single-accommodation-service.hmpps.service.justice.gov.uk/cases/#crn/dtr/#dtrId/details
+    FRONTEND_COMMISSIONED-REHABILITATIVE-SERVICES_FIND-INTERVENTIONS: https://refer-monitor-intervention.service.justice.gov.uk/find-interventions
 
     SPRINGDOC_API_DOCS_ENABLED: false
     SPRINGDOC_SWAGGER_UI_ENABLED: false
