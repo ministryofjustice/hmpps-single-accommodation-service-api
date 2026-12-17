@@ -1,6 +1,6 @@
 # How the PPC rules graph determines a status
 
-Date: 2026-12-16
+Date: 2026-12-17
 
 ## Purpose
 
@@ -9,7 +9,7 @@ This document explains how the PPC (Public protection checker) tree in the eligi
 ## How to read the graph
 
 - A **ruleset** node contains zero or more rules. If any rule fails, evaluation follows the **FAIL** edge; otherwise it follows the **PASS** edge. A ruleset with no rules always passes.
-- **Naming:** a ruleset is named after what you need to pass it (for example `NotMaleRuleSet` passes when the person is not male). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
+- **Naming:** a ruleset is named after what you need to pass it (for example "PASS if the person is not Male"). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `PPC_NOT_STARTED`.
 - This tree has no context updaters. It starts with no provisional status, and every path ends at an outcome node.
 - The tree uses `PPC_HIDE` when the checker should not be shown. Every PPC result has an empty list of failure reasons.
@@ -48,7 +48,7 @@ Reached only when answers are present. The tree evaluates the answers in order a
 
 ### Stage 2b: must the checker be completed?
 
-Reached only when there are no answers. `Cas1UpcomingOrStartableRuleSet` evaluates the CAS1 tree **with its PPC stage skipped** (`Cas1EligibilityTreeProvider.treeIgnoringPpc()`) against the same data. It passes only for `CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`, which are the statuses where a CAS1 application could be started.
+Reached only when there are no answers. The CAS1-startable ruleset uses `Cas1StatusNotUpcomingOrStartableRule` to evaluate the CAS1 tree **with its PPC stage skipped** (`Cas1EligibilityTreeProvider.treeIgnoringPpc()`) against the same data. It passes only for `CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`, which are the statuses where a CAS1 application could be started.
 
 | Check | Data read | Result |
 |---|---|---|
@@ -59,7 +59,7 @@ Reached only when there are no answers. `Cas1UpcomingOrStartableRuleSet` evaluat
 
 - **The final CAS1 status is used, not the provisional one.** The CAS1 tree sets "not started" and "application rejected" as provisional statuses and then checks eligibility and timing. `CAS1_UPCOMING` also passes the ruleset; `CAS1_NOT_ELIGIBLE` does not.
 - **The CAS1 PPC stage is skipped.** When a path reaches the PPC stage without answers, the full CAS1 tree returns `CAS1_HIDE`, masking whether a new CAS1 application could be started. The PPC-free variant is built by the same `Cas1EligibilityTreeProvider.build()` wiring, with the startable paths going straight to the eligibility and timing checks. It therefore never returns `CAS1_HIDE`; if it ever did, both CAS1 and PPC would be hidden, so `Cas1StatusNotUpcomingOrStartableRule` throws an `IllegalStateException` instead. A person who is otherwise eligible for CAS1 is prompted to complete the PPC (`PPC_NOT_STARTED`) while CAS1 itself shows `CAS1_HIDE`.
-- **The variant is not a separate graph.** The graph shows the full CAS1 tree. The shared `Cas1UpcomingOrStartableRuleSet` evaluates the PPC-free variant internally.
+- **The variant is not a separate graph.** The graph shows the full CAS1 tree. The shared `Cas1StatusNotUpcomingOrStartableRule` evaluates the PPC-free variant internally.
 - **CAS2 and CAS3 do not trigger the PPC prompt.** Their own new-work paths return `CAS2_HIDE` or `CAS3_HIDE` only when the PPC tree would return `PPC_NOT_STARTED`. When the PPC tree returns `PPC_HIDE`, they continue their normal eligibility checks without PPC answers.
 - **`CAS1_PLACEMENT_REQUEST_REJECTED` does not count.** That status means the application was accepted but a placement request was rejected; a new application is not needed.
 

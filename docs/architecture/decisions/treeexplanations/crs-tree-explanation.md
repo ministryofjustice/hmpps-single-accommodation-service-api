@@ -1,6 +1,6 @@
 # How the CRS rules graph determines a status
 
-Date: 2026-12-16
+Date: 2026-12-17
 
 ## Purpose
 
@@ -9,7 +9,7 @@ This document explains how the CRS (Commissioned Rehabilitative Services) tree i
 ## How to read the graph
 
 - A **ruleset** node contains one rule. If the rule fails, evaluation follows the **FAIL** edge; otherwise it follows the **PASS** edge.
-- **Naming:** a ruleset is named after what you need to pass it (for example `NotMaleRuleSet` passes when the person is not male). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
+- **Naming:** a ruleset is named after what you need to pass it (for example "PASS if the person is not Male"). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `CRS_SUBMITTED`.
 - A **context updater** sets a provisional status, such as `CRS_NOT_STARTED_REFERRAL`, and evaluation continues. That provisional status is returned only if every later check passes.
 - `CRS_NOT_REQUIRED` is returned with the failure reason of the rule that failed. This tree never returns a "not eligible" status: a person who does not need a referral is shown as not required.

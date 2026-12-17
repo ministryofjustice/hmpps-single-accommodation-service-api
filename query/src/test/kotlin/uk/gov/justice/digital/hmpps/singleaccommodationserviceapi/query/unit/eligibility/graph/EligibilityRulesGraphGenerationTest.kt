@@ -124,6 +124,11 @@ class EligibilityRulesGraphGenerationTest {
                   "process, from application through assessment, offer and arrival.",
               )
             val cas2Nodes = trees.getValue("CAS2")["nodes"].toList()
+            val currentAccommodation = cas2Nodes.single {
+              it["title"].asText() == "PASS if the person is not in CAS2, CAS3 or the community"
+            }
+            assertThat(currentAccommodation["rulesAreMutuallyExclusive"].asBoolean()).isTrue()
+            assertThat(currentAccommodation["sourcePath"].asText()).endsWith("/trees/Cas2EligibilityTreeProvider.kt")
             val cas2Titles = cas2Nodes.map { it["title"].asText() }
             assertThat(cas2Titles).contains(
               "Awaiting arrival",

@@ -53,6 +53,22 @@ class DecisionTreeBuilderTest {
   }
 
   @Test
+  fun `inline ruleSet supports mutually exclusive rules`() {
+    val firstRule: Rule = mockk()
+    val secondRule: Rule = mockk()
+    val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
+    val outcome = builder.confirmed()
+
+    val node = builder.ruleSet("Check accommodation", firstRule, secondRule, rulesAreMutuallyExclusive = true)
+      .onPass(outcome)
+      .onFail(outcome)
+      .build()
+
+    assertThat(node.ruleSet.getRules()).containsExactly(firstRule, secondRule)
+    assertThat(node.ruleSet.rulesAreMutuallyExclusive).isTrue()
+  }
+
+  @Test
   fun `named outcomes expose graph labels`() {
     val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine)
 

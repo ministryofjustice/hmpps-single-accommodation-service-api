@@ -1,6 +1,6 @@
 # How the CAS1 rules graph determines a status
 
-Date: 2026-12-16
+Date: 2026-12-17
 
 ## Purpose
 
@@ -9,7 +9,7 @@ This document explains how the CAS1 (Approved Premises) tree in the eligibility 
 ## How to read the graph
 
 - A **ruleset** node contains one or more rules. If any rule fails, evaluation follows the **FAIL** edge; otherwise it follows the **PASS** edge.
-- **Naming:** a ruleset is named after what you need to pass it (for example `NotMaleRuleSet` passes when the person is not male). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
+- **Naming:** a ruleset is named after what you need to pass it (for example "PASS if the person is not Male"). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `CAS1_ARRIVED`.
 - A **context updater** can set a provisional status, such as `CAS1_NOT_STARTED`, and evaluation continues; the provisional status is returned only if every later check passes. The `CAS1_UPCOMING` context updater is terminal and replaces that provisional status.
 - `CAS1_NOT_ELIGIBLE` is returned with the failure reason of the rule that failed.
