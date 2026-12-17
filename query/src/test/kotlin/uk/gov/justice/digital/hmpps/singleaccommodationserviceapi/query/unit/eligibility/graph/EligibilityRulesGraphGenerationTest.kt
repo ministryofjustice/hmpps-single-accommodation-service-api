@@ -109,6 +109,7 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(titles.count { it == "Placement request not started" }).isEqualTo(2)
             val pending = cas1Nodes.single { it["title"].asText().contains("not 'Pending placement request'") }
             assertThat(pending["label"].asText()).isEqualTo(pending["title"].asText())
+            assertThat(pending["sourcePath"].asText()).endsWith("/trees/Cas1EligibilityTreeProvider.kt")
             val updater = cas1Nodes.single { it["title"].asText() == "Set current status to 'Not started'" }
             assertThat(
               cas1Nodes.flatMap { listOf(it["onPass"], it["onFail"]) }

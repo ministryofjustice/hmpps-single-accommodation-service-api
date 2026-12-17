@@ -19,6 +19,13 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
     engine = engine,
   )
 
+  fun ruleSet(name: String, vararg rules: Rule): RuleSetNodeBuilder<S> = ruleSet(
+    object : RuleSet {
+      override val name: String = name
+      override fun getRules(): List<Rule> = rules.toList()
+    },
+  )
+
   /**
    * Creates a terminal outcome node that returns the given status
    *

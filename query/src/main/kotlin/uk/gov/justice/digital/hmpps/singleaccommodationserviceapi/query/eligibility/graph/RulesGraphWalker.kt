@@ -20,11 +20,23 @@ class RulesGraphWalker {
   val usedNodeIds = mutableMapOf<String, Any>()
   val edges = mutableListOf<GraphEdge>()
 
-  fun walk(provider: EligibilityTreeProvider<*>): RulesGraph = walk(
-    treeName = treeName(provider),
-    root = provider.tree(),
-    info = provider.treeInfo,
-  )
+  fun walk(provider: EligibilityTreeProvider<*>): RulesGraph {
+    val graph = walk(
+      treeName = treeName(provider),
+      root = provider.tree(),
+      info = provider.treeInfo,
+    )
+    val providerSourcePath = sourceLinkPath(provider::class)
+    return graph.copy(
+      nodes = graph.nodes.map { node ->
+        if (node.ruleSet?.javaClass?.isAnonymousClass == true) {
+          node.copy(sourcePath = providerSourcePath)
+        } else {
+          node
+        }
+      },
+    )
+  }
 
   fun walk(treeName: String, root: DecisionNode<*>, info: EligibilityTreeInfo? = null): RulesGraph {
     visit(root)

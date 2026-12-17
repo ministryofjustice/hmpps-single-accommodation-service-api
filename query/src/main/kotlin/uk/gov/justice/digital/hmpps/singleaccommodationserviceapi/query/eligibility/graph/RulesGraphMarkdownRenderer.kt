@@ -216,7 +216,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
       GraphNodeKind.RULE_SET -> "RuleSet"
       GraphNodeKind.OUTCOME -> "Outcome"
     }
-    val ruleSetClassName = node.ruleSet?.javaClass?.simpleName?.let { " `$it`" } ?: ""
+    val ruleSetClassName = node.ruleSet?.javaClass?.simpleName?.takeIf { it.isNotEmpty() }?.let { " `$it`" } ?: ""
     val title = node.title.replace(Regex("""\s*\n\s*"""), " ")
     append("**$title** ($kind)$ruleSetClassName")
     if (node.kind == GraphNodeKind.RULE_SET) {
