@@ -204,6 +204,7 @@ private val adminJobControllerMap: Map<String, Set<String>> =
     "POST /admin/replay-failed-refresh-requests" to setOf("SAS_ADMIN_RW"),
     "POST /admin/archive-cases-by-crn" to setOf("SAS_ADMIN_RW"),
     "PUT /admin/replay-failed-inbox-events" to setOf("SAS_ADMIN_RW"),
+    "DELETE /admin/public-protection-checker/{crn}" to setOf("SAS_ADMIN_RW"),
   )
 
 private val externalReferralControllerMap: Map<String, Set<String>> =
