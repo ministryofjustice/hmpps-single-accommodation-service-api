@@ -18,6 +18,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ti
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.VerificationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.WithdrawalReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.AccommodationSettledType
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.AccommodationTypeEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.CaseEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.DutyToReferEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.LocalAuthorityAreaEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.ProposedAccommodationEntity
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.UserEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.AccommodationTypeRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.CaseRepository
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.repository.DutyToReferRepository
@@ -29,6 +35,7 @@ import uk.gov.justice.hmpps.kotlin.sar.HmppsSubjectAccessRequestContent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.UUID
 
 @Service
 @Transactional(readOnly = true)
@@ -65,7 +72,7 @@ class SubjectAccessRequestService(
     return HmppsSubjectAccessRequestContent(content = sarResult)
   }
 
-  @Suppress("LongMethod", "CyclomaticComplexMethod", "ReturnCount")
+  @Suppress("ReturnCount")
   fun getSarResult(
     crn: String?,
     prisonNumber: String?,
@@ -74,20 +81,38 @@ class SubjectAccessRequestService(
   ): Map<String, Any>? {
     if (crn == null && prisonNumber == null) return null
 
-    val caseEntity =
-      caseRepository.findCaseForSubjectAccessRequest(crn = crn, prisonNumber = prisonNumber) ?: return null
+    val caseData = caseRepository.findCasesForSubjectAccessRequest(crn = crn, prisonNumber = prisonNumber)
+      .mapNotNull { getCaseData(it, startDate, endDate) }
+    if (caseData.isEmpty()) return null
 
-    val caseId = caseEntity.id
-    val personCrn = caseEntity.latestCrn()
+    val lookups = SarLookups(
+      users = userRepository.findAll().associateBy { it.id },
+      accTypes = accommodationTypeRepository.findAll().associateBy { it.id },
+      laas = localAuthorityAreaRepository.findAll().associateBy { it.id },
+    )
 
-    val accommodations = proposedAccommodationRepository.findAllForSar(caseId, startDate, endDate)
-    val dutyToRefers = dutyToReferRepository.findAllForSar(caseId, startDate, endDate)
+    val mappedCases = caseData.map { mapCaseData(it, lookups) }
+
+    // TODO group items by CRN in the response and SAR template once a prison number can map to multiple cases
+    return mapOf(
+      "ProposedAccommodations" to mappedCases.flatMap { it.accommodations },
+      "DutyToRefer" to mappedCases.flatMap { it.dutyToRefers },
+    )
+  }
+
+  private fun getCaseData(caseEntity: CaseEntity, startDate: Instant?, endDate: Instant?): CaseSarData? {
+    val accommodations = proposedAccommodationRepository.findAllForSar(caseEntity.id, startDate, endDate)
+    val dutyToRefers = dutyToReferRepository.findAllForSar(caseEntity.id, startDate, endDate)
 
     if (accommodations.isEmpty() && dutyToRefers.isEmpty()) return null
 
-    val users = userRepository.findAll().associateBy { it.id }
-    val accTypes = accommodationTypeRepository.findAll().associateBy { it.id }
-    val laas = localAuthorityAreaRepository.findAll().associateBy { it.id }
+    return CaseSarData(caseEntity.latestCrn(), accommodations, dutyToRefers)
+  }
+
+  @Suppress("LongMethod", "CyclomaticComplexMethod")
+  private fun mapCaseData(caseData: CaseSarData, lookups: SarLookups): MappedCaseSarData {
+    val (personCrn, accommodations, dutyToRefers) = caseData
+    val (users, accTypes, laas) = lookups
 
     val nestedDutyToRefers = dutyToRefers.map { dtr ->
       val dtrCreatedByUser = users[dtr.createdByUserId]?.username ?: "Unknown"
@@ -175,9 +200,23 @@ class SubjectAccessRequestService(
       paMap
     }
 
-    return mapOf(
-      "ProposedAccommodations" to nestedAccommodations,
-      "DutyToRefer" to nestedDutyToRefers,
-    )
+    return MappedCaseSarData(nestedAccommodations, nestedDutyToRefers)
   }
+
+  private data class CaseSarData(
+    val crn: String,
+    val accommodations: List<ProposedAccommodationEntity>,
+    val dutyToRefers: List<DutyToReferEntity>,
+  )
+
+  private data class MappedCaseSarData(
+    val accommodations: List<Map<Any?, Any?>>,
+    val dutyToRefers: List<Map<Any?, Any?>>,
+  )
+
+  private data class SarLookups(
+    val users: Map<UUID, UserEntity>,
+    val accTypes: Map<UUID, AccommodationTypeEntity>,
+    val laas: Map<UUID, LocalAuthorityAreaEntity>,
+  )
 }

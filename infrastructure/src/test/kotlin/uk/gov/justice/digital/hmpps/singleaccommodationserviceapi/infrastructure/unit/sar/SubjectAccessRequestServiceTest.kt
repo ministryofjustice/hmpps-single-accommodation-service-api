@@ -101,8 +101,8 @@ class SubjectAccessRequestServiceTest {
       proposedAccommodation.notes.add(note)
 
       every {
-        caseRepository.findCaseForSubjectAccessRequest(crn, null)
-      } returns caseEntity
+        caseRepository.findCasesForSubjectAccessRequest(crn, null)
+      } returns listOf(caseEntity)
 
       every {
         proposedAccommodationRepository.findAllForSar(caseEntity.id, any(), any())
@@ -195,8 +195,8 @@ class SubjectAccessRequestServiceTest {
       proposedAccommodation.notes.add(note)
 
       every {
-        caseRepository.findCaseForSubjectAccessRequest(crn, null)
-      } returns caseEntity
+        caseRepository.findCasesForSubjectAccessRequest(crn, null)
+      } returns listOf(caseEntity)
 
       every {
         proposedAccommodationRepository.findAllForSar(caseEntity.id, any(), any())
@@ -256,13 +256,13 @@ class SubjectAccessRequestServiceTest {
       )
 
       assertThat(result).isNull()
-      verify(exactly = 0) { caseRepository.findCaseForSubjectAccessRequest(any(), any()) }
+      verify(exactly = 0) { caseRepository.findCasesForSubjectAccessRequest(any(), any()) }
     }
 
     @Test
     fun `returns null when case is not found in caseRepository`() {
       val crn = "X999999"
-      every { caseRepository.findCaseForSubjectAccessRequest(crn, null) } returns null
+      every { caseRepository.findCasesForSubjectAccessRequest(crn, null) } returns emptyList()
 
       val result = subjectAccessRequestService.getSarResult(
         crn = crn,
@@ -279,7 +279,7 @@ class SubjectAccessRequestServiceTest {
       val crn = "X123456"
       val caseEntity = buildCaseEntity { withCrn(crn) }
 
-      every { caseRepository.findCaseForSubjectAccessRequest(crn, null) } returns caseEntity
+      every { caseRepository.findCasesForSubjectAccessRequest(crn, null) } returns listOf(caseEntity)
       every { proposedAccommodationRepository.findAllForSar(caseEntity.id, any(), any()) } returns emptyList()
       every { dutyToReferRepository.findAllForSar(caseEntity.id, any(), any()) } returns emptyList()
 
@@ -292,6 +292,43 @@ class SubjectAccessRequestServiceTest {
 
       assertThat(result).isNull()
       verify(exactly = 0) { userRepository.findAll() }
+    }
+
+    @Test
+    fun `combines data from every case in the order returned by caseRepository`() {
+      val firstCrn = "X123456"
+      val secondCrn = "X654321"
+      val firstCase = buildCaseEntity { withCrn(firstCrn) }
+      val secondCase = buildCaseEntity { withCrn(secondCrn) }
+
+      every {
+        caseRepository.findCasesForSubjectAccessRequest(firstCrn, "A1234BC")
+      } returns listOf(firstCase, secondCase)
+      every {
+        proposedAccommodationRepository.findAllForSar(firstCase.id, any(), any())
+      } returns listOf(buildProposedAccommodationEntity(caseId = firstCase.id))
+      every {
+        dutyToReferRepository.findAllForSar(firstCase.id, any(), any())
+      } returns listOf(buildDutyToReferEntity(caseId = firstCase.id))
+      every {
+        proposedAccommodationRepository.findAllForSar(secondCase.id, any(), any())
+      } returns listOf(buildProposedAccommodationEntity(caseId = secondCase.id))
+      every {
+        dutyToReferRepository.findAllForSar(secondCase.id, any(), any())
+      } returns listOf(buildDutyToReferEntity(caseId = secondCase.id))
+      stubLookups()
+
+      val result = subjectAccessRequestService.getSarResult(
+        crn = firstCrn,
+        prisonNumber = "A1234BC",
+        startDate = Instant.MIN,
+        endDate = Instant.MAX,
+      )
+
+      val pas = result!!["ProposedAccommodations"] as List<Map<String, Any?>>
+      assertThat(pas.map { it["crn"] }).containsExactly(firstCrn, secondCrn)
+      val dtrs = result["DutyToRefer"] as List<Map<String, Any?>>
+      assertThat(dtrs.map { it["crn"] }).containsExactly(firstCrn, secondCrn)
     }
 
     @Test
@@ -313,7 +350,7 @@ class SubjectAccessRequestServiceTest {
         this.accommodationTypeId = unknownTypeId
       }
 
-      every { caseRepository.findCaseForSubjectAccessRequest(crn, null) } returns caseEntity
+      every { caseRepository.findCasesForSubjectAccessRequest(crn, null) } returns listOf(caseEntity)
       every {
         proposedAccommodationRepository.findAllForSar(
           caseEntity.id,
@@ -322,9 +359,7 @@ class SubjectAccessRequestServiceTest {
         )
       } returns listOf(proposedAccommodation)
       every { dutyToReferRepository.findAllForSar(caseEntity.id, any(), any()) } returns listOf(dutyToRefer)
-      every { userRepository.findAll() } returns emptyList()
-      every { accommodationTypeRepository.findAll() } returns emptyList()
-      every { localAuthorityAreaRepository.findAll() } returns emptyList()
+      stubLookups()
 
       val result = subjectAccessRequestService.getSarResult(
         crn = crn,
@@ -358,7 +393,7 @@ class SubjectAccessRequestServiceTest {
 
       val dutyToRefer = buildDutyToReferEntity(caseId = caseEntity.id)
 
-      every { caseRepository.findCaseForSubjectAccessRequest(crn, null) } returns caseEntity
+      every { caseRepository.findCasesForSubjectAccessRequest(crn, null) } returns listOf(caseEntity)
       every {
         proposedAccommodationRepository.findAllForSar(
           caseEntity.id,
@@ -373,9 +408,7 @@ class SubjectAccessRequestServiceTest {
           expectedEndDate,
         )
       } returns listOf(dutyToRefer)
-      every { userRepository.findAll() } returns emptyList()
-      every { accommodationTypeRepository.findAll() } returns emptyList()
-      every { localAuthorityAreaRepository.findAll() } returns emptyList()
+      stubLookups()
 
       val content = subjectAccessRequestService.getContentFor(
         prn = null,
@@ -395,7 +428,7 @@ class SubjectAccessRequestServiceTest {
     @Test
     fun `getContentFor returns null when getSarResult returns null`() {
       val crn = "X999999"
-      every { caseRepository.findCaseForSubjectAccessRequest(crn, null) } returns null
+      every { caseRepository.findCasesForSubjectAccessRequest(crn, null) } returns emptyList()
 
       val content = subjectAccessRequestService.getContentFor(
         prn = null,
@@ -406,5 +439,11 @@ class SubjectAccessRequestServiceTest {
 
       assertThat(content).isNull()
     }
+  }
+
+  private fun stubLookups() {
+    every { userRepository.findAll() } returns emptyList()
+    every { accommodationTypeRepository.findAll() } returns emptyList()
+    every { localAuthorityAreaRepository.findAll() } returns emptyList()
   }
 }

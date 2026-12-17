@@ -553,7 +553,7 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
 
     assertThat(result).isEqualTo(CaseRefreshCompletionService.Result.IGNORED_CASE_NOT_FOUND)
     assertThat(caseRefreshRequestRepository.findAll()).isEmpty()
-    assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)!!.tierScore).isEqualTo("A")
+    assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().tierScore).isEqualTo("A")
   }
 
   @Test
@@ -562,7 +562,7 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
 
     assertThat(caseRepository.archiveById(case.id)).isEqualTo(1)
     assertThat(caseRepository.archiveById(case.id)).isZero()
-    assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)!!.version).isEqualTo(case.version + 1)
+    assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().version).isEqualTo(case.version + 1)
   }
 
   @Test
@@ -579,7 +579,7 @@ class CaseRefreshWorkerIT : DomainEventIntegrationTestBase() {
     assertThat(result.refreshedCount).isZero()
     assertThat(result.failedCount).isZero()
     assertThat(caseRefreshRequestRepository.findAll()).isEmpty()
-    assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)!!.tierScore).isEqualTo("A")
+    assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().tierScore).isEqualTo("A")
   }
 
   private fun projection() = CaseMutationOrchestrationDto(

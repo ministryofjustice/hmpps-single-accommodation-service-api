@@ -64,7 +64,7 @@ class CprProbationRecordDeletedHandlerIT : DomainEventIntegrationTestBase() {
     }.isInstanceOf(ObjectOptimisticLockingFailureException::class.java)
 
     assertThat(caseRepository.findByCrn(crn)).isNull()
-    assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)!!.archived).isTrue()
+    assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().archived).isTrue()
   }
 
   @Test
@@ -76,7 +76,7 @@ class CprProbationRecordDeletedHandlerIT : DomainEventIntegrationTestBase() {
     assertThat(caseRefreshCompletionService.completeRefresh(claim, projection()))
       .isEqualTo(CaseRefreshCompletionService.Result.IGNORED_STALE_CLAIM)
     assertThat(caseRepository.findByCrn(crn)).isNull()
-    assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)!!.archived).isTrue()
+    assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().archived).isTrue()
   }
 
   @Test
@@ -88,7 +88,7 @@ class CprProbationRecordDeletedHandlerIT : DomainEventIntegrationTestBase() {
     assertThat(cprProbationRecordDeletedHandler.handle(deletedEvent())).isEqualTo(InboxEventHandler.Result.PROCESSED)
 
     assertThat(caseRepository.findByCrn(crn)).isNull()
-    assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)!!.archived).isTrue()
+    assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().archived).isTrue()
   }
 
   private fun saveCaseWithClaimedRefresh(): CaseRefreshRequestService.Claim {
