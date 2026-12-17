@@ -607,8 +607,8 @@ class AdminJobControllerIT : IntegrationTestBase() {
       assertThat(result.crnsNotFound).isEmpty()
 
       assertThat(caseRepository.findByCrns(listOf(refreshCrn, otherRefreshCrn))).isEmpty()
-      assertThat(caseRepository.findCaseForSubjectAccessRequest(refreshCrn, null)!!.archived).isTrue()
-      assertThat(caseRepository.findCaseForSubjectAccessRequest(otherRefreshCrn, null)!!.archived).isTrue()
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(refreshCrn, null).single().archived).isTrue()
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(otherRefreshCrn, null).single().archived).isTrue()
       assertThat(caseRefreshRequestRepository.findAll()).isEmpty()
       assertThat(caseRepository.findAllCrns()).doesNotContain(refreshCrn, otherRefreshCrn)
     }

@@ -94,17 +94,20 @@ WHERE NOT EXISTS (
   fun findUnpersistedCrns(crns: Array<String>): List<String>
 
   // this query ignores the archived status for SAR
+  // ordered by when their first matching identifier was created
   @Query(
     nativeQuery = true,
     value = """
-    SELECT DISTINCT c.*
+    SELECT c.*
     FROM sas_case c
     JOIN sas_case_identifier sci ON sci.case_id = c.id
     WHERE (sci.identifier_type = 'CRN' AND sci.identifier = :crn)
       OR (sci.identifier_type = 'PRISON_NUMBER' AND sci.identifier = :prisonNumber)
+    GROUP BY c.id
+    ORDER BY MIN(sci.created_at), c.id
     """,
   )
-  fun findCaseForSubjectAccessRequest(crn: String?, prisonNumber: String?): CaseEntity?
+  fun findCasesForSubjectAccessRequest(crn: String?, prisonNumber: String?): List<CaseEntity>
 
   // native query so the archived = false @SQLRestriction on CaseEntity does not apply
   @Query(

@@ -96,7 +96,7 @@ class SarMiscTest : IntegrationTestBase() {
   inner class CaseRepositoryTest {
 
     @Test
-    fun `findCaseForSubjectAccessRequest finds a case by CRN when the prison number is null`() {
+    fun `findCasesForSubjectAccessRequest finds a case by CRN when the prison number is null`() {
       val crn = UUID.randomUUID().toString()
       val case = caseRepository.save(
         buildCaseEntity {
@@ -105,11 +105,11 @@ class SarMiscTest : IntegrationTestBase() {
         },
       )
 
-      assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)?.id).isEqualTo(case.id)
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().id).isEqualTo(case.id)
     }
 
     @Test
-    fun `findCaseForSubjectAccessRequest finds a case by prison number when the CRN is null`() {
+    fun `findCasesForSubjectAccessRequest finds a case by prison number when the CRN is null`() {
       val prisonNumber = UUID.randomUUID().toString()
       val case = caseRepository.save(
         buildCaseEntity {
@@ -118,11 +118,11 @@ class SarMiscTest : IntegrationTestBase() {
         },
       )
 
-      assertThat(caseRepository.findCaseForSubjectAccessRequest(null, prisonNumber)?.id).isEqualTo(case.id)
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(null, prisonNumber).single().id).isEqualTo(case.id)
     }
 
     @Test
-    fun `findCaseForSubjectAccessRequest finds an archived case`() {
+    fun `findCasesForSubjectAccessRequest finds an archived case`() {
       val crn = UUID.randomUUID().toString()
       val case = caseRepository.save(
         buildCaseEntity {
@@ -131,15 +131,36 @@ class SarMiscTest : IntegrationTestBase() {
         },
       )
 
-      assertThat(caseRepository.findCaseForSubjectAccessRequest(crn, null)?.id).isEqualTo(case.id)
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, null).single().id).isEqualTo(case.id)
     }
 
     @Test
-    fun `findCaseForSubjectAccessRequest returns null when no identifier matches`() {
+    fun `findCasesForSubjectAccessRequest returns no cases when no identifier matches`() {
       caseRepository.save(buildCaseEntity { withCrn(UUID.randomUUID().toString()) })
 
-      assertThat(caseRepository.findCaseForSubjectAccessRequest(UUID.randomUUID().toString(), null)).isNull()
-      assertThat(caseRepository.findCaseForSubjectAccessRequest(null, UUID.randomUUID().toString())).isNull()
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(UUID.randomUUID().toString(), null)).isEmpty()
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(null, UUID.randomUUID().toString())).isEmpty()
+    }
+
+    @Test
+    fun `findCasesForSubjectAccessRequest finds cases matched by a CRN and a prison number from different cases`() {
+      val crn = UUID.randomUUID().toString()
+      val prisonNumber = UUID.randomUUID().toString()
+      val caseA = caseRepository.save(
+        buildCaseEntity {
+          withCrn(crn)
+          withPrisonNumber(UUID.randomUUID().toString())
+        },
+      )
+      val caseB = caseRepository.save(
+        buildCaseEntity {
+          withCrn(UUID.randomUUID().toString())
+          withPrisonNumber(prisonNumber)
+        },
+      )
+
+      assertThat(caseRepository.findCasesForSubjectAccessRequest(crn, prisonNumber).map { it.id })
+        .containsExactlyInAnyOrder(caseA.id, caseB.id)
     }
   }
 }
