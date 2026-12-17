@@ -52,7 +52,6 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should calculate eligibility for pa for all scenarios`() {
     val scenarios = loadPaScenarios()
 

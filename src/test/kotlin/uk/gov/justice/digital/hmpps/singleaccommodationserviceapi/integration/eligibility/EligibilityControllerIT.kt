@@ -186,7 +186,6 @@ class EligibilityControllerIT : IntegrationTestBase() {
   inner class EligibilityForCrnV2 {
 
     @Test
-    @Suppress("LongMethod")
     fun `should get eligibility for crn`() {
       val tier = buildTier("B")
       ProbationIntegrationDeliusStubs.getCaseByCrn(
@@ -411,7 +410,6 @@ class EligibilityControllerIT : IntegrationTestBase() {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should continue evaluation and do not include 404 in upstream failures when tier returns not found`() {
       val cas1UpcomingRequestForPlacement = buildCas1ExternalRequestForPlacementOutcomeDto(
         applicationId = cas1ApplicationId,

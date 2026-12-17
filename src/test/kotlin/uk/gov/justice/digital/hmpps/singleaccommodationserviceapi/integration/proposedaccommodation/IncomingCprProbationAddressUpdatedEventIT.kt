@@ -65,7 +65,6 @@ class IncomingCprProbationAddressUpdatedEventIT : DomainEventIntegrationTestBase
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should process incoming HMPPS CPR_PROBATION_ADDRESS_UPDATED domain event and update related record when SAS has a matching record`() {
     val startDate = LocalDate.now(ZoneOffset.UTC).minusDays(20)
     val sasOriginProposedAccommodationEntity = buildProposedAccommodationEntity(

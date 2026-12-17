@@ -191,7 +191,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should get proposed-accommodations sorted by createdAt descending`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -361,7 +360,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should exclude FAILED proposed-accommodations sorted by createdAt descending with excludeVerificationFailed=true`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -512,7 +510,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should get all proposed-accommodations sorted by createdAt descending with excludeVerificationFailed=false`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -683,7 +680,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should exclude unconfirmed proposed-accommodations sorted by createdAt descending with confirmedOnly=true`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -799,7 +795,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should get all proposed-accommodations sorted by createdAt descending with confirmedOnly=false`() {
       createAndSaveProposedAccommodation(
         id = UUID.fromString("39ff1627-9001-4517-bbba-efa7360c87cd"),
@@ -1035,7 +1030,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should create 'Unconfirmed' proposed-accommodation and NOT POST to CPR and not publish sas-address-updated event and persists to database without cprAddressId or status`() {
     cacheHelper.cacheValueByCrn(
       crn,
@@ -1180,7 +1174,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should update 'Unconfirmed' proposed-accommodation to be 'Confirmed' and so POST to CPR and not publish sas-address-updated event and persist to database with cprAddressId and status`() {
     cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
     val existingEntity = proposedAccommodationRepository.save(
@@ -1461,7 +1454,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
 
   @Test
   @EnableMessageProcessing
-  @Suppress("LongMethod")
   fun `should downgrade 'Confirmed' proposed-accommodation to 'Unconfirmed' and so should publish sas-address-deleted event and should not POST to CPR`() {
     cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
     val confirmedStatus = EntityNextAccommodationStatus.YES
@@ -1709,7 +1701,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should return proposed accommodation timeline when 'Confirmed' proposed accommodation is created, then a note is added, and then the proposed accommodation is updated a couple of times`() {
     val firstAccommodationType = accommodationTypeRepository.findByCodeAndActiveIsTrue("A07A")!!
     val secondAccommodationType = accommodationTypeRepository.findByCodeAndActiveIsTrue("A01A")!!
@@ -2030,7 +2021,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
   inner class PostProposedAccommodationArrival {
     @Test
     @EnableMessageProcessing
-    @Suppress("LongMethod")
     fun `should arrive a 'Confirmed' proposed-accommodation and publish a sas-address-person-arrived event and transition database record appropriately`() {
       cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
       val accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(AddressUsageCode.A07B.name)!!
@@ -2185,7 +2175,6 @@ class ProposedAccommodationControllerIT : DomainEventIntegrationTestBase() {
 
     @Test
     @EnableMessageProcessing
-    @Suppress("LongMethod")
     fun `should arrive a 'Unconfirmed' proposed-accommodation and publish event and transition database record appropriately when WITHOUT_VERIFICATION`() {
       cacheHelper.cacheValueByCrn(crn, cacheKey = GET_CORE_PERSON_RECORD_BY_CRN, cacheValue = buildCorePersonRecord())
       val accommodationTypeEntity = accommodationTypeRepository.findByCodeAndActiveIsTrue(AddressUsageCode.A07B.name)!!

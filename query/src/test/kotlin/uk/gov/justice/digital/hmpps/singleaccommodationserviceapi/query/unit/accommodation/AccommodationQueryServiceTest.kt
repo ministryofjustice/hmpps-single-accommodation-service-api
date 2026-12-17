@@ -100,7 +100,6 @@ class AccommodationQueryServiceTest {
   @Nested
   inner class GetAccommodationHistory {
     @Test
-    @Suppress("LongMethod")
     fun `getAccommodationHistory should orchestrate calls and map addresses`() {
       val caseEntity = buildCaseEntity {
         withCrn(crn)
@@ -196,7 +195,6 @@ class AccommodationQueryServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `getAccommodationHistory should orchestrate calls and map addresses and include prison at top if in prison`() {
       val prisoner = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN, prisonName = "A Prison")
       val caseEntity = buildCaseEntity {
@@ -296,7 +294,6 @@ class AccommodationQueryServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `getAccommodationHistory should orchestrate calls and map addresses and sort by start date`() {
       val referenceDate = LocalDate.of(2024, 10, 17)
       val prisoner = buildPrisoner(prisonNumber = prisonNumber, inOutStatus = InOutStatus.IN, prisonName = "A Prison")
@@ -532,7 +529,6 @@ class AccommodationQueryServiceTest {
   @Nested
   inner class GetAllAccommodations {
     @Test
-    @Suppress("LongMethod")
     fun `getAllAccommodations should orchestrate call and return all accommodations`() {
       val caseEntity = buildCaseEntity {
         withCrn(crn)

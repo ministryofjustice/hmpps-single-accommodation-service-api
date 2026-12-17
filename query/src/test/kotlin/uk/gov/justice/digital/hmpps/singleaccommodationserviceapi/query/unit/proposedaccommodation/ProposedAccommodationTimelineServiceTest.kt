@@ -104,7 +104,6 @@ class ProposedAccommodationTimelineServiceTest {
     }
 
     @Test
-    @Suppress("LongMethod")
     fun `should return proposed accommodation timeline when proposed accommodation record exists and related note exists`() {
       val user1Id = UUID.randomUUID()
       val user2Id = UUID.randomUUID()

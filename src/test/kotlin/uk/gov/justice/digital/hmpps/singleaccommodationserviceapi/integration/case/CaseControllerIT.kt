@@ -239,7 +239,6 @@ class CaseControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should sort case list by accommodation status`() {
     val staff = buildOfficer(username = deliusUser.username)
     val settledCase = buildCase(

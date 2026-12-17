@@ -249,7 +249,6 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should get current accommodation for crn`() {
     val corePersonRecord = buildCorePersonRecord(
       identifiers = buildIdentifiers(crns = listOf(crn)),
@@ -321,7 +320,6 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should get current accommodation for crn when it is a prison`() {
     val cas1CurrentPremises = buildCas1PlacementV2()
     val corePersonRecord = buildCorePersonRecord(
@@ -401,7 +399,6 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should get current accommodation for crn when it is a cas1 current premises`() {
     val postcode = "SW1A 1AA"
     val cas1CurrentPremises = buildCas1PlacementV2(
@@ -494,7 +491,6 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should get current accommodation for crn when it is a cas3 current premises`() {
     val postcode1 = "SW1A 1AA"
     val postcode2 = "Sw1A1AA    "
@@ -680,7 +676,6 @@ class AccommodationControllerIT : IntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should get the earliest next accommodation even when a newer application has a later placement`() {
     val nextAddress = buildCanonicalAddress(
       cprAddressId = UUID.randomUUID(),

@@ -201,7 +201,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should get proposed-accommodations by crn when there are two 'Unconfirmed' SAS Proposed Accommodations only - no sync required`() {
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = true) { withCrn(crn) })
     val olderEntityAccommodationTypeEntity =
@@ -525,7 +524,6 @@ class ProposedAccommodationDeliusSyncIT : DomainEventIntegrationTestBase() {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should sync SAS record when there are some further updates in Delius even after SAS updates the record`() {
     val crn = "ABCDEFG"
     caseEntity = caseRepository.save(buildCaseEntity(hasSyncedCprProposedAccommodation = false) { withCrn(crn) })

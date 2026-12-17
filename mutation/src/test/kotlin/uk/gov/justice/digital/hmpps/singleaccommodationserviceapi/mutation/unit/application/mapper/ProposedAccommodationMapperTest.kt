@@ -362,7 +362,6 @@ class ProposedAccommodationMapperTest {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `toAggregate maps all fields correctly`() {
     val currentAccommodation = buildAccommodationSummaryDto(
       type = buildAccommodationTypeDto(

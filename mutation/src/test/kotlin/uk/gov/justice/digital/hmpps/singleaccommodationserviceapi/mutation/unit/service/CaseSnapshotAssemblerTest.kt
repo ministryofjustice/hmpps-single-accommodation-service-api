@@ -39,7 +39,6 @@ class CaseSnapshotAssemblerTest {
   lateinit var caseSnapshotAssembler: CaseSnapshotAssembler
 
   @Test
-  @Suppress("LongMethod")
   fun `upsertCase() calculates accommodation summaries from the DTO and applies them onto the aggregate`() {
     val crn = "X12345"
     val cpr = buildCorePersonRecord()

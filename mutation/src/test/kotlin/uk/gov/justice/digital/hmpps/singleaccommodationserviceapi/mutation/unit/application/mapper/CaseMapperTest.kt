@@ -115,7 +115,6 @@ class CaseMapperTest {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `merge updates the entity correctly`() {
     val id = UUID.randomUUID()
     val identifier = UUID.randomUUID().toString()

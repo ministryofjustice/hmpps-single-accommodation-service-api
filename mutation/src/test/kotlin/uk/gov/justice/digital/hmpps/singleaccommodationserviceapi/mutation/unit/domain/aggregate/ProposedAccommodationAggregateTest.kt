@@ -1079,7 +1079,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should syncProposedAccommodation for update scenario (where exists in both nDelius and SAS) and not add AccommodationUpdatedDomainEvent domain event to list`() {
     val caseId = UUID.randomUUID()
     val commonCprAddressId = UUID.randomUUID()
@@ -1413,7 +1412,6 @@ class ProposedAccommodationAggregateTest {
   }
 
   @Test
-  @Suppress("LongMethod")
   fun `should syncProposedAccommodation for update scenario when accommodationType is null`() {
     val caseId = UUID.randomUUID()
     val commonCprAddressId = UUID.randomUUID()

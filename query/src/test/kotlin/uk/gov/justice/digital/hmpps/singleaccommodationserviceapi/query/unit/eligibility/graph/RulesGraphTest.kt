@@ -238,7 +238,7 @@ class RulesGraphTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
-    @Suppress("CyclomaticComplexMethod", "LongMethod")
+    @Suppress("CyclomaticComplexMethod")
     fun `shared updater has one continuation per destination`(sameDestination: Boolean) {
       val updater = StubContextUpdater()
       val confirmed = builder.confirmed()
