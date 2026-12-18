@@ -176,7 +176,7 @@ internal fun contextUpdaterInfo(
   updater: ContextUpdater<*, *>?,
   updaterKind: ContextUpdaterKind,
 ): ContextUpdaterInfo? {
-  if (updater == null) return null
+  if (updater == null || updater is ContextUpdater.Companion.Identity<*, *>) return null
   val kClass = updater::class
   val simple = kClass.simpleName
   if (simple.isNullOrBlank()) {

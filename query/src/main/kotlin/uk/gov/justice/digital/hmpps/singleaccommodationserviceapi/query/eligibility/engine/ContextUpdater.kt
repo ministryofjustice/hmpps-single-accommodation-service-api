@@ -56,9 +56,14 @@ abstract class ContextUpdater<I, S : EligibilityTreeResultStatus> {
   ): EligibilityTreeResult<S> = outcomes.getValue(key).toResult(actionStartDate)
 
   companion object {
-    fun <I, S : EligibilityTreeResultStatus> identity(): ContextUpdater<I, S> = Identity<I, S>()
+    /**
+     * A ContextUpdater that retains the current status, but resets failure reasons
+     */
+    fun <I, S : EligibilityTreeResultStatus> identity(): ContextUpdater<I, S> = Identity()
 
-    /** Always set the value of [EvaluationContext.currentResult] to the same given value */
+    /**
+     * A Context update that set the value of [EvaluationContext.currentResult] to the given value
+     */
     fun <I, S : EligibilityTreeResultStatus> constant(
       result: EligibilityTreeResult<S>,
     ): ContextUpdater<I, S> = object : ContextUpdater<I, S>() {

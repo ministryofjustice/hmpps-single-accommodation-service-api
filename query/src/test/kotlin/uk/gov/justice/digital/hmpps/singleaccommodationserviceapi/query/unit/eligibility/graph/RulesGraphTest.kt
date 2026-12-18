@@ -412,25 +412,40 @@ class RulesGraphTest {
     }
 
     @Test
-    fun `continueWith emits PASS and FAIL to the same node`() {
+    fun `propagating context preserves the earlier status on the path to confirmed`() {
       val confirmed = builder.confirmed()
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed).propagateContextOnFailure()
         .build()
 
-      val graph = RulesGraphWalker().walk("DTR", upcoming)
+      val root = builder
+        .ruleSet(StubRuleSet(rules = listOf(StubRule("initial")), name = "Initial"))
+        .onPassAndFail(upcoming)
+        .applyContextUpdaterOnPass(
+          ContextUpdater.constant(
+            EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
+          ),
+        )
+        .build()
 
-      val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
+      val graph = RulesGraphWalker().walk("DTR", root)
+
+      val initial = graph.nodes.single { it.title == "Initial" }
+      val upcomingNode = graph.nodes.single { it.title == "Upcoming" }
+      val simulatedStatus = (upcomingNode.onFailContextUpdater ?: initial.onPassContextUpdater)
+        ?.outcomes?.values?.single()?.serviceStatus
+      assertThat(simulatedStatus).isEqualTo(Cas1EligibilityTreeStatus.NOT_STARTED)
+
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
-      assertThat(graph.edges).containsExactlyInAnyOrder(
+      assertThat(graph.edges.filter { it.from == upcomingNode.id }).containsExactlyInAnyOrder(
         GraphEdge(
-          upcomingId,
+          upcomingNode.id,
           confirmedId,
           "PASS",
         ),
         GraphEdge(
-          upcomingId,
+          upcomingNode.id,
           confirmedId,
           "FAIL",
         ),
