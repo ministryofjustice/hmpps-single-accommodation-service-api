@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility
 
 import io.mockk.every
+import io.mockk.excludeRecords
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.AssertionsForClassTypes.fail
@@ -37,10 +38,11 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationService
@@ -212,15 +214,17 @@ abstract class EligibilityScenarioTestBase {
     cas1Tree: Cas1EligibilityTreeProvider,
     outcomeForCrn: (String) -> Pair<Cas1EligibilityTreeStatus, LocalDate>,
   ) {
-    doReturn(
-      OutcomeNode<Cas1EligibilityTreeStatus> { context ->
-        val (status, referenceDate) = outcomeForCrn(context.data.crn)
-        EligibilityTreeResult(
-          serviceStatus = status,
-          actionStartDate = referenceDate.takeIf { status.isUpcoming },
-        )
-      },
-    ).`when`(cas1Tree).treeIgnoringPpc()
+    val node = mockk<DecisionNode<Cas1EligibilityTreeStatus>>()
+    every { node.eval(any()) } answers {
+      val context = firstArg<EvaluationContext<Cas1EligibilityTreeStatus>>()
+      val (status, referenceDate) = outcomeForCrn(context.data.crn)
+      EligibilityTreeResult(
+        serviceStatus = status,
+        actionStartDate = referenceDate.takeIf { status.isUpcoming },
+      )
+    }
+    excludeRecords { node.eval(any()) }
+    doReturn(node).`when`(cas1Tree).treeIgnoringPpc()
   }
 
   protected fun String.expandCas1TreeStatuses(): List<Cas1EligibilityTreeStatus> {

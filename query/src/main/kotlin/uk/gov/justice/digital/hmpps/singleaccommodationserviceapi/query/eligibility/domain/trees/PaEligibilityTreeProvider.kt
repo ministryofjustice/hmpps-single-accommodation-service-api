@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1ApplicationInflightRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3ApplicationInflightRule
@@ -9,11 +10,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class PaEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<PaEligibilityTreeStatus>,
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val cas1ApplicationInflight: Cas1ApplicationInflightRule,
   private val cas3ApplicationInflight: Cas3ApplicationInflightRule,
   private val noNextAccommodation: NoNextAccommodationRule,
@@ -21,7 +24,10 @@ class PaEligibilityTreeProvider(
 
   private val tree: DecisionNode<PaEligibilityTreeStatus> by lazy { build() }
 
+  private val builder by lazy { DecisionTreeBuilder<PaEligibilityTreeStatus>(engine, treeInfo) }
+
   override val treeInfo = EligibilityTreeInfo(
+    id = "PA",
     fullName = "Proposed accommodation",
     description =
     "Works out whether the person has proposed (next) accommodation and whether any CAS1 or CAS3 applications are " +

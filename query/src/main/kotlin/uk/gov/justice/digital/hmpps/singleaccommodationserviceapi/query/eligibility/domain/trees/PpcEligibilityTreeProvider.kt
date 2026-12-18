@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1StatusNotUpcomingOrStartableRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcAnswersNotPresentRule
@@ -11,11 +12,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class PpcEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<PpcEligibilityTreeStatus>,
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val ppcAnswersNotPresent: PpcAnswersNotPresentRule,
   private val ppcNoImminentRisk: PpcNoImminentRiskRule,
   private val ppcNoRiskWithOtherMeasures: PpcNoRiskWithOtherMeasuresRule,
@@ -25,7 +28,10 @@ class PpcEligibilityTreeProvider(
 
   private val tree: DecisionNode<PpcEligibilityTreeStatus> by lazy { build() }
 
+  private val builder by lazy { DecisionTreeBuilder<PpcEligibilityTreeStatus>(engine, treeInfo) }
+
   override val treeInfo = EligibilityTreeInfo(
+    id = "PPC",
     fullName = "Public protection checker",
     description =
     "Reports whether the public protection checker has been completed and whether a protection need was identified.",

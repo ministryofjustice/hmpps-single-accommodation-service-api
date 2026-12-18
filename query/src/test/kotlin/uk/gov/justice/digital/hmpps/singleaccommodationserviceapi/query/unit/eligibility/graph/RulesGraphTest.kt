@@ -27,6 +27,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.TreeExplanation
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadScenarioChangeDates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadTreeExplanations
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRuleSet
@@ -36,8 +37,10 @@ import java.time.LocalDate
 
 class RulesGraphTest {
 
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(RulesEngine(DefaultRuleSetEvaluator()))
-  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(RulesEngine(DefaultRuleSetEvaluator()))
+  private val engine = RulesEngine(DefaultRuleSetEvaluator())
+  private val treeInfo = buildEligibilityTreeInfo(id = "CAS1")
+  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, treeInfo)
+  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, treeInfo)
 
   @Nested
   inner class TreeExplanationTests {
@@ -259,24 +262,24 @@ class RulesGraphTest {
       updaterNodes.forEach { node ->
         val outgoing = graph.edges.filter { it.from == node.id }
         assertThat(outgoing).hasSize(1)
-        assertThat(outgoing.single().label).isEqualTo("CONTINUE")
+        assertThat(outgoing.single().branchKey).isEqualTo("CONTINUE")
       }
-      assertThat(graph.edges.filter { it.to in updaterNodes.map { node -> node.id } }.map { it.label })
+      assertThat(graph.edges.filter { it.to in updaterNodes.map { node -> node.id } }.map { it.branchKey })
         .containsExactlyInAnyOrder("PASS", "FAIL")
-      assertThat(graph.edges.filter { it.label == "CONTINUE" }.map { it.to })
+      assertThat(graph.edges.filter { it.branchKey == "CONTINUE" }.map { it.to })
         .containsExactlyInAnyOrderElementsOf(
-          if (sameDestination) listOf("confirmed") else listOf("confirmed", "CAS1_NOT_ELIGIBLE"),
+          if (sameDestination) listOf("CAS1_confirmed") else listOf("CAS1_confirmed", "CAS1_NOT_ELIGIBLE"),
         )
 
       val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
-      val continuationIndexes = graph.edges.withIndex().filter { it.value.label == "CONTINUE" }.map { it.index }
+      val continuationIndexes = graph.edges.withIndex().filter { it.value.branchKey == "CONTINUE" }.map { it.index }
       val linkedIndexes = continuationIndexes.joinToString(",")
       assertThat(markdown).contains("linkStyle $linkedIndexes stroke:#0088ff,stroke-width:2px")
-      graph.edges.filter { it.label == "CONTINUE" }.forEach { edge ->
+      graph.edges.filter { it.branchKey == "CONTINUE" }.forEach { edge ->
         assertThat(markdown).contains("${edge.from} -->|CONTINUE| ${edge.to}")
       }
       val html = RulesGraphHtmlRenderer.render(listOf(graph))
-      assertThat(html).contains("edge[label = \"CONTINUE\"]")
+      assertThat(html).contains("edge[branchKey = \"CONTINUE\"]")
       assertThat(html).contains("'line-color': '#0088ff', 'target-arrow-color': '#0088ff', 'color': '#0088ff'")
       assertThat(html)
         .contains("const currentPath = simulate().steps.some(step => step.node.id === target)")
@@ -332,7 +335,7 @@ class RulesGraphTest {
       )
       assertThat(graph.edges).containsExactlyInAnyOrder(
         GraphEdge("ExampleEligibility", updaterNode.id, if (onPass) "PASS" else "FAIL"),
-        GraphEdge("ExampleEligibility", "confirmed", if (onPass) "FAIL" else "PASS"),
+        GraphEdge("ExampleEligibility", "CAS1_confirmed", if (onPass) "FAIL" else "PASS"),
       )
     }
 
@@ -354,8 +357,8 @@ class RulesGraphTest {
         "Current status",
         "Not eligible",
       )
-      assertThat(graph.edges.map { "${it.from}->${it.label}->${it.to}" }).containsExactlyInAnyOrder(
-        "ExampleEligibility->PASS->confirmed",
+      assertThat(graph.edges.map { "${it.from}->${it.branchKey}->${it.to}" }).containsExactlyInAnyOrder(
+        "ExampleEligibility->PASS->CAS1_confirmed",
         "ExampleEligibility->FAIL->CAS1_NOT_ELIGIBLE",
       )
       val ruleSetNode = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
@@ -404,7 +407,7 @@ class RulesGraphTest {
 
       assertThat(graph.nodes.filter { it.title == "Current status" }).hasSize(1)
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
-      assertThat(graph.edges.filter { it.to == confirmedId && it.label == "PASS" }).hasSize(2)
+      assertThat(graph.edges.filter { it.to == confirmedId && it.branchKey == "PASS" }).hasSize(2)
     }
 
     @Test

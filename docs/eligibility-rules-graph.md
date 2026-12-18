@@ -49,7 +49,7 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   PASS_if_the_person_is_in_prison_or_CAS1("<div style='text-align:left'>PASS if the person is in prison or CAS1</div>")
   PASS_if_the_person_has_a_ROSH_level("<div style='text-align:left'>PASS if the person has a ROSH level</div>")
   PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 28 weeks of today</div>")
-  confirmed["Current status"]
+  CAS1_confirmed["Current status"]
   outcome_Cas1UpcomingContextUpdater["<b>Upcoming</b>"]
   CAS1_NOT_ELIGIBLE["<b>Not eligible</b>"]
   PASS_if_the_person_s_tier_is_A__B_or_C("<div style='text-align:left'>PASS if the person's tier is A, B or C</div>")
@@ -77,7 +77,7 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_ -->|FAIL| CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED
   PASS_if_the_CAS1_application_has_not_been_submitted -->|FAIL| PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_
   PASS_if_the_CAS1_application_is_in_flight -->|PASS| PASS_if_the_CAS1_application_has_not_been_submitted
-  PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today -->|PASS| confirmed
+  PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today -->|PASS| CAS1_confirmed
   PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today -->|FAIL| outcome_Cas1UpcomingContextUpdater
   PASS_if_the_person_has_a_ROSH_level -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today
   PASS_if_the_person_has_a_ROSH_level -->|FAIL| CAS1_NOT_ELIGIBLE
@@ -117,7 +117,7 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
   class PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_,PASS_if_the_CAS1_placement_status_is_not__Arrived_,PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement,PASS_if_there_is_an_active_CAS1_application,PASS_if_there_is_an_unexpired_CAS1_request_for_placement,PASS_if_there_is_a_CAS1_placement,PASS_if_the_CAS1_placement_status_is_not__Departed_,PASS_if_the_CAS1_placement_status_is_not__Cancelled_,PASS_if_there_is_a_CAS1_request_for_placement_status,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_,PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_,PASS_if_the_CAS1_application_is_in_flight,PASS_if_the_CAS1_application_has_not_been_submitted,PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_,PASS_if_the_CAS1_application_status_is_not__Requested_further_information_,PASS_if_the_CAS1_application_status_is__Rejected_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release,PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release,PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release,PASS_if_the_person_is_not_Male,PASS_if_the_person_s_tier_is_A__B__C_or_D,PASS_if_the_person_is_in_prison_or_CAS1,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today,PASS_if_the_person_s_tier_is_A__B_or_C ruleSetNode
-  class CAS1_PLACEMENT_BOOKED,CAS1_ARRIVED,CAS1_PLACEMENT_REQUEST_SUBMITTED,CAS1_NOT_ARRIVED,CAS1_PLACEMENT_CANCELLED,CAS1_PLACEMENT_REQUEST_NOT_STARTED,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,CAS1_PLACEMENT_REQUEST_WITHDRAWN,CAS1_PLACEMENT_REQUEST_REJECTED,CAS1_NOT_SUBMITTED,CAS1_SUBMITTED,CAS1_INFO_REQUESTED,confirmed,outcome_Cas1UpcomingContextUpdater,CAS1_NOT_ELIGIBLE,CAS1_HIDE outcomeNode
+  class CAS1_PLACEMENT_BOOKED,CAS1_ARRIVED,CAS1_PLACEMENT_REQUEST_SUBMITTED,CAS1_NOT_ARRIVED,CAS1_PLACEMENT_CANCELLED,CAS1_PLACEMENT_REQUEST_NOT_STARTED,CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED,CAS1_PLACEMENT_REQUEST_WITHDRAWN,CAS1_PLACEMENT_REQUEST_REJECTED,CAS1_NOT_SUBMITTED,CAS1_SUBMITTED,CAS1_INFO_REQUESTED,CAS1_confirmed,outcome_Cas1UpcomingContextUpdater,CAS1_NOT_ELIGIBLE,CAS1_HIDE outcomeNode
   class updater_Cas1RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted updaterNode
 ```
 
@@ -303,7 +303,7 @@ FAIL if the person is in the community</div>")
   PASS_if_the_person_has_no_next_accommodation("<div style='text-align:left'>PASS if the person has no next accommodation</div>")
   PASS_if_the_person_has_a__High__ROSH_level("<div style='text-align:left'>PASS if the person has a 'High' ROSH level</div>")
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 15 days of today</div>")
-  confirmed["Current status"]
+  CAS2_confirmed["Current status"]
   outcome_Cas2UpcomingContextUpdater["<b>Upcoming</b>"]
   CAS2_NOT_ELIGIBLE["<b>Not eligible</b>"]
   PASS_if_the_CAS1_application_could_be_started("<div style='text-align:left'>PASS if the CAS1 application could be started</div>")
@@ -328,7 +328,7 @@ FAIL if the person is in the community</div>")
   PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_ -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Offer_accepted_
   PASS_if_the_CAS2_arrival_timestamp_is_present -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_
   PASS_if_the_CAS2_assessment_status_is_in_flight -->|PASS| PASS_if_the_CAS2_arrival_timestamp_is_present
-  PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|PASS| confirmed
+  PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|PASS| CAS2_confirmed
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|FAIL| outcome_Cas2UpcomingContextUpdater
   PASS_if_the_person_has_a__High__ROSH_level -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today
   PASS_if_the_person_has_a__High__ROSH_level -->|FAIL| CAS2_NOT_ELIGIBLE
@@ -368,7 +368,7 @@ FAIL if the person is in the community</div>")
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
   class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_in_flight,PASS_if_the_CAS2_arrival_timestamp_is_present,PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a__High__ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS1_application_could_be_started,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
-  class CAS2_ARRIVED,CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_HIDE,CAS2_SUBMITTED,CAS2_NOT_SUBMITTED outcomeNode
+  class CAS2_ARRIVED,CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,CAS2_confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_HIDE,CAS2_SUBMITTED,CAS2_NOT_SUBMITTED outcomeNode
   class updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted updaterNode
 ```
 
@@ -526,7 +526,7 @@ FAIL if the CAS3 booking status is 'Closed'</div>")
   PASS_if_the_DTR_was_submitted_in_the_last_26_weeks_and_there_is_a_live_CRS_referral("<div style='text-align:left'>FAIL if the DTR submission date is missing or more than 26 weeks ago
 FAIL if there is no live CRS referral</div>")
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 15 days of today</div>")
-  confirmed["Current status"]
+  CAS3_confirmed["Current status"]
   outcome_Cas3UpcomingContextUpdater["<b>Upcoming</b>"]
   PASS_if_the_person_is_not_Male("<div style='text-align:left'>PASS if the person is not Male</div>")
   outcome_Cas3CannotStartNotMaleContextUpdater["<b>Cannot start yet</b>"]
@@ -553,7 +553,7 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
   PASS_if_the_CAS3_booking_status_is__Arrived_ -->|FAIL| PASS_if_the_CAS3_booking_status_is__Provisional_
   PASS_if_the_CAS3_booking_status_is__Confirmed_ -->|FAIL| PASS_if_the_CAS3_booking_status_is__Arrived_
   PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_ -->|PASS| PASS_if_the_CAS3_booking_status_is__Confirmed_
-  PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|PASS| confirmed
+  PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|PASS| CAS3_confirmed
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|FAIL| outcome_Cas3UpcomingContextUpdater
   PASS_if_the_DTR_was_submitted_in_the_last_26_weeks_and_there_is_a_live_CRS_referral -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today
   PASS_if_the_person_is_not_Male -->|PASS| outcome_Cas3CannotStartNotMaleContextUpdater
@@ -592,7 +592,7 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
   class PASS_if_there_is_a_CAS3_booking_status,PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_,PASS_if_the_CAS3_booking_status_is__Confirmed_,PASS_if_the_CAS3_booking_status_is__Arrived_,PASS_if_the_CAS3_booking_status_is__Provisional_,PASS_if_the_CAS3_booking_status_is__Not_arrived_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision,PASS_if_the_person_is_in_CAS1__CAS2_or_prison,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a_ROSH_level,PASS_if_the_DTR_was_submitted_in_the_last_26_weeks_and_there_is_a_live_CRS_referral,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_person_is_not_Male,PASS_if_the_CAS1_application_could_be_started,PASS_if_the_CAS3_assessment_status_is_not__Closed_,PASS_if_the_CAS3_referral_has_not_been_rejected,PASS_if_the_CAS3_application_is_submitted,PASS_if_a_CAS3_application_exists ruleSetNode
-  class CAS3_BOOKING_CONFIRMED,CAS3_ARRIVED,CAS3_BEDSPACE_OFFERED,CAS3_NOT_ARRIVED,CAS3_BOOKING_CANCELLED,confirmed,outcome_Cas3UpcomingContextUpdater,outcome_Cas3CannotStartNotMaleContextUpdater,outcome_Cas3CannotStartMaleContextUpdater,CAS3_NOT_ELIGIBLE,CAS3_HIDE,CAS3_SUBMITTED,CAS3_NOT_SUBMITTED outcomeNode
+  class CAS3_BOOKING_CONFIRMED,CAS3_ARRIVED,CAS3_BEDSPACE_OFFERED,CAS3_NOT_ARRIVED,CAS3_BOOKING_CANCELLED,CAS3_confirmed,outcome_Cas3UpcomingContextUpdater,outcome_Cas3CannotStartNotMaleContextUpdater,outcome_Cas3CannotStartMaleContextUpdater,CAS3_NOT_ELIGIBLE,CAS3_HIDE,CAS3_SUBMITTED,CAS3_NOT_SUBMITTED outcomeNode
   class updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas3NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas3RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted updaterNode
 ```
 
@@ -726,12 +726,12 @@ flowchart TD
   PASS_if_person_is_not_settled("<div style='text-align:left'>PASS if person is not settled</div>")
   PASS_if_the_person_has_no_next_accommodation("<div style='text-align:left'>PASS if the person has no next accommodation</div>")
   PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 12 weeks of today</div>")
-  confirmed["Current status"]
+  CRS_confirmed["Current status"]
   outcome_CrsUpcomingContextUpdater["<b>Upcoming</b>"]
   CRS_NOT_REQUIRED["<b>Not required</b>"]
   updater_CrsStartContextUpdater_PASS_if_person_is_not_settled["Set current status to '<b>Not started</b>'"]
   PASS_if_there_is_a_live_CRS_referral -->|PASS| CRS_SUBMITTED
-  PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today -->|PASS| confirmed
+  PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today -->|PASS| CRS_confirmed
   PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today -->|FAIL| outcome_CrsUpcomingContextUpdater
   PASS_if_the_person_has_no_next_accommodation -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today
   PASS_if_the_person_has_no_next_accommodation -->|FAIL| CRS_NOT_REQUIRED
@@ -746,7 +746,7 @@ flowchart TD
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
   class PASS_if_there_is_a_live_CRS_referral,PASS_if_person_is_not_settled,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today ruleSetNode
-  class CRS_SUBMITTED,confirmed,outcome_CrsUpcomingContextUpdater,CRS_NOT_REQUIRED outcomeNode
+  class CRS_SUBMITTED,CRS_confirmed,outcome_CrsUpcomingContextUpdater,CRS_NOT_REQUIRED outcomeNode
   class updater_CrsStartContextUpdater_PASS_if_person_is_not_settled updaterNode
 ```
 

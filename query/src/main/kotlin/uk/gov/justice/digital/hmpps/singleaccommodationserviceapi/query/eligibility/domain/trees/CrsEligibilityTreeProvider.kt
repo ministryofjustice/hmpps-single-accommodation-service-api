@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.CrsStartContextUpdater
@@ -13,11 +14,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class CrsEligibilityTreeProvider(
-  private val builder: DecisionTreeBuilder<CrsEligibilityTreeStatus>,
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val isSettled: IsSettledRule,
   private val hasNextAccommodation: HasNextAccommodationRule,
   private val crsNotLive: CrsNotLiveRule,
@@ -31,7 +34,10 @@ class CrsEligibilityTreeProvider(
 
   private val tree: DecisionNode<CrsEligibilityTreeStatus> by lazy { build() }
 
+  private val builder by lazy { DecisionTreeBuilder<CrsEligibilityTreeStatus>(engine, treeInfo) }
+
   override val treeInfo = EligibilityTreeInfo(
+    id = "CRS",
     fullName = "Commissioned Rehabilitative Services",
     description =
     "Works out whether a Commissioned Rehabilitative Services (CRS) accommodation referral is needed and whether a " +

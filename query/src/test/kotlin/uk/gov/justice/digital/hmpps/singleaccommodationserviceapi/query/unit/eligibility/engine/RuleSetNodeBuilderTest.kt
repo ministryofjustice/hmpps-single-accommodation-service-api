@@ -7,23 +7,23 @@ import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.FixedOutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetNodeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeResult
 
 class RuleSetNodeBuilderTest {
   private val ruleSetName = "TestRuleSet"
   private val ruleSet: RuleSet = mockk()
   private val engine: RulesEngine = mockk()
 
+  private fun outcomeNode(status: EligibilityTreeResultStatus) = FixedOutcomeNode(status, "TEST")
+
   @Test
   fun `onPass sets the onPass node and returns builder`() {
-    val onPassNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    }
+    val onPassNode: DecisionNode<EligibilityTreeResultStatus> =
+      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
 
     val builder = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
     val result = builder.onPass(onPassNode)
@@ -33,9 +33,7 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `onFail sets the onFail node and returns builder`() {
-    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult()
-    }
+    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
     val result = builder.onFail(onFailNode)
@@ -45,12 +43,9 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `builder can chain onPass and onFail`() {
-    val onPassNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    }
-    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult()
-    }
+    val onPassNode: DecisionNode<EligibilityTreeResultStatus> =
+      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
     val chainedBuilder = builder.onPass(onPassNode).onFail(onFailNode)
@@ -60,9 +55,7 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `continueWith sets both onPass and onFail`() {
-    val node: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode<EligibilityTreeResultStatus> { _ ->
-      buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    }
+    val node: DecisionNode<EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
 
     val builder = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
     val chainedBuilder = builder.propagateContextOnFailure().onPassAndFail(node)
@@ -73,12 +66,9 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `build creates RuleSetNode with correct properties`() {
-    val onPassNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    }
-    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult()
-    }
+    val onPassNode: DecisionNode<EligibilityTreeResultStatus> =
+      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onPass(onPassNode)
@@ -92,9 +82,7 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `build throws exception when onPass is not set`() {
-    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult()
-    }
+    val onFailNode: DecisionNode<EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onFail(onFailNode)
@@ -106,9 +94,8 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `build throws exception when onFail is not set`() {
-    val onPassNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    }
+    val onPassNode: DecisionNode<EligibilityTreeResultStatus> =
+      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
 
     val builder = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onPass(onPassNode)
@@ -129,9 +116,8 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `build allows no failure context updater`() {
-    val nextNode: DecisionNode<EligibilityTreeResultStatus> = OutcomeNode { _ ->
-      buildEligibilityTreeResult(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    }
+    val nextNode: DecisionNode<EligibilityTreeResultStatus> =
+      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
 
     val node = RuleSetNodeBuilder<EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onPass(nextNode).onFail(nextNode)

@@ -1,5 +1,6 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees
 
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1ApplicationStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1PlacementStatus
@@ -40,14 +41,16 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class Cas1EligibilityTreeProvider(
+  @param:Qualifier("defaultRulesEngine")
+  private val engine: RulesEngine,
   private val cas1UpcomingContextUpdater: Cas1UpcomingContextUpdater,
   private val cas1RejectedContextUpdater: Cas1RejectedContextUpdater,
   private val cas1StartContextUpdater: Cas1StartContextUpdater,
-  private val builder: DecisionTreeBuilder<Cas1EligibilityTreeStatus>,
   private val leavingOutside28Weeks: LeavingOutside28WeeksRule,
   private val noRoshLevel: NoRoshLevelRule,
   private val currentAccommodationNotPrisonOrCas1: CurrentAccommodationNotPrisonOrCas1Rule,
@@ -81,7 +84,10 @@ class Cas1EligibilityTreeProvider(
 
   private val treeIgnoringPpc: DecisionNode<Cas1EligibilityTreeStatus> by lazy { build(applyPpcChecks = false) }
 
+  private val builder by lazy { DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, treeInfo) }
+
   override val treeInfo = EligibilityTreeInfo(
+    id = "CAS1",
     fullName = "Approved Premises",
     description =
     "Works out whether the person is eligible for an Approved Premises (CAS1) placement and where they are in the " +

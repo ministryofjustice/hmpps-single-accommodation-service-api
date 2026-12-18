@@ -11,9 +11,9 @@ import org.junit.jupiter.params.provider.EnumSource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1StatusNotUpcomingOrStartableRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
@@ -60,15 +60,17 @@ class Cas1StatusNotUpcomingOrStartableRuleTest {
 
   private fun mockTree(data: DomainData, status: Cas1EligibilityTreeStatus): Cas1EligibilityTreeProvider {
     val context = EvaluationContext<Cas1EligibilityTreeStatus>(data = data, currentResult = null)
+    val node = mockk<DecisionNode<Cas1EligibilityTreeStatus>>()
+    every { node.eval(any()) } answers {
+      assertThat(firstArg<EvaluationContext<Cas1EligibilityTreeStatus>>()).isSameAs(context)
+      EligibilityTreeResult(
+        serviceStatus = status,
+        actionStartDate = if (status.isUpcoming) LocalDate.of(2026, 1, 1) else null,
+      )
+    }
     return mockk<Cas1EligibilityTreeProvider> {
       every { initialContext(data) } returns context
-      every { treeIgnoringPpc() } returns OutcomeNode {
-        assertThat(it).isSameAs(context)
-        EligibilityTreeResult(
-          serviceStatus = status,
-          actionStartDate = if (status.isUpcoming) LocalDate.of(2026, 1, 1) else null,
-        )
-      }
+      every { treeIgnoringPpc() } returns node
     }
   }
 }
