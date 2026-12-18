@@ -104,7 +104,12 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
         },
       )
       assertThat(result.serviceStatus.service).isEqualTo(ServiceType.CRS)
-      val expectedUrl = if (s.expectedCrsUrl == "CRS_UI_URL") CRS_UI_URL else null
+      val expectedUrl = when (s.expectedCrsUrl) {
+        "CRS_UI_URL" -> CRS_UI_URL
+        "CRS_UI_URL_FIND_INTERVENTIONS" -> "$CRS_UI_URL/find-interventions"
+        null -> null
+        else -> error("Unknown CRS URL: ${s.expectedCrsUrl}")
+      }
       assertThat(result.url).isEqualTo(expectedUrl)
       assertThat(result.failureReasons)
         .withFailMessage(

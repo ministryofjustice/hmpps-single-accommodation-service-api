@@ -61,7 +61,12 @@ private const val UPCOMING_DAYS = 15L
 
 @ExtendWith(SpringExtension::class)
 @ContextConfiguration(classes = [EligibilityScenarioTestBase.TestConfig::class])
-@TestPropertySource(properties = ["service.commissioned-rehabilitative-services-ui.base-url=$CRS_UI_URL"])
+@TestPropertySource(
+  properties = [
+    "service.commissioned-rehabilitative-services-ui.base-url=$CRS_UI_URL",
+    "frontend.commissioned-rehabilitative-services.find-interventions=$CRS_UI_URL/find-interventions",
+  ],
+)
 abstract class EligibilityScenarioTestBase {
 
   @Configuration

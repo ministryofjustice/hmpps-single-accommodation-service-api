@@ -24,7 +24,7 @@ The tree has three stages. Each stage only runs if the previous stage did not pr
 
 | Check | Data read | Result |
 |---|---|---|
-| CRS referral status is `LIVE` | `commissionedRehabilitativeServices.status` | `CRS_SUBMITTED`, with the CRS UI URL |
+| CRS referral status is `LIVE` | `commissionedRehabilitativeServices.status` | `CRS_SUBMITTED`, with the CRS UI homepage URL |
 | Anything else (`COMPLETED`, `WITHDRAWN`, or no referral) | | set provisional status (below), go to Stage 2 |
 
 The provisional status depends on sex:
@@ -34,7 +34,7 @@ The provisional status depends on sex:
 | `M` | `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL` |
 | Any other value, including not recorded | `CRS_NOT_STARTED_REFERRAL` |
 
-Both provisional statuses carry the CRS UI URL.
+Both provisional statuses carry the CRS find-interventions URL.
 
 **Why first:** a live referral is existing work, so the practitioner should see it regardless of anything else. The scenarios prove this: a settled person with a live referral still gets `CRS_SUBMITTED` (scenario 30), as does someone with a next accommodation (scenario 12) or an end date more than 12 weeks away (scenario 17). A `COMPLETED` or `WITHDRAWN` referral is treated the same as no referral, so the practitioner is pointed towards a new one.
 

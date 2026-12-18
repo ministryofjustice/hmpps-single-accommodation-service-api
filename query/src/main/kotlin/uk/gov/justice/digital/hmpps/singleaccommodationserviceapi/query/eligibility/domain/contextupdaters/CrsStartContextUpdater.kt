@@ -10,10 +10,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class CrsStartContextUpdater(
-  @Value($$"${service.commissioned-rehabilitative-services-ui.base-url}") crsUiBaseUrl: String,
+  @Value($$"${frontend.commissioned-rehabilitative-services.find-interventions}") findInterventionsUrl: String,
 ) : ContextUpdater<CrsEligibilityTreeStatus>() {
 
-  val url = crsUiBaseUrl
+  val url = findInterventionsUrl
 
   val notStartedMale = "notStartedMale"
   val notStartedNonMale = "notStartedNonMale"

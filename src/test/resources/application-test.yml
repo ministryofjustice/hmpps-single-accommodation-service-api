@@ -176,3 +176,5 @@ logging:
 frontend:
   duty-to-refer:
     view: https://single-accommodation-service-test.hmpps.service.justice.gov.uk/cases/#crn/dtr/#dtrId/details
+  commissioned-rehabilitative-services:
+    find-interventions: commissioned-rehabilitative-services-ui-test-url/find-interventions
