@@ -1,56 +1,56 @@
 ---
 name: live-cache-telemetry-docs
-description: Maintains the telemetry documentation for the Live Cache service under docs/live-cache. Use when asked to update, refresh, or generate Live Cache telemetry/metric documentation, document new CaseRefresh/cache-healing telemetry, or check for drift between Application Insights telemetry and the docs.
+description: Maintains the Live Cache telemetry documentation in the Middleman site under tech-docs/source/technical-reference. Use when asked to update, refresh, or generate Live Cache telemetry/metric documentation, document new CaseRefresh/cache-healing telemetry, or check for drift between Application Insights telemetry and the docs.
 ---
 
 # Live Cache Telemetry Documentation Maintainer
 
-Maintains `docs/live-cache/` so it stays an accurate, human-quality description of the
+Maintains the Live Cache telemetry pages under `tech-docs/source/technical-reference/` so they stay an accurate, human-quality description of the
 Live Cache service's telemetry. This skill **learns the existing documentation format and
 preserves it** — it does not impose a new structure, and it patches/enhances rather than
 regenerates.
 
-Known documentation layout in this repo (confirm by reading, do not assume it is complete —
-the README has previously moved location, so re-verify rather than trusting this diagram):
+Known documentation layout in this repo (confirm by reading; do not assume it is complete):
 
 ```
-docs/live-cache/
-└── metrics/
-    ├── README.md                            # narrative overview + metric catalogue/index
-    ├── case-refresh-requests-received.md
-    ├── case-refresh-run.md
-    ├── case-refresh-health.md
-    ├── case-refresh-queue-stats.md
+tech-docs/source/technical-reference/
+├── live-cache-metrics.html.md.erb           # narrative overview + event catalogue
+└── live-cache-metrics/
+    ├── case-refresh-requests-received.html.md.erb
+    ├── case-refresh-run.html.md.erb
+    ├── case-refresh-health.html.md.erb
+    ├── case-refresh-queue-stats.html.md.erb
     └── ...
 ```
 
-`README.md` lives in the same directory as the metric pages, so metric-page links back to it
-are same-directory links (`README.md`), and `README.md`'s links to metric pages are also
-same-directory links (e.g. `case-refresh-run.html.md`), not `./metrics/case-refresh-run.md`.
+These are Middleman source files: the published overview is `live-cache-metrics.html` and
+metric pages are in `live-cache-metrics/` with `.html` extensions. Follow existing front
+matter and links, including `github_file_url` ERB for repository source links; do not edit
+generated files in `tech-docs/build/`.
 
 ## Step 1 — Learn the current documentation format
 
 Before writing anything:
 
-1. Locate the overview doc for the service (search for `docs/live-cache/**/README.md`; do not
-   assume it is at `docs/live-cache/README.md` — confirm its actual path first) and read it in
-   full.
-2. Read every metric file under `docs/live-cache/metrics/*.md` in full.
+1. Locate and read the overview doc, currently
+   `tech-docs/source/technical-reference/live-cache-metrics.html.md.erb`, in full.
+2. Read every metric page under
+   `tech-docs/source/technical-reference/live-cache-metrics/*.html.md.erb` in full.
 3. From these, reverse engineer and note (mentally, not as a new file):
    - Heading hierarchy (e.g. `# EventName` title, `## Fields`, `## Why we record it`, `## What it tells us`).
    - Whether fields are documented as a `| Field | Meaning |` table or a
      `| Field | Kind | Meaning |` table (both styles exist in this repo — match whichever
      the specific document, or the majority of sibling documents, already uses).
-   - The source-code attribution line directly under the title, e.g.
-     `Emitted from [\`ClassName.kt\`](relative/path/to/File.kt#L<start>-L<end>)`.
-   - The closing navigation line, e.g. `[Back to telemetry overview](README.md)`. Resolve it
-     relative to the file it appears in (see Step 3a) rather than assuming a fixed target.
+   - The source-code attribution line directly under the title, using `github_file_url` and
+     a line range identifying the emission.
+   - The closing navigation line, e.g. `[Back to telemetry overview](../live-cache-metrics.html)`.
+     Resolve it as a published URL (see Step 3a) rather than assuming a fixed target.
    - Terminology already in use (e.g. "live" vs "bulk", "claimed", "due", "abandoned claim
      timeout") — reuse it verbatim rather than paraphrasing.
    - How the overview doc cross-links to metric pages (currently a narrative doc with a
      `## Metrics` section listing each event with a one-line description and relative link).
 4. Treat this discovered format as the source of truth for every new or edited file. Only
-   introduce a new structure if `docs/live-cache/` does not exist at all yet.
+   introduce a new structure if the telemetry documentation does not exist at all yet.
 
 ## Step 2 — Discover Live Cache telemetry in code
 
@@ -84,7 +84,7 @@ point found, capture:
 
 For every discovered metric/event, and every documented one, classify it:
 
-- **Missing documentation** — telemetry exists in code with no corresponding `.md` file.
+- **Missing documentation** — telemetry exists in code with no corresponding metric page.
 - **Documentation requires update** — doc exists but is missing fields, has stale field
   names/units/dimensions, or describes behaviour that no longer matches the code.
 - **Potentially obsolete documentation** — doc describes a metric/event no longer emitted
@@ -108,19 +108,21 @@ shape:
 
 ## Step 3a — Verify every link resolves
 
-Before finishing any task that touches `docs/live-cache/`, check **every** markdown link in
-every file under `docs/live-cache/` (not just the ones you edited — files move independently
-of the metric content, so a healthy file can still contain a broken link):
+Before finishing any task that touches the telemetry pages, check **every** Markdown link in
+the overview and metric pages (not just the ones you edited — files move independently of
+the metric content, so a healthy file can still contain a broken link):
 
-- For each `[text](target)` link with a relative, non-`http(s)` target: resolve `target`
-  relative to the directory of the file containing the link, and confirm a file actually
-  exists at that resolved path (including the anchor-free part before any `#`).
-- For `Emitted from` links specifically, also confirm the `#L<start>-L<end>` range still
-  points at the `trackEvent`/`trackMetric` call it claims to document — code moves, so a
-  link can resolve to the right file but the wrong lines.
+- Build the site with `bundle exec middleman build` from `tech-docs/` when dependencies are
+  available. Resolve relative links against the rendered page URL and check the corresponding
+  output in `tech-docs/build/`, including any anchors. Published `.html` links normally map
+  to `.html.md.erb` source files, not files with the literal link target in `source/`.
+- For `github_file_url` links, check the referenced repository file and confirm any
+  `#L<start>-L<end>` range still points at the relevant emission or its surrounding logic.
+  Check other repository links against their actual targets as well.
 - For closing navigation links (`[Back to telemetry overview](...)` or similar), confirm the
-  target is the actual overview doc's current path and name, not a historical one (e.g. a
-  stale `../telemetry.md` or `../README.md` left over from before the overview doc moved).
+  rendered target is the actual overview page, not a historical Markdown path.
+- If the build cannot run, inspect the source mappings and anchors where possible and report
+  that rendered-link verification was not completed; do not treat an unbuilt page as verified.
 - Fix every broken link you find as part of the same change, even if it is unrelated to the
   specific metric you were asked to update — a dangling link is always a defect, never
   something to leave for later.
@@ -131,11 +133,11 @@ of the metric content, so a healthy file can still contain a broken link):
 ## Step 4 — Write or patch documentation
 
 **New metric/event, no existing doc:**
-- Create `docs/live-cache/metrics/<kebab-case-name>.md` following the discovered format
-  exactly (title, `Emitted from` link with line range, fields table in the prevailing style,
-  "Why we record it", "What it tells us", closing nav line).
-- Add it to the `README.md` catalogue/index in the same place similar entries live, using the
-  same table/list style and without disturbing unrelated rows.
+- Create `tech-docs/source/technical-reference/live-cache-metrics/<kebab-case-name>.html.md.erb`
+  following the discovered format (front matter, title, `Emitted from` link with line range,
+  fields table, "Why we record it", "What it tells us", closing nav line).
+- Add it to the overview's relevant catalogue/index sections in the same place similar entries
+  live, using the same table/list style and without disturbing unrelated rows.
 - Derive the "why" and "what it tells us" prose from actual implementation behaviour (retry
   logic, scheduling windows, partitioning invariants, etc.), not from the metric name alone.
 
@@ -147,7 +149,7 @@ of the metric content, so a healthy file can still contain a broken link):
 - Keep the edit as small as possible; prefer targeted insertions over moving or reordering
   existing sections.
 
-**README maintenance:**
+**Overview maintenance:**
 - Keep it additive: new metrics get a new row/bullet in the catalogue; do not restructure
   the overview, "why these exist", or narrative sections unless they are factually wrong.
 
@@ -160,9 +162,8 @@ of the metric content, so a healthy file can still contain a broken link):
   content or reformatting files you are not changing.
 - Every documented metric must state where in the code it is emitted from (class + file link
   with line numbers), kept up to date when code moves.
-- Every markdown link under `docs/live-cache/` must resolve to a real file (see Step 3a); this
-  must be re-verified on every change, not assumed from a previous pass, since the overview
-  doc's location is not guaranteed to stay fixed.
+- Every link in the telemetry overview and metric pages must resolve to the intended rendered
+  page, anchor, or repository source (see Step 3a); re-verify on every change.
 - If something in the discovered format is itself inconsistent and the correct fix is
   genuinely ambiguous (for example, a link whose intended target cannot be determined), flag
   it as potential drift rather than silently inventing a new convention — ask the user how

@@ -42,7 +42,7 @@ Use this file as the default operating guide. Only search the repo when these in
 - `infrastructure/` — DB entities/repositories, Flyway migrations, external clients, security, caching, aggregator, app infrastructure config.
 - `query/` — read-side services/orchestration/eligibility rules.
 - `mutation/` — write-side application services, aggregates, inbox/outbox/event processing.
-- `docs/architecture/decisions/` — ADRs describing DDD-lite, query/mutation split, and aggregation patterns.
+- `tech-docs/source/` — Middleman documentation, including ADRs, eligibility rules, and technical references.
 - `scripts/` — Flyway helpers and Cloud Platform DB/Redis tunnel scripts.
 - `helm_deploy/` — Helm chart values used by deployment workflows.
 
@@ -60,6 +60,13 @@ Use this file as the default operating guide. Only search the repo when these in
 - Controllers live in the app (`src/main/.../api/controller`) and delegate to query services for reads and/or mutation application services for writes.
 - Persistence and migrations live under `infrastructure/src/main/resources/db/migration` and filenames are validated by `scripts/validate_flyway_filenames.sh` (`VNNNN__description.sql`).
 - Kotlin formatting uses `.editorconfig`: **2-space indent** for `.kt`/`.kts`.
+
+## Documentation maintenance
+- For every code, configuration, migration, or operational change, check the relevant documentation under `tech-docs/source/` and other affected repository docs. Update it when behaviour, contracts, configuration, procedures, or architecture change; don't make unrelated edits when no update is needed.
+- For documentation changes, cross-check claims, examples, links, defaults, and commands against the current implementation, configuration, tests, and scripts as appropriate. Do not infer behaviour from existing prose alone; flag anything that cannot be verified.
+- The site uses the GOV.UK Tech Docs Middleman template. Edit `tech-docs/source/`, not the generated `tech-docs/build/`. Follow the existing `.html.md.erb` front matter, Markdown, HTML, and ERB conventions; published page links normally use `.html`, not the source extension. Use the existing `github_file_url` helper for links to repository files.
+- Check navigation and links, including rendered targets and anchors, when adding or moving pages. Run `bundle exec middleman build` from `tech-docs/` for site changes when the Ruby dependencies are available; review the rendered output for changed pages and links. See `tech-docs/README.md` for setup and preview instructions.
+- Eligibility graph pages are generated from the rules and explanations: update their inputs and regenerate them rather than editing generated graph output manually. For Live Cache telemetry documentation, follow the `live-cache-telemetry-docs` skill.
 
 ## Development standards
 - Write clean, idiomatic Kotlin; prefer immutable data structures.
@@ -104,8 +111,8 @@ Use this file as the default operating guide. Only search the repo when these in
   3. `EligibilityRulesGraphGenerationTest` — asserts node titles (for example outcome "Not submitted" vs context updater "Set current status to 'Not submitted'").
   4. `EligibilityTransformer` / `EligibilityTransformerTest` if application selection or links change.
   5. Integration expectations in `src/test/.../GetEligibilityResponses.kt` if failure reasons or statuses change.
-  6. Tree explanation docs in `docs/architecture/decisions/treeexplanations/<tree>-tree-explanation.md`: check stage tables, "Why" bullets, the "Stage N is reached only with…" list, the status summary (including "previous N" counts), the scenario CSV links and the input values table (update it when a scenario adds a new value). Set `Date:` to today. Check other trees' docs that share changed rules (for example PA).
-  7. Regenerate the graph docs (which embed the explanations): `./gradlew :query:generateEligibilityRulesGraphs --no-daemon`.
+  6. Tree explanation docs in `tech-docs/source/eligibility-rules/treeexplanations/<tree>-tree-explanation.md`: check stage tables, "Why" bullets, the "Stage N is reached only with…" list, the status summary (including "previous N" counts), the scenario CSV links and the input values table (update it when a scenario adds a new value). Set `Date:` to today. Check other trees' docs that share changed rules (for example PA).
+  7. Regenerate `tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb` and `interactive-rules-graph.html` (the interactive graph embeds the explanations): `./gradlew :query:generateEligibilityRulesGraphs --no-daemon`. Review the generated diff.
 - To diagnose scenario failures, read `query/build/test-results/unitTest/*.xml` (parse with Python `xml.etree`) and group failures by expected → actual status before editing CSVs; explain proposed CSV changes in a table before making them.
 - Focused runs: `./gradlew :query:unitTest --tests '*EligibilityScenariosCas1Test*' --no-daemon -q`; then `./gradlew :query:ktlintFormat :query:detekt --no-daemon` (detekt `MaxLineLength` applies to test files too — wrap long backtick test-name signatures by putting parameters on their own lines).
 - Cross-tree dependency: the PPC tree consults CAS1 through `Cas1StatusNotUpcomingOrStartableRule`, which evaluates `Cas1EligibilityTreeProvider.treeIgnoringPpc()` (the CAS1 tree with its PPC stage skipped, built by the same `build(applyPpcChecks)` wiring; it is not in the graph). The full CAS1 tree returns `CAS1_HIDE` when PPC answers are missing, so changes to CAS1 statuses or the startable paths can change PPC results; rerun `EligibilityScenariosPpcTest` too. The PPC-free tree must never return `HIDE` (the rule throws).
@@ -117,7 +124,7 @@ Use this file as the default operating guide. Only search the repo when these in
 - SAR functionality is part of this repo: the service aggregates data into a single SAR response and HTML report.
 - The main SAR template is `src/main/resources/sar/template_hmpps-single-accommodation-service-api.mustache`.
 - SAR compliance tests and fixture generation live under `src/test/kotlin/.../integration/sar/` with expected fixtures in `src/test/resources/sar/` and SAR test config in `src/test/resources/application-test-sar.yml`.
-- SAR documentation (including the change control process) is `docs/subject_access_requests.md`; follow it when changing SAR data retrieval, the template, entities, or Flyway migrations.
+- SAR documentation (including the change control process) is `tech-docs/source/technical-reference/subject-access-request.html.md.erb`; follow it when changing SAR data retrieval, the template, entities, or Flyway migrations.
 - To regenerate the SAR API/report/render-result fixtures, run `./gradlew updateSarFixtures --no-daemon` and review the diff.
 - When Flyway migrations or JPA entities change, `SarMiscTest` (Flyway/JPA schema tests) will fail; after considering whether the SAR template needs updating, run `./gradlew updateSarSchemaTrackers --no-daemon`.
 - To produce a sample PDF report for SAR change control, run `./gradlew generateSarPdf --no-daemon`.
@@ -251,9 +258,9 @@ docker compose up -d
 
 ## Useful repo-specific docs and scripts
 - `README.md` — local run/test basics and architecture notes.
-- `docs/subject_access_requests.md` — SAR overview, change control, and Gradle tasks for fixture/schema updates.
-- `docs/components/InboxEventDispatcher.md` and `docs/components/Alerting.md` — event processing/monitoring behavior.
-- `../tech-docs/source/tools/remote-db-tunnel.html.md.erb`, `../tech-docs/source/tools/remote-redis-tunnel.html.md.erb` — remote environment access.
+- `tech-docs/source/technical-reference/subject-access-request.html.md.erb` — SAR overview, change control, and Gradle tasks for fixture/schema updates.
+- `tech-docs/source/technical-reference/inbox-event-dispatcher.html.md.erb` and `alerting.html.md.erb` — event processing/monitoring behavior.
+- `tech-docs/source/tools/remote-db-tunnel.html.md.erb`, `tech-docs/source/tools/remote-redis-tunnel.html.md.erb` — remote environment access.
 - `scripts/create_flyway_migration.sh` — safest way to create the next Flyway file.
 
 ## Root files worth knowing
