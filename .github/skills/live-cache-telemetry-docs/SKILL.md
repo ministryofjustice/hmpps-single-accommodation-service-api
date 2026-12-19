@@ -26,7 +26,7 @@ docs/live-cache/
 
 `README.md` lives in the same directory as the metric pages, so metric-page links back to it
 are same-directory links (`README.md`), and `README.md`'s links to metric pages are also
-same-directory links (e.g. `case-refresh-run.md`), not `./metrics/case-refresh-run.md`.
+same-directory links (e.g. `case-refresh-run.html.md`), not `./metrics/case-refresh-run.md`.
 
 ## Step 1 — Learn the current documentation format
 
