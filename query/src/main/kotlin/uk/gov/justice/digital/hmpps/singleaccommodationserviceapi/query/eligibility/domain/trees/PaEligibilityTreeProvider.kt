@@ -11,7 +11,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
 class PaEligibilityTreeProvider(
@@ -20,11 +19,11 @@ class PaEligibilityTreeProvider(
   private val cas1ApplicationInflight: Cas1ApplicationInflightRule,
   private val cas3ApplicationInflight: Cas3ApplicationInflightRule,
   private val noNextAccommodation: NoNextAccommodationRule,
-) : EligibilityTreeProvider<PaEligibilityTreeStatus> {
+) : EligibilityTreeProvider<PaEligibilityInput, PaEligibilityTreeStatus> {
 
-  private val tree: DecisionNode<PaEligibilityTreeStatus> by lazy { build() }
+  private val tree: DecisionNode<PaEligibilityInput, PaEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<PaEligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<PaEligibilityInput, PaEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "PA",
@@ -35,16 +34,16 @@ class PaEligibilityTreeProvider(
     displayOrder = 6,
   )
 
-  override fun tree(): DecisionNode<PaEligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<PaEligibilityInput, PaEligibilityTreeStatus> = tree
 
   override fun initialContext(
-    data: DomainData,
-  ): EvaluationContext<PaEligibilityTreeStatus> = EvaluationContext(
+    data: PaEligibilityInput,
+  ): EvaluationContext<PaEligibilityInput, PaEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode<PaEligibilityTreeStatus> {
+  private fun build(): DecisionNode<PaEligibilityInput, PaEligibilityTreeStatus> {
     val notEligible = builder.outcome(PaEligibilityTreeStatus.NOT_ELIGIBLE)
     val completed = builder.outcome(PaEligibilityTreeStatus.COMPLETED)
     val notStarted = builder.outcome(PaEligibilityTreeStatus.NOT_STARTED)

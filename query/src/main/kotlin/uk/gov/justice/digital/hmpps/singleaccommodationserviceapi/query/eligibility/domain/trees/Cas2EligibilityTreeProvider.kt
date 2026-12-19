@@ -76,11 +76,11 @@ class Cas2EligibilityTreeProvider(
   private val cas2OfferDeclinedContextUpdater: Cas2OfferDeclinedContextUpdater,
   private val cas2NotOfferDeclined: Cas2NotOfferDeclinedRule,
   private val cas2NotCancelled: Cas2NotCancelledRule,
-) : EligibilityTreeProvider<Cas2EligibilityTreeStatus> {
+) : EligibilityTreeProvider<DomainData, Cas2EligibilityTreeStatus> {
 
-  private val tree: DecisionNode<Cas2EligibilityTreeStatus> by lazy { build() }
+  private val tree: DecisionNode<DomainData, Cas2EligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<Cas2EligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<DomainData, Cas2EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "CAS2",
@@ -91,17 +91,17 @@ class Cas2EligibilityTreeProvider(
     displayOrder = 2,
   )
 
-  override fun tree(): DecisionNode<Cas2EligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<DomainData, Cas2EligibilityTreeStatus> = tree
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<Cas2EligibilityTreeStatus> = EvaluationContext(
+  ): EvaluationContext<DomainData, Cas2EligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
-  private fun build(): DecisionNode<Cas2EligibilityTreeStatus> {
+  private fun build(): DecisionNode<DomainData, Cas2EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
     val hide = builder.outcome(Cas2EligibilityTreeStatus.HIDE)
     val notEligible = builder.outcome(Cas2EligibilityTreeStatus.NOT_ELIGIBLE)

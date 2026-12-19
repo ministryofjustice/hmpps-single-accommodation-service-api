@@ -78,13 +78,13 @@ class Cas1EligibilityTreeProvider(
   private val noPlacementRequestSubmitted: Cas1NoPlacementRequestSubmittedRule,
   private val arrivedPlacement: Cas1ArrivedPlacementRule,
   private val placementNotActive: Cas1PlacementNotActiveRule,
-) : EligibilityTreeProvider<Cas1EligibilityTreeStatus> {
+) : EligibilityTreeProvider<DomainData, Cas1EligibilityTreeStatus> {
 
-  private val tree: DecisionNode<Cas1EligibilityTreeStatus> by lazy { build(applyPpcChecks = true) }
+  private val tree: DecisionNode<DomainData, Cas1EligibilityTreeStatus> by lazy { build(applyPpcChecks = true) }
 
-  private val treeIgnoringPpc: DecisionNode<Cas1EligibilityTreeStatus> by lazy { build(applyPpcChecks = false) }
+  private val treeIgnoringPpc: DecisionNode<DomainData, Cas1EligibilityTreeStatus> by lazy { build(applyPpcChecks = false) }
 
-  private val builder by lazy { DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<DomainData, Cas1EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "CAS1",
@@ -95,23 +95,23 @@ class Cas1EligibilityTreeProvider(
     displayOrder = 1,
   )
 
-  override fun tree(): DecisionNode<Cas1EligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<DomainData, Cas1EligibilityTreeStatus> = tree
 
   /**
    * The same CAS1 tree with the PPC stage removed, so startable paths go straight to the eligibility and timing
    * checks. Used to work out what CAS1 would show once the PPC is completed. Not exposed for graph generation.
    */
-  fun treeIgnoringPpc(): DecisionNode<Cas1EligibilityTreeStatus> = treeIgnoringPpc
+  fun treeIgnoringPpc(): DecisionNode<DomainData, Cas1EligibilityTreeStatus> = treeIgnoringPpc
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<Cas1EligibilityTreeStatus> = EvaluationContext(
+  ): EvaluationContext<DomainData, Cas1EligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
-  private fun build(applyPpcChecks: Boolean): DecisionNode<Cas1EligibilityTreeStatus> {
+  private fun build(applyPpcChecks: Boolean): DecisionNode<DomainData, Cas1EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
     val hide = builder.outcome(Cas1EligibilityTreeStatus.HIDE)
     val notEligible = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)

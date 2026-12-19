@@ -1,11 +1,9 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
-
 class RulesEngine(
   private val evaluator: RuleSetEvaluator,
 ) {
-  fun execute(ruleset: RuleSet, data: DomainData): RuleSetResult {
+  fun <I> execute(ruleset: RuleSet<I>, data: I): RuleSetResult {
     val failedResults = evaluator.evaluate(ruleset, data)
       .filter { it.ruleStatus == RuleStatus.FAIL }
 

@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas1RequestForPlacementExpiredRule : Rule {
+class Cas1RequestForPlacementExpiredRule : Rule<DomainData> {
   override val description = "FAIL if the CAS1 request for placement is expired"
 
   override fun evaluate(data: DomainData): RuleResult {

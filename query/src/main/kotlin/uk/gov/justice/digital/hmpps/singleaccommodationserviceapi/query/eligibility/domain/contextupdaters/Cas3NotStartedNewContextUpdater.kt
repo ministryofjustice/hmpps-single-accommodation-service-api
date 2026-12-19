@@ -5,9 +5,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas3NotStartedNewContextUpdater : ContextUpdater<Cas3EligibilityTreeStatus>() {
+class Cas3NotStartedNewContextUpdater : ContextUpdater<DomainData, Cas3EligibilityTreeStatus>() {
 
   val notStartedNew = "notStartedNew"
 
@@ -17,5 +18,5 @@ class Cas3NotStartedNewContextUpdater : ContextUpdater<Cas3EligibilityTreeStatus
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<Cas3EligibilityTreeStatus>) = outcome(notStartedNew)
+  override fun toServiceResult(context: EvaluationContext<DomainData, Cas3EligibilityTreeStatus>) = outcome(notStartedNew)
 }

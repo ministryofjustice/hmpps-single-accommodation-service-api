@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class HasSexualOffenceRegistrationsRule : Rule {
+class HasSexualOffenceRegistrationsRule : Rule<DomainData> {
   override val description = "FAIL if the person has sexual offence registrations"
   override val failureReason = FailureReason.SEXUAL_OFFENCE_REGISTRATIONS_PRESENT
 

@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class NoHighRoshLevelRule : Rule {
+class NoHighRoshLevelRule : Rule<DomainData> {
   override val description = "FAIL if the person has no 'High' ROSH level"
   override val failureReason = FailureReason.HAS_NO_HIGH_ROSH_LEVEL
 

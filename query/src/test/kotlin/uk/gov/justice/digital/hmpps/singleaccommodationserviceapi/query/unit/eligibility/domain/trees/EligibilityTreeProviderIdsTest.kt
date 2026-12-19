@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eli
 class EligibilityTreeProviderIdsTest : EligibilityScenarioTestBase() {
 
   @Autowired
-  private lateinit var providers: List<EligibilityTreeProvider<*>>
+  private lateinit var providers: List<EligibilityTreeProvider<*, *>>
 
   @Test
   fun `every tree has a unique id`() {

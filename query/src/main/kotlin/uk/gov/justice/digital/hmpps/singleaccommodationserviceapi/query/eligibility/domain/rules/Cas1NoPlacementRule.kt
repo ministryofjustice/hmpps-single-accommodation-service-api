@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas1NoPlacementRule : Rule {
+class Cas1NoPlacementRule : Rule<DomainData> {
   override val description = "FAIL if there is no CAS1 placement"
 
   override fun evaluate(data: DomainData): RuleResult {

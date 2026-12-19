@@ -5,9 +5,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas1RejectedContextUpdater : ContextUpdater<Cas1EligibilityTreeStatus>() {
+class Cas1RejectedContextUpdater : ContextUpdater<DomainData, Cas1EligibilityTreeStatus>() {
 
   val applicationRejected = "applicationRejected"
 
@@ -20,6 +21,6 @@ class Cas1RejectedContextUpdater : ContextUpdater<Cas1EligibilityTreeStatus>() {
   override val terminalNode = false
 
   override fun toServiceResult(
-    context: EvaluationContext<Cas1EligibilityTreeStatus>,
+    context: EvaluationContext<DomainData, Cas1EligibilityTreeStatus>,
   ) = outcome(applicationRejected)
 }

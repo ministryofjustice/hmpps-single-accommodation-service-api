@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Component
 class Cas1StatusNotUpcomingOrStartableRule(
   private val cas1Tree: Cas1EligibilityTreeProvider,
-) : Rule {
+) : Rule<DomainData> {
   override val description = "FAIL if the CAS1 status is not upcoming, not started or application rejected"
 
   override fun evaluate(data: DomainData): RuleResult {

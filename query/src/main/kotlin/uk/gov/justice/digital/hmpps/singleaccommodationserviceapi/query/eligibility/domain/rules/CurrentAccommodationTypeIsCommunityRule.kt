@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class CurrentAccommodationTypeIsCommunityRule : Rule {
+class CurrentAccommodationTypeIsCommunityRule : Rule<DomainData> {
   override val description = "FAIL if the person is in the community"
   override val failureReason = FailureReason.IN_COMMUNITY
 

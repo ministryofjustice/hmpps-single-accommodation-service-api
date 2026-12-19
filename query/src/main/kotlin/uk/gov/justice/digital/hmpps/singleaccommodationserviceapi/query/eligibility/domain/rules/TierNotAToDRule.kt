@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class TierNotAToDRule : Rule {
+class TierNotAToDRule : Rule<DomainData> {
   override val description = "FAIL if the person's tier is not A, B, C or D"
   override val failureReason = FailureReason.NON_MALE_NOT_HIGH_RISK_TIER
 

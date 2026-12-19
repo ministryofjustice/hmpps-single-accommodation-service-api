@@ -7,9 +7,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas3CannotStartNotMaleContextUpdater : ContextUpdater<Cas3EligibilityTreeStatus>() {
+class Cas3CannotStartNotMaleContextUpdater : ContextUpdater<DomainData, Cas3EligibilityTreeStatus>() {
   override val terminalNode = true
 
   val dtrAndCrs = "dtrAndCrs"
@@ -32,7 +33,7 @@ class Cas3CannotStartNotMaleContextUpdater : ContextUpdater<Cas3EligibilityTreeS
   )
 
   override fun toServiceResult(
-    context: EvaluationContext<Cas3EligibilityTreeStatus>,
+    context: EvaluationContext<DomainData, Cas3EligibilityTreeStatus>,
   ): EligibilityTreeResult<Cas3EligibilityTreeStatus> {
     val currentFailureReasons = context.failureReasons.toSet()
     return outcomes.values

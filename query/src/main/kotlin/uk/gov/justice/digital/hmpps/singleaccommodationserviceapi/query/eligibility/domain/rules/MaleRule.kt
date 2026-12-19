@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class MaleRule : Rule {
+class MaleRule : Rule<DomainData> {
   override val description = "FAIL if the person is Male"
 
   override fun evaluate(data: DomainData): RuleResult {

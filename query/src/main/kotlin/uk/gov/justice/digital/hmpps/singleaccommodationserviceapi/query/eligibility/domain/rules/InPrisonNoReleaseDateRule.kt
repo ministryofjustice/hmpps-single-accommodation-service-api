@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class InPrisonNoReleaseDateRule : Rule {
+class InPrisonNoReleaseDateRule : Rule<DomainData> {
   override val description = "FAIL if the person is in prison and the release date is missing"
   override val failureReason = FailureReason.IN_PRISON_NO_RELEASE_DATE
 

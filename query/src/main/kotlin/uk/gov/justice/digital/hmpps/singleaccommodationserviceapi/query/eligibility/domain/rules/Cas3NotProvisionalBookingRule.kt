@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas3NotProvisionalBookingRule : Rule {
+class Cas3NotProvisionalBookingRule : Rule<DomainData> {
   override val description = "FAIL if the CAS3 booking status is not '${Cas3BookingStatus.PROVISIONAL.statusLabel}'"
 
   override fun evaluate(data: DomainData): RuleResult {

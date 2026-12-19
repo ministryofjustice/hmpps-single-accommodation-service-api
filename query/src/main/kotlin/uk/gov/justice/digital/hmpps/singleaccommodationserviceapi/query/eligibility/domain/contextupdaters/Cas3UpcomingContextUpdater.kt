@@ -5,9 +5,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas3UpcomingContextUpdater : ContextUpdater<Cas3EligibilityTreeStatus>() {
+class Cas3UpcomingContextUpdater : ContextUpdater<DomainData, Cas3EligibilityTreeStatus>() {
   val upcoming = "upcoming"
 
   override val terminalNode = true
@@ -18,7 +19,7 @@ class Cas3UpcomingContextUpdater : ContextUpdater<Cas3EligibilityTreeStatus>() {
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<Cas3EligibilityTreeStatus>) = outcome(
+  override fun toServiceResult(context: EvaluationContext<DomainData, Cas3EligibilityTreeStatus>) = outcome(
     key = upcoming,
     actionStartDate = context.data.currentAccommodation!!.endDate!!.minusDays(ACTION_START_DAYS_BEFORE_END),
   )

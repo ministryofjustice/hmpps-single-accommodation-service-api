@@ -10,7 +10,7 @@ import java.time.Clock
 import java.time.LocalDate
 
 @Component
-class Under18Rule(val clock: Clock) : Rule {
+class Under18Rule(val clock: Clock) : Rule<DomainData> {
   override val description = "FAIL if the person is under 18 years old"
   override val failureReason = FailureReason.UNDER_18
 
