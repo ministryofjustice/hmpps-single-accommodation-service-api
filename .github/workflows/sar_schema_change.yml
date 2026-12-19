@@ -10,6 +10,7 @@ on:
       - src/test/resources/sar/sas-entities-schema.json
 
 permissions:
+  pages: read
   pull-requests: write
 
 jobs:
@@ -33,6 +34,8 @@ jobs:
             exit 0
           fi
 
+          pages_url=$(gh api "repos/$GH_REPO/pages" --jq .html_url)
+
           cat > comment.md <<EOF
           $MARKER
           ## ⚠️ This PR changes the database schema and/or entity model
@@ -40,7 +43,7 @@ jobs:
           Whenever the database schema and/or entity model is changed we must consider if a SAR template change
           is required.
 
-          - [ ] Review the change control process defined in [docs/subject_access_requests.md]($GITHUB_SERVER_URL/$GH_REPO/blob/main/docs/subject_access_requests.md)
+          - [ ] Review the [SAR change control process](${pages_url%/}/technical-reference/subject-access-request.html)
           - [ ] A SAR Template Change is not required (please explain why in the commit message or comments)
           - [ ] A SAR Template Change has been made (please explain why in the commit message or comments)
           

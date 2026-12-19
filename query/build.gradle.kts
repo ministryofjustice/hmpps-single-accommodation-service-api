@@ -23,8 +23,8 @@ tasks.register<JavaExec>("generateEligibilityRulesGraphs") {
     "uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GenerateEligibilityRulesGraphKt",
   )
   args(
-    rootProject.projectDir.resolve("docs/").absolutePath,
-    rootProject.projectDir.resolve("docs/architecture/decisions/treeexplanations").absolutePath,
+    rootProject.projectDir.resolve("tech-docs/source/eligibility-rules").absolutePath,
+    rootProject.projectDir.resolve("tech-docs/source/eligibility-rules/treeexplanations").absolutePath,
     rootProject.projectDir.absolutePath,
   )
   dependsOn(tasks.named("classes"))

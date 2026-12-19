@@ -1,0 +1,73 @@
+---
+title: Eligibility Rules
+weight: 20
+---
+
+# Eligibility Rules
+
+`GET /cases/{crn}/v2/eligibility` returns `EligibilityV2Dto` in the standard API response envelope. It exposes
+service-specific status codes (such as `CAS1_NOT_ELIGIBLE`) and per-service action positions. The endpoint requires
+the probation practitioner role. The generated OpenAPI schema is available at `/v3/api-docs`.
+
+When a case reaches the checks for starting a new CAS2 application or CAS3 referral, missing Public Protection
+Checker (PPC) answers return `CAS2_HIDE` or `CAS3_HIDE`. These results have no URL or action start date, an empty
+`failureReasons` list and an `actionPosition` of `-1`. If the PPC outcome requires enhanced supervision, the result
+is `CAS2_NOT_ELIGIBLE` or `CAS3_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`. Other completed PPC outcomes
+allow eligibility checks to continue. Drafts and in-flight work bypass these checks.
+
+Generate the rules graph from the code by running:
+
+```bash
+./gradlew :query:generateEligibilityRulesGraphs
+```
+
+ This task generates both the [static graph with Mermaid diagrams](eligibility-rules/static-rules-graph.html) and
+ the [interactive HTML graph](eligibility-rules/interactive-rules-graph.html). When the graphs change, review and commit both
+
+View
+the [interactive eligibility rules graph](./eligibility-rules/interactive-rules-graph.html).
+The home page includes the expandable [master architecture decision record](./adrs/0006-rules-engine.html);
+regenerate the graph when it changes.
+Each tree's sidebar contains an explanation and justification of that tree, or a message if none exists.  explanations in
+ `tech-docs/source/eligibility-rules/treeexplanations` using the filename `<tree>-tree-explanation.md` (for
+example, `cas1-tree-explanation.md`), with one explanation per tree. Each must contain a `Date: YYYY-MM-DD` line; update
+it to the current date whenever you change the file. Regenerate the graph after changing a file.
+The home page and sidebar warn when the latest committed change to that tree's `<tree>-eligibility-scenarios.csv` or
+`<tree>-application-scenarios.csv` is later than the Explanation's declared date. This is a prompt to review the
+Explanation, not proof it is incorrect. The graph generator considers committed changes only: regenerate the graph after
+committing scenario changes to update the warning. For a shallow checkout, it fetches the missing history from `origin`
+before checking dates, which requires access to the remote.
+Use **Search...** in the tree toolbar to highlight all matching nodes and dim the rest of the graph, including in
+**Simulate** mode. The search includes node labels, rule descriptions and failure reasons; outside simulation, click a
+node to see its details and incoming paths.
+In **Simulate** mode, click a node with rules to set them all to FAIL, or all to PASS if they are already all failing.
+You can still toggle individual rules in the sidebar. Each outcome panel shows its `ServiceStatusV2` enum value above
+the preview. Outcomes whose status enum sets `hasFailureReasons`, including CAS3 **Cannot start yet**, show applicable
+`FailureReason` enum values in place of an action. The graph previews possible combinations of failures from the same
+ruleset. Rulesets marked as having mutually exclusive failures show each reason separately.
+
+If the imported UI preview recognises a status but renders no card, the panel says the outcome is deliberately hidden.
+A red warning flags an unrecognised status or, when a card renders for a status that carries failure reasons, an
+unrecognised failure reason. A reason counts as recognised if the preview bundle mentions its enum anywhere. This avoids
+flagging deliberately generic text, but does not check whether a specific service handles that reason.
+
+ GitHub Pages must be configured to use **GitHub Actions** as its deployment source.
+ `.github/workflows/tech_docs_publish.yml` builds the Middleman site and deploys the generated Pages artifact.
+
+To update the preview manually, run the **Update Status Card Preview HTML** workflow on `main` from GitHub Actions.
+Leave `ui_run_id` blank to use the latest successful UI `main` pipeline run, or provide a run ID to select a specific
+run.
+
+To update the current local API branch instead, install Node.js and authenticate with `gh auth login`:
+
+```bash
+./scripts/update-status-card-preview.sh             # latest successful UI main pipeline
+./scripts/update-status-card-preview.sh my-branch   # latest successful pipeline on a UI branch
+```
+
+The selected run must have an unexpired preview artifact. The script refuses to overwrite locally changed preview or
+graph files.
+
+The pre-push hook in `scripts/hooks/pre-push` regenerates both graphs and warns if either differs from its committed
+version. The warning itself does not block the push. Gradle's `copyGitHooks` task installs the script locally (also run
+automatically by root `compileKotlin`).

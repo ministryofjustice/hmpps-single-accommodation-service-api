@@ -1,0 +1,50 @@
+# Host to use for canonical URL generation (without trailing slash)
+host: https://ministryofjustice.github.io/hmpps-single-accommodation-service-api/
+
+# Header-related options
+product_name: Find and Manage Accommodation
+show_govuk_logo: false
+service_name: Find and Manage Accommodation
+service_link: https://ministryofjustice.github.io/hmpps-single-accommodation-service-api/
+phase: Beta
+
+# Links to show on right-hand-side of header
+header_links:
+  Dev: https://single-accommodation-service-dev.hmpps.service.justice.gov.uk/
+  Test: https://single-accommodation-service-test.hmpps.service.justice.gov.uk/
+
+#These can be used to add custom classes to the GOV.UK header, footer and service navigation components. You can find more detail about these on the component documentation at:
+#https://design-system.service.gov.uk/components/header/
+#https://design-system.service.gov.uk/components/service-navigation/
+#https://design-system.service.gov.uk/components/footer/
+
+headerContainerClasses:
+headerClasses:
+navigationContainerClasses:
+navigationClasses:
+footerContainerClasses:
+footerClasses:
+
+# Enables search functionality. This indexes pages only and is not recommended for single-page sites.
+enable_search: true
+
+# Tracking ID from Google Analytics (e.g. UA-XXXX-Y)
+ga_tracking_id:
+
+# Enable multipage navigation in the sidebar
+multipage_nav: true
+
+# Enable collapsible navigation in the sidebar
+collapsible_nav: true
+
+# Table of contents depth – how many levels to include in the table of contents.
+# If your ToC is too long, reduce this number and we'll only show higher-level
+# headings.
+max_toc_heading_level: 1
+
+# Prevent robots from indexing (e.g. whilst in development)
+prevent_indexing: false
+
+show_contribution_banner: true
+github_repo: https://github.com/ministryofjustice/hmpps-single-accommodation-service-api
+github_branch: main

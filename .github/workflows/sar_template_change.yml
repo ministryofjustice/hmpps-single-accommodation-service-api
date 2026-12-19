@@ -9,6 +9,7 @@ on:
       - src/main/resources/sar/template_hmpps-single-accommodation-service-api.mustache
 
 permissions:
+  pages: read
   pull-requests: write
 
 jobs:
@@ -32,6 +33,8 @@ jobs:
             exit 0
           fi
 
+          pages_url=$(gh api "repos/$GH_REPO/pages" --jq .html_url)
+
           cat > comment.md <<EOF
           $MARKER
           ## ⚠️ This PR changes the SAR template
@@ -39,7 +42,7 @@ jobs:
           \`src/main/resources/sar/template_hmpps-single-accommodation-service-api.mustache\` has been modified.
           The offline SAR change control process must be completed **before** this PR is merged to \`main\`
 
-          - [ ] Review the change control process defined in [docs/subject_access_requests.md]($GITHUB_SERVER_URL/$GH_REPO/blob/main/docs/subject_access_requests.md)
+          - [ ] Review the [SAR change control process](${pages_url%/}/technical-reference/subject-access-request.html)
           - [ ] Sign-off obtained from SAR change control
           EOF
 

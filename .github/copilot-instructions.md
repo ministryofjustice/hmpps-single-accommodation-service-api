@@ -253,7 +253,7 @@ docker compose up -d
 - `README.md` — local run/test basics and architecture notes.
 - `docs/subject_access_requests.md` — SAR overview, change control, and Gradle tasks for fixture/schema updates.
 - `docs/components/InboxEventDispatcher.md` and `docs/components/Alerting.md` — event processing/monitoring behavior.
-- `docs/tools/remote-db-tunnel.md`, `docs/tools/remote-redis-tunnel.md` — remote environment access.
+- `../tech-docs/source/tools/remote-db-tunnel.html.md.erb`, `../tech-docs/source/tools/remote-redis-tunnel.html.md.erb` — remote environment access.
 - `scripts/create_flyway_migration.sh` — safest way to create the next Flyway file.
 
 ## Root files worth knowing
