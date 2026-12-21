@@ -15,7 +15,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
@@ -171,7 +171,7 @@ class DeeplinkResolverTest {
     fun `CAS2_START_APPLICATION resolves to the CAS2 application start url template`() {
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED,
+          serviceStatus = Cas2TreeStatus.NOT_STARTED,
         ),
         buildDomainData(crn = crn),
       )
@@ -185,7 +185,7 @@ class DeeplinkResolverTest {
 
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED,
+          serviceStatus = Cas2TreeStatus.NOT_STARTED,
         ),
         buildDomainData(crn = crn),
       )
@@ -202,7 +202,7 @@ class DeeplinkResolverTest {
       )
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = Cas2EligibilityTreeStatus.NOT_SUBMITTED,
+          serviceStatus = Cas2TreeStatus.NOT_SUBMITTED,
         ),
         buildDomainData(cas2Application = cas2Application, crn = crn),
       )
@@ -214,7 +214,7 @@ class DeeplinkResolverTest {
     fun `CAS2_VIEW_APPLICATION with no application resolves to null url`() {
       val result = resolver.resolve(
         buildEligibilityTreeResult(
-          serviceStatus = Cas2EligibilityTreeStatus.NOT_SUBMITTED,
+          serviceStatus = Cas2TreeStatus.NOT_SUBMITTED,
         ),
         buildDomainData(cas2Application = null, crn = crn),
       )

@@ -6,6 +6,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.TierNotBToCRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.toCas2EligibilityInput
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
@@ -20,7 +21,7 @@ class TierNotBToCRuleTest {
       tierScore = tierScore,
     )
 
-    val result = TierNotBToCRule().evaluate(data)
+    val result = TierNotBToCRule().evaluate(data.toCas2EligibilityInput())
 
     assertThat(result).isEqualTo(
       RuleResult(
@@ -37,7 +38,7 @@ class TierNotBToCRuleTest {
       tierScore = tierScore,
     )
 
-    val result = TierNotBToCRule().evaluate(data)
+    val result = TierNotBToCRule().evaluate(data.toCas2EligibilityInput())
 
     assertThat(result).isEqualTo(
       RuleResult(
@@ -54,7 +55,7 @@ class TierNotBToCRuleTest {
       tierScore = null,
     )
 
-    val result = TierNotBToCRule().evaluate(data)
+    val result = TierNotBToCRule().evaluate(data.toCas2EligibilityInput())
 
     assertThat(result).isEqualTo(
       RuleResult(

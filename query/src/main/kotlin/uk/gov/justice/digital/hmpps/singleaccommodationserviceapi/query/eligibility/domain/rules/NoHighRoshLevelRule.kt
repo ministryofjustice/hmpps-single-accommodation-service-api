@@ -6,14 +6,14 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ri
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasRoshLevel
 
 @Component
-class NoHighRoshLevelRule : Rule<DomainData> {
+class NoHighRoshLevelRule : Rule<HasRoshLevel> {
   override val description = "FAIL if the person has no 'High' ROSH level"
   override val failureReason = FailureReason.HAS_NO_HIGH_ROSH_LEVEL
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasRoshLevel): RuleResult {
     val isFail = data.roshLevel?.code != RiskLevel.HIGH.code
     return RuleResult(
       description = description,

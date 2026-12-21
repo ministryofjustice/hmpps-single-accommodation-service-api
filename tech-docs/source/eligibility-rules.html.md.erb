@@ -41,7 +41,12 @@ Use **Search...** in the tree toolbar to highlight all matching nodes and dim th
 **Simulate** mode. The search includes node labels, rule descriptions and failure reasons; outside simulation, click a
 node to see its details and incoming paths.
 In **Simulate** mode, click a node with rules to set them all to FAIL, or all to PASS if they are already all failing.
-You can still toggle individual rules in the sidebar. Each outcome panel shows its `ServiceStatusV2` enum value above
+You can still toggle individual rules in the sidebar. Subtree calls are evaluated using the same rule results, because
+results are keyed by rule class: the sidebar lists each subtree's rules under the subtree call, the selected path shows
+which subtree rules passed or failed and the outcome the subtree returned, and that outcome selects the calling tree's
+branch. Click the subtree node to choose rule results that make it return its next outcome. An outcome reached from a
+subtree shows the failure reasons of the subtree rules that failed on the selected path, but keeps the calling tree's
+status. Outside simulation, the outcome panel lists the rules inside the subtree that lead to each failure card. Each outcome panel shows its `ServiceStatusV2` enum value above
 the preview. Outcomes whose status enum sets `hasFailureReasons`, including CAS3 **Cannot start yet**, show applicable
 `FailureReason` enum values in place of an action. The graph previews possible combinations of failures from the same
 ruleset. Rulesets marked as having mutually exclusive failures show each reason separately.

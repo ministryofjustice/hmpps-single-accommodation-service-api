@@ -107,7 +107,8 @@ class RulesGraphTest {
       assertThat(adr).contains("<h1>Master ADR</h1>", "<table>", "&lt;script&gt;alert(1)&lt;/script&gt;")
         .doesNotContain("<script>")
       assertThat(html).contains(
-        """<div id="tree-cards"></div>
+        """<div id="internal-tree-cards"></div>
+  </div>
   <div id="master-explanation" class="explanation"></div>""",
         "<details><summary>Architecture decision record</summary><div class=\"explanation-content\">",
       )

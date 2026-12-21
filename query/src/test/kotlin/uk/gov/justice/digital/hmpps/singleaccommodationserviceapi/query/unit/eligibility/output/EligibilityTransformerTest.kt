@@ -62,7 +62,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
@@ -116,7 +116,7 @@ class EligibilityTransformerTest {
         serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
       )
       val cas2 = buildEligibilityTreeResult(
-        serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED,
+        serviceStatus = Cas2TreeStatus.NOT_STARTED,
       )
       val cas3 = buildEligibilityTreeResult(
         serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED,
@@ -170,7 +170,7 @@ class EligibilityTransformerTest {
         serviceStatus = Cas1EligibilityTreeStatus.SUBMITTED,
       )
       val cas2 = buildEligibilityTreeResult(
-        serviceStatus = Cas2EligibilityTreeStatus.SUBMITTED,
+        serviceStatus = Cas2TreeStatus.SUBMITTED,
       )
       val cas3 = buildEligibilityTreeResult(
         serviceStatus = Cas3EligibilityTreeStatus.SUBMITTED,
@@ -212,7 +212,7 @@ class EligibilityTransformerTest {
         actionStartDate = LocalDate.of(2023, 1, 2),
       )
       val cas2 = buildEligibilityTreeResult(
-        serviceStatus = Cas2EligibilityTreeStatus.UPCOMING,
+        serviceStatus = Cas2TreeStatus.UPCOMING,
         actionStartDate = LocalDate.of(2023, 1, 1),
       )
       val cas3 = buildEligibilityTreeResult(
@@ -587,7 +587,7 @@ class EligibilityTransformerTest {
       serviceStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED,
     )
     val cas2 = buildEligibilityTreeResult(
-      serviceStatus = Cas2EligibilityTreeStatus.MORE_INFORMATION_NEEDED,
+      serviceStatus = Cas2TreeStatus.MORE_INFORMATION_NEEDED,
     )
     val cas3 = buildEligibilityTreeResult(
       serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED,
@@ -680,7 +680,7 @@ class EligibilityTransformerTest {
     val actual = toEligibilityDto(
       crn = "FAKECRN1",
       cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
-      cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
+      cas2 = buildEligibilityTreeResult(serviceStatus = Cas2TreeStatus.NOT_STARTED),
       cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_SUBMITTED),
       dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
       crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
@@ -713,7 +713,7 @@ class EligibilityTransformerTest {
       serviceStatus = serviceStatus,
       actionStartDate = LocalDate.now().takeIf { serviceStatus.isUpcoming },
     ),
-    cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
+    cas2 = buildEligibilityTreeResult(serviceStatus = Cas2TreeStatus.NOT_STARTED),
     cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
     dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
     crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),
@@ -842,7 +842,7 @@ class EligibilityTransformerTest {
       val cas1Application = toEligibilityDto(
         crn = "FAKECRN1",
         cas1 = buildEligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.INFO_REQUESTED),
-        cas2 = buildEligibilityTreeResult(serviceStatus = Cas2EligibilityTreeStatus.NOT_STARTED),
+        cas2 = buildEligibilityTreeResult(serviceStatus = Cas2TreeStatus.NOT_STARTED),
         cas3 = buildEligibilityTreeResult(serviceStatus = Cas3EligibilityTreeStatus.NOT_STARTED),
         dtr = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.NOT_STARTED),
         crs = buildEligibilityTreeResult(serviceStatus = CrsEligibilityTreeStatus.NOT_STARTED_REFERRAL),

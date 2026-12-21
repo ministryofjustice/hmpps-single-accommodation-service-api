@@ -19,21 +19,28 @@ import java.time.LocalDate
 
 data class DomainData(
   val crn: String,
-  val tierScore: String?,
-  val dob: LocalDate?,
+  override val tierScore: String?,
+  override val dob: LocalDate?,
   val sex: SexCode?,
-  val roshLevel: RoshLevel?,
-  val currentAccommodation: AccommodationSummaryDto?,
-  val currentAccommodationTypeEntity: AccommodationTypeEntity?,
-  val nextAccommodations: List<AccommodationSummaryDto>,
-  val cas1Application: Cas1ApplicationDomainData,
+  override val roshLevel: RoshLevel?,
+  override val currentAccommodation: AccommodationSummaryDto?,
+  override val currentAccommodationTypeEntity: AccommodationTypeEntity?,
+  override val nextAccommodations: List<AccommodationSummaryDto>,
+  override val cas1Application: Cas1ApplicationDomainData,
   val cas2Application: Cas2ApplicationDomainData?,
-  val cas3Application: Cas3Application?,
+  override val cas3Application: Cas3Application?,
   val dutyToRefer: DutyToReferDto?,
   val commissionedRehabilitativeServices: CommissionedRehabilitativeServices?,
-  val sexualOffenceRegistrations: SexualOffenceRegistrations?,
+  override val sexualOffenceRegistrations: SexualOffenceRegistrations?,
   val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
-)
+) : HasCurrentAccommodation,
+  HasDob,
+  HasNextAccommodation,
+  HasCas1ApplicationDomainData,
+  HasCas3Application,
+  HasTierScore,
+  HasRoshLevel,
+  HasSexualOffenceRegistrations
 
 data class Cas1ApplicationDomainData(
   val activeApplication: Cas1ApplicationV2?,

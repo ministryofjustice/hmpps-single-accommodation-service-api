@@ -5,14 +5,14 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Fa
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasCurrentAccommodation
 
 @Component
-class CurrentAccommodationTypeIsCommunityRule : Rule<DomainData> {
+class CurrentAccommodationTypeIsCommunityRule : Rule<HasCurrentAccommodation> {
   override val description = "FAIL if the person is in the community"
   override val failureReason = FailureReason.IN_COMMUNITY
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasCurrentAccommodation): RuleResult {
     val isFail = data.currentAccommodationTypeEntity?.isPrison != true &&
       data.currentAccommodationTypeEntity?.isCas1 != true &&
       data.currentAccommodationTypeEntity?.isCas2 != true &&

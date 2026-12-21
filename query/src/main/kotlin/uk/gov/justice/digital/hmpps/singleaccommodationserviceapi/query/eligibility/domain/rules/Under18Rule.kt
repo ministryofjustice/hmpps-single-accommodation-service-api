@@ -5,16 +5,16 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Fa
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasDob
 import java.time.Clock
 import java.time.LocalDate
 
 @Component
-class Under18Rule(val clock: Clock) : Rule<DomainData> {
+class Under18Rule(val clock: Clock) : Rule<HasDob> {
   override val description = "FAIL if the person is under 18 years old"
   override val failureReason = FailureReason.UNDER_18
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasDob): RuleResult {
     val eighteenYearsAgo = LocalDate.now(clock).minusYears(18)
     val isFail = data.dob?.isAfter(eighteenYearsAgo) ?: false
     return RuleResult(

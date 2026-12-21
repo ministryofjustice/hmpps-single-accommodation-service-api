@@ -20,8 +20,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildSexualOffenceRegistrations
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2TreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
@@ -31,7 +31,7 @@ import java.time.ZoneOffset
 class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
 
   @Autowired
-  private lateinit var cas2Tree: Cas2EligibilityTreeProvider
+  private lateinit var cas2Tree: Cas2TreeProvider
 
   @MockitoSpyBean
   private lateinit var cas1Tree: Cas1EligibilityTreeProvider
@@ -310,7 +310,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val expectedFailureReasons: List<FailureReason>,
     val cas1TreeStatus: Cas1EligibilityTreeStatus,
     val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
-    val expectedCas2Status: Cas2EligibilityTreeStatus,
+    val expectedCas2Status: Cas2TreeStatus,
     val expectedCas2Url: String?,
   )
 
@@ -324,11 +324,11 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val cas2ApplicationStatus: Cas2AssessmentStatus?,
     val cas1TreeStatus: Cas1EligibilityTreeStatus,
     val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
-    val expectedCas2Status: Cas2EligibilityTreeStatus,
+    val expectedCas2Status: Cas2TreeStatus,
     val expectedCas2Url: String?,
     val markedAsArrived: Boolean,
     val expectedFailureReasons: List<FailureReason>,
   )
 }
 
-private fun cas2StatusOf(apiStatusName: String) = Cas2EligibilityTreeStatus.valueOf(apiStatusName.removePrefix("CAS2_"))
+private fun cas2StatusOf(apiStatusName: String) = Cas2TreeStatus.valueOf(apiStatusName.removePrefix("CAS2_"))

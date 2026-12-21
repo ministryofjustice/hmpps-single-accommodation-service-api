@@ -1,16 +1,17 @@
 # How the CAS2 rules graph determines a status
 
-Date: 2026-12-22
+Date: 2026-12-21
 
 ## Purpose
 
-This document explains how the CAS2 (Short-term accommodation (ISR)) tree in the eligibility rules engine turns a person's data into one CAS2 status, and why the tree is ordered the way it is. The tree is built in `Cas2EligibilityTreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
+This document explains how the CAS2 (Short-term accommodation (ISR)) tree in the eligibility rules engine turns a person's data into one CAS2 status, and why the tree is ordered the way it is. The tree is built in `Cas2TreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
 
 ## How to read the graph
 
 - A **ruleset** node contains one or more rules. Every rule in the ruleset is evaluated. If any rule fails, evaluation follows the **FAIL** edge; otherwise it follows the **PASS** edge.
 - **Naming:** a ruleset is named after what you need to pass it (for example "PASS if the person is not Male"). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `CAS2_ARRIVED`.
+- The **CAS2 eligibility checks** subtree returns `ELIGIBLE` or `NOT_ELIGIBLE` to the calling tree. These are internal outcomes, not API statuses or UI cards.
 - A **context updater** sets a provisional status, such as `CAS2_NOT_STARTED`, and evaluation continues. That provisional status is returned only if every later check passes. In this tree, context updaters sit on both PASS and FAIL edges.
 - `CAS2_UPCOMING` is drawn as a terminal context updater: it replaces the provisional status, and evaluation then ends with that status.
 - `CAS2_NOT_ELIGIBLE` is returned with the failure reasons of **every** failing rule in the ruleset that failed, so one ruleset can return more than one reason.
@@ -71,16 +72,16 @@ First, the tree checks whether the assessor has set a status at all:
 
 ### Stage 3: is the person eligible for CAS2?
 
-Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_OFFER_DECLINED_OR_WITHDRAWN`, `CAS2_CANCELLED` or `CAS2_WITHDRAWN`. Missing PPC answers return `CAS2_NOT_ELIGIBLE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS2 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
+Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_OFFER_DECLINED_OR_WITHDRAWN`, `CAS2_CANCELLED` or `CAS2_WITHDRAWN`. Missing PPC answers return `CAS2_HIDE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS2 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
 
 | Order | Check | Data read | Result or next step |
 |---|---|---|---|
 | 1a | PPC answers have been submitted | `publicProtectionChecker` | If present (PASS), go to step 2; if missing (FAIL), go to step 1b |
-| 1b | A CAS1 application could not be started: PPC-free CAS1 status is not `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED`. Uses `Cas1StatusNotUpcomingOrStartableRule` wrapped in `InvertedRule` | PPC-free CAS1 tree | If not startable (PASS), go to the person eligibility checks (step 3); otherwise `CAS2_NOT_ELIGIBLE` with `CAS1_STARTABLE` |
+| 1b | A CAS1 application could be started: PPC-free CAS1 status is `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED` | PPC-free CAS1 tree | `CAS2_HIDE` on PASS; otherwise go to the person eligibility checks (step 3) |
 | 2 | For completed answers, PPC outcome does not require enhanced supervision | Public protection checker tree result | On failure, `CAS2_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`; otherwise go to step 3 |
-| 3 | Person is 18 or over (not recorded passes) | `dob`, today | `UNDER_18` |
+| 3 | Person is 18 or over (not recorded passes) | `HasDob.dob`, today | `UNDER_18` |
 | 3 | Tier is B or C (all other tiers and unrecorded tiers fail) | `tierScore` | `INVALID_TIER` |
-| 3 | No sexual offence registrations | `sexualOffenceRegistrations` | `SEXUAL_OFFENCE_REGISTRATIONS_PRESENT` |
+| 3 | No sexual offence registrations | `HasSexualOffenceRegistrations.sexualOffenceRegistrations` | `SEXUAL_OFFENCE_REGISTRATIONS_PRESENT` |
 | 4 | Not in prison without a release date | `currentAccommodationTypeEntity.isPrison`, `currentAccommodation.endDate` | `IN_PRISON_NO_RELEASE_DATE` |
 | 5 | Not in CAS3 accommodation | `currentAccommodationTypeEntity.isCas3` | `IN_CAS3_ACCOMMODATION` |
 | 5 | Not in CAS2 accommodation | `currentAccommodationTypeEntity.isCas2` | `IN_CAS2_ACCOMMODATION` |
@@ -90,9 +91,11 @@ Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_O
 
 Checks with the same order number are rules in the same ruleset. All of them are evaluated, and every one that fails adds its reason. For example, an under-18 with a missing tier and a sexual offence registration gets all three reasons. The current accommodation checks are mutually exclusive: a person has one current accommodation type, so the graph previews those failure reasons separately.
 
+Steps 3–7 run in `Cas2EligibilityTreeProvider`. The parent maps `DomainData` to `Cas2EligibilityInput` when it reaches the subtree. The accommodation checks use `HasCurrentAccommodation`, which exposes the accommodation summary and its resolved type. The type can be missing even when the summary is present. The subtree starts with a fresh context, and the parent resumes with its original input. The parent maps `NOT_ELIGIBLE` to `CAS2_NOT_ELIGIBLE` with the original failure reasons. On `ELIGIBLE`, the parent runs Stage 4 to confirm the provisional status or replace it with `CAS2_UPCOMING`.
+
 **Why:**
 
-- **PPC is conditional.** A new CAS2 application is blocked by missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS2 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue.
+- **PPC is conditional.** A new CAS2 application is hidden for missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS2 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue.
 - **Personal eligibility is grouped.** Age, tier and sexual offence registrations are about the person, not their situation, so they are checked and reported together. A missing date of birth passes, so a missing record never excludes someone on age. A missing tier fails, because only tier B or C passes.
 - **Prison without a release date.** Someone in prison with no end date has no known point at which they need accommodation, so the tree reports that rather than offering CAS2. This check runs before the accommodation-type check, so a prison case without a date sees this specific reason.
 - **Current accommodation.** After the prison check, only people in prison or in CAS1 accommodation can pass. CAS2, CAS3 and community accommodation each give their own reason. An unknown accommodation type is treated as community and fails.
@@ -132,7 +135,7 @@ Checks with the same order number are rules in the same ruleset. All of them are
 | `CAS2_NOT_STARTED` | No application, eligible, within 15 days |
 | `CAS2_UPCOMING` | Would be one of the previous four, but the end date is more than 15 days away |
 | `CAS2_NOT_ELIGIBLE` | Would be one of the four provisional statuses above, but the enhanced supervision check or a later Stage 3 check failed |
-| `CAS2_NOT_ELIGIBLE` | Would need a new application, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started (`CAS1_STARTABLE`) |
+| `CAS2_HIDE` | Would need a new application, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started |
 
 ## Scenario fixtures
 
@@ -153,7 +156,7 @@ These are the scenario columns that feed the tree and how the runner uses them:
 | `u18` | `dob` (`TRUE` is one day short of 18, `FALSE` is exactly 18, blank means not recorded) |
 | `tierScore` | `tierScore` (`B-C` expands to B and C; `NOT-B-OR-C` expands to A, D, E, F, G, `MISSING` and `NOT_SUPERVISED`) |
 | `hasSexualOffenceRegistrations` | `sexualOffenceRegistrations` |
-| `cas1TreeStatus` | Outcome override for the PPC-free CAS1 tree. `upcomingOrStartable` expands to `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; `notUpcomingOrStartable` expands to every other status, including `CAS1_NOT_ELIGIBLE`. |
+| `cas1TreeStatus` | Outcome override for the PPC-free CAS1 tree. `upcomingOrStartable` expands to `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; `notUpcomingOrStartable` expands to all other statuses except `CAS1_HIDE`. |
 | `isImminentRisk` | `publicProtectionChecker.isImminentRisk` (blank means PPC answers were not submitted) |
 | `otherMeasuresReduceRisk` | `publicProtectionChecker.otherMeasuresReduceRisk` (blank means this follow-up was not asked) |
 | `enhancedSupervisionNeeded` | `publicProtectionChecker.enhancedSupervisionNeeded` (blank means this follow-up was not asked) |

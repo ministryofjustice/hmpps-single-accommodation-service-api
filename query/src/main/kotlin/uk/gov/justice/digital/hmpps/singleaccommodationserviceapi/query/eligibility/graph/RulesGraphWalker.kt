@@ -6,6 +6,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.OutcomeNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleSetNode
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.SubtreeNode
 import kotlin.reflect.KClass
 
 private const val QUERY_MAIN_KOTLIN = "../query/src/main/kotlin"
@@ -21,7 +22,7 @@ class RulesGraphWalker {
 
   fun walk(provider: EligibilityTreeProvider<*, *>): RulesGraph {
     val graph = walk(
-      treeName = treeName(provider),
+      treeName = provider.treeInfo.id,
       root = provider.tree(),
       info = provider.treeInfo,
     )
@@ -53,6 +54,8 @@ class RulesGraphWalker {
         nodes[node] = node.toGraphNode()
       }
 
+      is SubtreeNode<*, *, *, *> -> visitSubtree(node)
+
       is RuleSetNode<*, *> -> {
         val graphNode = node.toGraphNode()
         nodes[node] = graphNode
@@ -73,6 +76,22 @@ class RulesGraphWalker {
       }
     }
     visitingStack -= node
+  }
+
+  private fun visitSubtree(node: SubtreeNode<*, *, *, *>) {
+    val provider = node.provider
+    val entry = GraphNode(
+      id = ensureUniqueId("subtree_" + slug(provider.treeInfo.id), node),
+      title = provider.treeInfo.fullName,
+      kind = GraphNodeKind.SUBTREE,
+      sourcePath = sourceLinkPath(provider::class),
+      subtree = provider.treeInfo.id,
+    )
+    nodes[node] = entry
+    node.branches.forEach { (status, next) ->
+      visit(next)
+      edges += GraphEdge(entry.id, nodes.getValue(next).id, status.name)
+    }
   }
 
   private fun addOutcomeEdge(
@@ -150,11 +169,6 @@ class RulesGraphWalker {
   private fun ContextUpdater<*, *>.graphKey(): String = this::class.simpleName
     ?: outcomes.values.map { it.serviceStatus.apiStatus.name }.distinct().joinToString("_")
       .let { if (it.isEmpty()) "anonymous" else "constant_$it" }
-
-  fun treeName(provider: EligibilityTreeProvider<*, *>): String = provider::class.simpleName
-    ?.removeSuffix("EligibilityTreeProvider")
-    ?.uppercase()
-    ?: provider.javaClass.simpleName
 
   private fun ensureUniqueId(base: String, node: Any): String {
     val existing = usedNodeIds[base]
