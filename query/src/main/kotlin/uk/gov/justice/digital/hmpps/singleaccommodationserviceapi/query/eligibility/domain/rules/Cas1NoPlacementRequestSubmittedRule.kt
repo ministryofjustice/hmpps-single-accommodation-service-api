@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas1NoPlacementRequestSubmittedRule : Rule {
+class Cas1NoPlacementRequestSubmittedRule : Rule<DomainData> {
   private val submittedStatuses = listOf(
     Cas1RequestForPlacementStatus.REQUEST_SUBMITTED,
     Cas1RequestForPlacementStatus.AWAITING_MATCH,

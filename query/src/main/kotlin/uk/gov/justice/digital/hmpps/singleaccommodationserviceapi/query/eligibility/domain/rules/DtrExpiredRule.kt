@@ -10,7 +10,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import java.time.Clock
 
 @Component
-class DtrExpiredRule(val clock: Clock) : Rule {
+class DtrExpiredRule(val clock: Clock) : Rule<DomainData> {
   override val description = "FAIL if the DTR submission date is missing or more than 26 weeks ago"
   override val failureReason = FailureReason.DTR_REFERRAL_EXPIRED
 

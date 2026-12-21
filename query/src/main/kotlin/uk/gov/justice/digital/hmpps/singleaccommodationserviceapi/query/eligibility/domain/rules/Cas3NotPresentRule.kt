@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas3NotPresentRule : Rule {
+class Cas3NotPresentRule : Rule<DomainData> {
   override val description = "FAIL if the person has no CAS3 application"
 
   override fun evaluate(data: DomainData): RuleResult {

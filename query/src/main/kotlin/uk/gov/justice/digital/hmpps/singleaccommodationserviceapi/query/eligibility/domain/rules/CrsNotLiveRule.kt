@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class CrsNotLiveRule : Rule {
+class CrsNotLiveRule : Rule<DomainData> {
   override val description = "FAIL if there is no live CRS referral"
   override val failureReason = FailureReason.CRS_NOT_LIVE
 

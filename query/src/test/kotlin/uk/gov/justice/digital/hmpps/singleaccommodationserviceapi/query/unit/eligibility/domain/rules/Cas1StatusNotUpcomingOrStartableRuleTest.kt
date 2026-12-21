@@ -59,10 +59,10 @@ class Cas1StatusNotUpcomingOrStartableRuleTest {
   }
 
   private fun mockTree(data: DomainData, status: Cas1EligibilityTreeStatus): Cas1EligibilityTreeProvider {
-    val context = EvaluationContext<Cas1EligibilityTreeStatus>(data = data, currentResult = null)
-    val node = mockk<DecisionNode<Cas1EligibilityTreeStatus>>()
+    val context = EvaluationContext<DomainData, Cas1EligibilityTreeStatus>(data = data, currentResult = null)
+    val node = mockk<DecisionNode<DomainData, Cas1EligibilityTreeStatus>>()
     every { node.eval(any()) } answers {
-      assertThat(firstArg<EvaluationContext<Cas1EligibilityTreeStatus>>()).isSameAs(context)
+      assertThat(firstArg<EvaluationContext<DomainData, Cas1EligibilityTreeStatus>>()).isSameAs(context)
       EligibilityTreeResult(
         serviceStatus = status,
         actionStartDate = if (status.isUpcoming) LocalDate.of(2026, 1, 1) else null,

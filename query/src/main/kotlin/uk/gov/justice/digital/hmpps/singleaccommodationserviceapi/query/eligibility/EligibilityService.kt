@@ -20,6 +20,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PaEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.toPaEligibilityInput
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
@@ -99,7 +100,7 @@ class EligibilityService(
     val cas3 = evaluate("CAS3", data, cas3Tree)
     val crs = evaluate("CRS", data, crsTree)
     val dtr = evaluate("DTR", data, dtrTree)
-    val pa = evaluate("PA", data, paTree)
+    val pa = evaluate("PA", data, paTree, data.toPaEligibilityInput())
     val ppc = evaluate("PPC", data, ppcTree)
 
     return EligibilityTransformer.toEligibilityDto(
@@ -144,20 +145,33 @@ class EligibilityService(
   }
 
   internal fun <S : EligibilityTreeResultStatus> evaluate(
-    provider: EligibilityTreeProvider<S>,
+    provider: EligibilityTreeProvider<DomainData, S>,
     data: DomainData,
+  ): EligibilityTreeResult<S> = evaluate(provider, data, data)
+
+  internal fun <I, S : EligibilityTreeResultStatus> evaluate(
+    provider: EligibilityTreeProvider<I, S>,
+    data: DomainData,
+    input: I,
   ): EligibilityTreeResult<S> {
-    val result = provider.tree().eval(provider.initialContext(data))
+    val result = provider.tree().eval(provider.initialContext(input))
     return deeplinkResolver.resolve(result, data)
   }
 
   private fun <S : EligibilityTreeResultStatus> evaluate(
     line: String,
     data: DomainData,
-    provider: EligibilityTreeProvider<S>,
+    provider: EligibilityTreeProvider<DomainData, S>,
+  ): EligibilityTreeResult<S> = evaluate(line, data, provider, data)
+
+  private fun <I, S : EligibilityTreeResultStatus> evaluate(
+    line: String,
+    data: DomainData,
+    provider: EligibilityTreeProvider<I, S>,
+    input: I,
   ): EligibilityTreeResult<S> {
     log.debug("Calculating {} eligibility for CRN: {}}", line, data.crn)
-    return evaluate(provider, data).also {
+    return evaluate(provider, data, input).also {
       log.debug(
         "$line Service Result for CRN ${data.crn}: serviceStatus={}",
         it.serviceStatus,

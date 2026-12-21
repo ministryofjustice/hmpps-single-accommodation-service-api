@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class IsSettledRule : Rule {
+class IsSettledRule : Rule<DomainData> {
   override val description = "FAIL if the person is settled"
   override val failureReason = FailureReason.IS_SETTLED
 

@@ -31,11 +31,11 @@ class DtrEligibilityTreeProvider(
   private val dtrNotAccepted: DtrNotAcceptedRule,
   private val dtrNotNotAccepted: DtrNotNotAcceptedRule,
   private val hasNextAccommodation: HasNextAccommodationRule,
-) : EligibilityTreeProvider<DtrEligibilityTreeStatus> {
+) : EligibilityTreeProvider<DomainData, DtrEligibilityTreeStatus> {
 
-  private val tree: DecisionNode<DtrEligibilityTreeStatus> by lazy { build() }
+  private val tree: DecisionNode<DomainData, DtrEligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<DtrEligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<DomainData, DtrEligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "DTR",
@@ -46,16 +46,16 @@ class DtrEligibilityTreeProvider(
     displayOrder = 4,
   )
 
-  override fun tree(): DecisionNode<DtrEligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<DomainData, DtrEligibilityTreeStatus> = tree
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<DtrEligibilityTreeStatus> = EvaluationContext(
+  ): EvaluationContext<DomainData, DtrEligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
-  private fun build(): DecisionNode<DtrEligibilityTreeStatus> {
+  private fun build(): DecisionNode<DomainData, DtrEligibilityTreeStatus> {
     val confirmed = builder.confirmed()
     val notRequired = builder.outcome(DtrEligibilityTreeStatus.NOT_REQUIRED)
     val notStarted = builder.outcome(DtrEligibilityTreeStatus.NOT_STARTED)

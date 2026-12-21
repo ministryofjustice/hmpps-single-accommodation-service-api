@@ -190,8 +190,8 @@ docker compose up -d
 ```
 Validated: **success**, ~4m26s, 387 tests / 1 skipped.
 
-### 5) Focused integration test
-When running a single root integration test, **target the root task explicitly**:
+### 5) Focused integration tests
+When running focused root integration tests, **target the root task explicitly**:
 ```bash
 ./gradlew :integrationTest --tests 'uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.health.HealthCheckIT' --no-daemon
 ```
@@ -199,18 +199,17 @@ Validated: **success**, ~31s.
 
 Do **not** use unqualified `integrationTest --tests ...` for a focused run. This repo registers `integrationTest` in the root and each subproject, and the subproject tasks fail with `No tests found for given includes`.
 
-## Faster validation for small changes
-- Do **not** run the full integration suite on every tiny edit while iterating.
-- Use this scope-based rule:
-  1. **Single file change**: run the smallest relevant unit test(s). Integration tests are usually **not** required.
-  2. **Multiple file changes in one module**: run the relevant unit tests for that module and any focused root integration test(s) that cover the changed behavior.
-  3. **Multiple file changes across multiple modules**: run the full validation flow, including the full `integrationTest` suite.
-- Example focused root integration run:
+## Faster local verification
+- Choose tests based on **what behavior changed**, not how many files changed. Run the smallest relevant unit tests for isolated logic. Run focused integration tests when behavior depends on Spring wiring, HTTP endpoints, or infrastructure, even for a one-file change.
+- Batch affected integration test classes into **one Gradle invocation**, with one `--tests` flag per class. For example:
 ```bash
-docker compose up -d
-./gradlew :integrationTest --tests 'uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration.health.HealthCheckIT' --no-daemon
+./gradlew :integrationTest --no-daemon \
+  --tests '*HealthCheckIT' \
+  --tests '*InfoIT'
 ```
-- Escalate to the full suite for cross-cutting changes, dependency/config changes, persistence changes, migrations, messaging/event-flow changes, or anything that may affect more than one module.
+- Start Docker Compose dependencies before the first integration run and leave them running between iterations. Avoid `clean` during focused runs so Gradle can reuse compiled outputs.
+- Do not parallelize root integration tests against the same services: tests reset shared WireMock state and truncate database tables.
+- Run the full suite before handoff for broad or cross-cutting changes, including shared dependency/config changes, persistence changes, migrations, or messaging/event-flow changes.
 
 ## Running the app locally
 Validated startup path:
@@ -241,7 +240,7 @@ Workflows in `.github/workflows/` run:
 - security scans: OWASP, Snyk, CodeQL Actions, Veracode
 - `generate-sas-ui-types.yml` triggers SAS UI type generation after dev deploy
 
-Before proposing a change, at minimum mirror CI with the full suite:
+Use the focused checks above for narrow changes. When the scope calls for full local validation, mirror CI with:
 ```bash
 ./gradlew clean check -x test --no-daemon
 ./gradlew unitTest --no-daemon

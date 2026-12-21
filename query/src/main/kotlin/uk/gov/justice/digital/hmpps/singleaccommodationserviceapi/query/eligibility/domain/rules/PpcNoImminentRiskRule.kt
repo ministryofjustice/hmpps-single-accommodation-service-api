@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class PpcNoImminentRiskRule : Rule {
+class PpcNoImminentRiskRule : Rule<DomainData> {
   override val description = "FAIL if the person does not pose an imminent risk of serious harm to others on release"
   override val failureReason = FailureReason.NO_IMMINENT_RISK
   override fun evaluate(data: DomainData): RuleResult {

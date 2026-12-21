@@ -27,6 +27,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.TreeExplanation
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadScenarioChangeDates
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadTreeExplanations
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildEligibilityTreeInfo
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility.StubRule
@@ -39,8 +40,8 @@ class RulesGraphTest {
 
   private val engine = RulesEngine(DefaultRuleSetEvaluator())
   private val treeInfo = buildEligibilityTreeInfo(id = "CAS1")
-  private val builder = DecisionTreeBuilder<EligibilityTreeResultStatus>(engine, treeInfo)
-  private val cas1Builder = DecisionTreeBuilder<Cas1EligibilityTreeStatus>(engine, treeInfo)
+  private val builder = DecisionTreeBuilder<DomainData, EligibilityTreeResultStatus>(engine, treeInfo)
+  private val cas1Builder = DecisionTreeBuilder<DomainData, Cas1EligibilityTreeStatus>(engine, treeInfo)
 
   @Nested
   inner class TreeExplanationTests {
@@ -296,11 +297,11 @@ class RulesGraphTest {
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
     fun `terminal context updater ends its branch as an outcome`(onPass: Boolean) {
-      val updater = object : ContextUpdater<EligibilityTreeResultStatus>() {
+      val updater = object : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
         override val terminalNode = true
         override val description = "Terminal updater"
         override fun toServiceResult(
-          context: EvaluationContext<EligibilityTreeResultStatus>,
+          context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
         ) = EligibilityTreeResult(
           serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
         )
@@ -411,25 +412,40 @@ class RulesGraphTest {
     }
 
     @Test
-    fun `continueWith emits PASS and FAIL to the same node`() {
+    fun `propagating context preserves the earlier status on the path to confirmed`() {
       val confirmed = builder.confirmed()
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed).propagateContextOnFailure()
         .build()
 
-      val graph = RulesGraphWalker().walk("DTR", upcoming)
+      val root = builder
+        .ruleSet(StubRuleSet(rules = listOf(StubRule("initial")), name = "Initial"))
+        .onPassAndFail(upcoming)
+        .applyContextUpdaterOnPass(
+          ContextUpdater.constant(
+            EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
+          ),
+        )
+        .build()
 
-      val upcomingId = graph.nodes.single { it.title == "Upcoming" }.id
+      val graph = RulesGraphWalker().walk("DTR", root)
+
+      val initial = graph.nodes.single { it.title == "Initial" }
+      val upcomingNode = graph.nodes.single { it.title == "Upcoming" }
+      val simulatedStatus = (upcomingNode.onFailContextUpdater ?: initial.onPassContextUpdater)
+        ?.outcomes?.values?.single()?.serviceStatus
+      assertThat(simulatedStatus).isEqualTo(Cas1EligibilityTreeStatus.NOT_STARTED)
+
       val confirmedId = graph.nodes.single { it.title == "Current status" }.id
-      assertThat(graph.edges).containsExactlyInAnyOrder(
+      assertThat(graph.edges.filter { it.from == upcomingNode.id }).containsExactlyInAnyOrder(
         GraphEdge(
-          upcomingId,
+          upcomingNode.id,
           confirmedId,
           "PASS",
         ),
         GraphEdge(
-          upcomingId,
+          upcomingNode.id,
           confirmedId,
           "FAIL",
         ),

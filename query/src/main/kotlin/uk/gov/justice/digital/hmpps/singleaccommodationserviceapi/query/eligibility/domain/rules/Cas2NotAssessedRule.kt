@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas2NotAssessedRule : Rule {
+class Cas2NotAssessedRule : Rule<DomainData> {
   override val description = "FAIL if the CAS2 assessor has not yet set a status"
 
   override fun evaluate(data: DomainData): RuleResult {

@@ -44,6 +44,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.Cas1ApplicationDomainDataFactory
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainDataFactory
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.EligibilityOrchestrationService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.publicprotectionchecker.PublicProtectionCheckerQueryService
@@ -214,9 +215,9 @@ abstract class EligibilityScenarioTestBase {
     cas1Tree: Cas1EligibilityTreeProvider,
     outcomeForCrn: (String) -> Pair<Cas1EligibilityTreeStatus, LocalDate>,
   ) {
-    val node = mockk<DecisionNode<Cas1EligibilityTreeStatus>>()
+    val node = mockk<DecisionNode<DomainData, Cas1EligibilityTreeStatus>>()
     every { node.eval(any()) } answers {
-      val context = firstArg<EvaluationContext<Cas1EligibilityTreeStatus>>()
+      val context = firstArg<EvaluationContext<DomainData, Cas1EligibilityTreeStatus>>()
       val (status, referenceDate) = outcomeForCrn(context.data.crn)
       EligibilityTreeResult(
         serviceStatus = status,

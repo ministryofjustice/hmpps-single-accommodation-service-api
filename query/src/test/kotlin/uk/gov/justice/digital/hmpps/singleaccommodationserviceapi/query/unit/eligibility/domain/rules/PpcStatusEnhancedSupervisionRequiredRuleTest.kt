@@ -15,6 +15,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 
 class PpcStatusEnhancedSupervisionRequiredRuleTest {
@@ -43,10 +44,10 @@ class PpcStatusEnhancedSupervisionRequiredRuleTest {
     expectedFailureReason: FailureReason? = null,
   ) {
     val data = buildDomainData()
-    val context = EvaluationContext<PpcEligibilityTreeStatus>(data = data, currentResult = null)
-    val node = mockk<DecisionNode<PpcEligibilityTreeStatus>>()
+    val context = EvaluationContext<DomainData, PpcEligibilityTreeStatus>(data = data, currentResult = null)
+    val node = mockk<DecisionNode<DomainData, PpcEligibilityTreeStatus>>()
     every { node.eval(any()) } answers {
-      assertThat(firstArg<EvaluationContext<PpcEligibilityTreeStatus>>()).isSameAs(context)
+      assertThat(firstArg<EvaluationContext<DomainData, PpcEligibilityTreeStatus>>()).isSameAs(context)
       EligibilityTreeResult(serviceStatus = status)
     }
     val tree = mockk<PpcEligibilityTreeProvider> {

@@ -73,11 +73,11 @@ class Cas3EligibilityTreeProvider(
   private val ppcAnswersNotPresent: PpcAnswersNotPresentRule,
   private val cas1StatusNotUpcomingOrStartable: Cas1StatusNotUpcomingOrStartableRule,
   private val ppcEnhancedSupervisionRequired: PpcStatusEnhancedSupervisionRequiredRule,
-) : EligibilityTreeProvider<Cas3EligibilityTreeStatus> {
+) : EligibilityTreeProvider<DomainData, Cas3EligibilityTreeStatus> {
 
-  private val tree: DecisionNode<Cas3EligibilityTreeStatus> by lazy { build() }
+  private val tree: DecisionNode<DomainData, Cas3EligibilityTreeStatus> by lazy { build() }
 
-  private val builder by lazy { DecisionTreeBuilder<Cas3EligibilityTreeStatus>(engine, treeInfo) }
+  private val builder by lazy { DecisionTreeBuilder<DomainData, Cas3EligibilityTreeStatus>(engine, treeInfo) }
 
   override val treeInfo = EligibilityTreeInfo(
     id = "CAS3",
@@ -88,17 +88,17 @@ class Cas3EligibilityTreeProvider(
     displayOrder = 3,
   )
 
-  override fun tree(): DecisionNode<Cas3EligibilityTreeStatus> = tree
+  override fun tree(): DecisionNode<DomainData, Cas3EligibilityTreeStatus> = tree
 
   override fun initialContext(
     data: DomainData,
-  ): EvaluationContext<Cas3EligibilityTreeStatus> = EvaluationContext(
+  ): EvaluationContext<DomainData, Cas3EligibilityTreeStatus> = EvaluationContext(
     data = data,
     currentResult = null,
   )
 
   @Suppress("LongMethod")
-  private fun build(): DecisionNode<Cas3EligibilityTreeStatus> {
+  private fun build(): DecisionNode<DomainData, Cas3EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcome(Cas3EligibilityTreeStatus.NOT_ELIGIBLE)
     val hide = builder.outcome(Cas3EligibilityTreeStatus.HIDE)

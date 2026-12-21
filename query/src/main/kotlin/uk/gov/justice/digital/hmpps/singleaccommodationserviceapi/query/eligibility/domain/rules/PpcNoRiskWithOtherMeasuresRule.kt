@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class PpcNoRiskWithOtherMeasuresRule : Rule {
+class PpcNoRiskWithOtherMeasuresRule : Rule<DomainData> {
   override val description =
     "FAIL if licence conditions, along with stable accommodation and support, would " +
       "be enough to manage a person's risk on release"

@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class PpcEnhancedSupervisionNotNeededRule : Rule {
+class PpcEnhancedSupervisionNotNeededRule : Rule<DomainData> {
   override val description =
     "FAIL if enhanced supervision and engagement in rehabilitative work is not " +
       "needed to manage a person's risk on release"

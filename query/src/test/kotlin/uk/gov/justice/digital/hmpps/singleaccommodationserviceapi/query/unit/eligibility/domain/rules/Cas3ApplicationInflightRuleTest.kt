@@ -10,6 +10,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3LatestBooking
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3ApplicationInflightRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.toPaEligibilityInput
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
@@ -47,7 +48,7 @@ class Cas3ApplicationInflightRuleTest {
       cas3Application = cas3Application,
     )
 
-    val result = Cas3ApplicationInflightRule().evaluate(data)
+    val result = Cas3ApplicationInflightRule().evaluate(data.toPaEligibilityInput())
 
     assertThat(result).isEqualTo(
       RuleResult(
@@ -85,7 +86,7 @@ class Cas3ApplicationInflightRuleTest {
       cas3Application = cas3Application,
     )
 
-    val result = Cas3ApplicationInflightRule().evaluate(data)
+    val result = Cas3ApplicationInflightRule().evaluate(data.toPaEligibilityInput())
 
     assertThat(result).isEqualTo(
       RuleResult(
@@ -101,7 +102,7 @@ class Cas3ApplicationInflightRuleTest {
       cas3Application = null,
     )
 
-    val result = Cas3ApplicationInflightRule().evaluate(data)
+    val result = Cas3ApplicationInflightRule().evaluate(data.toPaEligibilityInput())
 
     assertThat(result).isEqualTo(
       RuleResult(

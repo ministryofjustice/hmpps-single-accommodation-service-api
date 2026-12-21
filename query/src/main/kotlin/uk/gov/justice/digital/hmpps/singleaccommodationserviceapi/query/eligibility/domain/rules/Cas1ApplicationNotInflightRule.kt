@@ -8,7 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas1ApplicationNotInflightRule : Rule {
+class Cas1ApplicationNotInflightRule : Rule<DomainData> {
   override val description = "FAIL if the CAS1 application is not in-flight"
 
   override fun evaluate(data: DomainData): RuleResult {

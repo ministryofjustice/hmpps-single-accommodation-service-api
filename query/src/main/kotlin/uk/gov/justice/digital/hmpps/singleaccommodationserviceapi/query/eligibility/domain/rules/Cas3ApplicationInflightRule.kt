@@ -6,14 +6,14 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasCas3Application
 
 @Component
-class Cas3ApplicationInflightRule : Rule {
+class Cas3ApplicationInflightRule : Rule<HasCas3Application> {
   override val description = "FAIL if the CAS3 application is in-flight"
   override val failureReason = FailureReason.SUITABLE_CAS3_APPLICATION
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasCas3Application): RuleResult {
     val inflightStatuses = listOf(
       Cas3ApplicationStatus.IN_PROGRESS,
       Cas3ApplicationStatus.SUBMITTED,

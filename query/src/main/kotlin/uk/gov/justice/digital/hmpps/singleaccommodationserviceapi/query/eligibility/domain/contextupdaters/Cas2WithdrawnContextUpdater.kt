@@ -5,9 +5,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas2WithdrawnContextUpdater : ContextUpdater<Cas2EligibilityTreeStatus>() {
+class Cas2WithdrawnContextUpdater : ContextUpdater<DomainData, Cas2EligibilityTreeStatus>() {
 
   val withdrawn = "withdrawn"
 
@@ -17,5 +18,5 @@ class Cas2WithdrawnContextUpdater : ContextUpdater<Cas2EligibilityTreeStatus>() 
     ),
   )
 
-  override fun toServiceResult(context: EvaluationContext<Cas2EligibilityTreeStatus>) = outcome(withdrawn)
+  override fun toServiceResult(context: EvaluationContext<DomainData, Cas2EligibilityTreeStatus>) = outcome(withdrawn)
 }

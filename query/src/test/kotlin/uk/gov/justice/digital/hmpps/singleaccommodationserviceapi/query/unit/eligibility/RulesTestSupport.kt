@@ -11,20 +11,20 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
-class StubRule(override val description: String) : Rule {
+class StubRule(override val description: String) : Rule<DomainData> {
   override fun evaluate(data: DomainData) = RuleResult(description, RuleStatus.PASS)
 }
 
 class StubRuleSet(
-  private val rules: List<Rule>,
+  private val rules: List<Rule<DomainData>>,
   override val name: String = "ExampleEligibility",
-) : RuleSet {
-  override fun getRules(): List<Rule> = rules
+) : RuleSet<DomainData> {
+  override fun getRules(): List<Rule<DomainData>> = rules
 }
 
-class StubContextUpdater : ContextUpdater<EligibilityTreeResultStatus>() {
+class StubContextUpdater : ContextUpdater<DomainData, EligibilityTreeResultStatus>() {
   override fun toServiceResult(
-    context: EvaluationContext<EligibilityTreeResultStatus>,
+    context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
   ) = context.currentResult!!.copy(
     serviceStatus = Cas1EligibilityTreeStatus.UPCOMING,
   )
@@ -48,7 +48,7 @@ open class FixedOutcomeRule(
   override val description: String,
   val ruleStatus: RuleStatus,
   override val failureReason: FailureReason?,
-) : Rule {
+) : Rule<DomainData> {
   var hasBeenEvaluated: Boolean = false
 
   override fun evaluate(data: DomainData): RuleResult {

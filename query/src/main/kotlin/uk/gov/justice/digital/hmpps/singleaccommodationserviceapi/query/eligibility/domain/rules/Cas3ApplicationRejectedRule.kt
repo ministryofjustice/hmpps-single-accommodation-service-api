@@ -9,7 +9,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class Cas3ApplicationRejectedRule : Rule {
+class Cas3ApplicationRejectedRule : Rule<DomainData> {
   override val description =
     "FAIL if there is no CAS3 assessment and the CAS3 application status is '${Cas3ApplicationStatus.REJECTED.statusLabel}'"
 

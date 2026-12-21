@@ -12,7 +12,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 @Component
 class PpcStatusEnhancedSupervisionRequiredRule(
   private val ppcTree: PpcEligibilityTreeProvider,
-) : Rule {
+) : Rule<DomainData> {
   override val description = "FAIL if the public protection checker outcome requires enhanced supervision"
   override val failureReason = FailureReason.PPC_ENHANCED_SUPERVISION_REQUIRED
 

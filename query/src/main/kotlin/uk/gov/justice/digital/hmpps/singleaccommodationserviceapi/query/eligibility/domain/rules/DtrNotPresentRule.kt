@@ -7,7 +7,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
-class DtrNotPresentRule : Rule {
+class DtrNotPresentRule : Rule<DomainData> {
   override val description = "FAIL if the DTR status is missing"
 
   override fun evaluate(data: DomainData) = RuleResult(
