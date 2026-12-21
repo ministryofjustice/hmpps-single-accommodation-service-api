@@ -7,6 +7,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
+const val TECH_DOCS_SOURCE = "tech-docs/source"
+
 fun main(args: Array<String>) {
   if (args.isEmpty()) {
     System.err.println(
@@ -16,7 +18,7 @@ fun main(args: Array<String>) {
   }
   val outputFolder = Path.of(args[0])
   val treeExplanationFolder = args.getOrNull(1)?.let(Path::of) ?: Path.of(
-    "docs/architecture/decisions/treeexplanations",
+    "$TECH_DOCS_SOURCE/eligibility-rules/treeexplanations",
   )
   val repository = args.getOrNull(2)?.let(Path::of) ?: Path.of(".")
 
@@ -24,15 +26,15 @@ fun main(args: Array<String>) {
     bootAndGenerate(
       renderPaths = listOf(
         RenderPath(
-          path = outputFolder.resolve("eligibility-rules-graph.md"),
+          path = outputFolder.resolve("static-rules-graph.html.md.erb"),
           renderer = RulesGraphMarkdownRenderer,
         ),
         RenderPath(
-          path = outputFolder.resolve("eligibility-rules-graph.html"),
+          path = outputFolder.resolve("interactive-rules-graph.html"),
           renderer = RulesGraphRenderer { graphs ->
             val explanations = loadTreeExplanations(treeExplanationFolder)
             val masterAdr = Files.readString(
-              repository.resolve("docs/architecture/decisions/0000-Master-ADR-26112026.md"),
+              repository.resolve("$TECH_DOCS_SOURCE/adrs/0006-rules-engine.html.md.erb"),
             )
             RulesGraphHtmlRenderer.render(
               graphs,

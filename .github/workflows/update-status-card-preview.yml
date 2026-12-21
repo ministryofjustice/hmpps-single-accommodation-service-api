@@ -165,7 +165,7 @@ jobs:
             For review coordination, use Slack rather than relying on GitHub tagging (except when replying to existing GitHub comments). Reviewing is a shared responsibility; but feel free to call out the best reviewer in Slack and arrange a quick walkthrough call when helpful.
           add-paths: |
             query/src/main/resources/eligibility/status-card-preview.html
-            docs/eligibility-rules-graph.html
+            tech-docs/source/eligibility-rules/interactive-rules-graph.html
           delete-branch: true
           branch: update-status-card-preview
 

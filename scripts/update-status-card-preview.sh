@@ -33,8 +33,8 @@ fi
 BRANCH="${1:-main}"
 REPO="ministryofjustice/hmpps-single-accommodation-service-ui"
 PREVIEW="query/src/main/resources/eligibility/status-card-preview.html"
-GRAPH="docs/eligibility-rules-graph.html"
-MARKDOWN="docs/eligibility-rules-graph.md"
+GRAPH="tech-docs/source/eligibility-rules/interactive-rules-graph.html"
+MARKDOWN="tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb"
 HELPER="scripts/status-card-preview.cjs"
 
 cd "$ROOT_DIR"

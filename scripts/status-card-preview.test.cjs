@@ -63,7 +63,7 @@ test('local command uses shared checks and protects local changes', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'status-card-preview-command-'))
   const directories = [
     'scripts', 'bin', 'query', 'query/src', 'query/src/main', 'query/src/main/resources',
-    'query/src/main/resources/eligibility', 'docs',
+    'query/src/main/resources/eligibility', 'tech-docs', 'tech-docs/source', 'tech-docs/source/eligibility-rules',
   ]
   const files = [
     'scripts/update-status-card-preview.sh', 'scripts/status-card-preview.cjs', 'bin/gh', 'bin/git',
@@ -83,7 +83,12 @@ test('local command uses shared checks and protects local changes', () => {
       '  cp "$ARTIFACT" "$2/status-card-preview.html"',
       'fi',
     ].join('\n'), { mode: 0o755 })
-    fs.writeFileSync(file('bin/git'), '#!/usr/bin/env bash\nprintf "%s" "${DIRTY:-}"\n', { mode: 0o755 })
+    fs.writeFileSync(file('bin/git'), [
+      '#!/usr/bin/env bash',
+      'for arg in "$@"; do',
+      '  if [[ -n "${DIRTY:-}" && "$arg" == "$DIRTY" ]]; then printf " M %s\\n" "$DIRTY"; fi',
+      'done',
+    ].join('\n'), { mode: 0o755 })
     fs.writeFileSync(file('gradlew'), '#!/usr/bin/env bash\ntouch gradle-called\nexit "${GRADLE_EXIT:-0}"\n', { mode: 0o755 })
     fs.writeFileSync(file('artifact.html'), header(sha) + 'new')
     const target = file('query/src/main/resources/eligibility/status-card-preview.html')
@@ -109,10 +114,17 @@ test('local command uses shared checks and protects local changes', () => {
     assert.match(result.stdout, /unchanged/)
     assert.equal(fs.existsSync(file('gradle-called')), false)
     fs.writeFileSync(file('artifact.html'), header(sha) + 'another')
-    result = execute({ DIRTY: ' M docs/eligibility-rules-graph.html' })
-    assert.notEqual(result.status, 0)
-    assert.match(result.stderr, /local changes/)
-    assert.equal(fs.readFileSync(target, 'utf8'), header(sha) + 'new')
+    for (const dirty of [
+      'query/src/main/resources/eligibility/status-card-preview.html',
+      'tech-docs/source/eligibility-rules/interactive-rules-graph.html',
+      'tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb',
+    ]) {
+      result = execute({ DIRTY: dirty })
+      assert.notEqual(result.status, 0, dirty)
+      assert.match(result.stderr, /local changes/)
+      assert.equal(fs.readFileSync(target, 'utf8'), header(sha) + 'new')
+      assert.equal(fs.existsSync(file('gradle-called')), false)
+    }
     result = execute({ GRADLE_EXIT: '1' })
     assert.notEqual(result.status, 0)
     assert.match(result.stderr, /preview has been updated/)
@@ -121,6 +133,58 @@ test('local command uses shared checks and protects local changes', () => {
       if (fs.existsSync(file(name))) fs.unlinkSync(file(name))
     }
     for (const name of directories.reverse()) fs.rmdirSync(file(name))
+    fs.rmdirSync(dir)
+  }
+})
+
+test('pre-push warns when either generated graph differs', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'status-card-preview-hook-'))
+  const file = name => path.join(dir, name)
+  const graphPaths = [
+    'tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb',
+    'tech-docs/source/eligibility-rules/interactive-rules-graph.html',
+  ]
+  try {
+    fs.mkdirSync(file('bin'))
+    fs.writeFileSync(file('bin/git'), [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" > "$GIT_ARGS"',
+      'for arg in "$@"; do',
+      '  if [[ -n "${DIRTY:-}" && "$arg" == "$DIRTY" ]]; then exit 1; fi',
+      'done',
+    ].join('\n'), { mode: 0o755 })
+    fs.writeFileSync(file('gradlew'), '#!/usr/bin/env bash\nexit 0\n', { mode: 0o755 })
+    fs.writeFileSync(file('bin/prek'), '#!/usr/bin/env bash\nexit 0\n', { mode: 0o755 })
+    const execute = dirty => spawnSync('bash', [path.join(__dirname, 'hooks/pre-push')], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${file('bin')}:${process.env.PATH}`,
+        PREK: file('bin/prek'),
+        GIT_ARGS: file('git-args'),
+        DIRTY: dirty,
+      },
+    })
+
+    for (const dirty of ['', ...graphPaths]) {
+      const result = execute(dirty)
+      assert.equal(result.status, 0, result.stderr)
+      assert.deepEqual(fs.readFileSync(file('git-args'), 'utf8').trimEnd().split('\n'), [
+        'diff', '--quiet', 'HEAD', '--', ...graphPaths,
+      ])
+      if (dirty) {
+        assert.match(result.stderr, /Eligibility rules graphs differ/)
+        assert.ok(result.stderr.includes(dirty))
+      } else {
+        assert.doesNotMatch(result.stderr, /Eligibility rules graphs differ/)
+      }
+    }
+  } finally {
+    for (const name of ['bin/git', 'bin/prek', 'gradlew', 'git-args']) {
+      if (fs.existsSync(file(name))) fs.unlinkSync(file(name))
+    }
+    fs.rmdirSync(file('bin'))
     fs.rmdirSync(dir)
   }
 })

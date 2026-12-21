@@ -388,6 +388,21 @@ class RulesGraphTest {
       assertThat(ruleSetNode.onFailContextUpdater?.sourcePath).isEqualTo(
         "$RULES_PATH/contextupdaters/Cas1StartContextUpdater.kt",
       )
+
+      val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
+      assertThat(markdown)
+        .contains(
+          "[`Cas1NoActiveApplicationRule`](<%= github_file_url(" +
+            "'query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/" +
+            "query/eligibility/domain/rules/Cas1NoActiveApplicationRule.kt') %>)",
+          "[`Cas1StartContextUpdater`](<%= github_file_url(" +
+            "'query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/" +
+            "query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt') %>)",
+          "[`RulesGraphColours`](<%= github_file_url(" +
+            "'query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/" +
+            "query/eligibility/graph/RulesGraphColours.kt') %>)",
+        )
+        .doesNotContain("](../query/src/main/kotlin/")
     }
 
     @Test
