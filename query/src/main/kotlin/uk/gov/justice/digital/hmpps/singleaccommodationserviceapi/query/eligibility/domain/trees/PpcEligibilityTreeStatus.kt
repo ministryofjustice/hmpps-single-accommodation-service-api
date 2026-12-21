@@ -16,29 +16,23 @@ enum class PpcEligibilityTreeStatus(
   override val isUpcoming: Boolean = false,
   override val blockingStatusReason: BlockingReason? = null,
   override val hasFailureReasons: Boolean = false,
-  override val uiStatusName: String,
 ) : EligibilityTreeResultStatus {
   NOT_STARTED(
     apiStatus = ServiceStatusV2.PPC_NOT_STARTED,
     proposedAction = CaseActionType.START_PPC,
     link = Link(text = EligibilityKeys.START_PUBLIC_PROTECTION_CHECKER, type = LinkType.PPC_START_CHECKER),
-    uiStatusName = "Not Started",
   ),
   HIDE(
     apiStatus = ServiceStatusV2.PPC_HIDE,
-    uiStatusName = "Hidden",
   ),
   COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES(
     apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,
-    uiStatusName = "Completed - Public Protection Required - Managed with Other Measures",
   ),
   COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION(
     apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION,
-    uiStatusName = "Completed - Public Protection Required - Managed with Enhanced Supervision",
   ),
   COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED(
     apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED,
-    uiStatusName = "Completed - Public Protection Not Required",
   ),
   ;
 

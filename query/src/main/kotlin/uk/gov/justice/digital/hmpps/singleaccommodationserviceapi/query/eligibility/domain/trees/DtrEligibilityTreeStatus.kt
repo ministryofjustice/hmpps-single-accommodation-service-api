@@ -15,38 +15,31 @@ enum class DtrEligibilityTreeStatus(
   override val isUpcoming: Boolean = false,
   override val blockingStatusReason: BlockingReason? = null,
   override val hasFailureReasons: Boolean = false,
-  override val uiStatusName: String,
 ) : EligibilityTreeResultStatus {
   SUBMITTED(
     apiStatus = ServiceStatusV2.DTR_SUBMITTED,
     proposedAction = CaseActionType.ADD_DTR_OUTCOME,
     link = Link(text = EligibilityKeys.ADD_OUTCOME),
-    uiStatusName = "Submitted",
   ),
   UPCOMING(
     apiStatus = ServiceStatusV2.DTR_UPCOMING,
     proposedAction = CaseActionType.SUBMIT_DTR_REFERRAL,
     isUpcoming = true,
-    uiStatusName = "Upcoming",
   ),
   NOT_STARTED(
     apiStatus = ServiceStatusV2.DTR_NOT_STARTED,
     proposedAction = CaseActionType.ADD_DTR_REFERRAL_DETAILS,
     link = Link(text = EligibilityKeys.ADD_REFERRAL_DETAILS),
-    uiStatusName = "Not started",
   ),
   ACCEPTED(
     apiStatus = ServiceStatusV2.DTR_ACCEPTED,
-    uiStatusName = "Accepted",
   ),
   NOT_ACCEPTED(
     apiStatus = ServiceStatusV2.DTR_NOT_ACCEPTED,
-    uiStatusName = "Not accepted",
   ),
   NOT_REQUIRED(
     apiStatus = ServiceStatusV2.DTR_NOT_REQUIRED,
     hasFailureReasons = true,
-    uiStatusName = "Not required",
   ),
   ;
 

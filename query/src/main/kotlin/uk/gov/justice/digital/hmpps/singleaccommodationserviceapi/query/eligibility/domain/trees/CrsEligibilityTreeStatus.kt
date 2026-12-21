@@ -15,41 +15,34 @@ enum class CrsEligibilityTreeStatus(
   override val isUpcoming: Boolean = false,
   override val blockingStatusReason: BlockingReason? = null,
   override val hasFailureReasons: Boolean = false,
-  override val uiStatusName: String,
 ) : EligibilityTreeResultStatus {
   NOT_STARTED_REFERRAL(
     apiStatus = ServiceStatusV2.CRS_NOT_STARTED_REFERRAL,
     proposedAction = CaseActionType.SUBMIT_CRS_REFERRAL,
     link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Not started",
   ),
   NOT_STARTED_ACCOMMODATION_REFERRAL(
     apiStatus = ServiceStatusV2.CRS_NOT_STARTED_ACCOMMODATION_REFERRAL,
     proposedAction = CaseActionType.SUBMIT_CRS_ACCOMMODATION_REFERRAL,
     link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Not started",
   ),
   UPCOMING_ACCOMMODATION_REFERRAL(
     apiStatus = ServiceStatusV2.CRS_UPCOMING_ACCOMMODATION_REFERRAL,
     proposedAction = CaseActionType.SUBMIT_CRS_ACCOMMODATION_REFERRAL,
     isUpcoming = true,
-    uiStatusName = "Upcoming",
   ),
   UPCOMING_REFERRAL(
     apiStatus = ServiceStatusV2.CRS_UPCOMING_REFERRAL,
     proposedAction = CaseActionType.SUBMIT_CRS_REFERRAL,
     isUpcoming = true,
-    uiStatusName = "Upcoming",
   ),
   SUBMITTED(
     apiStatus = ServiceStatusV2.CRS_SUBMITTED,
     link = Link(text = EligibilityKeys.VIEW_REFER_AND_MONITOR),
-    uiStatusName = "Submitted",
   ),
   NOT_REQUIRED(
     apiStatus = ServiceStatusV2.CRS_NOT_REQUIRED,
     hasFailureReasons = true,
-    uiStatusName = "Not required",
   ),
   ;
 

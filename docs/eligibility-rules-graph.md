@@ -13,32 +13,32 @@ Diamond RuleSet nodes have a FAIL context updater.
 flowchart TD
   PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_("<div style='text-align:left'>PASS if the CAS1 placement status is 'Arrived' or 'Upcoming'</div>")
   PASS_if_the_CAS1_placement_status_is_not__Arrived_("<div style='text-align:left'>PASS if the CAS1 placement status is not 'Arrived'</div>")
-  CAS1_PLACEMENT_BOOKED["<b>Placement booked</b>"]
-  CAS1_ARRIVED["<b>Arrived</b>"]
+  CAS1_PLACEMENT_BOOKED["Placement booked"]
+  CAS1_ARRIVED["Arrived"]
   PASS_if_there_is_a_submitted_CAS1_request_for_placement_without_a_placement("<div style='text-align:left'>FAIL if there is a CAS1 placement
 FAIL if the CAS1 request for placement status is not 'Request submitted', 'Awaiting match', 'Placement booked'</div>")
-  CAS1_PLACEMENT_REQUEST_SUBMITTED["<b>Placement request submitted</b>"]
+  CAS1_PLACEMENT_REQUEST_SUBMITTED["Placement request submitted"]
   PASS_if_there_is_an_active_CAS1_application("<div style='text-align:left'>PASS if there is an active CAS1 application</div>")
   PASS_if_there_is_an_unexpired_CAS1_request_for_placement("<div style='text-align:left'>PASS if there is an unexpired CAS1 request for placement</div>")
   PASS_if_there_is_a_CAS1_placement("<div style='text-align:left'>PASS if there is a CAS1 placement</div>")
   PASS_if_the_CAS1_placement_status_is_not__Departed_("<div style='text-align:left'>PASS if the CAS1 placement status is not 'Departed'</div>")
   PASS_if_the_CAS1_placement_status_is_not__Cancelled_("<div style='text-align:left'>PASS if the CAS1 placement status is not 'Cancelled'</div>")
-  CAS1_NOT_ARRIVED["<b>Not arrived</b>"]
-  CAS1_PLACEMENT_CANCELLED["<b>Placement cancelled</b>"]
-  CAS1_PLACEMENT_REQUEST_NOT_STARTED["<b>Placement request not started</b>"]
+  CAS1_NOT_ARRIVED["Not arrived"]
+  CAS1_PLACEMENT_CANCELLED["Placement cancelled"]
+  CAS1_PLACEMENT_REQUEST_NOT_STARTED["Placement request not started"]
   PASS_if_there_is_a_CAS1_request_for_placement_status("<div style='text-align:left'>PASS if there is a CAS1 request for placement status</div>")
   PASS_if_the_CAS1_request_for_placement_status_is_not__Request_rejected_("<div style='text-align:left'>PASS if the CAS1 request for placement status is not 'Request rejected'</div>")
   PASS_if_the_CAS1_request_for_placement_status_is_not__Request_withdrawn_("<div style='text-align:left'>PASS if the CAS1 request for placement status is not 'Request withdrawn'</div>")
-  CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED["<b>Placement request not started</b>"]
-  CAS1_PLACEMENT_REQUEST_WITHDRAWN["<b>Placement request withdrawn</b>"]
-  CAS1_PLACEMENT_REQUEST_REJECTED["<b>Placement request rejected</b>"]
+  CAS1_PLACEMENT_REQUEST_NOT_SUBMITTED["Placement request not submitted"]
+  CAS1_PLACEMENT_REQUEST_WITHDRAWN["Placement request withdrawn"]
+  CAS1_PLACEMENT_REQUEST_REJECTED["Placement request rejected"]
   PASS_if_the_CAS1_application_is_in_flight("<div style='text-align:left'>PASS if the CAS1 application is in-flight</div>")
   PASS_if_the_CAS1_application_has_not_been_submitted("<div style='text-align:left'>PASS if the CAS1 application has not been submitted</div>")
-  CAS1_NOT_SUBMITTED["<b>Not submitted</b>"]
+  CAS1_NOT_SUBMITTED["Not submitted"]
   PASS_if_the_CAS1_application_status_is_not__Pending_placement_request_("<div style='text-align:left'>PASS if the CAS1 application status is not 'Pending placement request'</div>")
   PASS_if_the_CAS1_application_status_is_not__Requested_further_information_("<div style='text-align:left'>PASS if the CAS1 application status is not 'Requested further information'</div>")
-  CAS1_SUBMITTED["<b>Submitted</b>"]
-  CAS1_INFO_REQUESTED["<b>Information requested</b>"]
+  CAS1_SUBMITTED["Submitted"]
+  CAS1_INFO_REQUESTED["Info requested"]
   PASS_if_the_CAS1_application_status_is__Rejected_("<div style='text-align:left'>PASS if the CAS1 application status is 'Rejected'</div>")
   PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
   PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release("<div style='text-align:left'>PASS if the person poses an imminent risk of serious harm to others on release</div>")
@@ -49,13 +49,13 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
   PASS_if_the_person_is_in_prison_or_CAS1("<div style='text-align:left'>PASS if the person is in prison or CAS1</div>")
   PASS_if_the_person_has_a_ROSH_level("<div style='text-align:left'>PASS if the person has a ROSH level</div>")
   PASS_if_the_leaving_date_is_missing_or_within_28_weeks_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 28 weeks of today</div>")
-  confirmed["Current status"]
-  outcome_Cas1UpcomingContextUpdater["<b>Upcoming</b>"]
-  CAS1_NOT_ELIGIBLE["<b>Not eligible</b>"]
+  confirmed["Current status"]
+  outcome_Cas1UpcomingContextUpdater["Upcoming"]
+  CAS1_NOT_ELIGIBLE["Not eligible"]
   PASS_if_the_person_s_tier_is_A__B_or_C("<div style='text-align:left'>PASS if the person's tier is A, B or C</div>")
-  CAS1_HIDE["<b>Hidden</b>"]
-  updater_Cas1RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Application rejected</b>'"]
-  updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
+  CAS1_HIDE["Hide"]
+  updater_Cas1RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Application rejected'"]
+  updater_Cas1StartContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Not started'"]
   PASS_if_the_CAS1_placement_status_is_not__Arrived_ -->|PASS| CAS1_PLACEMENT_BOOKED
   PASS_if_the_CAS1_placement_status_is_not__Arrived_ -->|FAIL| CAS1_ARRIVED
   PASS_if_the_CAS1_placement_status_is__Arrived__or__Upcoming_ -->|PASS| PASS_if_the_CAS1_placement_status_is_not__Arrived_
@@ -131,7 +131,7 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - [`Cas1ArrivedPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ArrivedPlacementRule.kt): FAIL if the CAS1 placement status is 'Arrived'
 
 
-**Placement booked** (Outcome)
+**Placement booked** (Outcome)
 
 **Arrived** (Outcome)
 
@@ -140,11 +140,11 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - [`Cas1NoPlacementRequestSubmittedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoPlacementRequestSubmittedRule.kt): FAIL if the CAS1 request for placement status is not 'Request submitted', 'Awaiting match', 'Placement booked'
 
 
-**Placement request submitted** (Outcome)
+**Placement request submitted** (Outcome)
 
 **PASS if there is an active CAS1 application** (RuleSet)
 - [`Cas1NoActiveApplicationRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoActiveApplicationRule.kt): FAIL if there is no active CAS1 application
-- FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
+- FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
 
 
 **PASS if there is an unexpired CAS1 request for placement** (RuleSet)
@@ -163,11 +163,11 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - [`Cas1CancelledPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1CancelledPlacementRule.kt): FAIL if the CAS1 placement status is 'Cancelled'
 
 
-**Not arrived** (Outcome)
+**Not arrived** (Outcome)
 
-**Placement cancelled** (Outcome)
+**Placement cancelled** (Outcome)
 
-**Placement request not started** (Outcome)
+**Placement request not started** (Outcome)
 
 **PASS if there is a CAS1 request for placement status** (RuleSet)
 - [`Cas1NoRequestForPlacementRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1NoRequestForPlacementRule.kt): FAIL if there is no CAS1 request for placement
@@ -181,11 +181,11 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - [`Cas1WithdrawnRequestRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1WithdrawnRequestRule.kt): FAIL if the CAS1 request for placement status is 'Request withdrawn'
 
 
-**Placement request not started** (Outcome)
+**Placement request not submitted** (Outcome)
 
-**Placement request withdrawn** (Outcome)
+**Placement request withdrawn** (Outcome)
 
-**Placement request rejected** (Outcome)
+**Placement request rejected** (Outcome)
 
 **PASS if the CAS1 application is in-flight** (RuleSet)
 - [`Cas1ApplicationNotInflightRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationNotInflightRule.kt): FAIL if the CAS1 application is not in-flight
@@ -195,7 +195,7 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - [`Cas1ApplicationSubmittedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationSubmittedRule.kt): FAIL if the CAS1 application has been submitted
 
 
-**Not submitted** (Outcome)
+**Not submitted** (Outcome)
 
 **PASS if the CAS1 application status is not 'Pending placement request'** (RuleSet)
 - [`Cas1PendingPlacementRequestRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1PendingPlacementRequestRule.kt): FAIL if the CAS1 application status is 'Pending placement request'
@@ -207,12 +207,12 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 
 **Submitted** (Outcome)
 
-**Information requested** (Outcome)
+**Info requested** (Outcome)
 
 **PASS if the CAS1 application status is 'Rejected'** (RuleSet)
 - [`Cas1ApplicationNotRejectedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1ApplicationNotRejectedRule.kt): FAIL if the CAS1 application status is not 'Rejected'
-- PASS: [`Cas1RejectedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1RejectedContextUpdater.kt) - Set current status to 'Application rejected'
-- FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
+- PASS: [`Cas1RejectedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1RejectedContextUpdater.kt) - Set current status to 'Application rejected'
+- FAIL: [`Cas1StartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt) - Set current status to 'Not started'
 
 
 **PASS if PPC answers have been submitted** (RuleSet)
@@ -252,17 +252,17 @@ FAIL if the CAS1 request for placement status is not 'Request submitted', 'Await
 - FAIL: [`Cas1UpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas1UpcomingContextUpdater.kt) - Upcoming
 
 
-**Current status** (Outcome)
+**Current status** (Outcome)
 
 **Upcoming** (Outcome)
 
-**Not eligible** (Outcome)
+**Not eligible** (Outcome)
 
 **PASS if the person's tier is A, B or C** (RuleSet)
 - [`TierNotAToCRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/TierNotAToCRule.kt): FAIL if the person's tier is not A, B or C
 
 
-**Hidden** (Outcome)
+**Hide** (Outcome)
 
 
 
@@ -277,19 +277,17 @@ flowchart TD
   PASS_if_the_CAS2_application_is_submitted("<div style='text-align:left'>PASS if the CAS2 application is submitted</div>")
   PASS_if_the_CAS2_assessment_status_is_present("<div style='text-align:left'>PASS if the CAS2 assessment status is present</div>")
   PASS_if_the_CAS2_assessment_status_is_in_flight("<div style='text-align:left'>PASS if the CAS2 assessment status is in-flight</div>")
-  PASS_if_the_CAS2_arrival_timestamp_is_present("<div style='text-align:left'>PASS if the CAS2 arrival timestamp is present</div>")
-  CAS2_ARRIVED["<b>Arrived</b>"]
-  PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Awaiting arrival'</div>")
-  CAS2_AWAITING_ARRIVAL["<b>Awaiting arrival</b>"]
+  PASS_if_the_CAS2_assessment_status_is__Placement_booked_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Placement booked'</div>")
+  CAS2_AWAITING_ARRIVAL["Awaiting arrival"]
   PASS_if_the_CAS2_assessment_status_is__Offer_accepted_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Offer accepted'</div>")
-  CAS2_OFFER_ACCEPTED["<b>Offer accepted</b>"]
+  CAS2_OFFER_ACCEPTED["Offer accepted"]
   PASS_if_the_CAS2_assessment_status_is__Place_offered_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Place offered'</div>")
-  CAS2_PLACE_OFFERED["<b>Place offered</b>"]
+  CAS2_PLACE_OFFERED["Place offered"]
   PASS_if_the_CAS2_assessment_status_is__On_waiting_list_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'On waiting list'</div>")
-  CAS2_ON_WAITING_LIST["<b>On waiting list</b>"]
+  CAS2_ON_WAITING_LIST["On waiting list"]
   PASS_if_the_CAS2_assessment_status_is__More_information_needed_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'More information needed'</div>")
-  CAS2_MORE_INFORMATION_NEEDED["<b>More information needed</b>"]
-  CAS2_AWAITING_DECISION["<b>Awaiting decision</b>"]
+  CAS2_MORE_INFORMATION_NEEDED["More information needed"]
+  CAS2_AWAITING_DECISION["Awaiting decision"]
   PASS_if_the_CAS2_assessment_status_is__Offer_declined_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Offer declined'</div>")
   PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
   PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision("<div style='text-align:left'>PASS if the PPC outcome does not require enhanced supervision</div>")
@@ -303,20 +301,19 @@ FAIL if the person is in the community</div>")
   PASS_if_the_person_has_no_next_accommodation("<div style='text-align:left'>PASS if the person has no next accommodation</div>")
   PASS_if_the_person_has_a__High__ROSH_level("<div style='text-align:left'>PASS if the person has a 'High' ROSH level</div>")
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 15 days of today</div>")
-  confirmed["Current status"]
-  outcome_Cas2UpcomingContextUpdater["<b>Upcoming</b>"]
-  CAS2_NOT_ELIGIBLE["<b>Not eligible</b>"]
+  confirmed["Current status"]
+  outcome_Cas2UpcomingContextUpdater["Upcoming"]
+  CAS2_NOT_ELIGIBLE["Not eligible"]
   PASS_if_the_CAS1_application_could_be_started("<div style='text-align:left'>PASS if the CAS1 application could be started</div>")
-  CAS2_HIDE["<b>Hidden</b>"]
-  updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Offer declined or withdrawn</b>'"]
+  CAS2_HIDE["Hide"]
+  updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Offer declined or withdrawn'"]
   PASS_if_the_CAS2_assessment_status_is__Cancelled_("<div style='text-align:left'>PASS if the CAS2 assessment status is 'Cancelled'</div>")
-  updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Cancelled</b>'"]
-  updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Withdrawn</b>'"]
-  CAS2_SUBMITTED["<b>Submitted</b>"]
-  CAS2_NOT_SUBMITTED["<b>Not submitted</b>"]
-  updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
-  PASS_if_the_CAS2_arrival_timestamp_is_present -->|PASS| CAS2_ARRIVED
-  PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_ -->|PASS| CAS2_AWAITING_ARRIVAL
+  updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Cancelled'"]
+  updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Withdrawn'"]
+  CAS2_SUBMITTED["Submitted"]
+  CAS2_NOT_SUBMITTED["Not submitted"]
+  updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Not started'"]
+  PASS_if_the_CAS2_assessment_status_is__Placement_booked_ -->|PASS| CAS2_AWAITING_ARRIVAL
   PASS_if_the_CAS2_assessment_status_is__Offer_accepted_ -->|PASS| CAS2_OFFER_ACCEPTED
   PASS_if_the_CAS2_assessment_status_is__Place_offered_ -->|PASS| CAS2_PLACE_OFFERED
   PASS_if_the_CAS2_assessment_status_is__On_waiting_list_ -->|PASS| CAS2_ON_WAITING_LIST
@@ -325,9 +322,8 @@ FAIL if the person is in the community</div>")
   PASS_if_the_CAS2_assessment_status_is__On_waiting_list_ -->|FAIL| PASS_if_the_CAS2_assessment_status_is__More_information_needed_
   PASS_if_the_CAS2_assessment_status_is__Place_offered_ -->|FAIL| PASS_if_the_CAS2_assessment_status_is__On_waiting_list_
   PASS_if_the_CAS2_assessment_status_is__Offer_accepted_ -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Place_offered_
-  PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_ -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Offer_accepted_
-  PASS_if_the_CAS2_arrival_timestamp_is_present -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_
-  PASS_if_the_CAS2_assessment_status_is_in_flight -->|PASS| PASS_if_the_CAS2_arrival_timestamp_is_present
+  PASS_if_the_CAS2_assessment_status_is__Placement_booked_ -->|FAIL| PASS_if_the_CAS2_assessment_status_is__Offer_accepted_
+  PASS_if_the_CAS2_assessment_status_is_in_flight -->|PASS| PASS_if_the_CAS2_assessment_status_is__Placement_booked_
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|PASS| confirmed
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today -->|FAIL| outcome_Cas2UpcomingContextUpdater
   PASS_if_the_person_has_a__High__ROSH_level -->|PASS| PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today
@@ -361,14 +357,14 @@ FAIL if the person is in the community</div>")
   PASS_if_a_CAS2_application_exists -->|PASS| PASS_if_the_CAS2_application_is_submitted
   PASS_if_a_CAS2_application_exists -->|FAIL| updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted
   updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted -->|CONTINUE| PASS_if_PPC_answers_have_been_submitted
-  linkStyle 0,1,2,3,4,5,12,13,15,17,19,21,23,25,27,28,31,33,39,41,43 stroke:#2e8b2e,stroke-width:2px
-  linkStyle 6,7,8,9,10,11,14,16,18,20,22,24,26,29,30,35,37,38,40,42,44 stroke:#c0392b,stroke-width:2px
-  linkStyle 32,34,36,45 stroke:#0088ff,stroke-width:2px
+  linkStyle 0,1,2,3,4,10,11,13,15,17,19,21,23,25,26,29,31,37,39,41 stroke:#2e8b2e,stroke-width:2px
+  linkStyle 5,6,7,8,9,12,14,16,18,20,22,24,27,28,33,35,36,38,40,42 stroke:#c0392b,stroke-width:2px
+  linkStyle 30,32,34,43 stroke:#0088ff,stroke-width:2px
   classDef ruleSetNode fill:#dbe9ff,stroke:#3b73c4,color:#333
   classDef outcomeNode fill:#d9f2d9,stroke:#2e8b2e,color:#333
   classDef updaterNode fill:#fff2cc,stroke:#c99a00,color:#333
-  class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_in_flight,PASS_if_the_CAS2_arrival_timestamp_is_present,PASS_if_the_CAS2_assessment_status_is__Awaiting_arrival_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a__High__ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS1_application_could_be_started,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
-  class CAS2_ARRIVED,CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_HIDE,CAS2_SUBMITTED,CAS2_NOT_SUBMITTED outcomeNode
+  class PASS_if_a_CAS2_application_exists,PASS_if_the_CAS2_application_is_submitted,PASS_if_the_CAS2_assessment_status_is_present,PASS_if_the_CAS2_assessment_status_is_in_flight,PASS_if_the_CAS2_assessment_status_is__Placement_booked_,PASS_if_the_CAS2_assessment_status_is__Offer_accepted_,PASS_if_the_CAS2_assessment_status_is__Place_offered_,PASS_if_the_CAS2_assessment_status_is__On_waiting_list_,PASS_if_the_CAS2_assessment_status_is__More_information_needed_,PASS_if_the_CAS2_assessment_status_is__Offer_declined_,PASS_if_PPC_answers_have_been_submitted,PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision,PASS_if_the_person_is_eligible,PASS_if_the_person_is_not_in_prison__or_is_in_prison_with_no_release_date,PASS_if_the_person_is_not_in_CAS2__CAS3_or_the_community,PASS_if_the_person_has_no_next_accommodation,PASS_if_the_person_has_a__High__ROSH_level,PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today,PASS_if_the_CAS1_application_could_be_started,PASS_if_the_CAS2_assessment_status_is__Cancelled_ ruleSetNode
+  class CAS2_AWAITING_ARRIVAL,CAS2_OFFER_ACCEPTED,CAS2_PLACE_OFFERED,CAS2_ON_WAITING_LIST,CAS2_MORE_INFORMATION_NEEDED,CAS2_AWAITING_DECISION,confirmed,outcome_Cas2UpcomingContextUpdater,CAS2_NOT_ELIGIBLE,CAS2_HIDE,CAS2_SUBMITTED,CAS2_NOT_SUBMITTED outcomeNode
   class updater_Cas2OfferDeclinedContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2CancelledContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2WithdrawnContextUpdater_PASS_if_PPC_answers_have_been_submitted,updater_Cas2NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted updaterNode
 ```
 
@@ -376,7 +372,7 @@ FAIL if the person is in the community</div>")
 
 **PASS if a CAS2 application exists** (RuleSet) `Cas2PresentRuleSet`
 - [`Cas2NotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotPresentRule.kt): FAIL if no CAS2 application exists
-- FAIL: [`Cas2NotStartedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2NotStartedContextUpdater.kt) - Set current status to 'Not started'
+- FAIL: [`Cas2NotStartedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2NotStartedContextUpdater.kt) - Set current status to 'Not started'
 
 
 **PASS if the CAS2 application is submitted** (RuleSet) `Cas2SubmittedRuleSet`
@@ -391,47 +387,41 @@ FAIL if the person is in the community</div>")
 - [`Cas2NotInflightRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotInflightRule.kt): FAIL if the CAS2 assessment status is not in-flight
 
 
-**PASS if the CAS2 arrival timestamp is present** (RuleSet) `Cas2MarkedAsArrivedRuleSet`
-- [`Cas2NotMarkedAsArrivedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotMarkedAsArrivedRule.kt): FAIL if the person has not arrived
+**PASS if the CAS2 assessment status is 'Placement booked'** (RuleSet) `Cas2AwaitingArrivalRuleSet`
+- [`Cas2NotAwaitingArrivalRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotAwaitingArrivalRule.kt): FAIL if the CAS2 assessment status is not 'Placement booked'
 
 
-**Arrived** (Outcome)
-
-**PASS if the CAS2 assessment status is 'Awaiting arrival'** (RuleSet) `Cas2AwaitingArrivalRuleSet`
-- [`Cas2NotAwaitingArrivalRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotAwaitingArrivalRule.kt): FAIL if the CAS2 assessment status is not 'Awaiting arrival'
-
-
-**Awaiting arrival** (Outcome)
+**Awaiting arrival** (Outcome)
 
 **PASS if the CAS2 assessment status is 'Offer accepted'** (RuleSet) `Cas2OfferAcceptedRuleSet`
 - [`Cas2NotOfferAcceptedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotOfferAcceptedRule.kt): FAIL if the CAS2 assessment status is not 'Offer accepted'
 
 
-**Offer accepted** (Outcome)
+**Offer accepted** (Outcome)
 
 **PASS if the CAS2 assessment status is 'Place offered'** (RuleSet) `Cas2PlaceOfferedRuleSet`
 - [`Cas2NotPlaceOfferedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotPlaceOfferedRule.kt): FAIL if the CAS2 assessment status is not 'Place offered'
 
 
-**Place offered** (Outcome)
+**Place offered** (Outcome)
 
 **PASS if the CAS2 assessment status is 'On waiting list'** (RuleSet) `Cas2OnWaitingListRuleSet`
 - [`Cas2NotOnWaitingListRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotOnWaitingListRule.kt): FAIL if the CAS2 assessment status is not 'On waiting list'
 
 
-**On waiting list** (Outcome)
+**On waiting list** (Outcome)
 
 **PASS if the CAS2 assessment status is 'More information needed'** (RuleSet) `Cas2MoreInformationRequestedRuleSet`
 - [`Cas2NotMoreInformationRequestedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotMoreInformationRequestedRule.kt): FAIL if the CAS2 assessment status is not 'More information needed'
 
 
-**More information needed** (Outcome)
+**More information needed** (Outcome)
 
-**Awaiting decision** (Outcome)
+**Awaiting decision** (Outcome)
 
 **PASS if the CAS2 assessment status is 'Offer declined'** (RuleSet) `Cas2OfferDeclinedRuleSet`
 - [`Cas2NotOfferDeclinedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotOfferDeclinedRule.kt): FAIL if the CAS2 assessment status is not 'Offer declined'
-- PASS: [`Cas2OfferDeclinedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2OfferDeclinedContextUpdater.kt) - Set current status to 'Offer declined or withdrawn'
+- PASS: [`Cas2OfferDeclinedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2OfferDeclinedContextUpdater.kt) - Set current status to 'Offer declined or withdrawn'
 
 
 **PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
@@ -471,24 +461,24 @@ FAIL if the person is in the community</div>")
 - FAIL: [`Cas2UpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2UpcomingContextUpdater.kt) - Upcoming
 
 
-**Current status** (Outcome)
+**Current status** (Outcome)
 
 **Upcoming** (Outcome)
 
-**Not eligible** (Outcome)
+**Not eligible** (Outcome)
 
 **PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
 - [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
 
 
-**Hidden** (Outcome)
+**Hide** (Outcome)
 
 
 
 **PASS if the CAS2 assessment status is 'Cancelled'** (RuleSet) `Cas2CancelledRuleSet`
 - [`Cas2NotCancelledRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas2NotCancelledRule.kt): FAIL if the CAS2 assessment status is not 'Cancelled'
-- PASS: [`Cas2CancelledContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2CancelledContextUpdater.kt) - Set current status to 'Cancelled'
-- FAIL: [`Cas2WithdrawnContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2WithdrawnContextUpdater.kt) - Set current status to 'Withdrawn'
+- PASS: [`Cas2CancelledContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2CancelledContextUpdater.kt) - Set current status to 'Cancelled'
+- FAIL: [`Cas2WithdrawnContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas2WithdrawnContextUpdater.kt) - Set current status to 'Withdrawn'
 
 
 
@@ -497,7 +487,7 @@ FAIL if the person is in the community</div>")
 
 **Submitted** (Outcome)
 
-**Not submitted** (Outcome)
+**Not submitted** (Outcome)
 
 
 
@@ -510,14 +500,14 @@ flowchart TD
   PASS_if_the_CAS3_booking_status_is_not__Departed__or__Closed_("<div style='text-align:left'>FAIL if the CAS3 booking status is 'Departed'
 FAIL if the CAS3 booking status is 'Closed'</div>")
   PASS_if_the_CAS3_booking_status_is__Confirmed_("<div style='text-align:left'>PASS if the CAS3 booking status is 'Confirmed'</div>")
-  CAS3_BOOKING_CONFIRMED["<b>Booking confirmed</b>"]
+  CAS3_BOOKING_CONFIRMED["Booking confirmed"]
   PASS_if_the_CAS3_booking_status_is__Arrived_("<div style='text-align:left'>PASS if the CAS3 booking status is 'Arrived'</div>")
-  CAS3_ARRIVED["<b>Arrived</b>"]
+  CAS3_ARRIVED["Arrived"]
   PASS_if_the_CAS3_booking_status_is__Provisional_("<div style='text-align:left'>PASS if the CAS3 booking status is 'Provisional'</div>")
-  CAS3_BEDSPACE_OFFERED["<b>Bedspace offered</b>"]
+  CAS3_BEDSPACE_OFFERED["Bedspace offered"]
   PASS_if_the_CAS3_booking_status_is__Not_arrived_("<div style='text-align:left'>PASS if the CAS3 booking status is 'Not arrived'</div>")
-  CAS3_NOT_ARRIVED["<b>Not arrived</b>"]
-  CAS3_BOOKING_CANCELLED["<b>Booking cancelled</b>"]
+  CAS3_NOT_ARRIVED["Not arrived"]
+  CAS3_BOOKING_CANCELLED["Booking cancelled"]
   PASS_if_PPC_answers_have_been_submitted("<div style='text-align:left'>PASS if PPC answers have been submitted</div>")
   PASS_if_the_PPC_outcome_does_not_require_enhanced_supervision("<div style='text-align:left'>PASS if the PPC outcome does not require enhanced supervision</div>")
   PASS_if_the_person_is_in_CAS1__CAS2_or_prison("<div style='text-align:left'>PASS if the person is in CAS1, CAS2 or prison</div>")
@@ -526,24 +516,24 @@ FAIL if the CAS3 booking status is 'Closed'</div>")
   PASS_if_the_DTR_was_submitted_in_the_last_26_weeks_and_there_is_a_live_CRS_referral("<div style='text-align:left'>FAIL if the DTR submission date is missing or more than 26 weeks ago
 FAIL if there is no live CRS referral</div>")
   PASS_if_the_leaving_date_is_missing_or_within_15_days_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 15 days of today</div>")
-  confirmed["Current status"]
-  outcome_Cas3UpcomingContextUpdater["<b>Upcoming</b>"]
+  confirmed["Current status"]
+  outcome_Cas3UpcomingContextUpdater["Upcoming"]
   PASS_if_the_person_is_not_Male("<div style='text-align:left'>PASS if the person is not Male</div>")
-  outcome_Cas3CannotStartNotMaleContextUpdater["<b>Cannot start yet</b>"]
-  outcome_Cas3CannotStartMaleContextUpdater["<b>Cannot start yet</b>"]
-  CAS3_NOT_ELIGIBLE["<b>Not eligible</b>"]
+  outcome_Cas3CannotStartNotMaleContextUpdater["Cannot start yet submit CRS,<br/>Cannot start yet submit DTR,<br/>Cannot start yet submit DTR CRS"]
+  outcome_Cas3CannotStartMaleContextUpdater["Cannot start yet submit CRS accommodation,<br/>Cannot start yet submit DTR,<br/>Cannot start yet submit DTR CRS accommodation"]
+  CAS3_NOT_ELIGIBLE["Not eligible"]
   PASS_if_the_CAS1_application_could_be_started("<div style='text-align:left'>PASS if the CAS1 application could be started</div>")
-  CAS3_HIDE["<b>Hidden</b>"]
-  updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
+  CAS3_HIDE["Hide"]
+  updater_Cas3NotStartedNewContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Not started new'"]
   PASS_if_the_CAS3_assessment_status_is_not__Closed_("<div style='text-align:left'>PASS if the CAS3 assessment status is not 'Closed'</div>")
   PASS_if_the_CAS3_referral_has_not_been_rejected("<div style='text-align:left'>FAIL if the CAS3 assessment status is 'Rejected'
 FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected'</div>")
   PASS_if_the_CAS3_application_is_submitted("<div style='text-align:left'>PASS if the CAS3 application is submitted</div>")
-  CAS3_SUBMITTED["<b>Submitted</b>"]
+  CAS3_SUBMITTED["Submitted"]
   PASS_if_a_CAS3_application_exists("<div style='text-align:left'>PASS if a CAS3 application exists</div>")
-  CAS3_NOT_SUBMITTED["<b>Not submitted</b>"]
-  updater_Cas3NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Not started</b>'"]
-  updater_Cas3RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to '<b>Rejected</b>'"]
+  CAS3_NOT_SUBMITTED["Not submitted"]
+  updater_Cas3NotStartedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Not started'"]
+  updater_Cas3RejectedContextUpdater_PASS_if_PPC_answers_have_been_submitted["Set current status to 'Rejected'"]
   PASS_if_the_CAS3_booking_status_is__Confirmed_ -->|PASS| CAS3_BOOKING_CONFIRMED
   PASS_if_the_CAS3_booking_status_is__Arrived_ -->|PASS| CAS3_ARRIVED
   PASS_if_the_CAS3_booking_status_is__Provisional_ -->|PASS| CAS3_BEDSPACE_OFFERED
@@ -605,14 +595,14 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 **PASS if the CAS3 booking status is not 'Departed' or 'Closed'** (RuleSet) `Cas3ActiveBookingRuleSet`
 - [`Cas3DepartedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3DepartedBookingRule.kt): FAIL if the CAS3 booking status is 'Departed'
 - [`Cas3ClosedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3ClosedBookingRule.kt): FAIL if the CAS3 booking status is 'Closed'
-- FAIL: [`Cas3NotStartedNewContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedNewContextUpdater.kt) - Set current status to 'Not started'
+- FAIL: [`Cas3NotStartedNewContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedNewContextUpdater.kt) - Set current status to 'Not started new'
 
 
 **PASS if the CAS3 booking status is 'Confirmed'** (RuleSet) `Cas3ConfirmedBookingRuleSet`
 - [`Cas3NotConfirmedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotConfirmedBookingRule.kt): FAIL if the CAS3 booking status is not 'Confirmed'
 
 
-**Booking confirmed** (Outcome)
+**Booking confirmed** (Outcome)
 
 **PASS if the CAS3 booking status is 'Arrived'** (RuleSet) `Cas3ArrivedBookingRuleSet`
 - [`Cas3NotArrivedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotArrivedBookingRule.kt): FAIL if the CAS3 booking status is not 'Arrived'
@@ -624,15 +614,15 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 - [`Cas3NotProvisionalBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotProvisionalBookingRule.kt): FAIL if the CAS3 booking status is not 'Provisional'
 
 
-**Bedspace offered** (Outcome)
+**Bedspace offered** (Outcome)
 
 **PASS if the CAS3 booking status is 'Not arrived'** (RuleSet) `Cas3NotArrivedBookingRuleSet`
 - [`Cas3NotNotArrivedBookingRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotNotArrivedBookingRule.kt): FAIL if the CAS3 booking status is anything other than 'Not arrived'
 
 
-**Not arrived** (Outcome)
+**Not arrived** (Outcome)
 
-**Booking cancelled** (Outcome)
+**Booking cancelled** (Outcome)
 
 **PASS if PPC answers have been submitted** (RuleSet) `PpcAnswersPresentRuleSet`
 - [`PpcAnswersNotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcAnswersNotPresentRule.kt): FAIL if PPC answers have not been submitted
@@ -664,39 +654,43 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 - FAIL: [`Cas3UpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3UpcomingContextUpdater.kt) - Upcoming
 
 
-**Current status** (Outcome)
+**Current status** (Outcome)
 
 **Upcoming** (Outcome)
 
 **PASS if the person is not Male** (RuleSet) `NotMaleRuleSet`
 - [`MaleRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/MaleRule.kt): FAIL if the person is Male
-- PASS: [`Cas3CannotStartNotMaleContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3CannotStartNotMaleContextUpdater.kt) - Cannot start yet
-- FAIL: [`Cas3CannotStartMaleContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3CannotStartMaleContextUpdater.kt) - Cannot start yet
+- PASS: [`Cas3CannotStartNotMaleContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3CannotStartNotMaleContextUpdater.kt) - Cannot start yet submit CRS,
+ Cannot start yet submit DTR,
+ Cannot start yet submit DTR CRS
+- FAIL: [`Cas3CannotStartMaleContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3CannotStartMaleContextUpdater.kt) - Cannot start yet submit CRS accommodation,
+ Cannot start yet submit DTR,
+ Cannot start yet submit DTR CRS accommodation
 
 
-**Cannot start yet** (Outcome)
+**Cannot start yet submit CRS, Cannot start yet submit DTR, Cannot start yet submit DTR CRS** (Outcome)
 
-**Cannot start yet** (Outcome)
+**Cannot start yet submit CRS accommodation, Cannot start yet submit DTR, Cannot start yet submit DTR CRS accommodation** (Outcome)
 
-**Not eligible** (Outcome)
+**Not eligible** (Outcome)
 
 **PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
 - [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
 
 
-**Hidden** (Outcome)
+**Hide** (Outcome)
 
 
 
 **PASS if the CAS3 assessment status is not 'Closed'** (RuleSet) `Cas3AssessmentNotClosedRuleSet`
 - [`Cas3AssessmentClosedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3AssessmentClosedRule.kt): FAIL if the CAS3 assessment status is 'Closed'
-- FAIL: [`Cas3NotStartedNewContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedNewContextUpdater.kt) - Set current status to 'Not started'
+- FAIL: [`Cas3NotStartedNewContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedNewContextUpdater.kt) - Set current status to 'Not started new'
 
 
 **PASS if the CAS3 referral has not been rejected** (RuleSet) `Cas3NotRejectedRuleSet`
 - [`Cas3AssessmentRejectedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3AssessmentRejectedRule.kt): FAIL if the CAS3 assessment status is 'Rejected'
 - [`Cas3ApplicationRejectedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3ApplicationRejectedRule.kt): FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected'
-- FAIL: [`Cas3RejectedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3RejectedContextUpdater.kt) - Set current status to 'Rejected'
+- FAIL: [`Cas3RejectedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3RejectedContextUpdater.kt) - Set current status to 'Rejected'
 
 
 **PASS if the CAS3 application is submitted** (RuleSet) `Cas3SubmittedRuleSet`
@@ -707,10 +701,10 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 
 **PASS if a CAS3 application exists** (RuleSet) `Cas3PresentRuleSet`
 - [`Cas3NotPresentRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3NotPresentRule.kt): FAIL if the person has no CAS3 application
-- FAIL: [`Cas3NotStartedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedContextUpdater.kt) - Set current status to 'Not started'
+- FAIL: [`Cas3NotStartedContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/Cas3NotStartedContextUpdater.kt) - Set current status to 'Not started'
 
 
-**Not submitted** (Outcome)
+**Not submitted** (Outcome)
 
 
 
@@ -722,14 +716,14 @@ FAIL if there is no CAS3 assessment and the CAS3 application status is 'Rejected
 %%{init: {"flowchart": {"wrappingWidth": 800}}}%%
 flowchart TD
   PASS_if_there_is_a_live_CRS_referral("<div style='text-align:left'>PASS if there is a live CRS referral</div>")
-  CRS_SUBMITTED["<b>Submitted</b>"]
+  CRS_SUBMITTED["Submitted"]
   PASS_if_person_is_not_settled("<div style='text-align:left'>PASS if person is not settled</div>")
   PASS_if_the_person_has_no_next_accommodation("<div style='text-align:left'>PASS if the person has no next accommodation</div>")
   PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 12 weeks of today</div>")
-  confirmed["Current status"]
-  outcome_CrsUpcomingContextUpdater["<b>Upcoming</b>"]
-  CRS_NOT_REQUIRED["<b>Not required</b>"]
-  updater_CrsStartContextUpdater_PASS_if_person_is_not_settled["Set current status to '<b>Not started</b>'"]
+  confirmed["Current status"]
+  outcome_CrsUpcomingContextUpdater["Upcoming accommodation referral,<br/>Upcoming referral"]
+  CRS_NOT_REQUIRED["Not required"]
+  updater_CrsStartContextUpdater_PASS_if_person_is_not_settled["Set current status to one of:<br/>'Not started accommodation referral',<br/>'Not started referral'"]
   PASS_if_there_is_a_live_CRS_referral -->|PASS| CRS_SUBMITTED
   PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today -->|PASS| confirmed
   PASS_if_the_leaving_date_is_missing_or_within_12_weeks_of_today -->|FAIL| outcome_CrsUpcomingContextUpdater
@@ -754,7 +748,9 @@ flowchart TD
 
 **PASS if there is a live CRS referral** (RuleSet) `CrsLiveRuleSet`
 - [`CrsNotLiveRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/CrsNotLiveRule.kt): FAIL if there is no live CRS referral
-- FAIL: [`CrsStartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/CrsStartContextUpdater.kt) - Set current status to 'Not started'
+- FAIL: [`CrsStartContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/CrsStartContextUpdater.kt) - Set current status to one of:
+'Not started accommodation referral',
+ 'Not started referral'
 
 
 **Submitted** (Outcome)
@@ -769,14 +765,15 @@ flowchart TD
 
 **PASS if the leaving date is missing or within 12 weeks of today** (RuleSet) `LeavingWithin12WeeksRuleSet`
 - [`LeavingOutside12WeeksRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/LeavingOutside12WeeksRule.kt): FAIL if the leaving date is more than 12 weeks from today
-- FAIL: [`CrsUpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/CrsUpcomingContextUpdater.kt) - Upcoming
+- FAIL: [`CrsUpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/CrsUpcomingContextUpdater.kt) - Upcoming accommodation referral,
+ Upcoming referral
 
 
-**Current status** (Outcome)
+**Current status** (Outcome)
 
-**Upcoming** (Outcome)
+**Upcoming accommodation referral, Upcoming referral** (Outcome)
 
-**Not required** (Outcome)
+**Not required** (Outcome)
 
 
 
@@ -789,15 +786,15 @@ flowchart TD
 FAIL if the DTR status is 'Withdrawn'
 FAIL if the DTR submission date is missing or more than 26 weeks ago</div>")
   PASS_if_the_DTR_status_is__Accepted_("<div style='text-align:left'>PASS if the DTR status is 'Accepted'</div>")
-  DTR_ACCEPTED["<b>Accepted</b>"]
+  DTR_ACCEPTED["Accepted"]
   PASS_if_the_DTR_status_is__Not_Accepted_("<div style='text-align:left'>PASS if the DTR status is 'Not Accepted'</div>")
-  DTR_NOT_ACCEPTED["<b>Not accepted</b>"]
-  DTR_SUBMITTED["<b>Submitted</b>"]
+  DTR_NOT_ACCEPTED["Not accepted"]
+  DTR_SUBMITTED["Submitted"]
   PASS_if_the_person_has_no_next_accommodation("<div style='text-align:left'>PASS if the person has no next accommodation</div>")
   PASS_if_the_leaving_date_is_missing_or_within_8_weeks_of_today("<div style='text-align:left'>PASS if the leaving date is missing or within 8 weeks of today</div>")
-  DTR_NOT_STARTED["<b>Not started</b>"]
-  outcome_DtrUpcomingContextUpdater["<b>Upcoming</b>"]
-  DTR_NOT_REQUIRED["<b>Not required</b>"]
+  DTR_NOT_STARTED["Not started"]
+  outcome_DtrUpcomingContextUpdater["Upcoming"]
+  DTR_NOT_REQUIRED["Not required"]
   PASS_if_the_DTR_status_is__Accepted_ -->|PASS| DTR_ACCEPTED
   PASS_if_the_DTR_status_is__Not_Accepted_ -->|PASS| DTR_NOT_ACCEPTED
   PASS_if_the_DTR_status_is__Not_Accepted_ -->|FAIL| DTR_SUBMITTED
@@ -835,7 +832,7 @@ FAIL if the DTR submission date is missing or more than 26 weeks ago</div>")
 - [`DtrNotNotAcceptedRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/DtrNotNotAcceptedRule.kt): FAIL if the DTR status is not 'Not Accepted'
 
 
-**Not accepted** (Outcome)
+**Not accepted** (Outcome)
 
 **Submitted** (Outcome)
 
@@ -848,11 +845,11 @@ FAIL if the DTR submission date is missing or more than 26 weeks ago</div>")
 - FAIL: [`DtrUpcomingContextUpdater`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/contextupdaters/DtrUpcomingContextUpdater.kt) - Upcoming
 
 
-**Not started** (Outcome)
+**Not started** (Outcome)
 
 **Upcoming** (Outcome)
 
-**Not required** (Outcome)
+**Not required** (Outcome)
 
 ## PA
 
@@ -860,11 +857,11 @@ FAIL if the DTR submission date is missing or more than 26 weeks ago</div>")
 %%{init: {"flowchart": {"wrappingWidth": 800}}}%%
 flowchart TD
   PASS_if_the_person_has_a_next_accommodation("<div style='text-align:left'>PASS if the person has a next accommodation</div>")
-  PA_COMPLETED["<b>Completed</b>"]
+  PA_COMPLETED["Completed"]
   PASS_if_the_CAS1_application_is_not_active_and_the_CAS3_application_is_not_active("<div style='text-align:left'>FAIL if the CAS1 application is in-flight
 FAIL if the CAS3 application is in-flight</div>")
-  PA_NOT_STARTED["<b>Not Started</b>"]
-  PA_NOT_ELIGIBLE["<b>Not Eligible</b>"]
+  PA_NOT_STARTED["Not started"]
+  PA_NOT_ELIGIBLE["Not eligible"]
   PASS_if_the_person_has_a_next_accommodation -->|PASS| PA_COMPLETED
   PASS_if_the_CAS1_application_is_not_active_and_the_CAS3_application_is_not_active -->|PASS| PA_NOT_STARTED
   PASS_if_the_CAS1_application_is_not_active_and_the_CAS3_application_is_not_active -->|FAIL| PA_NOT_ELIGIBLE
@@ -891,9 +888,9 @@ FAIL if the CAS3 application is in-flight</div>")
 - [`Cas3ApplicationInflightRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas3ApplicationInflightRule.kt): FAIL if the CAS3 application is in-flight
 
 
-**Not Started** (Outcome)
+**Not started** (Outcome)
 
-**Not Eligible** (Outcome)
+**Not eligible** (Outcome)
 
 ## PPC
 
@@ -904,12 +901,12 @@ flowchart TD
   PASS_if_the_person_poses_an_imminent_risk_of_serious_harm_to_others_on_release("<div style='text-align:left'>PASS if the person poses an imminent risk of serious harm to others on release</div>")
   PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if licence conditions, along with stable accommodation and support, would not be enough to manage a person's risk on release</div>")
   PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release("<div style='text-align:left'>PASS if enhanced supervision and engagement in rehabilitative work is needed to manage a person's risk on release</div>")
-  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION["<b>Completed - Public Protection Required - Managed with Enhanced Supervision</b>"]
-  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES["<b>Completed - Public Protection Required - Managed with Other Measures</b>"]
-  PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED["<b>Completed - Public Protection Not Required</b>"]
+  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION["Completed public protection required enhanced supervision"]
+  PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES["Completed public protection required other measures"]
+  PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED["Completed public protection not required"]
   PASS_if_the_CAS1_application_could_be_started("<div style='text-align:left'>PASS if the CAS1 application could be started</div>")
-  PPC_NOT_STARTED["<b>Not Started</b>"]
-  PPC_HIDE["<b>Hidden</b>"]
+  PPC_NOT_STARTED["Not started"]
+  PPC_HIDE["Hide"]
   PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|PASS| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION
   PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release -->|FAIL| PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES
   PASS_if_licence_conditions__along_with_stable_accommodation_and_support__would_not_be_enough_to_manage_a_person_s_risk_on_release -->|PASS| PASS_if_enhanced_supervision_and_engagement_in_rehabilitative_work_is_needed_to_manage_a_person_s_risk_on_release
@@ -947,19 +944,19 @@ flowchart TD
 - [`PpcEnhancedSupervisionNotNeededRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/PpcEnhancedSupervisionNotNeededRule.kt): FAIL if enhanced supervision and engagement in rehabilitative work is not needed to manage a person's risk on release
 
 
-**Completed - Public Protection Required - Managed with Enhanced Supervision** (Outcome)
+**Completed public protection required enhanced supervision** (Outcome)
 
-**Completed - Public Protection Required - Managed with Other Measures** (Outcome)
+**Completed public protection required other measures** (Outcome)
 
-**Completed - Public Protection Not Required** (Outcome)
+**Completed public protection not required** (Outcome)
 
 **PASS if the CAS1 application could be started** (RuleSet) `Cas1UpcomingOrStartableRuleSet`
 - [`Cas1StatusNotUpcomingOrStartableRule`](../query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/query/eligibility/domain/rules/Cas1StatusNotUpcomingOrStartableRule.kt): FAIL if the CAS1 status is not upcoming, not started or application rejected
 
 
-**Not Started** (Outcome)
+**Not started** (Outcome)
 
-**Hidden** (Outcome)
+**Hide** (Outcome)
 
 ## Rule catalogue
 
@@ -985,10 +982,9 @@ flowchart TD
 | Cas1StatusNotUpcomingOrStartableRule | FAIL if the CAS1 status is not upcoming, not started or application rejected | PASS if the CAS1 application could be started | CAS2, CAS3, PPC |
 | Cas1WithdrawnRequestRule | FAIL if the CAS1 request for placement status is 'Request withdrawn' | PASS if the CAS1 request for placement status is not 'Request withdrawn' | CAS1 |
 | Cas2NotAssessedRule | FAIL if the CAS2 assessor has not yet set a status | PASS if the CAS2 assessment status is present | CAS2 |
-| Cas2NotAwaitingArrivalRule | FAIL if the CAS2 assessment status is not 'Awaiting arrival' | PASS if the CAS2 assessment status is 'Awaiting arrival' | CAS2 |
+| Cas2NotAwaitingArrivalRule | FAIL if the CAS2 assessment status is not 'Placement booked' | PASS if the CAS2 assessment status is 'Placement booked' | CAS2 |
 | Cas2NotCancelledRule | FAIL if the CAS2 assessment status is not 'Cancelled' | PASS if the CAS2 assessment status is 'Cancelled' | CAS2 |
 | Cas2NotInflightRule | FAIL if the CAS2 assessment status is not in-flight | PASS if the CAS2 assessment status is in-flight | CAS2 |
-| Cas2NotMarkedAsArrivedRule | FAIL if the person has not arrived | PASS if the CAS2 arrival timestamp is present | CAS2 |
 | Cas2NotMoreInformationRequestedRule | FAIL if the CAS2 assessment status is not 'More information needed' | PASS if the CAS2 assessment status is 'More information needed' | CAS2 |
 | Cas2NotOfferAcceptedRule | FAIL if the CAS2 assessment status is not 'Offer accepted' | PASS if the CAS2 assessment status is 'Offer accepted' | CAS2 |
 | Cas2NotOfferDeclinedRule | FAIL if the CAS2 assessment status is not 'Offer declined' | PASS if the CAS2 assessment status is 'Offer declined' | CAS2 |
@@ -1045,11 +1041,11 @@ flowchart TD
 ## Context updater catalogue
 
 
-Set current status to 'Application rejected'
+Set current status to 'Application rejected'
 
 Used by: PASS if the CAS1 application status is 'Rejected' (CAS1) on pass
 
-Set current status to 'Not started'
+Set current status to 'Not started'
 
 Used by: PASS if the CAS1 application status is 'Rejected' (CAS1), PASS if there is an active CAS1 application (CAS1) on fail
 
@@ -1057,15 +1053,15 @@ Upcoming
 
 Used by: PASS if the leaving date is missing or within 28 weeks of today (CAS1) on fail
 
-Set current status to 'Cancelled'
+Set current status to 'Cancelled'
 
 Used by: PASS if the CAS2 assessment status is 'Cancelled' (CAS2) on pass
 
-Set current status to 'Not started'
+Set current status to 'Not started'
 
 Used by: PASS if a CAS2 application exists (CAS2) on fail
 
-Set current status to 'Offer declined or withdrawn'
+Set current status to 'Offer declined or withdrawn'
 
 Used by: PASS if the CAS2 assessment status is 'Offer declined' (CAS2) on pass
 
@@ -1073,27 +1069,31 @@ Upcoming
 
 Used by: PASS if the leaving date is missing or within 15 days of today (CAS2) on fail
 
-Set current status to 'Withdrawn'
+Set current status to 'Withdrawn'
 
 Used by: PASS if the CAS2 assessment status is 'Cancelled' (CAS2) on fail
 
-Cannot start yet
+Cannot start yet submit CRS accommodation,
+ Cannot start yet submit DTR,
+ Cannot start yet submit DTR CRS accommodation
 
 Used by: PASS if the person is not Male (CAS3) on fail
 
-Cannot start yet
+Cannot start yet submit CRS,
+ Cannot start yet submit DTR,
+ Cannot start yet submit DTR CRS
 
 Used by: PASS if the person is not Male (CAS3) on pass
 
-Set current status to 'Not started'
+Set current status to 'Not started'
 
 Used by: PASS if a CAS3 application exists (CAS3) on fail
 
-Set current status to 'Not started'
+Set current status to 'Not started new'
 
 Used by: PASS if the CAS3 assessment status is not 'Closed' (CAS3), PASS if the CAS3 booking status is not 'Departed' or 'Closed' (CAS3) on fail
 
-Set current status to 'Rejected'
+Set current status to 'Rejected'
 
 Used by: PASS if the CAS3 referral has not been rejected (CAS3) on fail
 
@@ -1101,11 +1101,14 @@ Upcoming
 
 Used by: PASS if the leaving date is missing or within 15 days of today (CAS3) on fail
 
-Set current status to 'Not started'
+Set current status to one of:
+'Not started accommodation referral',
+ 'Not started referral'
 
 Used by: PASS if there is a live CRS referral (CRS) on fail
 
-Upcoming
+Upcoming accommodation referral,
+ Upcoming referral
 
 Used by: PASS if the leaving date is missing or within 12 weeks of today (CRS) on fail
 

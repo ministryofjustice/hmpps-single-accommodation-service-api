@@ -16,14 +16,14 @@ abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
   open val terminalNode: Boolean get() = false
   open val description: String
     get() = if (terminalNode) {
-      val statuses = outcomes.values.map { it.serviceStatus.uiStatusName }.distinct().sorted()
+      val statuses = outcomes.values.map { it.serviceStatus.statusNameLabel() }.distinct().sorted()
       if (statuses.size == 1) {
         statuses.first()
       } else {
         statuses.joinToString(separator = ",\n ")
       }
     } else {
-      val statuses = outcomes.values.map { it.serviceStatus.uiStatusName }.distinct().sorted()
+      val statuses = outcomes.values.map { it.serviceStatus.statusNameLabel() }.distinct().sorted()
       if (statuses.size == 1) {
         "Set current status to '${statuses.first()}'"
       } else {
@@ -74,7 +74,7 @@ abstract class ContextUpdater<S : EligibilityTreeResultStatus> {
     fun <S : EligibilityTreeResultStatus> constant(
       result: EligibilityTreeResult<S>,
     ): ContextUpdater<S> = object : ContextUpdater<S>() {
-      override val description = "Set current status to '${result.serviceStatus.uiStatusName}'"
+      override val description = "Set current status to '${result.serviceStatus.statusNameLabel()}'"
 
       override val outcomes = mapOf(
         "constant" to EligibilityTreeResultSpec(

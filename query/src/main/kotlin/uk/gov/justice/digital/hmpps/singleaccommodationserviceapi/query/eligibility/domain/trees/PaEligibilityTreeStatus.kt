@@ -14,21 +14,17 @@ enum class PaEligibilityTreeStatus(
   override val isUpcoming: Boolean = false,
   override val blockingStatusReason: BlockingReason? = null,
   override val hasFailureReasons: Boolean = false,
-  override val uiStatusName: String,
 ) : EligibilityTreeResultStatus {
   NOT_STARTED(
     apiStatus = ServiceStatusV2.PA_NOT_STARTED,
     proposedAction = CaseActionType.ADD_AND_CONFIRM_PROPOSED_ADDRESS,
-    uiStatusName = "Not Started",
   ),
   NOT_ELIGIBLE(
     apiStatus = ServiceStatusV2.PA_NOT_ELIGIBLE,
     hasFailureReasons = true,
-    uiStatusName = "Not Eligible",
   ),
   COMPLETED(
     apiStatus = ServiceStatusV2.PA_COMPLETED,
-    uiStatusName = "Completed",
   ),
   ;
 

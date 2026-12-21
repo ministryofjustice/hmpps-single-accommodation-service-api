@@ -210,6 +210,9 @@ the preview. Outcomes whose status enum sets `hasFailureReasons`, including CAS3
 ruleset. Rulesets marked as having mutually exclusive failures show each reason separately.
 
 If the imported UI preview recognises a status but renders no card, the panel says the outcome is deliberately hidden.
+The HTML graph uses the preview's status tag text and colours for outcomes and status updates wherever possible.
+When the preview has no tag for a status, the graph uses a human-readable label from the backend enum name.
+Status names stay on one line in the graph and side panel; the panel scrolls horizontally if needed.
 A red warning flags an unrecognised status or, when a card renders for a status that carries failure reasons, an
 unrecognised failure reason. A reason counts as recognised if the preview bundle mentions its enum anywhere. This avoids
 flagging deliberately generic text, but does not check whether a specific service handles that reason.

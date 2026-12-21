@@ -53,7 +53,7 @@ val Cas2AssessmentStatus.statusLabel: String
     Cas2AssessmentStatus.OFFER_DECLINED -> "Offer declined"
     Cas2AssessmentStatus.WITHDRAWN -> "Withdrawn"
     Cas2AssessmentStatus.CANCELLED -> "Cancelled"
-    Cas2AssessmentStatus.AWAITING_ARRIVAL -> "Awaiting arrival"
+    Cas2AssessmentStatus.AWAITING_ARRIVAL -> "Placement booked"
   }
 
 val Cas3ApplicationStatus.statusLabel: String

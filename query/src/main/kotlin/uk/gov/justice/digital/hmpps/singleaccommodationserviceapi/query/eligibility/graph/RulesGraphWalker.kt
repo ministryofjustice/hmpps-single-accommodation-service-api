@@ -134,6 +134,7 @@ class RulesGraphWalker {
     title = description,
     kind = GraphNodeKind.OUTCOME,
     sourcePath = sourceLinkPath(this::class),
+    updatedStatuses = updatedStatuses(),
   )
 
   private fun ContextUpdater<*>.toContextUpdaterNode(key: Any, destinationId: String) = GraphNode(
@@ -143,6 +144,7 @@ class RulesGraphWalker {
     onPassContextUpdater = null,
     onFailContextUpdater = null,
     sourcePath = sourceLinkPath(this::class),
+    updatedStatuses = updatedStatuses(),
   )
 
   // Ids come from the class name, or for anonymous (e.g. constant) updaters the status enum names they set,
@@ -165,6 +167,8 @@ class RulesGraphWalker {
     return base
   }
 }
+
+private fun ContextUpdater<*>.updatedStatuses() = outcomes.values.map { it.serviceStatus.apiStatus }.distinct().sorted()
 
 internal fun slug(raw: String): String {
   val cleaned = raw.replace(Regex("[^A-Za-z0-9_]"), "_")

@@ -20,5 +20,12 @@ interface EligibilityTreeResultStatus {
   val isUpcoming: Boolean
   val blockingStatusReason: BlockingReason?
   val hasFailureReasons: Boolean
-  val uiStatusName: String
 }
+
+internal fun EligibilityTreeResultStatus.statusNameLabel(): String = name.split('_')
+  .joinToString(" ") { word ->
+    when (word) {
+      "CAS1", "CAS2", "CAS3", "CRS", "DTR", "PPC" -> word
+      else -> word.lowercase()
+    }
+  }.replaceFirstChar(Char::titlecase)

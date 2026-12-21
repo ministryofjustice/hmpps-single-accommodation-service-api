@@ -7,6 +7,7 @@ import tools.jackson.databind.json.JsonMapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.statusNameLabel
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDate
@@ -87,7 +88,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
     "statuses" to allEligibilityTreeStatuses.associate { status ->
       status.apiStatus.name to mapOf(
         "service" to status.service.name,
-        "text" to status.uiStatusName,
+        "text" to status.statusNameLabel(),
         "linkText" to status.link?.text,
         "upcoming" to status.isUpcoming,
         "hasFailureReasons" to status.hasFailureReasons,
@@ -112,6 +113,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
             "title" to node.title,
             "label" to RulesGraphMarkdownRenderer.nodeLabel(node),
             "kind" to node.kind.name,
+            "updatedStatuses" to node.updatedStatuses.map { it.name },
             "sourcePath" to githubSourceUrl(node.ruleSet?.let { sourceLinkPath(it::class) } ?: node.sourcePath),
             "rulesAreMutuallyExclusive" to (node.ruleSet?.rulesAreMutuallyExclusive == true),
             "rules" to node.rules.map { rule ->
@@ -173,7 +175,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #tree-search-input::placeholder { color: #666; opacity: 1; }
   #tree-search-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #cy { flex: 1; }
-  #panel { width: 546px; border-left: 1px solid #ddd; overflow-y: auto; padding: 12px 16px; font-size: 14px; }
+  #panel { width: 546px; border-left: 1px solid #ddd; overflow: auto; padding: 12px 16px; font-size: 14px; }
   #panel.expanded { width: 760px; }
   #panel h1 { margin-top: 0; font-size: 20px; }
   #panel h2 { margin-top: 0; font-size: 18px; word-break: break-word; }
@@ -183,6 +185,9 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   .explanation summary { cursor: pointer; font-weight: bold; }
   .explanation .explanation-content { overflow-wrap: anywhere; }
   .result code { overflow-wrap: anywhere; }
+  #panel .graph-status-name, #panel .govuk-tag {
+    display: inline-block; white-space: nowrap; overflow-wrap: normal; word-break: normal; max-width: none;
+  }
   .card-warning { border-left: 4px solid #d4351c; padding: 8px; background: #fdf2f2; }
   .explanation pre { overflow-x: auto; }
   .explanation-warning { border-left: 4px solid #d4351c; padding: 8px; background: #fdf2f2; }
@@ -212,7 +217,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   ol.trace { padding-left: 20px; font-size: 13px; }
   ol.trace li { margin: 4px 0; }
   .trace-outcomes { background: ${RulesGraphColours.RULE_SET_FILL}; border: 1px solid ${RulesGraphColours.RULE_SET_BORDER}; border-radius: 6px; padding: 10px; }
-  #panel .trace-update .govuk-tag { font-size: inherit; }
+  #panel .graph-status-label .govuk-tag, #panel .trace-update .govuk-tag { font-size: inherit; }
   .simulation-actions { display: flex; gap: 6px; margin-bottom: 12px; }
   body.home #main, body.home #panel { display: none; }
   body:not(.home) #home { display: none; }
@@ -275,11 +280,61 @@ __STATUS_CARD_PREVIEW__
     (a.displayOrder ?? Number.MAX_SAFE_INTEGER) - (b.displayOrder ?? Number.MAX_SAFE_INTEGER));
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const sourceTextLink = (text, path) => path ?
-    '<a href="' + esc(path) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + '</a>' : esc(text);
+  const sourceHtmlLink = (html, path) => path ?
+    '<a href="' + esc(path) + '" target="_blank" rel="noopener noreferrer">' + html + '</a>' : html;
+  const sourceTextLink = (text, path) => sourceHtmlLink(esc(text), path);
+  const isUnsupportedUiStatus = (error, outcome) => error.message === 'Unsupported UI status: ' + outcome.status;
+  const statusTags = new Map();
 
-  function label(n) {
-    return n.label;
+  function statusTagFor(status) {
+    if (statusTags.has(status)) return statusTags.get(status);
+    const text = data.statuses[status].text;
+    const outcome = { status };
+    let tag = { text, html: '<span class="graph-status-name">' + esc(text) + '</span>' };
+    try {
+      const sample = document.createElement('div');
+      sample.className = 'status-card-preview';
+      sample.hidden = true;
+      sample.innerHTML = statusCardTag(outcome);
+      const badge = sample.querySelector('.govuk-tag');
+      if (badge?.textContent.trim()) {
+        // Cytoscape draws on a canvas, so read the colours from the preview's actual tag.
+        document.body.appendChild(sample);
+        const { backgroundColor, color } = getComputedStyle(badge);
+        sample.remove();
+        tag = {
+          text: badge.textContent.trim(),
+          html: '<span class="status-card-preview">' + badge.outerHTML + '</span>',
+          backgroundColor, color,
+        };
+      }
+    } catch (error) {
+      if (!isUnsupportedUiStatus(error, outcome)) throw error;
+    }
+    statusTags.set(status, tag);
+    return tag;
+  }
+
+  function nodeTags(node) {
+    const statuses = Object.hasOwn(data.statuses, node.id) ? [node.id] : node.updatedStatuses;
+    return [...new Map(statuses.map(statusTagFor).map(tag => [tag.html, tag])).values()];
+  }
+
+  function nodeStatusLabel(node, labels, separator) {
+    const prefix = node.kind !== 'CONTEXT_UPDATER' ? '' :
+      labels.length === 1 ? 'Set current status to ' : 'Set current status to one of: ';
+    return prefix + labels.join(separator);
+  }
+
+  function graphNodeData(node) {
+    const tags = nodeTags(node);
+    const hasStatus = tags.length > 0;
+    const label = hasStatus ? nodeStatusLabel(node, tags.map(tag => tag.text), ', ') : node.label;
+    const tag = tags[0];
+    const colours = tag?.backgroundColor &&
+      tags.every(other => other.backgroundColor === tag.backgroundColor && other.color === tag.color)
+      ? { tagBackground: tag.backgroundColor, tagColour: tag.color } : {};
+    return { id: node.id, label, kind: node.kind, hasStatus, ...colours };
   }
 
   const cy = cytoscape({
@@ -293,6 +348,8 @@ __STATUS_CARD_PREVIEW__
       { selector: 'node[kind = "RULE_SET"]', style: { 'background-color': '${RulesGraphColours.RULE_SET_FILL}', 'border-color': '${RulesGraphColours.RULE_SET_BORDER}', 'text-justification': 'left' } },
       { selector: 'node[kind = "CONTEXT_UPDATER"]', style: { 'background-color': '${RulesGraphColours.UPDATER_FILL}', 'border-color': '${RulesGraphColours.UPDATER_BORDER}', 'font-size': 11 } },
       { selector: 'node[kind = "OUTCOME"]', style: { 'background-color': '${RulesGraphColours.OUTCOME_FILL}', 'border-color': '${RulesGraphColours.OUTCOME_BORDER}' } },
+      { selector: 'node[?hasStatus]', style: { 'text-wrap': 'none' } },
+      { selector: 'node[tagBackground]', style: { 'background-color': 'data(tagBackground)', 'color': 'data(tagColour)', 'font-weight': 'bold' } },
       { selector: 'edge', style: {
         'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'width': 2, 'label': 'data(label)',
         'font-size': 10, 'text-background-color': '${RulesGraphColours.EDGE_LABEL_BACKGROUND}', 'text-background-opacity': 1, 'text-background-padding': 2 } },
@@ -321,8 +378,7 @@ __STATUS_CARD_PREVIEW__
   function showTree(name) {
     currentTree = data.trees.find(t => t.name === name);
     cy.elements().remove();
-    cy.add(currentTree.nodes.map(n => ({ group: 'nodes', data: {
-      id: n.id, label: label(n), title: n.title, kind: n.kind } })));
+    cy.add(currentTree.nodes.map(node => ({ group: 'nodes', data: graphNodeData(node) })));
     cy.add(currentTree.edges.map((e, i) => ({ group: 'edges', data: {
       id: 'e' + i, source: e.from, target: e.to, label: e.label } })));
     runLayout();
@@ -334,21 +390,27 @@ __STATUS_CARD_PREVIEW__
   }
 
   const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome' };
-  const nodeLink = n => sourceTextLink(n.title, n.sourcePath);
+  function nodeStatusHtml(node) {
+    const tags = nodeTags(node);
+    return tags.length ? nodeStatusLabel(node, tags.map(tag => tag.html), ', ') : esc(node.title);
+  }
+
+  const nodeLink = node => sourceHtmlLink(nodeStatusHtml(node), node.sourcePath);
   const nodeById = id => currentTree.nodes.find(x => x.id === id);
   const showsFailureReasons = status => data.statuses[status]?.hasFailureReasons === true;
   const enumHtml = value => '<code>' + esc(value) + '</code>';
-  const isUnsupportedUiStatus = (error, outcome) => error.message === 'Unsupported UI status: ' + outcome.status;
 
   function outcomePreviewHtml(outcome, reasons, inTrace = false) {
-    const status = '<p class="card-status"><b>Service status:</b> ' + enumHtml(outcome.status) + '</p>';
+    const status = '<p class="card-status"><b>Service status:</b> <code class="graph-status-name">' +
+      esc(outcome.status) + '</code></p>';
     const meta = data.statuses[outcome.status];
     if (!meta) return status + '<p>Card preview unavailable.</p>';
 
     const serviceName = orderedTrees.find(tree => tree.name === meta.service)?.fullName || meta.service;
-    const outcomeText = '<p><b>Outcome:</b> ' + esc(serviceName) + ' &ndash; ' + esc(meta.text) + '</p>';
+    const tag = statusTagFor(outcome.status);
+    const outcomeText = '<p><b>Outcome:</b> ' + esc(serviceName) + ' &ndash; ' + tag.html + '</p>';
     const unavailable = () => {
-      const heading = inTrace ? '<h3>' + esc(meta.text) + '</h3>' : '';
+      const heading = inTrace ? '<h3>' + tag.html + '</h3>' : '';
       return heading + status + outcomeText +
         '<p class="card-warning">The UI does not recognise this service status. Frontend work is still needed to display it.</p>' +
         outcomeFooterHtml(outcome, reasons, false);
@@ -406,15 +468,6 @@ __STATUS_CARD_PREVIEW__
 
   const cardHtml = (outcome, reasons) => '<div class="trace-outcomes"><div class="result">' +
     outcomePreviewHtml(outcome, reasons) + '</div></div>';
-
-  function outcomeTagHtml(outcome, text) {
-    try {
-      return statusCardTag(outcome);
-    } catch (error) {
-      if (isUnsupportedUiStatus(error, outcome)) return esc(text);
-      throw error;
-    }
-  }
 
   const ruleLink = r => sourceTextLink(r.description, r.sourcePath);
   const updaterFor = route => route.label === 'PASS' ? route.ruleSet.onPass : route.ruleSet.onFail;
@@ -525,7 +578,8 @@ __STATUS_CARD_PREVIEW__
   }
   function showNode(id) {
     const n = nodeById(id);
-    let html = '<p class="muted kind">' + esc(KIND_NAMES[n.kind] || n.kind) + '</p><h2>' + nodeLink(n) + '</h2>';
+    let html = '<p class="muted kind">' + esc(KIND_NAMES[n.kind] || n.kind) +
+      '</p><h2 class="graph-status-label">' + nodeLink(n) + '</h2>';
     if (n.kind === 'RULE_SET') {
       html += '<h3>Rules</h3>';
       html += n.rules.length === 0 ? '<p>(no rules – always PASS)</p>' :
@@ -569,7 +623,7 @@ __STATUS_CARD_PREVIEW__
   function findTreeMatches(nodes, query) {
     const words = query.split(' ');
     return nodes.filter(node => {
-      const fields = [node.title, node.label, node.id,
+      const fields = [node.title, cy.getElementById(node.id).data('label'), node.id,
         ...node.rules.flatMap(rule => [rule.description, rule.failureReason, rule.className])];
       return fields.some(field => {
         const text = normalizeSearch(field);
@@ -751,20 +805,7 @@ __STATUS_CARD_PREVIEW__
       return '<li>' + sourceTextLink(description, step.node.sourcePath) + ' ' + badge('PASS') + '</li>';
     }
     if (step.node.kind === 'CONTEXT_UPDATER') {
-      const updater = res.steps.filter(s => s.node.kind === 'RULE_SET')
-        .map(s => s.status === 'PASS' ? s.node.onPass : s.node.onFail)
-        .find(u => u?.description === step.node.title);
-      let description = esc(step.node.title);
-      if (updater) {
-        const statuses = [...new Map(updater.outcomes.map(o => [data.statuses[o.status]?.text, o])).entries()]
-          .filter(([text]) => text).sort((a, b) => b[0].length - a[0].length);
-        const labels = new Map(statuses.map(([text, outcome]) => [esc(text), outcomeTagHtml(outcome, text)]));
-        if (labels.size) {
-          const pattern = [...labels.keys()].map(text => text.replace(/[.*+?^${'$'}{}()|[\]\\]/g, '\\${'$'}&')).join('|');
-          description = description.replace(new RegExp(pattern, 'g'), match => labels.get(match));
-        }
-      }
-      return '<li class="trace-update">' + description + ' ' + badge('UPDATE') + '</li>';
+      return '<li class="trace-update">' + nodeStatusHtml(step.node) + ' ' + badge('UPDATE') + '</li>';
     }
     const outcomeCount = resolveOutcomes(res).length;
     return '<li><div class="trace-outcomes"><b>' + (outcomeCount > 1 ? 'Outcomes' : 'Outcome') + '</b>' +
@@ -931,8 +972,9 @@ __STATUS_CARD_PREVIEW__
       '<h3>How to read this graph</h3>' +
       '<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>' +
       '<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as well as the previous and next rule sets.</li>' +
-      '<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>' +
-      (hasContextUpdaters ? '<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>' : '') + '</ul>' +
+      '<li>Nodes with green borders are <strong>outcomes</strong> for the selected rule sets.</li>' +
+      (hasContextUpdaters ? '<li>Nodes with yellow borders <strong>update the current status</strong> before evaluation continues.</li>' : '') + '</ul>' +
+      '<p>Where available, status labels and fill colours match the UI status card tags.</p>' +
       '<p>When a node is selected, the panel below shows a link to the corresponding rules in GitHub.</p>';
     treeExplanation.innerHTML = tree.explanation ?
       (tree.explanation.scenarioChangeDate ? '<p class="explanation-warning"><strong>This Explanation may be out of date.</strong> ' +

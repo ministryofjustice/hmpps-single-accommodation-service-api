@@ -45,8 +45,8 @@ class EligibilityRulesGraphGenerationTest {
               "'<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>'",
               "<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as " +
                 "well as the previous and next rule sets.</li>",
-              "<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>",
-              "<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>",
+              "<li>Nodes with green borders are <strong>outcomes</strong> for the selected rule sets.</li>",
+              "<li>Nodes with yellow borders <strong>update the current status</strong> before evaluation continues.</li>",
               "When a node is selected, the panel below shows a link to the corresponding rules in GitHub.",
               ">Show all PASS</button>",
               ">Show all FAIL</button>",
@@ -73,6 +73,10 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(statuses["DTR_NOT_REQUIRED"].path("hasFailureReasons").asBoolean()).isTrue()
             assertThat(statuses["PPC_COMPLETED_PUBLIC_PROTECTION_NOT_REQUIRED"].path("hasFailureReasons").asBoolean(true))
               .isFalse()
+            assertThat(statuses["PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION"]["text"].asText())
+              .isEqualTo("Completed public protection required enhanced supervision")
+            assertThat(statuses["CAS3_CANNOT_START_YET_SUBMIT_DTR"]["text"].asText())
+              .isEqualTo("Cannot start yet submit DTR")
             val uiFailureReasons = data["uiFailureReasons"].toList().map { it.asText() }
             assertThat(uiFailureReasons).contains("HAS_NEXT_ACCOMMODATION", "INVALID_TIER")
             assertThat(uiFailureReasons).doesNotContain("PPC_ENHANCED_SUPERVISION_REQUIRED")
@@ -92,12 +96,13 @@ class EligibilityRulesGraphGenerationTest {
             val titles = cas1Nodes.map { it["title"].asText() }
             assertThat(titles).contains(
               "Placement request not started",
+              "Placement request not submitted",
               "Not arrived",
               "Placement cancelled",
               "Placement request rejected",
               "Placement request withdrawn",
               "Placement request submitted",
-              "Information requested",
+              "Info requested",
               "Not eligible",
               "Current status",
               "PASS if the CAS1 application status is not 'Pending placement request'",
@@ -106,11 +111,11 @@ class EligibilityRulesGraphGenerationTest {
               "Not submitted",
               "Set current status to 'Not started'",
             )
-            assertThat(titles.count { it == "Placement request not started" }).isEqualTo(2)
             val pending = cas1Nodes.single { it["title"].asText().contains("not 'Pending placement request'") }
             assertThat(pending["label"].asText()).isEqualTo(pending["title"].asText())
             assertThat(pending["sourcePath"].asText()).endsWith("/trees/Cas1EligibilityTreeProvider.kt")
             val updater = cas1Nodes.single { it["title"].asText() == "Set current status to 'Not started'" }
+            assertThat(updater["updatedStatuses"].toList().map { it.asText() }).containsExactly("CAS1_NOT_STARTED")
             assertThat(
               cas1Nodes.flatMap { listOf(it["onPass"], it["onFail"]) }
                 .filterNot { it.isNull }.map { it["description"].asText() },
@@ -134,7 +139,7 @@ class EligibilityRulesGraphGenerationTest {
               "Awaiting decision",
               "Not eligible",
               "Current status",
-              "PASS if the CAS2 assessment status is 'Awaiting arrival'",
+              "PASS if the CAS2 assessment status is 'Placement booked'",
               "PASS if the CAS2 assessment status is 'Offer accepted'",
               "PASS if the CAS2 assessment status is 'Place offered'",
               "PASS if the CAS2 assessment status is 'On waiting list'",
@@ -144,7 +149,7 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Cancelled'",
               "Set current status to 'Withdrawn'",
               "Not submitted",
-              "Hidden",
+              "Hide",
               "PASS if the CAS1 application could be started",
               "PASS if PPC answers have been submitted",
               "PASS if the PPC outcome does not require enhanced supervision",
@@ -193,17 +198,21 @@ class EligibilityRulesGraphGenerationTest {
               "Not arrived",
               "Booking cancelled",
               "Current status",
-              "Cannot start yet",
               "Not eligible",
               "PASS if the CAS3 booking status is 'Not arrived'",
               "Set current status to 'Not started'",
               "Not submitted",
               "Set current status to 'Rejected'",
-              "Hidden",
+              "Hide",
               "PASS if the CAS1 application could be started",
               "PASS if PPC answers have been submitted",
               "PASS if the PPC outcome does not require enhanced supervision",
             )
+            val terminalStatuses = cas3Nodes
+              .filter { it["kind"].asText() == "OUTCOME" }
+              .flatMap { it["updatedStatuses"].toList() }
+              .map { it.asText() }
+            assertThat(terminalStatuses).contains("CAS3_CANNOT_START_YET_SUBMIT_DTR")
             val cas3PpcRequired =
               cas3Nodes.single { it["title"].asText() == "PASS if the CAS1 application could be started" }
             assertThat(cas3PpcRequired["rules"].single()["description"].asText())

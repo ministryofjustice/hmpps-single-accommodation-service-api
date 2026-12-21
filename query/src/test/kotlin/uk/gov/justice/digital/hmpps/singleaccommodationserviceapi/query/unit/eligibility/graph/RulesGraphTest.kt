@@ -232,6 +232,7 @@ class RulesGraphTest {
 
       assertThat(RulesGraphMarkdownRenderer.render(listOf(graph)))
         .contains("<div style='text-align:left'>Check eligibility\n(no rules - always pass)</div>")
+        .contains("""CAS1_NOT_ELIGIBLE["Not${'\u00a0'}eligible"]""", "**Not\u00a0eligible** (Outcome)")
       assertThat(RulesGraphHtmlRenderer.render(listOf(graph)))
         .contains(""""label":"Check eligibility\n(no rules - always pass)"""")
     }

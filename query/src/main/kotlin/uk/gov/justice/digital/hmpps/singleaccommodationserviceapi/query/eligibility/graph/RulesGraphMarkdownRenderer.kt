@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph
 
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.allEligibilityTreeStatuses
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultSpec
 
 /**
@@ -136,7 +135,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     appendLine()
     updaterCatalogueRows(graphs).forEach { row ->
       appendLine()
-      appendLine(row.description)
+      appendLine(row.description.keepWordsTogether())
       appendLine()
       val onDescription = if (row.kind == ContextUpdaterKind.ON_PASS) {
         "on pass"
@@ -148,12 +147,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     }
   }
 
-  private fun label(node: GraphNode): String = when (node.kind) {
-    GraphNodeKind.RULE_SET -> nodeLabel(node)
-    GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER -> boldUiStatuses(nodeLabel(node))
-  }
-
-  /** Plain-text node label, shared with [RulesGraphHtmlRenderer] so both graphs show the same content. */
+  /** Plain-text label for Markdown and for HTML nodes without a status tag. */
   internal fun nodeLabel(node: GraphNode): String = when (node.kind) {
     GraphNodeKind.RULE_SET -> ruleSetLabel(node)
     GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER -> node.title
@@ -180,22 +174,15 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     GraphNodeKind.CONTEXT_UPDATER -> "updaterNode"
   }
 
-  // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
-  private val uiStatusRegex = allEligibilityTreeStatuses
-    .map { it.uiStatusName }
-    .distinct()
-    .sortedByDescending { it.length }
-    .joinToString("|", prefix = "\\b(", postfix = ")\\b") { Regex.escape(it) }
-    .toRegex()
-
-  private fun boldUiStatuses(text: String): String = uiStatusRegex.replace(text) { "<b>${it.value}</b>" }
-
   private fun mermaidShape(node: GraphNode): String {
-    val text = escape(
-      if (node.kind == GraphNodeKind.RULE_SET) "<div style='text-align:left'>${label(node)}</div>" else label(node),
-    )
+    val label = nodeLabel(node)
     val roundBox = node.kind == GraphNodeKind.RULE_SET
-    return if (roundBox) "(\"$text\")" else "[\"$text\"]"
+    return if (roundBox) {
+      "(\"${escape("<div style='text-align:left'>$label</div>")}\")"
+    } else {
+      val statusLabel = label.lineSequence().joinToString("<br/>") { it.trim().keepWordsTogether() }
+      "[\"${escape(statusLabel)}\"]"
+    }
   }
 
   private fun ruleSetLabel(node: GraphNode): String {
@@ -217,7 +204,11 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
       GraphNodeKind.OUTCOME -> "Outcome"
     }
     val ruleSetClassName = node.ruleSet?.javaClass?.simpleName?.takeIf { it.isNotEmpty() }?.let { " `$it`" } ?: ""
-    val title = node.title.replace(Regex("""\s*\n\s*"""), " ")
+    val title = if (node.kind == GraphNodeKind.OUTCOME) {
+      node.title.lineSequence().joinToString(" ") { it.trim().keepWordsTogether() }
+    } else {
+      node.title.replace(Regex("""\s*\n\s*"""), " ")
+    }
     append("**$title** ($kind)$ruleSetClassName")
     if (node.kind == GraphNodeKind.RULE_SET) {
       appendLine()
@@ -247,11 +238,12 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     }
   }
 
-  private fun contextUpdaterLabel(updater: ContextUpdaterInfo): String = if (updater.name == "constant") {
-    updater.description
-  } else {
-    "${codeLink(updater.name, updater.sourcePath)} - ${updater.description}"
+  private fun contextUpdaterLabel(updater: ContextUpdaterInfo): String {
+    val description = updater.description.keepWordsTogether()
+    return if (updater.name == "constant") description else "${codeLink(updater.name, updater.sourcePath)} - $description"
   }
+
+  private fun String.keepWordsTogether(): String = replace(' ', '\u00a0')
 
   private fun codeLink(className: String, sourcePath: String?): String = if (sourcePath.isNullOrBlank()) {
     "`$className`"

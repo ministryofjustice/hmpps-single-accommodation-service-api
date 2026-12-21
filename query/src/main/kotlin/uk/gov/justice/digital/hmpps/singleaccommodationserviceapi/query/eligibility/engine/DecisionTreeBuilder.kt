@@ -32,7 +32,7 @@ class DecisionTreeBuilder<S : EligibilityTreeResultStatus>(
    * Failure reasons are copied from the context only if [EligibilityTreeResultStatus.hasFailureReasons] is true
    */
   fun outcome(status: S, url: String? = null) = OutcomeNode<S>(
-    name = status.uiStatusName,
+    name = status.statusNameLabel(),
     key = status.apiStatus.name,
   ) { ctx ->
     EligibilityTreeResult(

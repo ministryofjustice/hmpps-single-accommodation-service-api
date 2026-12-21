@@ -11,7 +11,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2AwaitingArrivalRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2CancelledRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2InFlightRuleSet
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2MarkedAsArrivedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2MoreInformationRequestedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2OfferAcceptedRuleSet
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rulesets.Cas2OfferDeclinedRuleSet
@@ -49,7 +48,6 @@ class Cas2EligibilityTreeProvider(
   private val noNextAccommodationRuleSet: NoNextAccommodationRuleSet,
   private val hasHighRoshLevelRuleSet: HasHighRoshLevelRuleSet,
   private val cas2AwaitingArrivalRuleSet: Cas2AwaitingArrivalRuleSet,
-  private val cas2MarkedAsArrivedRuleSet: Cas2MarkedAsArrivedRuleSet,
   private val cas2PlaceOfferedRuleSet: Cas2PlaceOfferedRuleSet,
   private val cas2OfferAcceptedRuleSet: Cas2OfferAcceptedRuleSet,
   private val cas2OnWaitingListRuleSet: Cas2OnWaitingListRuleSet,
@@ -95,7 +93,6 @@ class Cas2EligibilityTreeProvider(
     val onWaitingList = builder.outcome(Cas2EligibilityTreeStatus.ON_WAITING_LIST)
     val moreInformationNeeded = builder.outcome(Cas2EligibilityTreeStatus.MORE_INFORMATION_NEEDED)
     val awaitingArrival = builder.outcome(Cas2EligibilityTreeStatus.AWAITING_ARRIVAL)
-    val arrived = builder.outcome(Cas2EligibilityTreeStatus.ARRIVED)
     val submitted = builder.outcome(Cas2EligibilityTreeStatus.SUBMITTED)
     val notSubmitted = builder.outcome(Cas2EligibilityTreeStatus.NOT_SUBMITTED)
     val leavingWithin15DaysRuleSetNode = builder
@@ -182,12 +179,6 @@ class Cas2EligibilityTreeProvider(
       .onFail(cas2OfferAcceptedRuleSetNode)
       .build()
 
-    val cas2MarkedAsArrivedRuleSetNode = builder
-      .ruleSet(cas2MarkedAsArrivedRuleSet)
-      .onPass(arrived)
-      .onFail(cas2AwaitingArrivalRuleSetNode)
-      .build()
-
     val cas2CancelledRuleSetNode = builder
       .ruleSet(cas2CancelledRuleSet)
       .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2CancelledContextUpdater)
@@ -202,7 +193,7 @@ class Cas2EligibilityTreeProvider(
 
     val cas2ActiveRuleSetNode = builder
       .ruleSet(cas2ActiveRuleSet)
-      .onPass(cas2MarkedAsArrivedRuleSetNode)
+      .onPass(cas2AwaitingArrivalRuleSetNode)
       .onFail(cas2OfferDeclinedRuleSetNode)
       .build()
 
