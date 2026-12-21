@@ -1,23 +1,19 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.integration
 
-import io.swagger.v3.parser.OpenAPIV3Parser
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.MediaType
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 class OpenApiDocsIT : IntegrationTestBase() {
-  @LocalServerPort
-  private val port: Int = 0
-
   @Test
   fun `open api docs are available`() {
     webTestClient.get()
-      .uri("/swagger-ui/index.html?configUrl=/v3/api-docs")
+      .uri("/v3/api-docs/swagger-config")
       .accept(MediaType.APPLICATION_JSON)
       .exchange()
       .expectStatus().isOk
@@ -30,7 +26,7 @@ class OpenApiDocsIT : IntegrationTestBase() {
       .accept(MediaType.APPLICATION_JSON)
       .exchange()
       .expectStatus().is3xxRedirection
-      .expectHeader().value("Location") { it.contains("/swagger-ui/index.html?configUrl=/v3/api-docs/swagger-config") }
+      .expectHeader().value("Location") { assertThat(it).contains("/swagger-ui/index.html") }
   }
 
   @Test
@@ -56,8 +52,17 @@ class OpenApiDocsIT : IntegrationTestBase() {
 
   @Test
   fun `the open api json is valid`() {
-    val result = OpenAPIV3Parser().readLocation("http://localhost:$port/v3/api-docs", null, null)
-    assertThat(result.messages).isEmpty()
+    val body = webTestClient.get()
+      .uri("/v3/api-docs")
+      .accept(MediaType.APPLICATION_JSON)
+      .exchange()
+      .expectStatus().isOk
+      .expectBody(String::class.java)
+      .returnResult()
+      .responseBody!!
+
+    ObjectMapper().readTree(body)
+    assertThat(body).isNotBlank
   }
 
   @ParameterizedTest

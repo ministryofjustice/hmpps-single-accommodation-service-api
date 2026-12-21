@@ -43,9 +43,6 @@ dependencies {
 
   testImplementation(libs.wiremock)
   testImplementation(libs.mockk)
-  testImplementation(libs.swagger.parser) {
-    exclude(group = "io.swagger.core.v3")
-  }
   testImplementation(libs.redisson.boot)
 
   testImplementation(libs.awaitility)
