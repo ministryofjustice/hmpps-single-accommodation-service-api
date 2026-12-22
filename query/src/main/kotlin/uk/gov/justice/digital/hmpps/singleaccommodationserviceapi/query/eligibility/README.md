@@ -82,6 +82,13 @@ Set `rulesAreMutuallyExclusive = true` on the builder only when at most one rule
 CAS2 current accommodation checks. This changes how the interactive graph previews failure reasons, not how the engine
 evaluates rules or collects reasons.
 
+### Failure reasons through the tree
+
+A failing ruleset records its failure reasons in the `EvaluationContext`. Later passes keep them, and a later failing
+ruleset with reasons replaces them. A failing ruleset with no reasons, such as the routing "PASS if the person is not
+Male" check, keeps the earlier reasons. That lets CAS1 route a case with no PPC answers through its person checks and
+still return `NO_PPC_ANSWERS` when they all pass.
+
 ## How It Works
 
 ### Tree Evaluation Flow

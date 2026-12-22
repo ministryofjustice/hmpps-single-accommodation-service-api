@@ -97,25 +97,34 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 
 ### Stage 3: is the person eligible for CAS1?
 
-Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first failed check ends evaluation and returns `CAS1_NOT_ELIGIBLE` with that check's failure reason:
+Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first check routes the case according to whether PPC answers have been submitted. When answers exist, PPC checks run first; when they do not, the person checks run first. The first failed check ends evaluation and returns `CAS1_NOT_ELIGIBLE` with that check's failure reason.
+
+The person checks:
+
+| Check | Data read | Failure reason |
+|---|---|---|
+| Sex is `M`: tier must be A–C. Any other value, including not recorded: tier must be A–D | `sex`, `tierScore` | `MALE_NOT_HIGH_RISK_TIER` / `NON_MALE_NOT_HIGH_RISK_TIER` |
+| Current accommodation is a prison or CAS1 | `currentAccommodationTypeEntity.isPrison`, `.isCas1` | `NOT_IN_PRISON_OR_CAS1_ACCOMMODATION` |
+| A ROSH level is recorded | `roshLevel` | `HAS_NO_ROSH_LEVEL` |
+
+**PPC answers submitted:** the PPC answers are checked first, then the person checks, then Stage 4.
 
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|
-| 1 | PPC answers have been submitted | `publicProtectionChecker` | `NO_PPC_ANSWERS` |
-| 2 | Imminent risk is recorded as `true` | `publicProtectionChecker.isImminentRisk` | `NO_IMMINENT_RISK` |
-| 3 | Other measures are not sufficient to reduce risk (`false`) | `publicProtectionChecker.otherMeasuresReduceRisk` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
-| 4 | Enhanced supervision is needed (`true`) | `publicProtectionChecker.enhancedSupervisionNeeded` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
-| 5 | Sex is `M`: tier must be A–C. Any other value, including not recorded: tier must be A–D | `sex`, `tierScore` | `MALE_NOT_HIGH_RISK_TIER` / `NON_MALE_NOT_HIGH_RISK_TIER` |
-| 6 | Current accommodation is a prison or CAS1 | `currentAccommodationTypeEntity.isPrison`, `.isCas1` | `NOT_IN_PRISON_OR_CAS1_ACCOMMODATION` |
-| 7 | A ROSH level is recorded | `roshLevel` | `HAS_NO_ROSH_LEVEL` |
+| 1 | Imminent risk is recorded as `true` | `publicProtectionChecker.isImminentRisk` | `NO_IMMINENT_RISK` |
+| 2 | Other measures are not sufficient to reduce risk (`false`) | `publicProtectionChecker.otherMeasuresReduceRisk` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
+| 3 | Enhanced supervision is needed (`true`) | `publicProtectionChecker.enhancedSupervisionNeeded` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
+| 4 to 6 | The person checks, in the order shown above | | as above |
+
+**No PPC answers:** the person checks run. If one fails, its reason is returned instead of `NO_PPC_ANSWERS`. If they all pass, the result is `CAS1_NOT_ELIGIBLE` with `NO_PPC_ANSWERS`. Stage 4 is not reached.
 
 **Why:**
 
 - **Tier threshold by sex.** CAS1 is targeted at higher-tier cases. The threshold is A–C for male people and A–D for everyone else. Unknown sex uses the wider A–D rule, so a missing record never excludes someone who would otherwise qualify.
 - **Current accommodation.** The tree only offers CAS1 to people currently in prison or in CAS1 accommodation; anyone else fails this check.
 - **ROSH level.** The tree requires a recorded ROSH level before offering CAS1. Without one, the practitioner sees why the person is not eligible rather than being sent into an application that cannot progress.
-- **Order of the checks.** The PPC checks run before tier, accommodation and ROSH. The first failing check supplies the failure reason.
-- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` builds the same tree but sends Stage 3 straight to the sex/tier check. The PPC tree uses it to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`. CAS2 and CAS3 use the same variant to decide whether missing PPC answers make them `NOT_ELIGIBLE` (`CAS1_STARTABLE`).
+- **Order of the checks.** When PPC answers exist, they take priority, so a PPC failure is reported even if a person check would also fail. When they are missing, the person checks still run, so a person who would fail CAS1 anyway gets the real reason rather than `NO_PPC_ANSWERS`. This matters because, in that case, the PPC tree returns `PPC_NOT_ELIGIBLE` (`CAS1_NOT_STARTABLE`), so asking the practitioner to complete the PPC would be a dead end. The graph shows the PPC answers gate twice: the second gate is reached after the person checks and reports `NO_PPC_ANSWERS` only when those checks pass.
+- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` builds the same tree without the PPC checks: Stage 3 runs only the person checks, then goes to Stage 4. The PPC tree uses it to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`. CAS2 and CAS3 use the same variant to decide whether missing PPC answers make them `NOT_ELIGIBLE` (`CAS1_STARTABLE`).
 
 ### Stage 4: is it too early to act?
 
@@ -149,7 +158,7 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1
 | `CAS1_APPLICATION_REJECTED` | Application `REJECTED`, eligible, within 28 weeks |
 | `CAS1_NOT_STARTED` | No active application (none, or all expired), or an `INAPPLICABLE` or `WITHDRAWN` active application; eligible; within 28 weeks |
 | `CAS1_UPCOMING` | Would be `CAS1_APPLICATION_REJECTED` or `CAS1_NOT_STARTED`, but the end date is more than 28 weeks away |
-| `CAS1_NOT_ELIGIBLE` | No active application, a `REJECTED` application, or an `INAPPLICABLE`/`WITHDRAWN` application, but a Stage 3 check failed (including missing PPC answers, `NO_PPC_ANSWERS`) |
+| `CAS1_NOT_ELIGIBLE` | No active application, a `REJECTED` application, or an `INAPPLICABLE`/`WITHDRAWN` application, but a Stage 3 check failed. With no PPC answers, `NO_PPC_ANSWERS` is reported only when tier, accommodation and ROSH all pass |
 
 ## Scenario fixtures
 

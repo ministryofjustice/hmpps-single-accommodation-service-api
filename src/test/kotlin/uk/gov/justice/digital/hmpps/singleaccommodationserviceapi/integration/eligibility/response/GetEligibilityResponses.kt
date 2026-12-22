@@ -626,7 +626,7 @@ fun expectedGetEligibilityV2FailureReasonResponse(
         "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": ["NO_PPC_ANSWERS"]
+        "failureReasons": ["MALE_NOT_HIGH_RISK_TIER"]
       },
       "actionPosition": -1,
       "cas1Application": {
@@ -769,7 +769,7 @@ fun expectedGetEligibilityV2NoPrisonerResponse(
         "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": ["NO_PPC_ANSWERS"]
+        "failureReasons": ["HAS_NO_ROSH_LEVEL"]
       },
       "actionPosition": -1,
       "cas1Application": null
@@ -978,7 +978,7 @@ fun expectedGetEligibilityV2ApplicationsNoContentResponse(
         "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": ["NO_PPC_ANSWERS"]
+        "failureReasons": ["MALE_NOT_HIGH_RISK_TIER"]
       },
       "actionPosition": -1,
       "cas1Application": null
