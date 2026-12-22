@@ -117,7 +117,6 @@ test('local command uses shared checks and protects local changes', () => {
     for (const dirty of [
       'query/src/main/resources/eligibility/status-card-preview.html',
       'tech-docs/source/eligibility-rules/interactive-rules-graph.html',
-      'tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb',
     ]) {
       result = execute({ DIRTY: dirty })
       assert.notEqual(result.status, 0, dirty)
@@ -141,7 +140,6 @@ test('pre-push warns when either generated graph differs', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'status-card-preview-hook-'))
   const file = name => path.join(dir, name)
   const graphPaths = [
-    'tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb',
     'tech-docs/source/eligibility-rules/interactive-rules-graph.html',
   ]
   try {

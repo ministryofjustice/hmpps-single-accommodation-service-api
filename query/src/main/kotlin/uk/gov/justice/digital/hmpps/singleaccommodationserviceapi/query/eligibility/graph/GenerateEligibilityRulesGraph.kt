@@ -26,10 +26,6 @@ fun main(args: Array<String>) {
     bootAndGenerate(
       renderPaths = listOf(
         RenderPath(
-          path = outputFolder.resolve("static-rules-graph.html.md.erb"),
-          renderer = RulesGraphMarkdownRenderer,
-        ),
-        RenderPath(
           path = outputFolder.resolve("interactive-rules-graph.html"),
           renderer = RulesGraphRenderer { graphs ->
             val explanations = loadTreeExplanations(treeExplanationFolder)

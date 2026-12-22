@@ -111,7 +111,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
           mapOf(
             "id" to node.id,
             "title" to node.title,
-            "label" to RulesGraphMarkdownRenderer.nodeLabel(node),
+            "label" to nodeLabel(node),
             "kind" to node.kind.name,
             "subtree" to node.subtree,
             "subtreeStatusHasFailureReasons" to node.subtreeStatusHasFailureReasons,
@@ -135,6 +135,20 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
       )
     },
   )
+
+  internal fun nodeLabel(node: GraphNode): String = when (node.kind) {
+    GraphNodeKind.RULE_SET -> ruleSetLabel(node)
+    GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER, GraphNodeKind.SUBTREE -> node.title
+  }
+
+  private fun ruleSetLabel(node: GraphNode): String {
+    val rules = node.ruleSet?.getRules().orEmpty()
+    return when (rules.size) {
+      0 -> "${node.title}\n(no rules - always pass)"
+      1 -> node.title
+      else -> rules.joinToString(separator = "\n") { it.description }
+    }
+  }
 
   private fun updaterJson(updater: ContextUpdaterInfo): Map<String, Any?> = mapOf(
     "name" to updater.name,
