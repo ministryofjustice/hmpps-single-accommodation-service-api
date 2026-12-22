@@ -12,6 +12,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 class SubtreeNodeBuilder<PI, PS : EligibilityTreeResultStatus, CI, CS> internal constructor(
   private val provider: EligibilityTreeProvider<CI, CS>,
   private val inputMapper: (PI) -> CI,
+  private val callSiteKey: String?,
 ) where CS : Enum<CS>, CS : EligibilitySubTreeResultStatus {
   private val branches = linkedMapOf<CS, DecisionNode<PI, PS>>()
 
@@ -24,6 +25,6 @@ class SubtreeNodeBuilder<PI, PS : EligibilityTreeResultStatus, CI, CS> internal 
     val first = requireNotNull(branches.keys.firstOrNull()) { "No branches set for subtree ${provider.treeInfo.id}" }
     val missing = first.declaringJavaClass.enumConstants.filterNot(branches::containsKey)
     require(missing.isEmpty()) { "Missing branches $missing for subtree ${provider.treeInfo.id}" }
-    return SubtreeNode(provider, inputMapper, branches.toMap())
+    return SubtreeNode(provider, inputMapper, branches.toMap(), callSiteKey)
   }
 }

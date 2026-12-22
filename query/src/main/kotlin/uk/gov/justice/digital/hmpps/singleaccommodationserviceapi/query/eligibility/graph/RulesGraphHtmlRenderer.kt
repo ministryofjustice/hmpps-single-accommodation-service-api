@@ -114,6 +114,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
             "label" to RulesGraphMarkdownRenderer.nodeLabel(node),
             "kind" to node.kind.name,
             "subtree" to node.subtree,
+            "subtreeStatusHasFailureReasons" to node.subtreeStatusHasFailureReasons,
             "sourcePath" to githubSourceUrl(node.ruleSet?.let { sourceLinkPath(it::class) } ?: node.sourcePath),
             "rulesAreMutuallyExclusive" to (node.ruleSet?.rulesAreMutuallyExclusive == true),
             "rules" to node.rules.map { rule ->
@@ -450,12 +451,14 @@ __STATUS_CARD_PREVIEW__
     });
   }
 
-  // The routes that set failure reasons on the way to a node. A subtree replaces the failure reasons with those of
-  // the outcome it returns, so routes through a subtree resolve to the routes into that subtree outcome.
+  // The routes that set failure reasons on the way to a node, following subtree failure-reason propagation.
   function failureRoutesInto(id, tree = currentTree) {
     return tree.edges.filter(e => e.to === id).flatMap(e => {
       const source = tree.nodes.find(n => n.id === e.from);
-      if (source.kind === 'SUBTREE') return subtreeFailureRoutes(source, e.branchKey);
+      if (source.kind === 'SUBTREE') {
+        return source.subtreeStatusHasFailureReasons[e.branchKey] === false ?
+          failureRoutesInto(source.id, tree) : subtreeFailureRoutes(source, e.branchKey);
+      }
       if (source.kind === 'CONTEXT_UPDATER') return failureRoutesInto(source.id, tree);
       return e.branchKey === 'FAIL' && source.rules.some(rule => rule.failureReason) ? [{ ruleSet: source, edge: e, tree }] : [];
     });
@@ -807,8 +810,9 @@ __STATUS_CARD_PREVIEW__
     if (outcomes.length > 1) {
       html;
     }
-    // A subtree returns the failure reasons of its last failing rule set, so look inside subtrees too
-    const previousRuleSet = flattenSteps(res.steps).filter(s => s.node.kind === 'RULE_SET').pop();
+    // The latest failing RuleSet determines the failure reasons that survive from the caller or subtree.
+    const previousRuleSet = flattenSteps(res.steps)
+      .filter(s => s.node.kind === 'RULE_SET' && s.status === 'FAIL').pop();
     const reasons = (previousRuleSet?.failed || []).map(r => r.failureReason).filter(Boolean);
     return html + outcomes.map(o => outcomePreviewHtml(o, reasons, true)).join('') + '</div>';
   }

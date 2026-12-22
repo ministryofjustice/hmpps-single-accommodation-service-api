@@ -43,6 +43,8 @@ data class GraphNode(
   val sourcePath: String? = null,
   /** For [GraphNodeKind.SUBTREE] nodes, the name of the tree being called. */
   val subtree: String? = null,
+  /** For [GraphNodeKind.SUBTREE] nodes, whether each branch status replaces the caller's failure reasons. */
+  val subtreeStatusHasFailureReasons: Map<String, Boolean> = emptyMap(),
 )
 
 data class GraphEdge(

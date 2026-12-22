@@ -128,17 +128,15 @@ class Cas1TreeProvider(
       .onFail(confirmed).applyContextUpdaterOnFailure(cas1UpcomingContextUpdater)
       .build()
 
-    val ppcAnswersStillPresentRuleSetNode = builder
-      .ruleSet("PASS if PPC answers have been submitted (after eligibility checks)", ppcAnswersNotPresent)
-      .onPass(leavingWithin28WeeksRuleSetNode)
-      .onFail(notEligible)
+    val cas1EligibilitySubtreeNoPpcAnswers = builder
+      .subtree(cas1EligibilityTreeProvider, DomainData::toCas1EligibilityInput, callSiteKey = "without_ppc_answers")
+      .on(Cas1EligibilityTreeStatus.ELIGIBLE, if (applyPpcChecks) notEligible else leavingWithin28WeeksRuleSetNode)
+      .on(Cas1EligibilityTreeStatus.NOT_ELIGIBLE, notEligible)
       .build()
 
-    val secondStartableEntryNode = if (applyPpcChecks) ppcAnswersStillPresentRuleSetNode else leavingWithin28WeeksRuleSetNode
-
-    val cas1EligibilitySubtree = builder
-      .subtree(cas1EligibilityTreeProvider, DomainData::toCas1EligibilityInput)
-      .on(Cas1EligibilityTreeStatus.ELIGIBLE, secondStartableEntryNode)
+    val cas1EligibilitySubtreeHasPpcAnswers = builder
+      .subtree(cas1EligibilityTreeProvider, DomainData::toCas1EligibilityInput, callSiteKey = "after_ppc_checks")
+      .on(Cas1EligibilityTreeStatus.ELIGIBLE, leavingWithin28WeeksRuleSetNode)
       .on(Cas1EligibilityTreeStatus.NOT_ELIGIBLE, notEligible)
       .build()
 
@@ -148,7 +146,7 @@ class Cas1TreeProvider(
           "manage a person's risk on release",
         ppcEnhancedSupervisionNotNeeded,
       )
-      .onPass(cas1EligibilitySubtree)
+      .onPass(cas1EligibilitySubtreeHasPpcAnswers)
       .onFail(notEligible)
       .build()
 
@@ -171,10 +169,10 @@ class Cas1TreeProvider(
     val ppcAnswersPresentRuleSetNode = builder
       .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
       .onPass(ppcImminentRiskRuleSetNode)
-      .onFail(cas1EligibilitySubtree)
+      .onFail(cas1EligibilitySubtreeNoPpcAnswers)
       .build()
 
-    val startableEntryNode = if (applyPpcChecks) ppcAnswersPresentRuleSetNode else cas1EligibilitySubtree
+    val startableEntryNode = if (applyPpcChecks) ppcAnswersPresentRuleSetNode else cas1EligibilitySubtreeHasPpcAnswers
 
     val cas1ApplicationRejectedRuleSetNode = builder
       .ruleSet(
