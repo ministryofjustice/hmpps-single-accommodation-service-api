@@ -217,10 +217,10 @@ fun expectedGetEligibilityV2Response(
     },
     "ppc": {
       "serviceResult": {
-        "serviceStatus": "PPC_HIDE",
+        "serviceStatus": "PPC_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["CAS1_NOT_STARTABLE"]
       },
       "actionPosition": -1
     }
@@ -505,10 +505,10 @@ fun expectedGetEligibilityV2TierNotFoundResponse(
     },
     "ppc": {
       "serviceResult": {
-        "serviceStatus": "PPC_HIDE",
+        "serviceStatus": "PPC_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["CAS1_NOT_STARTABLE"]
       },
       "actionPosition": -1
     }
@@ -623,10 +623,10 @@ fun expectedGetEligibilityV2FailureReasonResponse(
     "crn": "$crn",
     "cas1": {
       "serviceResult": {
-        "serviceStatus": "CAS1_HIDE",
+        "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["NO_PPC_ANSWERS"]
       },
       "actionPosition": -1,
       "cas1Application": {
@@ -743,10 +743,10 @@ fun expectedGetEligibilityV2FailureReasonResponse(
     },
     "ppc": {
       "serviceResult": {
-        "serviceStatus": "PPC_HIDE",
+        "serviceStatus": "PPC_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["CAS1_NOT_STARTABLE"]
       },
       "actionPosition": -1
     }
@@ -766,10 +766,10 @@ fun expectedGetEligibilityV2NoPrisonerResponse(
     "crn": "$crn",
     "cas1": {
       "serviceResult": {
-        "serviceStatus": "CAS1_HIDE",
+        "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["NO_PPC_ANSWERS"]
       },
       "actionPosition": -1,
       "cas1Application": null
@@ -849,10 +849,10 @@ fun expectedGetEligibilityV2NoPrisonerResponse(
     },
     "ppc": {
       "serviceResult": {
-        "serviceStatus": "PPC_HIDE",
+        "serviceStatus": "PPC_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["CAS1_NOT_STARTABLE"]
       },
       "actionPosition": -1
     }
@@ -975,10 +975,10 @@ fun expectedGetEligibilityV2ApplicationsNoContentResponse(
     "crn": "$crn",
     "cas1": {
       "serviceResult": {
-        "serviceStatus": "CAS1_HIDE",
+        "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["NO_PPC_ANSWERS"]
       },
       "actionPosition": -1,
       "cas1Application": null
@@ -1038,10 +1038,10 @@ fun expectedGetEligibilityV2ApplicationsNoContentResponse(
     },
     "ppc": {
       "serviceResult": {
-        "serviceStatus": "PPC_HIDE",
+        "serviceStatus": "PPC_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": []
+        "failureReasons": ["CAS1_NOT_STARTABLE"]
       },
       "actionPosition": -1
     }

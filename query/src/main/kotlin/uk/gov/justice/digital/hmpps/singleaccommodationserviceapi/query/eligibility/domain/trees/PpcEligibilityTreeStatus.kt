@@ -24,9 +24,10 @@ enum class PpcEligibilityTreeStatus(
     link = Link(text = EligibilityKeys.START_PUBLIC_PROTECTION_CHECKER, type = LinkType.PPC_START_CHECKER),
     uiStatusName = "Not Started",
   ),
-  HIDE(
-    apiStatus = ServiceStatusV2.PPC_HIDE,
-    uiStatusName = "Hidden",
+  NOT_ELIGIBLE(
+    apiStatus = ServiceStatusV2.PPC_NOT_ELIGIBLE,
+    uiStatusName = "Not Eligible",
+    hasFailureReasons = true,
   ),
   COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES(
     apiStatus = ServiceStatusV2.PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_OTHER_MEASURES,

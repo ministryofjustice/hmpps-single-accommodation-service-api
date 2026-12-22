@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.el
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcAnswersNotPresentRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
@@ -26,9 +27,9 @@ class PpcAnswersNotPresentRuleTest {
   }
 
   @Test
-  fun `missing answers fail`() {
+  fun `missing answers fail with NO_PPC_ANSWERS`() {
     val data = buildDomainData(publicProtectionChecker = null)
 
-    assertThat(rule.evaluate(data)).isEqualTo(RuleResult(description, RuleStatus.FAIL))
+    assertThat(rule.evaluate(data)).isEqualTo(RuleResult(description, RuleStatus.FAIL, FailureReason.NO_PPC_ANSWERS))
   }
 }

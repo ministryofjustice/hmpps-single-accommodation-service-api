@@ -1,6 +1,6 @@
 # How the CAS1 rules graph determines a status
 
-Date: 2026-12-17
+Date: 2026-12-22
 
 ## Purpose
 
@@ -97,11 +97,11 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 
 ### Stage 3: is the person eligible for CAS1?
 
-Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first failed check ends evaluation. Missing PPC answers produce `CAS1_HIDE`; any later failure returns `CAS1_NOT_ELIGIBLE`:
+Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first failed check ends evaluation and returns `CAS1_NOT_ELIGIBLE` with that check's failure reason:
 
 | Order | Check | Data read | Failure reason |
 |---|---|---|---|
-| 1 | PPC answers have been submitted | `publicProtectionChecker` | None (`CAS1_HIDE`) |
+| 1 | PPC answers have been submitted | `publicProtectionChecker` | `NO_PPC_ANSWERS` |
 | 2 | Imminent risk is recorded as `true` | `publicProtectionChecker.isImminentRisk` | `NO_IMMINENT_RISK` |
 | 3 | Other measures are not sufficient to reduce risk (`false`) | `publicProtectionChecker.otherMeasuresReduceRisk` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
 | 4 | Enhanced supervision is needed (`true`) | `publicProtectionChecker.enhancedSupervisionNeeded` | `RISK_CAN_BE_MANAGED_WITH_OTHER_MEASURES` |
@@ -114,8 +114,8 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1
 - **Tier threshold by sex.** CAS1 is targeted at higher-tier cases. The threshold is A–C for male people and A–D for everyone else. Unknown sex uses the wider A–D rule, so a missing record never excludes someone who would otherwise qualify.
 - **Current accommodation.** The tree only offers CAS1 to people currently in prison or in CAS1 accommodation; anyone else fails this check.
 - **ROSH level.** The tree requires a recorded ROSH level before offering CAS1. Without one, the practitioner sees why the person is not eligible rather than being sent into an application that cannot progress.
-- **Order of the checks.** The PPC checks run before tier, accommodation and ROSH. The first failing check supplies the failure reason; `CAS1_HIDE` has no failure reason.
-- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` builds the same tree but sends Stage 3 straight to the sex/tier check. The PPC tree uses it to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`.
+- **Order of the checks.** The PPC checks run before tier, accommodation and ROSH. The first failing check supplies the failure reason.
+- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` builds the same tree but sends Stage 3 straight to the sex/tier check. The PPC tree uses it to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`. CAS2 and CAS3 use the same variant to decide whether missing PPC answers make them `NOT_ELIGIBLE` (`CAS1_STARTABLE`).
 
 ### Stage 4: is it too early to act?
 
@@ -149,8 +149,7 @@ Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1
 | `CAS1_APPLICATION_REJECTED` | Application `REJECTED`, eligible, within 28 weeks |
 | `CAS1_NOT_STARTED` | No active application (none, or all expired), or an `INAPPLICABLE` or `WITHDRAWN` active application; eligible; within 28 weeks |
 | `CAS1_UPCOMING` | Would be `CAS1_APPLICATION_REJECTED` or `CAS1_NOT_STARTED`, but the end date is more than 28 weeks away |
-| `CAS1_NOT_ELIGIBLE` | No active application, a `REJECTED` application, or an `INAPPLICABLE`/`WITHDRAWN` application, but a Stage 3 check failed |
-| `CAS1_HIDE` | Would reach the Stage 3 checks, but PPC answers are missing |
+| `CAS1_NOT_ELIGIBLE` | No active application, a `REJECTED` application, or an `INAPPLICABLE`/`WITHDRAWN` application, but a Stage 3 check failed (including missing PPC answers, `NO_PPC_ANSWERS`) |
 
 ## Scenario fixtures
 

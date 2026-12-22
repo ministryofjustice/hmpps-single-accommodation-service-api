@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3CannotStartMaleContextUpdater
@@ -39,6 +40,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.inverted
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
@@ -101,7 +103,6 @@ class Cas3EligibilityTreeProvider(
   private fun build(): DecisionNode<DomainData, Cas3EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
     val notEligible = builder.outcome(Cas3EligibilityTreeStatus.NOT_ELIGIBLE)
-    val hide = builder.outcome(Cas3EligibilityTreeStatus.HIDE)
     val bookingConfirmed = builder.outcome(Cas3EligibilityTreeStatus.BOOKING_CONFIRMED)
     val arrived = builder.outcome(Cas3EligibilityTreeStatus.ARRIVED)
     val bedspaceOffered = builder.outcome(Cas3EligibilityTreeStatus.BEDSPACE_OFFERED)
@@ -152,16 +153,22 @@ class Cas3EligibilityTreeProvider(
       .onFail(notEligible)
       .build()
 
-    val cas1UpcomingOrStartableRuleSetNode = builder
-      .ruleSet("PASS if the CAS1 application could be started", cas1StatusNotUpcomingOrStartable)
-      .onPass(hide)
-      .onFail(currentAccommodationPrisonCas1OrCas2RuleSetNode)
+    val cas1NotStartableRuleSetNode = builder
+      .ruleSet(
+        "PASS if the CAS1 application could not be started",
+        cas1StatusNotUpcomingOrStartable.inverted(
+          description = "FAIL if the CAS1 status is upcoming, not started or application rejected",
+          failureReason = FailureReason.CAS1_STARTABLE,
+        ),
+      )
+      .onPass(currentAccommodationPrisonCas1OrCas2RuleSetNode)
+      .onFail(notEligible)
       .build()
 
     val ppcAnswersPresentRuleSetNode = builder
       .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
       .onPass(ppcEnhancedSupervisionNotRequiredRuleSetNode)
-      .onFail(cas1UpcomingOrStartableRuleSetNode)
+      .onFail(cas1NotStartableRuleSetNode)
       .build()
 
     val cas3NotArrivedBookingRuleSetNode = builder

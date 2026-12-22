@@ -113,7 +113,6 @@ class Cas1EligibilityTreeProvider(
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
   private fun build(applyPpcChecks: Boolean): DecisionNode<DomainData, Cas1EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
-    val hide = builder.outcome(Cas1EligibilityTreeStatus.HIDE)
     val notEligible = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
     val placementBooked = builder.outcome(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
     val arrived = builder.outcome(Cas1EligibilityTreeStatus.ARRIVED)
@@ -197,7 +196,7 @@ class Cas1EligibilityTreeProvider(
     val ppcAnswersPresentRuleSetNode = builder
       .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
       .onPass(ppcImminentRiskRuleSetNode)
-      .onFail(hide)
+      .onFail(notEligible)
       .build()
 
     val startableEntryNode = if (applyPpcChecks) ppcAnswersPresentRuleSetNode else notMaleRuleSetNode

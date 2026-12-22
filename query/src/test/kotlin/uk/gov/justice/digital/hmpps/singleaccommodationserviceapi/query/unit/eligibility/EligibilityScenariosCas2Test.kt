@@ -107,6 +107,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
             expectedCas2Status = requireNotNull(row.getValue("expectedCas2Status")).let(::cas2StatusOf),
             expectedCas2Url = row["expectedCas2Url"]?.takeIf { it.isNotBlank() },
             markedAsArrived = row["markedAsArrived"]!!.toBoolean(),
+            expectedFailureReasons = row.expectedFailureReasons(),
           )
         }
       } catch (e: Exception) {
@@ -267,6 +268,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         else -> error("Unexpected CAS2 application URL: ${s.expectedCas2Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
     }
   }
 
@@ -325,6 +327,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val expectedCas2Status: Cas2EligibilityTreeStatus,
     val expectedCas2Url: String?,
     val markedAsArrived: Boolean,
+    val expectedFailureReasons: List<FailureReason>,
   )
 }
 

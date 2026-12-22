@@ -127,7 +127,7 @@ fun buildPaServiceResultV2(
 )
 
 fun buildPpcServiceResultV2(
-  serviceResult: ServiceResultV2 = buildServiceResultV2(ServiceStatusV2.PPC_HIDE),
+  serviceResult: ServiceResultV2 = buildServiceResultV2(ServiceStatusV2.PPC_NOT_ELIGIBLE),
   actionPosition: Int = -1,
 ) = PpcServiceResultWrapper(
   serviceResult = serviceResult,

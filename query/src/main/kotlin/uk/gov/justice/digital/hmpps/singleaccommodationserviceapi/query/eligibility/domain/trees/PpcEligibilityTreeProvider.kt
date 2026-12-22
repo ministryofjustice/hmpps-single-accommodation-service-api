@@ -49,7 +49,7 @@ class PpcEligibilityTreeProvider(
 
   @Suppress("LongMethod") // Keep the declarative decision tree wiring in one place.
   private fun build(): DecisionNode<DomainData, PpcEligibilityTreeStatus> {
-    val hide = builder.outcome(PpcEligibilityTreeStatus.HIDE)
+    val notEligible = builder.outcome(PpcEligibilityTreeStatus.NOT_ELIGIBLE)
     val notStarted = builder.outcome(PpcEligibilityTreeStatus.NOT_STARTED)
 
     val completedPpNotRequired = builder.outcome(
@@ -65,7 +65,7 @@ class PpcEligibilityTreeProvider(
     val cas1UpcomingOrStartableRuleSetNode = builder
       .ruleSet("PASS if the CAS1 application could be started", cas1StatusNotUpcomingOrStartable)
       .onPass(notStarted)
-      .onFail(hide)
+      .onFail(notEligible)
       .build()
 
     val ppcEnhancedSupervisionNeededRuleSetNode = builder
