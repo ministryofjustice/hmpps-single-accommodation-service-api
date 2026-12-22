@@ -188,6 +188,7 @@ tasks.register<Test>("updateSarFixtures") {
 
 val guavaDependency = libs.guava
 val classgraphDependency = libs.classgraph
+val tomcatEmbedCoreDependency = libs.tomcat.embed.core
 
 allprojects {
   pluginManager.withPlugin("java") {
@@ -198,6 +199,9 @@ allprojects {
         }
         add("implementation", classgraphDependency.get()) {
           because("Fix CVE-2026-145564")
+        }
+        add("implementation", tomcatEmbedCoreDependency.get()) {
+          because("Fix SNYK-JAVA-ORGAPACHETOMCATEMBED-24634302")
         }
       }
     }

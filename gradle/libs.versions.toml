@@ -21,6 +21,7 @@ pact = "4.7.7"
 sar-test-support = "2.12.2"
 commonmark = "0.33.0"
 classgraph = "4.8.201"
+tomcat-embed = "11.0.30"
 
 [plugins]
 hmpps-spring-boot = { id = "uk.gov.justice.hmpps.gradle-spring-boot", version.ref = "hmpps-gradle-spring-boot" }
@@ -79,5 +80,6 @@ flyway-postgres = { module = "org.flywaydb:flyway-database-postgresql" }
 javers = { module = "org.javers:javers-spring-boot-starter-sql", version.ref = "javers" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 classgraph = { module = "io.github.classgraph:classgraph", version.ref = "classgraph" }
+tomcat-embed-core = { module = "org.apache.tomcat.embed:tomcat-embed-core", version.ref = "tomcat-embed" }
 commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
 commonmark-tables = { module = "org.commonmark:commonmark-ext-gfm-tables", version.ref = "commonmark" }
