@@ -8,6 +8,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.bean.override.convention.TestBean
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
@@ -46,6 +47,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
         otherMeasuresReduceRisk = row.getValue("otherMeasuresReduceRisk")?.toBooleanStrict(),
         enhancedSupervisionNeeded = row.getValue("enhancedSupervisionNeeded")?.toBooleanStrict(),
         expectedPpcStatus = PpcEligibilityTreeStatus.valueOf(row.getValue("expectedPpcStatus").removePrefix("PPC_")),
+        expectedFailureReasons = row.expectedFailureReasons(),
       )
     }
   }
@@ -80,7 +82,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
       assertThat(result.serviceStatus.service).isEqualTo(ServiceType.PPC)
       assertThat(result.actionStartDate).isNull()
       assertThat(result.url).isNull()
-      assertThat(result.failureReasons).isEmpty()
+      assertScenarioFailureReasons(result, scenario.expectedFailureReasons, scenario.testCaseId, scenario.description)
       verify(exactly = if (publicProtectionChecker == null) 1 else 0) { cas1Tree.treeIgnoringPpc() }
     }
   }
@@ -96,7 +98,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
     val actualCombinations = scenarios.map {
       it.cas1TreeStatus to Triple(it.isImminentRisk, it.otherMeasuresReduceRisk, it.enhancedSupervisionNeeded)
     }
-    val expectedCombinations = (Cas1EligibilityTreeStatus.entries - Cas1EligibilityTreeStatus.HIDE).flatMap { status ->
+    val expectedCombinations = Cas1EligibilityTreeStatus.entries.flatMap { status ->
       answerCombinations.map { status to it }
     }
     assertThat(actualCombinations).containsExactlyInAnyOrderElementsOf(expectedCombinations)
@@ -110,5 +112,6 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
     val otherMeasuresReduceRisk: Boolean?,
     val enhancedSupervisionNeeded: Boolean?,
     val expectedPpcStatus: PpcEligibilityTreeStatus,
+    val expectedFailureReasons: List<FailureReason>,
   )
 }

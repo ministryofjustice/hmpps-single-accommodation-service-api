@@ -148,15 +148,15 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Cancelled'",
               "Set current status to 'Withdrawn'",
               "Not submitted",
-              "Hidden",
-              "PASS if the CAS1 application could be started",
+              "Not eligible",
+              "PASS if the CAS1 application could not be started",
               "PASS if PPC answers have been submitted",
               "PASS if the PPC outcome does not require enhanced supervision",
             )
             val cas2PpcRequired =
-              cas2Nodes.single { it["title"].asText() == "PASS if the CAS1 application could be started" }
+              cas2Nodes.single { it["title"].asText() == "PASS if the CAS1 application could not be started" }
             assertThat(cas2PpcRequired["rules"].single()["description"].asText())
-              .isEqualTo("FAIL if the CAS1 status is not upcoming, not started or application rejected")
+              .isEqualTo("FAIL if the CAS1 status is upcoming, not started or application rejected")
             val cas2PpcAnswers =
               cas2Nodes.single { it["title"].asText() == "PASS if PPC answers have been submitted" }
             val cas2PpcNode = cas2Nodes.single {
@@ -168,8 +168,8 @@ class EligibilityRulesGraphGenerationTest {
               Triple(it["from"].asText(), it["branchKey"].asText(), it["to"].asText())
             }
             assertThat(cas2Edges).contains(
-              Triple(cas2PpcRequired["id"].asText(), "PASS", "CAS2_HIDE"),
-              Triple(cas2PpcRequired["id"].asText(), "FAIL", cas2FirstEligibilityCheck["id"].asText()),
+              Triple(cas2PpcRequired["id"].asText(), "FAIL", "CAS2_NOT_ELIGIBLE"),
+              Triple(cas2PpcRequired["id"].asText(), "PASS", cas2FirstEligibilityCheck["id"].asText()),
               Triple(cas2PpcAnswers["id"].asText(), "PASS", cas2PpcNode["id"].asText()),
               Triple(cas2PpcAnswers["id"].asText(), "FAIL", cas2PpcRequired["id"].asText()),
               Triple(cas2PpcNode["id"].asText(), "PASS", cas2FirstEligibilityCheck["id"].asText()),
@@ -203,15 +203,15 @@ class EligibilityRulesGraphGenerationTest {
               "Set current status to 'Not started'",
               "Not submitted",
               "Set current status to 'Rejected'",
-              "Hidden",
-              "PASS if the CAS1 application could be started",
+              "Not eligible",
+              "PASS if the CAS1 application could not be started",
               "PASS if PPC answers have been submitted",
               "PASS if the PPC outcome does not require enhanced supervision",
             )
             val cas3PpcRequired =
-              cas3Nodes.single { it["title"].asText() == "PASS if the CAS1 application could be started" }
+              cas3Nodes.single { it["title"].asText() == "PASS if the CAS1 application could not be started" }
             assertThat(cas3PpcRequired["rules"].single()["description"].asText())
-              .isEqualTo("FAIL if the CAS1 status is not upcoming, not started or application rejected")
+              .isEqualTo("FAIL if the CAS1 status is upcoming, not started or application rejected")
             val cas3PpcAnswers = cas3Nodes.single { it["title"].asText() == "PASS if PPC answers have been submitted" }
             val cas3PpcSupervision = cas3Nodes.single {
               it["title"].asText() == "PASS if the PPC outcome does not require enhanced supervision"
@@ -221,8 +221,8 @@ class EligibilityRulesGraphGenerationTest {
               Triple(it["from"].asText(), it["branchKey"].asText(), it["to"].asText())
             }
             assertThat(cas3Edges).contains(
-              Triple(cas3PpcRequired["id"].asText(), "PASS", "CAS3_HIDE"),
-              Triple(cas3PpcRequired["id"].asText(), "FAIL", cas3FirstEligibilityCheck["id"].asText()),
+              Triple(cas3PpcRequired["id"].asText(), "FAIL", "CAS3_NOT_ELIGIBLE"),
+              Triple(cas3PpcRequired["id"].asText(), "PASS", cas3FirstEligibilityCheck["id"].asText()),
               Triple(cas3PpcAnswers["id"].asText(), "PASS", cas3PpcSupervision["id"].asText()),
               Triple(cas3PpcAnswers["id"].asText(), "FAIL", cas3PpcRequired["id"].asText()),
               Triple(cas3PpcSupervision["id"].asText(), "PASS", cas3FirstEligibilityCheck["id"].asText()),

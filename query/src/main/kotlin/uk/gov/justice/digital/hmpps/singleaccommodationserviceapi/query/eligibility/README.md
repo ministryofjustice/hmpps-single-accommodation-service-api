@@ -64,17 +64,30 @@ implements that interface.
 The CAS2 and CAS3 trees share PPC gates before their existing eligibility checks on paths that need a new application
 or referral. When the PPC answers-present ruleset passes, evaluation goes to the enhanced-supervision-not-required
 ruleset, which evaluates the PPC tree with the same `DomainData` and fails only when its completed result requires enhanced
-supervision. When answers are missing, evaluation goes to the CAS1-startable ruleset, which uses
-`Cas1StatusNotUpcomingOrStartableRule` and passes if the PPC-free CAS1 tree returns `UPCOMING`, `NOT_STARTED` or
-`APPLICATION_REJECTED`, producing `HIDE` in CAS2 and CAS3. Otherwise, service-specific eligibility continues without
-checking the PPC outcome. The PPC tree uses the same CAS1 ruleset when answers are missing to decide whether to return
-`PPC_NOT_STARTED` or `PPC_HIDE`.
+supervision. When answers are missing, evaluation goes to the "PASS if the CAS1 application could not be started" ruleset.
+It wraps `Cas1StatusNotUpcomingOrStartableRule` with `inverted(...)`, so it fails with `CAS1_STARTABLE` when the PPC-free
+CAS1 tree returns `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED`, producing `NOT_ELIGIBLE` in CAS2 and CAS3. Otherwise,
+service-specific eligibility continues without checking the PPC outcome. The PPC tree uses the unwrapped rule when answers
+are missing: it passes to `PPC_NOT_STARTED` or fails with `CAS1_NOT_STARTABLE` to `PPC_NOT_ELIGIBLE`.
+
+### Inverted rules
+
+`InvertedRule` (created with `rule.inverted(description, failureReason)`) swaps a rule's PASS and FAIL results and gives
+the inverted rule its own description and failure reason. Use it to reuse a rule where a tree needs the opposite
+condition, rather than writing a mirror-image rule.
 
 ### Failure combinations in the graph
 
 Set `rulesAreMutuallyExclusive = true` on the builder only when at most one rule can fail for valid inputs, as with the
 CAS2 current accommodation checks. This changes how the interactive graph previews failure reasons, not how the engine
 evaluates rules or collects reasons.
+
+### Failure reasons through the tree
+
+A failing ruleset records its failure reasons in the `EvaluationContext`. Later passes keep them, and a later failing
+ruleset with reasons replaces them. A failing ruleset with no reasons, such as the routing "PASS if the person is not
+Male" check, keeps the earlier reasons. That lets CAS1 route a case with no PPC answers through its person checks and
+still return `NO_PPC_ANSWERS` when they all pass.
 
 ## How It Works
 

@@ -1,6 +1,6 @@
 # How the CRS rules graph determines a status
 
-Date: 2026-12-17
+Date: 2026-12-22
 
 ## Purpose
 
@@ -82,7 +82,7 @@ If both checks pass, evaluation goes to Stage 3.
 
 ## Scenario fixtures
 
-The scenarios used to exercise this tree are in the [CRS eligibility scenarios](../../../../query/src/test/resources/crs-eligibility-scenarios.csv).
+The scenarios used to exercise this tree are in the [CRS eligibility scenarios](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/crs-eligibility-scenarios.csv).
 
 ## Inputs that determine the outcome
 

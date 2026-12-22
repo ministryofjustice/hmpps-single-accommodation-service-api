@@ -1,6 +1,6 @@
 # How the DTR rules graph determines a status
 
-Date: 2026-12-17
+Date: 2026-12-22
 
 ## Purpose
 
@@ -82,7 +82,7 @@ The expiry check passes when the submission date is on or after today minus 26 w
 
 ## Scenario fixtures
 
-The scenarios used to exercise this tree are in the [DTR eligibility scenarios](../../../../query/src/test/resources/dtr-eligibility-scenarios.csv).
+The scenarios used to exercise this tree are in the [DTR eligibility scenarios](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/dtr-eligibility-scenarios.csv).
 
 ## Inputs that determine the outcome
 

@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules
 
 import org.springframework.stereotype.Component
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
@@ -13,17 +14,16 @@ class Cas1StatusNotUpcomingOrStartableRule(
   private val cas1Tree: Cas1EligibilityTreeProvider,
 ) : Rule<DomainData> {
   override val description = "FAIL if the CAS1 status is not upcoming, not started or application rejected"
+  override val failureReason = FailureReason.CAS1_NOT_STARTABLE
 
   override fun evaluate(data: DomainData): RuleResult {
     val status = cas1Tree.treeIgnoringPpc().eval(cas1Tree.initialContext(data)).serviceStatus
-    // HIDE here would mean both CAS1 and PPC are hidden, so treat it as a programming error
-    check(status != Cas1EligibilityTreeStatus.HIDE) {
-      "CAS1 tree ignoring PPC returned HIDE for crn ${data.crn}"
-    }
+    val isStartable = status in passingStatuses
 
     return RuleResult(
       description = description,
-      ruleStatus = if (status in passingStatuses) RuleStatus.PASS else RuleStatus.FAIL,
+      ruleStatus = if (isStartable) RuleStatus.PASS else RuleStatus.FAIL,
+      failureReason = if (isStartable) null else failureReason,
     )
   }
 

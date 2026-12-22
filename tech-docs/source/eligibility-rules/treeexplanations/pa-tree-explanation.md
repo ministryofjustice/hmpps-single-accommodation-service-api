@@ -1,6 +1,6 @@
 # How the PA rules graph determines a status
 
-Date: 2026-12-17
+Date: 2026-12-22
 
 ## Purpose
 
@@ -65,13 +65,13 @@ A missing application passes its check, as does any status not listed: for CAS1 
 
 ## Scenario fixtures
 
-The scenarios used to exercise this tree are in the [PA eligibility scenarios](../../../../query/src/test/resources/pa-eligibility-scenarios.csv).
+The scenarios used to exercise this tree are in the [PA eligibility scenarios](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/pa-eligibility-scenarios.csv).
 
 ## Inputs that determine the outcome
 
-These are the scenario columns that feed the tree. Each maps to the `DomainData` field it populates:
+These are the scenario columns that feed the tree. The test builds `DomainData` and converts it with `toPaEligibilityInput()`; each column maps to the `PaEligibilityInput` field it populates:
 
-| Scenario column | `DomainData` field |
+| Scenario column | `PaEligibilityInput` field |
 |---|---|
 | `hasNextAccommodation` | `nextAccommodations` (`TRUE` is one accommodation summary, `FALSE` is an empty list) |
 | `isSubmittedCas1` | `cas1Application` (`TRUE` is an application with status `PLACEMENT_ALLOCATED`, `FALSE` is no application) |

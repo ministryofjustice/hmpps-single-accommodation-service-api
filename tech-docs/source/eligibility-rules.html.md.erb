@@ -10,7 +10,7 @@ service-specific status codes (such as `CAS1_NOT_ELIGIBLE`) and per-service acti
 the probation practitioner role. The generated OpenAPI schema is available at `/v3/api-docs`.
 
 When a case reaches the checks for starting a new CAS2 application or CAS3 referral, missing Public Protection
-Checker (PPC) answers return `CAS2_HIDE` or `CAS3_HIDE`. These results have no URL or action start date, an empty
+Checker (PPC) answers return `CAS2_NOT_ELIGIBLE` or `CAS3_NOT_ELIGIBLE`. These results have no URL or action start date, an empty
 `failureReasons` list and an `actionPosition` of `-1`. If the PPC outcome requires enhanced supervision, the result
 is `CAS2_NOT_ELIGIBLE` or `CAS3_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`. Other completed PPC outcomes
 allow eligibility checks to continue. Drafts and in-flight work bypass these checks.

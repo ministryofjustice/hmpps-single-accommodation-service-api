@@ -1,6 +1,6 @@
 # How the CAS3 rules graph determines a status
 
-Date: 2026-12-17
+Date: 2026-12-22
 
 ## Purpose
 
@@ -71,12 +71,12 @@ A CAS3 application has a submitted application for every status except `IN_PROGR
 
 ### Stage 3: is the person eligible for CAS3?
 
-Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW` or `CAS3_REJECTED`. Missing PPC answers return `CAS3_HIDE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS3 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
+Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW` or `CAS3_REJECTED`. Missing PPC answers return `CAS3_NOT_ELIGIBLE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS3 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
 
 | Order | Check | Data read | Result or next step |
 |---|---|---|---|
 | 1a | PPC answers have been submitted | `publicProtectionChecker` | If present (PASS), go to step 2; if missing (FAIL), go to step 1b |
-| 1b | A CAS1 application could be started: PPC-free CAS1 status is `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED` | PPC-free CAS1 tree | `CAS3_HIDE` on PASS (no failure reason); otherwise go to the current accommodation check (step 3) |
+| 1b | A CAS1 application could not be started: PPC-free CAS1 status is not `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED`. Uses `Cas1StatusNotUpcomingOrStartableRule` wrapped in `InvertedRule` | PPC-free CAS1 tree | If not startable (PASS), go to the current accommodation check (step 3); otherwise `CAS3_NOT_ELIGIBLE` with `CAS1_STARTABLE` |
 | 2 | For completed answers, the PPC outcome does not require enhanced supervision | PPC decision tree | On failure, `CAS3_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`; otherwise go to step 3 |
 | 3 | Current accommodation is a prison, CAS1 or CAS2 | `currentAccommodationTypeEntity.isPrison`, `.isCas1`, `.isCas2` | `CAS3_NOT_ELIGIBLE` with `INVALID_CURRENT_ACCOMMODATION_TYPE` |
 | 4 | No next accommodation is recorded | `nextAccommodations` | `CAS3_NOT_ELIGIBLE` with `HAS_NEXT_ACCOMMODATION` |
@@ -84,7 +84,7 @@ Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_N
 
 **Why:**
 
-- **PPC is conditional.** A new CAS3 referral is hidden for missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS3 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue. Drafts, submitted referrals and active bookings bypass these checks because they do not need a new referral.
+- **PPC is conditional.** A new CAS3 referral is blocked by missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS3 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue. Drafts, submitted referrals and active bookings bypass these checks because they do not need a new referral.
 - **Current accommodation.** The tree only offers CAS3 to people currently in prison, CAS1 or CAS2 accommodation. Anyone else, including someone with no recorded accommodation type or already in CAS3, fails this check.
 - **Next accommodation.** If a next accommodation is already recorded, the tree does not offer CAS3.
 - **ROSH level.** The tree requires a recorded ROSH level before offering CAS3. Any recorded level passes.
@@ -147,13 +147,13 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS` | As above, but sex is not `M` or not recorded |
 | `CAS3_CANNOT_START_YET_SUBMIT_DTR` | A provisional status passed Stage 3 eligibility, but only the DTR check failed (any sex) |
 | `CAS3_NOT_ELIGIBLE` | Would be a provisional status, but a Stage 3 eligibility check failed |
-| `CAS3_HIDE` | Would be a provisional status, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started |
+| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started (`CAS1_STARTABLE`) |
 
 ## Scenario fixtures
 
 The [CAS3 eligibility fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-eligibility-scenarios.csv) contains 35,100 rows. The [CAS3 application fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-application-scenarios.csv) contains 15,000 rows. Both contain the five valid PPC answer states; combinations with a follow-up answer that the PPC flow would not ask have been removed. Expected status, URL and failure-reason columns are populated and asserted by the tests.
 
-Each fixture has rows for both `upcomingOrStartable` and `notUpcomingOrStartable`. The first represents `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; the second represents every other CAS1 status except `CAS1_HIDE`. The scenario runners expand these groups, map the PPC answer columns into `publicProtectionChecker`, and exercise the real eligibility tree flows, which consult the PPC tree when a new referral is needed.
+Each fixture has rows for both `upcomingOrStartable` and `notUpcomingOrStartable`. The first represents `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; the second represents every other CAS1 status, including `CAS1_NOT_ELIGIBLE`. The scenario runners expand these groups, map the PPC answer columns into `publicProtectionChecker`, and exercise the real eligibility tree flows, which consult the PPC tree when a new referral is needed.
 
 Separate tests check that closed or rejected referrals and cases with departed bookings go through the PPC checks, while drafts, submitted referrals and active bookings bypass them.
 

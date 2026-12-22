@@ -229,7 +229,6 @@ abstract class EligibilityScenarioTestBase {
   }
 
   protected fun String.expandCas1TreeStatuses(): List<Cas1EligibilityTreeStatus> {
-    val ppcFreeStatuses = Cas1EligibilityTreeStatus.entries - Cas1EligibilityTreeStatus.HIDE
     val startableStatuses = listOf(
       Cas1EligibilityTreeStatus.UPCOMING,
       Cas1EligibilityTreeStatus.NOT_STARTED,
@@ -237,8 +236,7 @@ abstract class EligibilityScenarioTestBase {
     )
     return when (this) {
       "upcomingOrStartable" -> startableStatuses
-      "notUpcomingOrStartable" -> ppcFreeStatuses - startableStatuses.toSet()
-      "anyExceptHide" -> ppcFreeStatuses
+      "notUpcomingOrStartable" -> Cas1EligibilityTreeStatus.entries - startableStatuses.toSet()
       else -> listOf(Cas1EligibilityTreeStatus.valueOf(removePrefix("CAS1_")))
     }
   }

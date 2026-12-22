@@ -147,6 +147,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
           cas1PlacementStatus = row["cas1PlacementStatus"]?.let { Cas1PlacementStatus.valueOf(it) },
           expectedCas1Status = row["expectedCas1Status"]?.let(::cas1StatusOf),
           expectedCas1Url = row["expectedCas1Url"],
+          expectedFailureReasons = row.expectedFailureReasons(),
         )
       } catch (e: Exception) {
         throw IllegalStateException("Row $idx failed: $row", e)
@@ -304,6 +305,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         else -> error("Unexpected CAS1 application URL: ${s.expectedCas1Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
     }
   }
 
@@ -348,6 +350,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val cas1PlacementStatus: Cas1PlacementStatus?,
     val expectedCas1Status: Cas1EligibilityTreeStatus?,
     val expectedCas1Url: String?,
+    val expectedFailureReasons: List<FailureReason>,
   )
 }
 

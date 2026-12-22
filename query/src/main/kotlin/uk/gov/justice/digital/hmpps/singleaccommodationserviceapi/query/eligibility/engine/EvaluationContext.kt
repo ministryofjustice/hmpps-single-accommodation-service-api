@@ -14,7 +14,8 @@ data class EvaluationContext<out I, S : EligibilityTreeResultStatus>(
    */
   val currentResult: EligibilityTreeResult<S>?,
   /**
-   * Failure reasons from the most recent failing RuleSet without a fail [ContextUpdater].
+   * Failure reasons from the most recent failing RuleSet without a fail [ContextUpdater] that gave any reasons.
+   * A routing RuleSet that fails without reasons (for example "is not Male") keeps the earlier reasons.
    * Kept here so they survive even while [currentResult] is still `null`.
    */
   val failureReasons: List<FailureReason> = emptyList(),

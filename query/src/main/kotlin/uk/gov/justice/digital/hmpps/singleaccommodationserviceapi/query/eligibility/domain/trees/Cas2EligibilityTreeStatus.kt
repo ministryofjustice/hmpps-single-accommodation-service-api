@@ -98,10 +98,6 @@ enum class Cas2EligibilityTreeStatus(
     hasFailureReasons = true,
     uiStatusName = "Not eligible",
   ),
-  HIDE(
-    apiStatus = ServiceStatusV2.CAS2_HIDE,
-    uiStatusName = "Hidden",
-  ),
   ;
 
   override val service = ServiceType.CAS2

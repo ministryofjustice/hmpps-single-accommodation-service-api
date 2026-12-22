@@ -548,6 +548,31 @@ class EligibilityControllerIT : IntegrationTestBase() {
         }
     }
 
+    /**
+     * When PPC answers are missing and CAS1 would fail its other eligibility checks anyway, CAS1 must report the real
+     * reason. Reporting NO_PPC_ANSWERS would send the practitioner to the PPC, which is not eligible to be started.
+     */
+    @Test
+    fun `should report the real CAS1 failure reason when PPC answers are missing and PPC is not eligible`() {
+      TierStubs.getTierOKResponse(crn = crn, buildTier("E"))
+      ProbationIntegrationDeliusStubs.getCaseByCrn(crn, buildCase(crn = crn, nomsNumber = prisonNumber))
+
+      val entity = buildCaseEntity(id = dutyToReferCaseId) {
+        withCrn(crn)
+        withPrisonNumber(prisonNumber)
+      }
+      caseRepository.save(entity)
+
+      webTestClient.get().uri("/cases/{crn}/v2/eligibility", crn)
+        .withDeliusUserJwt()
+        .exchangeSuccessfully()
+        .expectBody()
+        .jsonPath("$.data.cas1.serviceResult.serviceStatus").isEqualTo("CAS1_NOT_ELIGIBLE")
+        .jsonPath("$.data.cas1.serviceResult.failureReasons").isEqualTo(listOf("MALE_NOT_HIGH_RISK_TIER"))
+        .jsonPath("$.data.ppc.serviceResult.serviceStatus").isEqualTo("PPC_NOT_ELIGIBLE")
+        .jsonPath("$.data.ppc.serviceResult.failureReasons").isEqualTo(listOf("CAS1_NOT_STARTABLE"))
+    }
+
     @Test
     fun `should succeed when prisoner search returns 404`() {
       PrisonerSearchStubs.getPrisonerNotFoundResponse(prisonNumber = prisonNumber)

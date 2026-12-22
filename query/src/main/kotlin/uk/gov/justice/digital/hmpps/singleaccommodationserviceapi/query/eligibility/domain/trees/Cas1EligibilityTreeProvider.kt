@@ -113,7 +113,6 @@ class Cas1EligibilityTreeProvider(
   @Suppress("LongMethod") // declarative wiring of the decision tree nodes, clearer kept in one place
   private fun build(applyPpcChecks: Boolean): DecisionNode<DomainData, Cas1EligibilityTreeStatus> {
     val confirmed = builder.confirmed()
-    val hide = builder.outcome(Cas1EligibilityTreeStatus.HIDE)
     val notEligible = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
     val placementBooked = builder.outcome(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
     val arrived = builder.outcome(Cas1EligibilityTreeStatus.ARRIVED)
@@ -138,9 +137,17 @@ class Cas1EligibilityTreeProvider(
       .onFail(confirmed).applyContextUpdaterOnFailure(cas1UpcomingContextUpdater)
       .build()
 
+    val ppcAnswersStillPresentRuleSetNode = builder
+      .ruleSet("PASS if PPC answers have been submitted (after eligibility checks)", ppcAnswersNotPresent)
+      .onPass(leavingWithin28WeeksRuleSetNode)
+      .onFail(notEligible)
+      .build()
+
+    val secondStartableEntryNode = if (applyPpcChecks) ppcAnswersStillPresentRuleSetNode else leavingWithin28WeeksRuleSetNode
+
     val hasRoshLevelRuleSetNode = builder
       .ruleSet("PASS if the person has a ROSH level", noRoshLevel)
-      .onPass(leavingWithin28WeeksRuleSetNode)
+      .onPass(secondStartableEntryNode)
       .onFail(notEligible)
       .build()
 
@@ -197,7 +204,7 @@ class Cas1EligibilityTreeProvider(
     val ppcAnswersPresentRuleSetNode = builder
       .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
       .onPass(ppcImminentRiskRuleSetNode)
-      .onFail(hide)
+      .onFail(notMaleRuleSetNode)
       .build()
 
     val startableEntryNode = if (applyPpcChecks) ppcAnswersPresentRuleSetNode else notMaleRuleSetNode

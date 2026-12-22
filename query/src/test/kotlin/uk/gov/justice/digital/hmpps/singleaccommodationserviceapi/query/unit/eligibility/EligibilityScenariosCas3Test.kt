@@ -64,6 +64,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
             cas3BookingStatus = row["cas3BookingStatus"]?.let { Cas3BookingStatus.valueOf(it) },
             cas1TreeStatus = cas1Status,
             publicProtectionChecker = ppcAnswers,
+            expectedFailureReasons = row.expectedFailureReasons(),
           )
         }
       } catch (e: Exception) {
@@ -189,6 +190,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
         else -> error("Unexpected CAS3 application URL: ${s.expectedCas3Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
     }
   }
 
@@ -294,6 +296,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
     val expectedCas3Status: Cas3EligibilityTreeStatus,
     val expectedCas3Url: String?,
+    val expectedFailureReasons: List<FailureReason>,
   )
 }
 
