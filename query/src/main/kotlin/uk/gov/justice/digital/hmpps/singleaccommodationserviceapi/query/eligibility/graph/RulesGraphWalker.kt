@@ -101,7 +101,7 @@ class RulesGraphWalker {
     branchKey: String,
     branchLabel: String = branchKey,
   ) {
-    if (contextUpdater == null || contextUpdater is ContextUpdater.Companion.Identity<*, *>) {
+    if (contextUpdater == null) {
       visit(toNode)
       edges += GraphEdge(fromGraphNode.id, nodes.getValue(toNode).id, branchKey, branchLabel)
       return
@@ -190,7 +190,7 @@ internal fun contextUpdaterInfo(
   updater: ContextUpdater<*, *>?,
   updaterKind: ContextUpdaterKind,
 ): ContextUpdaterInfo? {
-  if (updater == null || updater is ContextUpdater.Companion.Identity<*, *>) return null
+  if (updater == null) return null
   val kClass = updater::class
   val simple = kClass.simpleName
   if (simple.isNullOrBlank()) {

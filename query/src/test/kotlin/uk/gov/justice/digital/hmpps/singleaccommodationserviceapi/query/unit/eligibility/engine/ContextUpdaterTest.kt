@@ -92,27 +92,5 @@ class ContextUpdaterTest {
 
       Assertions.assertThat(result.currentResult).isEqualTo(constantResult)
     }
-
-    @Test
-    fun `identity updater keeps current result fields and propagates failure reasons`() {
-      val result = ContextUpdater.identity<DomainData, EligibilityTreeResultStatus>().update(context, failureReasons)
-
-      Assertions.assertThat(result.currentResult!!.serviceStatus).isEqualTo(context.currentResult!!.serviceStatus)
-      Assertions.assertThat(result.currentResult.failureReasons).containsExactlyElementsOf(failureReasons)
-    }
-
-    @Test
-    fun `identity updater throws a clear error when currentResult has not been set`() {
-      val contextWithoutResult = EvaluationContext<DomainData, EligibilityTreeResultStatus>(
-        data = buildDomainData(),
-        currentResult = null,
-      )
-
-      Assertions.assertThatIllegalArgumentException()
-        .isThrownBy {
-          ContextUpdater.identity<DomainData, EligibilityTreeResultStatus>().update(contextWithoutResult, failureReasons)
-        }
-        .withMessageContaining("identity")
-    }
   }
 }
