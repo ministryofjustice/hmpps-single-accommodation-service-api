@@ -5,13 +5,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasSex
 
 @Component
-class MaleRule : Rule<DomainData> {
+class MaleRule : Rule<HasSex> {
   override val description = "FAIL if the person is Male"
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasSex): RuleResult {
     val isFail = data.sex == SexCode.M
     return RuleResult(
       description = description,

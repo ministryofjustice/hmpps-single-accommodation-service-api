@@ -8,8 +8,8 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1StatusNotUpcomingOrStartableRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
@@ -23,23 +23,23 @@ class Cas1StatusNotUpcomingOrStartableRuleTest {
   private val description = "FAIL if the CAS1 status is not upcoming, not started or application rejected"
 
   @ParameterizedTest
-  @EnumSource(value = Cas1EligibilityTreeStatus::class, names = ["UPCOMING", "NOT_STARTED", "APPLICATION_REJECTED"])
-  fun `rule passes for the specified CAS1 statuses`(status: Cas1EligibilityTreeStatus) {
+  @EnumSource(value = Cas1TreeStatus::class, names = ["UPCOMING", "NOT_STARTED", "APPLICATION_REJECTED"])
+  fun `rule passes for the specified CAS1 statuses`(status: Cas1TreeStatus) {
     assertStatus(status, RuleStatus.PASS)
   }
 
   @ParameterizedTest
   @EnumSource(
-    value = Cas1EligibilityTreeStatus::class,
+    value = Cas1TreeStatus::class,
     names = ["UPCOMING", "NOT_STARTED", "APPLICATION_REJECTED"],
     mode = EnumSource.Mode.EXCLUDE,
   )
-  fun `rule fails for all other CAS1 statuses`(status: Cas1EligibilityTreeStatus) {
+  fun `rule fails for all other CAS1 statuses`(status: Cas1TreeStatus) {
     assertStatus(status, RuleStatus.FAIL, FailureReason.CAS1_NOT_STARTABLE)
   }
 
   private fun assertStatus(
-    status: Cas1EligibilityTreeStatus,
+    status: Cas1TreeStatus,
     expected: RuleStatus,
     expectedFailureReason: FailureReason? = null,
   ) {
@@ -52,17 +52,17 @@ class Cas1StatusNotUpcomingOrStartableRuleTest {
     verify(exactly = 1) { tree.initialContext(data) }
   }
 
-  private fun mockTree(data: DomainData, status: Cas1EligibilityTreeStatus): Cas1EligibilityTreeProvider {
-    val context = EvaluationContext<DomainData, Cas1EligibilityTreeStatus>(data = data, currentResult = null)
-    val node = mockk<DecisionNode<DomainData, Cas1EligibilityTreeStatus>>()
+  private fun mockTree(data: DomainData, status: Cas1TreeStatus): Cas1TreeProvider {
+    val context = EvaluationContext<DomainData, Cas1TreeStatus>(data = data, currentResult = null)
+    val node = mockk<DecisionNode<DomainData, Cas1TreeStatus>>()
     every { node.eval(any()) } answers {
-      assertThat(firstArg<EvaluationContext<DomainData, Cas1EligibilityTreeStatus>>()).isSameAs(context)
+      assertThat(firstArg<EvaluationContext<DomainData, Cas1TreeStatus>>()).isSameAs(context)
       EligibilityTreeResult(
         serviceStatus = status,
         actionStartDate = if (status.isUpcoming) LocalDate.of(2026, 1, 1) else null,
       )
     }
-    return mockk<Cas1EligibilityTreeProvider> {
+    return mockk<Cas1TreeProvider> {
       every { initialContext(data) } returns context
       every { treeIgnoringPpc() } returns node
     }

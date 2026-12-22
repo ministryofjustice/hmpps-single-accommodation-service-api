@@ -22,8 +22,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.CAS1_UPCOMING_WEEKS
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas1ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
@@ -32,7 +32,7 @@ import java.time.LocalDate
 class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
   @Autowired
-  private lateinit var cas1Tree: Cas1EligibilityTreeProvider
+  private lateinit var cas1Tree: Cas1TreeProvider
 
   fun loadCas1EligibilityScenarios(): List<Cas1EligibilityScenario> {
     val rows = CsvReader().read("/cas1-eligibility-scenarios.csv")
@@ -293,9 +293,9 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         "/applications/start" -> CAS1_APPLICATION_START_URL
         "/applications/{applicationId}" -> {
           val linksToExpiredOutcome = s.expectedCas1Status in listOf(
-            Cas1EligibilityTreeStatus.ARRIVED,
-            Cas1EligibilityTreeStatus.PLACEMENT_REQUEST_SUBMITTED,
-            Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
+            Cas1TreeStatus.ARRIVED,
+            Cas1TreeStatus.PLACEMENT_REQUEST_SUBMITTED,
+            Cas1TreeStatus.PLACEMENT_BOOKED,
           )
           currentOutcomeApplication
             ?.takeIf { !s.isCurrentOutcomeStatusExpired || linksToExpiredOutcome }
@@ -333,7 +333,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val currentAccommodationType: String?,
     val currentAccommodationEndDate: LocalDate?,
     val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
-    val expectedCas1Status: Cas1EligibilityTreeStatus?,
+    val expectedCas1Status: Cas1TreeStatus?,
     val expectedCas1Url: String?,
     val expectedFailureReasons: List<FailureReason>,
   )
@@ -348,10 +348,10 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     val isCurrentOutcomeStatusExpired: Boolean,
     val cas1RequestForPlacementStatus: Cas1RequestForPlacementStatus?,
     val cas1PlacementStatus: Cas1PlacementStatus?,
-    val expectedCas1Status: Cas1EligibilityTreeStatus?,
+    val expectedCas1Status: Cas1TreeStatus?,
     val expectedCas1Url: String?,
     val expectedFailureReasons: List<FailureReason>,
   )
 }
 
-private fun cas1StatusOf(apiStatusName: String) = Cas1EligibilityTreeStatus.valueOf(apiStatusName.removePrefix("CAS1_"))
+private fun cas1StatusOf(apiStatusName: String) = Cas1TreeStatus.valueOf(apiStatusName.removePrefix("CAS1_"))

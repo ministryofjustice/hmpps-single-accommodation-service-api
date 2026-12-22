@@ -13,7 +13,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.RoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.sasanddelius.SexualOffenceRegistrations
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.persistence.entity.AccommodationTypeEntity
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import java.time.LocalDate
 
@@ -21,7 +21,7 @@ data class DomainData(
   val crn: String,
   override val tierScore: String?,
   override val dob: LocalDate?,
-  val sex: SexCode?,
+  override val sex: SexCode?,
   override val roshLevel: RoshLevel?,
   override val currentAccommodation: AccommodationSummaryDto?,
   override val currentAccommodationTypeEntity: AccommodationTypeEntity?,
@@ -40,6 +40,7 @@ data class DomainData(
   HasCas3Application,
   HasTierScore,
   HasRoshLevel,
+  HasSex,
   HasSexualOffenceRegistrations
 
 data class Cas1ApplicationDomainData(
@@ -54,9 +55,9 @@ data class Cas1ApplicationDomainData(
 
   private companion object {
     val allowedExpiredServiceStatuses = setOf(
-      Cas1EligibilityTreeStatus.ARRIVED,
-      Cas1EligibilityTreeStatus.PLACEMENT_REQUEST_SUBMITTED,
-      Cas1EligibilityTreeStatus.PLACEMENT_BOOKED,
+      Cas1TreeStatus.ARRIVED,
+      Cas1TreeStatus.PLACEMENT_REQUEST_SUBMITTED,
+      Cas1TreeStatus.PLACEMENT_BOOKED,
     )
   }
 }

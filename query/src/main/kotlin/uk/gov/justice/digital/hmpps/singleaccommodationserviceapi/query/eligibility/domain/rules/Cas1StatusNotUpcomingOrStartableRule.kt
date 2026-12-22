@@ -2,8 +2,8 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
@@ -11,7 +11,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 @Component
 class Cas1StatusNotUpcomingOrStartableRule(
-  private val cas1Tree: Cas1EligibilityTreeProvider,
+  private val cas1Tree: Cas1TreeProvider,
 ) : Rule<DomainData> {
   override val description = "FAIL if the CAS1 status is not upcoming, not started or application rejected"
   override val failureReason = FailureReason.CAS1_NOT_STARTABLE
@@ -29,9 +29,9 @@ class Cas1StatusNotUpcomingOrStartableRule(
 
   private companion object {
     val passingStatuses = setOf(
-      Cas1EligibilityTreeStatus.UPCOMING,
-      Cas1EligibilityTreeStatus.NOT_STARTED,
-      Cas1EligibilityTreeStatus.APPLICATION_REJECTED,
+      Cas1TreeStatus.UPCOMING,
+      Cas1TreeStatus.NOT_STARTED,
+      Cas1TreeStatus.APPLICATION_REJECTED,
     )
   }
 }

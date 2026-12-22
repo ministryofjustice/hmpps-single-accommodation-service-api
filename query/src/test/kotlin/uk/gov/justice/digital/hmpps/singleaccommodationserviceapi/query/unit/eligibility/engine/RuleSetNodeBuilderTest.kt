@@ -4,7 +4,7 @@ import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.FixedOutcomeNode
@@ -24,7 +24,7 @@ class RuleSetNodeBuilderTest {
   @Test
   fun `onPass sets the onPass node and returns builder`() {
     val onPassNode: DecisionNode<DomainData, EligibilityTreeResultStatus> =
-      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+      outcomeNode(Cas1TreeStatus.PLACEMENT_BOOKED)
 
     val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
     val result = builder.onPass(onPassNode)
@@ -34,7 +34,7 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `onFail sets the onFail node and returns builder`() {
-    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1TreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
     val result = builder.onFail(onFailNode)
@@ -45,8 +45,8 @@ class RuleSetNodeBuilderTest {
   @Test
   fun `builder can chain onPass and onFail`() {
     val onPassNode: DecisionNode<DomainData, EligibilityTreeResultStatus> =
-      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+      outcomeNode(Cas1TreeStatus.PLACEMENT_BOOKED)
+    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1TreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
     val chainedBuilder = builder.onPass(onPassNode).onFail(onFailNode)
@@ -55,10 +55,21 @@ class RuleSetNodeBuilderTest {
   }
 
   @Test
+  fun `continueWith sets both onPass and onFail`() {
+    val node: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1TreeStatus.PLACEMENT_BOOKED)
+
+    val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
+    val chainedBuilder = builder.propagateContextOnFailure().onPassAndFail(node)
+
+    assertThat(chainedBuilder).isSameAs(builder)
+    assertThat(builder.build()).isInstanceOf(RuleSetNode::class.java)
+  }
+
+  @Test
   fun `build creates RuleSetNode with correct properties`() {
     val onPassNode: DecisionNode<DomainData, EligibilityTreeResultStatus> =
-      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+      outcomeNode(Cas1TreeStatus.PLACEMENT_BOOKED)
+    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1TreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onPass(onPassNode)
@@ -72,7 +83,7 @@ class RuleSetNodeBuilderTest {
 
   @Test
   fun `build throws exception when onPass is not set`() {
-    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+    val onFailNode: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1TreeStatus.NOT_ELIGIBLE)
 
     val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onFail(onFailNode)
@@ -85,7 +96,7 @@ class RuleSetNodeBuilderTest {
   @Test
   fun `build throws exception when onFail is not set`() {
     val onPassNode: DecisionNode<DomainData, EligibilityTreeResultStatus> =
-      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+      outcomeNode(Cas1TreeStatus.PLACEMENT_BOOKED)
 
     val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onPass(onPassNode)
@@ -107,7 +118,7 @@ class RuleSetNodeBuilderTest {
   @Test
   fun `build allows no failure context updater`() {
     val nextNode: DecisionNode<DomainData, EligibilityTreeResultStatus> =
-      outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
+      outcomeNode(Cas1TreeStatus.PLACEMENT_BOOKED)
 
     val node = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onPass(nextNode).onFail(nextNode)

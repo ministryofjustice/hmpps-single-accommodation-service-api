@@ -4,7 +4,7 @@ Date: 2026-12-22
 
 ## Purpose
 
-This document explains how the CAS1 (Approved Premises) tree in the eligibility rules engine turns a person's data into one CAS1 status, and why the tree is ordered the way it is. The tree is built in `Cas1EligibilityTreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
+This document explains how the CAS1 (Approved Premises) tree in the eligibility rules engine turns a person's data into one CAS1 status, and why the tree is ordered the way it is. The tree is built in `Cas1TreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
 
 ## How to read the graph
 
@@ -97,7 +97,7 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 
 ### Stage 3: is the person eligible for CAS1?
 
-Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first check routes the case according to whether PPC answers have been submitted. When answers exist, PPC checks run first; when they do not, the person checks run first. The first failed check ends evaluation and returns `CAS1_NOT_ELIGIBLE` with that check's failure reason.
+Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first check routes the case according to whether PPC answers have been submitted. When answers exist, PPC checks run first; when they do not, the person checks run first. The person checks run in the internal `CAS1_ELIGIBILITY` subtree, which starts with “PASS if the person is not Male” and ends with “PASS if the person has a ROSH level”. The subtree returns `ELIGIBLE` or `NOT_ELIGIBLE`; the parent tree maps the latter to `CAS1_NOT_ELIGIBLE` with the failed check's reason.
 
 The person checks:
 
@@ -124,7 +124,7 @@ The person checks:
 - **Current accommodation.** The tree only offers CAS1 to people currently in prison or in CAS1 accommodation; anyone else fails this check.
 - **ROSH level.** The tree requires a recorded ROSH level before offering CAS1. Without one, the practitioner sees why the person is not eligible rather than being sent into an application that cannot progress.
 - **Order of the checks.** When PPC answers exist, they take priority, so a PPC failure is reported even if a person check would also fail. When they are missing, the person checks still run, so a person who would fail CAS1 anyway gets the real reason rather than `NO_PPC_ANSWERS`. This matters because, in that case, the PPC tree returns `PPC_NOT_ELIGIBLE` (`CAS1_NOT_STARTABLE`), so asking the practitioner to complete the PPC would be a dead end. The graph shows the PPC answers gate twice: the second gate is reached after the person checks and reports `NO_PPC_ANSWERS` only when those checks pass.
-- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` builds the same tree without the PPC checks: Stage 3 runs only the person checks, then goes to Stage 4. The PPC tree uses it to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`. CAS2 and CAS3 use the same variant to decide whether missing PPC answers make them `NOT_ELIGIBLE` (`CAS1_STARTABLE`).
+- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` builds the same parent tree without the PPC checks: Stage 3 runs the `CAS1_ELIGIBILITY` subtree, then goes to Stage 4. The PPC tree uses it to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`. CAS2 and CAS3 use the same variant to decide whether missing PPC answers make them `NOT_ELIGIBLE` (`CAS1_STARTABLE`).
 
 ### Stage 4: is it too early to act?
 

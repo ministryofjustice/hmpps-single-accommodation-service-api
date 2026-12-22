@@ -4,7 +4,7 @@ import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
@@ -18,7 +18,7 @@ class ContextUpdaterTest {
   private val context = EvaluationContext<DomainData, EligibilityTreeResultStatus>(
     data = buildDomainData(),
     currentResult = buildEligibilityTreeResult(
-      serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED,
+      serviceStatus = Cas1TreeStatus.NOT_STARTED,
     ),
   )
 
