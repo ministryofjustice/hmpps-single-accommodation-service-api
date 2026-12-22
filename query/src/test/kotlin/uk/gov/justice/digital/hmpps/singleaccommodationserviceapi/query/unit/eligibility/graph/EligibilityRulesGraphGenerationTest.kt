@@ -61,7 +61,6 @@ class EligibilityRulesGraphGenerationTest {
               "return subtree ? failureRoutesInto(subtree.name + '_' + outcome, subtree) : [];",
               "return source.subtreeStatusHasFailureReasons[e.branchKey] === false ?",
               "if (data.statuses[n.id]) return failureCardsHtml(n.id, failureRoutesInto(n.id));",
-              "filter(s => s.node.kind === 'RULE_SET' && s.status === 'FAIL').pop();",
               "<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as " +
                 "well as the previous and next rule sets.</li>",
               "<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>",

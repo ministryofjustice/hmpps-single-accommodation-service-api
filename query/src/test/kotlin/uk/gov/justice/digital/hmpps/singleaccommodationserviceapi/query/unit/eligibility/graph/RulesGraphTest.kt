@@ -415,7 +415,7 @@ class RulesGraphTest {
       val eligibility = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("eligible")), name = "Eligibility"))
         .onPass(confirmed)
-        .onFail(builder.outcome(Cas1TreeStatus.NOT_ELIGIBLE)).propagateContextOnFailure()
+        .onFail(builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE))
         .build()
       val upcoming = builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("upcoming")), name = "Upcoming"))

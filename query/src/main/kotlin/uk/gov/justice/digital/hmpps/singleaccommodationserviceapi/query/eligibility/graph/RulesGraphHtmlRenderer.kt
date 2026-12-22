@@ -677,6 +677,7 @@ __STATUS_CARD_PREVIEW__
     const pathEdges = [];
     let id = treeRoot(tree)?.id;
     let lastUpdater = null;
+    let failureReasons = [];
     let guard = 0;
     while (id && guard++ < 200) {
       const n = byId.get(id);
@@ -686,14 +687,17 @@ __STATUS_CARD_PREVIEW__
         branch = failed.length ? 'FAIL' : 'PASS';
         steps.push({ node: n, tree: tree, status: branch, failed: failed });
         if (id === target) break;
+        if (branch === 'FAIL') failureReasons = failed.map(r => r.failureReason).filter(Boolean);
         const updater = branch === 'PASS' ? n.onPass : n.onFail;
         if (updater) lastUpdater = updater;
       } else if (n.kind === 'SUBTREE') {
         const subtree = treeByName(n.subtree);
-        const nested = subtree ? simulateTree(subtree).steps : [];
+        const child = subtree ? simulateTree(subtree) : null;
+        const nested = child?.steps || [];
         branch = subtree ? subtreeBranch(subtree, nested[nested.length - 1]?.node.id) : null;
         steps.push({ node: n, tree: tree, nested: nested, outcome: branch });
         if (id === target) break;
+        if (child && n.subtreeStatusHasFailureReasons[branch]) failureReasons = child.failureReasons;
       } else if (n.kind === 'CONTEXT_UPDATER') {
         steps.push({ node: n, tree: tree });
         if (id === target) break;
@@ -707,13 +711,10 @@ __STATUS_CARD_PREVIEW__
       pathEdges.push(edge);
       id = edge.to;
     }
-    return { steps: steps, pathEdges: pathEdges, lastUpdater: lastUpdater };
+    return { steps: steps, pathEdges: pathEdges, lastUpdater: lastUpdater, failureReasons: failureReasons };
   }
 
   const simulate = () => simulateTree(currentTree, simTarget);
-
-  // Every step taken, including those inside subtrees, in evaluation order.
-  const flattenSteps = steps => steps.flatMap(s => [s, ...(s.nested ? flattenSteps(s.nested) : [])]);
 
   // Finds rule results, close to the current ones, for a consistent path to targetId in the current tree.
   // A path through a subtree call must reach the subtree outcome for the branch it takes. If branchKey is given,
@@ -810,11 +811,7 @@ __STATUS_CARD_PREVIEW__
     if (outcomes.length > 1) {
       html;
     }
-    // The latest failing RuleSet determines the failure reasons that survive from the caller or subtree.
-    const previousRuleSet = flattenSteps(res.steps)
-      .filter(s => s.node.kind === 'RULE_SET' && s.status === 'FAIL').pop();
-    const reasons = (previousRuleSet?.failed || []).map(r => r.failureReason).filter(Boolean);
-    return html + outcomes.map(o => outcomePreviewHtml(o, reasons, true)).join('') + '</div>';
+    return html + outcomes.map(o => outcomePreviewHtml(o, res.failureReasons, true)).join('') + '</div>';
   }
 
   function failureDescription(rules) {
