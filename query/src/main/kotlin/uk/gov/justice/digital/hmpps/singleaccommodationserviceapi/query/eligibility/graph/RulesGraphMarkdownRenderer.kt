@@ -261,11 +261,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     }
   }
 
-  private fun contextUpdaterLabel(updater: ContextUpdaterInfo): String = if (updater.name == "constant") {
-    updater.description
-  } else {
-    "${codeLink(updater.name, updater.sourcePath)} - ${updater.description}"
-  }
+  private fun contextUpdaterLabel(updater: ContextUpdaterInfo): String = "${codeLink(updater.name, updater.sourcePath)} - ${updater.description}"
 
   private fun codeLink(className: String, sourcePath: String?): String = if (sourcePath.isNullOrBlank()) {
     "`$className`"
@@ -354,7 +350,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
 }
 
 internal fun updaterAnchor(updater: ContextUpdaterInfo): String {
-  val raw = if (updater.name == "constant") {
+  val raw = if (updater.name == "anonymous") {
     val result = updater.outcomes.values.firstOrNull()
     val status = result?.serviceStatus?.apiStatus?.name ?: "no-status"
     val link = result?.serviceStatus?.link?.text ?: "no-link"

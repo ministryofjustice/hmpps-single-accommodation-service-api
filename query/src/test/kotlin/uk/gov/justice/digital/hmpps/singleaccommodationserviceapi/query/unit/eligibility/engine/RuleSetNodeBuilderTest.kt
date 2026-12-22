@@ -55,17 +55,6 @@ class RuleSetNodeBuilderTest {
   }
 
   @Test
-  fun `continueWith sets both onPass and onFail`() {
-    val node: DecisionNode<DomainData, EligibilityTreeResultStatus> = outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
-
-    val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
-    val chainedBuilder = builder.propagateContextOnFailure().onPassAndFail(node)
-
-    assertThat(chainedBuilder).isSameAs(builder)
-    assertThat(builder.build()).isInstanceOf(RuleSetNode::class.java)
-  }
-
-  @Test
   fun `build creates RuleSetNode with correct properties`() {
     val onPassNode: DecisionNode<DomainData, EligibilityTreeResultStatus> =
       outcomeNode(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED)
@@ -73,7 +62,7 @@ class RuleSetNodeBuilderTest {
 
     val builder = RuleSetNodeBuilder<DomainData, EligibilityTreeResultStatus>(ruleSetName, ruleSet, engine)
       .onPass(onPassNode)
-      .onFail(onFailNode).propagateContextOnFailure()
+      .onFail(onFailNode)
 
     val result = builder.build()
 

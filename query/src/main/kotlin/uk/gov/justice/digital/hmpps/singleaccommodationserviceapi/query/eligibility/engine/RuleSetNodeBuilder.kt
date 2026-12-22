@@ -30,16 +30,6 @@ class RuleSetNodeBuilder<I, S : EligibilityTreeResultStatus>(
     return this
   }
 
-  fun propagateContextOnFailure(): RuleSetNodeBuilder<I, S> {
-    onFailContextUpdater = ContextUpdater.identity()
-    return this
-  }
-
-  fun setConstantServiceResultOnFailure(result: EligibilityTreeResult<S>): RuleSetNodeBuilder<I, S> {
-    onFailContextUpdater = ContextUpdater.constant(result)
-    return this
-  }
-
   fun onPassAndFail(node: DecisionNode<I, S>): RuleSetNodeBuilder<I, S> = onPass(node).onFail(node)
 
   fun build(): RuleSetNode<I, S> = RuleSetNode(

@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
@@ -79,40 +78,6 @@ class ContextUpdaterTest {
       val result = updater.update(context, failureReasons)
 
       Assertions.assertThat(result.currentResult!!.failureReasons).containsExactlyElementsOf(failureReasons)
-    }
-  }
-
-  @Nested
-  inner class CompanionObjectTests {
-    @Test
-    fun `constant updater replaces service result and does not propagate failure reasons`() {
-      val constantResult = buildEligibilityTreeResult(serviceStatus = DtrEligibilityTreeStatus.ACCEPTED)
-
-      val result = ContextUpdater.constant<DomainData, EligibilityTreeResultStatus>(constantResult).update(context, failureReasons)
-
-      Assertions.assertThat(result.currentResult).isEqualTo(constantResult)
-    }
-
-    @Test
-    fun `identity updater keeps current result fields and propagates failure reasons`() {
-      val result = ContextUpdater.identity<DomainData, EligibilityTreeResultStatus>().update(context, failureReasons)
-
-      Assertions.assertThat(result.currentResult!!.serviceStatus).isEqualTo(context.currentResult!!.serviceStatus)
-      Assertions.assertThat(result.currentResult.failureReasons).containsExactlyElementsOf(failureReasons)
-    }
-
-    @Test
-    fun `identity updater throws a clear error when currentResult has not been set`() {
-      val contextWithoutResult = EvaluationContext<DomainData, EligibilityTreeResultStatus>(
-        data = buildDomainData(),
-        currentResult = null,
-      )
-
-      Assertions.assertThatIllegalArgumentException()
-        .isThrownBy {
-          ContextUpdater.identity<DomainData, EligibilityTreeResultStatus>().update(contextWithoutResult, failureReasons)
-        }
-        .withMessageContaining("identity")
     }
   }
 }
