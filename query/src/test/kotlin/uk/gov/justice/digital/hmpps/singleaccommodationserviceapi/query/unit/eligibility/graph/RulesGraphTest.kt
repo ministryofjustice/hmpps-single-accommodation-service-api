@@ -429,20 +429,16 @@ class RulesGraphTest {
 
     @Test
     fun `missing context updater preserves the earlier status on the path to confirmed`() {
-      val confirmed = builder.confirmed()
-      val upcoming = builder
+      val confirmed = cas1Builder.confirmed()
+      val upcoming = cas1Builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed)
         .build()
 
-      val root = builder
+      val root = cas1Builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("initial")), name = "Initial"))
         .onPassAndFail(upcoming)
-        .applyContextUpdaterOnPass(
-          ContextUpdater.constant(
-            EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
-          ),
-        )
+        .applyContextUpdaterOnPass(Cas1StartContextUpdater())
         .build()
 
       val graph = RulesGraphWalker().walk("DTR", root)
@@ -469,9 +465,9 @@ class RulesGraphTest {
     }
 
     @Test
-    fun `add pass context updater if not identity`() {
-      val confirmed = builder.confirmed()
-      val upcoming = builder
+    fun `add pass context updater node and branch edges`() {
+      val confirmed = cas1Builder.confirmed()
+      val upcoming = cas1Builder
         .ruleSet(
           StubRuleSet(
             rules =
@@ -479,11 +475,7 @@ class RulesGraphTest {
             name = "Upcoming",
           ),
         )
-        .applyContextUpdaterOnPass(
-          ContextUpdater.constant(
-            EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
-          ),
-        )
+        .applyContextUpdaterOnPass(Cas1StartContextUpdater())
         .onPassAndFail(confirmed)
         .build()
 
@@ -513,14 +505,12 @@ class RulesGraphTest {
     }
 
     @Test
-    fun `add fail context updater if not identity`() {
-      val confirmed = builder.confirmed()
-      val upcoming = builder
+    fun `add fail context updater node and branch edges`() {
+      val confirmed = cas1Builder.confirmed()
+      val upcoming = cas1Builder
         .ruleSet(StubRuleSet(rules = listOf(StubRule("window")), name = "Upcoming"))
         .onPassAndFail(confirmed)
-        .setConstantServiceResultOnFailure(
-          EligibilityTreeResult(serviceStatus = Cas1EligibilityTreeStatus.NOT_STARTED),
-        )
+        .applyContextUpdaterOnFailure(Cas1StartContextUpdater())
         .build()
 
       val graph = RulesGraphWalker().walk("DTR", upcoming)

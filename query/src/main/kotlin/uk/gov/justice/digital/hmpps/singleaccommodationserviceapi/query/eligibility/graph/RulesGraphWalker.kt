@@ -164,11 +164,11 @@ class RulesGraphWalker {
     sourcePath = sourceLinkPath(this::class),
   )
 
-  // Ids come from the class name, or for anonymous (e.g. constant) updaters the status enum names they set,
+  // Ids come from the class name, or for anonymous updaters the status enum names they set,
   // never from the description, because distinct statuses can share a UI label.
   private fun ContextUpdater<*, *>.graphKey(): String = this::class.simpleName
     ?: outcomes.values.map { it.serviceStatus.apiStatus.name }.distinct().joinToString("_")
-      .let { if (it.isEmpty()) "anonymous" else "constant_$it" }
+      .let { if (it.isEmpty()) "anonymous" else "anonymous_$it" }
 
   private fun ensureUniqueId(base: String, node: Any): String {
     val existing = usedNodeIds[base]
@@ -194,9 +194,8 @@ internal fun contextUpdaterInfo(
   val kClass = updater::class
   val simple = kClass.simpleName
   if (simple.isNullOrBlank()) {
-    if (updater.propagatesFailureReasons) return null
     return ContextUpdaterInfo(
-      name = "constant",
+      name = "anonymous",
       description = updater.description,
       outcomes = updater.outcomes,
       kind = updaterKind,
