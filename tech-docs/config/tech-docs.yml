@@ -10,8 +10,7 @@ phase: Beta
 
 # Links to show on right-hand-side of header
 header_links:
-  Dev: https://single-accommodation-service-dev.hmpps.service.justice.gov.uk/
-  Test: https://single-accommodation-service-test.hmpps.service.justice.gov.uk/
+
 
 #These can be used to add custom classes to the GOV.UK header, footer and service navigation components. You can find more detail about these on the component documentation at:
 #https://design-system.service.gov.uk/components/header/
