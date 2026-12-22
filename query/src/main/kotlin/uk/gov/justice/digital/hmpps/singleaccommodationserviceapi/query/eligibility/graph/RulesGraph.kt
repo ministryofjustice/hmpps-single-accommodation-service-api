@@ -8,6 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 enum class GraphNodeKind {
   RULE_SET,
   CONTEXT_UPDATER,
+  SUBTREE,
   OUTCOME,
 }
 
@@ -40,6 +41,8 @@ data class GraphNode(
   val onPassContextUpdater: ContextUpdaterInfo? = null,
   val onFailContextUpdater: ContextUpdaterInfo? = null,
   val sourcePath: String? = null,
+  /** For [GraphNodeKind.SUBTREE] nodes, the name of the tree being called. */
+  val subtree: String? = null,
 )
 
 data class GraphEdge(

@@ -37,4 +37,9 @@ class DecisionTreeBuilder<I, S : EligibilityTreeResultStatus>(
 
   /** Creates a [ConfirmedOutcomeNode] that returns the current context's ServiceResult. */
   fun confirmed() = ConfirmedOutcomeNode<S>(treeInfo.id)
+
+  fun <C, T> subtree(
+    provider: EligibilityTreeProvider<C, T>,
+    inputMapper: (I) -> C,
+  ): SubtreeNodeBuilder<I, S, C, T> where T : Enum<T>, T : EligibilitySubTreeResultStatus = SubtreeNodeBuilder(provider, inputMapper)
 }

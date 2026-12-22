@@ -4,7 +4,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 
 val allEligibilityTreeStatuses: List<EligibilityTreeResultStatus> =
   Cas1EligibilityTreeStatus.entries +
-    Cas2EligibilityTreeStatus.entries +
+    Cas2TreeStatus.entries +
     Cas3EligibilityTreeStatus.entries +
     CrsEligibilityTreeStatus.entries +
     DtrEligibilityTreeStatus.entries +

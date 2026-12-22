@@ -5,14 +5,14 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Fa
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasNextAccommodation
 
 @Component
-class HasNextAccommodationRule : Rule<DomainData> {
+class HasNextAccommodationRule : Rule<HasNextAccommodation> {
   override val description = "FAIL if the person has a next accommodation"
   override val failureReason = FailureReason.HAS_NEXT_ACCOMMODATION
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasNextAccommodation): RuleResult {
     val isFail = data.nextAccommodations.isNotEmpty()
     return RuleResult(
       description = description,

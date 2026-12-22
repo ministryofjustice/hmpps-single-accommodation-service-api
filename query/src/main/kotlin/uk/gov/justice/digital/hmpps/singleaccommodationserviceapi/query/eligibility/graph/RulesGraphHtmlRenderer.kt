@@ -99,6 +99,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
         "fullName" to graph.info?.fullName,
         "description" to graph.info?.description,
         "displayOrder" to graph.info?.displayOrder,
+        "internal" to (graph.info?.internal == true),
         "explanation" to explanations[graph.treeName]?.let { explanation ->
           mapOf(
             "date" to explanation.date.toString(),
@@ -112,6 +113,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
             "title" to node.title,
             "label" to RulesGraphMarkdownRenderer.nodeLabel(node),
             "kind" to node.kind.name,
+            "subtree" to node.subtree,
             "sourcePath" to githubSourceUrl(node.ruleSet?.let { sourceLinkPath(it::class) } ?: node.sourcePath),
             "rulesAreMutuallyExclusive" to (node.ruleSet?.rulesAreMutuallyExclusive == true),
             "rules" to node.rules.map { rule ->
@@ -208,6 +210,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   .badge.fail { background: #f8d7d3; color: #a02a1e; }
   .badge.update { background: ${RulesGraphColours.UPDATER_FILL}; color: #594d00; }
   .badge.continue { background: #d6e9ff; color: #0055aa; }
+  .badge.subtree { background: ${RulesGraphColours.SUBTREE_FILL}; color: ${RulesGraphColours.SUBTREE_BORDER}; }
   .badge.na { background: #eee; color: #666; }
   ol.trace { padding-left: 20px; font-size: 13px; }
   ol.trace li { margin: 4px 0; }
@@ -219,7 +222,7 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   #home { flex: 1; overflow-y: auto; padding: 24px 32px; }
   #home h1 { margin-top: 0; }
   #home .intro { max-width: 760px; color: #444; }
-  #tree-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  #tree-cards, #internal-tree-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
   #master-explanation { margin-top: 24px; }
   .tree-card { text-align: left; font: inherit; background: #fff; border: 1px solid #b1b4b6; border-left: 4px solid #1d70b8; padding: 16px; cursor: pointer; }
   .tree-card:hover, .tree-card:focus { border-color: #3b73c4; border-left-color: #1d70b8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
@@ -235,6 +238,12 @@ object RulesGraphHtmlRenderer : RulesGraphRenderer {
   <p class="intro">Each service has a decision tree that works out a person's status from their case data.
   Choose a service to see its tree and explore its rule sets, context updaters and outcomes, or to simulate how a case moves through it.</p>
   <div id="tree-cards"></div>
+  <div id="internal-trees" hidden>
+    <h2>Internal trees</h2>
+    <p class="intro">Internal trees don't present a service of their own. Other trees call them as subtrees,
+    shown as boxes with a double border, and use their outcomes to decide what happens next.</p>
+    <div id="internal-tree-cards"></div>
+  </div>
   <div id="master-explanation" class="explanation"></div>
 </div>
 <div id="main">
@@ -292,6 +301,7 @@ __STATUS_CARD_PREVIEW__
         'shape': 'round-rectangle', 'border-width': 2, 'color': '${RulesGraphColours.TEXT}' } },
       { selector: 'node[kind = "RULE_SET"]', style: { 'background-color': '${RulesGraphColours.RULE_SET_FILL}', 'border-color': '${RulesGraphColours.RULE_SET_BORDER}', 'text-justification': 'left' } },
       { selector: 'node[kind = "CONTEXT_UPDATER"]', style: { 'background-color': '${RulesGraphColours.UPDATER_FILL}', 'border-color': '${RulesGraphColours.UPDATER_BORDER}', 'font-size': 11 } },
+      { selector: 'node[kind = "SUBTREE"]', style: { 'shape': 'rectangle', 'background-color': '${RulesGraphColours.SUBTREE_FILL}', 'border-color': '${RulesGraphColours.SUBTREE_BORDER}', 'border-style': 'double', 'border-width': 6 } },
       { selector: 'node[kind = "OUTCOME"]', style: { 'background-color': '${RulesGraphColours.OUTCOME_FILL}', 'border-color': '${RulesGraphColours.OUTCOME_BORDER}' } },
       { selector: 'edge', style: {
         'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'width': 2, 'label': 'data(label)',
@@ -333,7 +343,7 @@ __STATUS_CARD_PREVIEW__
     panelContent.innerHTML = '';
   }
 
-  const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', OUTCOME: 'Outcome' };
+  const KIND_NAMES = { RULE_SET: 'Rule Set', CONTEXT_UPDATER: 'Context Updater', SUBTREE: 'Subtree call', OUTCOME: 'Outcome' };
   const nodeLink = n => sourceTextLink(n.title, n.sourcePath);
   const nodeById = id => currentTree.nodes.find(x => x.id === id);
   const showsFailureReasons = status => data.statuses[status]?.hasFailureReasons === true;
@@ -435,9 +445,29 @@ __STATUS_CARD_PREVIEW__
   function routesInto(id) {
     return currentTree.edges.filter(e => e.to === id).flatMap(e => {
       const source = nodeById(e.from);
-      return source.kind === 'CONTEXT_UPDATER' ? routesInto(source.id) : [{ ruleSet: source, edge: e }];
+      return source.kind === 'CONTEXT_UPDATER' || source.kind === 'SUBTREE' ?
+        routesInto(source.id) : [{ ruleSet: source, edge: e }];
     });
   }
+
+  // The routes that set failure reasons on the way to a node. A subtree replaces the failure reasons with those of
+  // the outcome it returns, so routes through a subtree resolve to the routes into that subtree outcome.
+  function failureRoutesInto(id, tree = currentTree) {
+    return tree.edges.filter(e => e.to === id).flatMap(e => {
+      const source = tree.nodes.find(n => n.id === e.from);
+      if (source.kind === 'SUBTREE') return subtreeFailureRoutes(source, e.branchKey);
+      if (source.kind === 'CONTEXT_UPDATER') return failureRoutesInto(source.id, tree);
+      return e.branchKey === 'FAIL' && source.rules.some(rule => rule.failureReason) ? [{ ruleSet: source, edge: e, tree }] : [];
+    });
+  }
+
+  function subtreeFailureRoutes(subtreeNode, outcome) {
+    const subtree = data.trees.find(t => t.name === subtreeNode.subtree);
+    return subtree ? failureRoutesInto(subtree.name + '_' + outcome, subtree) : [];
+  }
+
+  const routeRuleSetLink = route =>
+    (route.tree === currentTree ? '' : esc(route.tree.name) + ' › ') + nodeLink(route.ruleSet);
 
   function reasonText(reason) {
     const rules = [...new Map(currentTree.nodes.flatMap(n => n.rules)
@@ -463,54 +493,55 @@ __STATUS_CARD_PREVIEW__
     return [...outcomes.values()].map(updaterOutcomeHtml).join('');
   }
 
-  function outcomeCardsHtml(n) {
-    const routes = routesInto(n.id);
-    if (data.statuses[n.id]) {
-      const outcome = { status: n.id };
-      const failureRoutes = routes.filter(r =>
-        r.edge.branchKey === 'FAIL' && r.ruleSet.rules.some(rule => rule.failureReason));
-      if (!failureRoutes.length || !showsFailureReasons(n.id)) return cardHtml(outcome, []);
+  // Cards for a fixed status outcome, one per combination of failure reasons the failure routes can set.
+  function failureCardsHtml(status, failureRoutes) {
+    const outcome = { status };
+    if (!failureRoutes.length || !showsFailureReasons(status)) return cardHtml(outcome, []);
 
-      const ruleSetGroups = new Map();
-      failureRoutes.forEach(route => {
-        const rulesWithFailureReasons = route.ruleSet.rules.filter(rule => rule.failureReason);
-        const combinations = route.ruleSet.rulesAreMutuallyExclusive
-          ? [[], ...rulesWithFailureReasons.map(rule => [rule])]
-          : rulesWithFailureReasons.reduce(
-            (subsets, rule) => subsets.concat(subsets.map(subset => [...subset, rule])),
-            [[]]);
-        const cards = new Map();
-        combinations.slice(1).forEach(rules => {
-          const failureReasons = [...new Set(rules.map(rule => rule.failureReason))].sort();
-          const renderedCard = cardHtml(outcome, failureReasons);
-          const card = cards.get(renderedCard) || { renderedCard, conditions: new Map() };
-          card.conditions.set(JSON.stringify(rules.map(rule => rule.className).sort()), rules);
-          cards.set(renderedCard, card);
-        });
-
-        const cardList = [...cards.keys()].sort();
-        const key = JSON.stringify(cardList);
-        const group = ruleSetGroups.get(key) || {
-          cards: new Map(cardList.map(renderedCard => [renderedCard, { renderedCard, conditions: new Map() }])),
-        };
-        cards.forEach((card, renderedCard) => {
-          const groupedCard = group.cards.get(renderedCard);
-          card.conditions.forEach((rules, condition) =>
-            groupedCard.conditions.set(route.ruleSet.id + ':' + condition, { ruleSet: route.ruleSet, rules }));
-        });
-        ruleSetGroups.set(key, group);
+    const ruleSetGroups = new Map();
+    failureRoutes.forEach(route => {
+      const rulesWithFailureReasons = route.ruleSet.rules.filter(rule => rule.failureReason);
+      const combinations = route.ruleSet.rulesAreMutuallyExclusive
+        ? [[], ...rulesWithFailureReasons.map(rule => [rule])]
+        : rulesWithFailureReasons.reduce(
+          (subsets, rule) => subsets.concat(subsets.map(subset => [...subset, rule])),
+          [[]]);
+      const cards = new Map();
+      combinations.slice(1).forEach(rules => {
+        const failureReasons = [...new Set(rules.map(rule => rule.failureReason))].sort();
+        const renderedCard = cardHtml(outcome, failureReasons);
+        const card = cards.get(renderedCard) || { renderedCard, conditions: new Map() };
+        card.conditions.set(JSON.stringify(rules.map(rule => rule.className).sort()), rules);
+        cards.set(renderedCard, card);
       });
 
-      return [...ruleSetGroups.values()].map(({ cards }) => {
-        const cardsHtml = [...cards.values()].map(({ renderedCard, conditions: cardConditions }) => {
-          const triggers = [...cardConditions.values()].map(({ ruleSet, rules }) =>
-            '<li>' + nodeLink(ruleSet) + ': ' + rules.map(ruleLink).join(' and ') + '</li>').join('');
-          return '<div class="route"><p>Shown when these rules fail:</p><ul>' + triggers + '</ul>' +
-            renderedCard + '</div>';
-        }).join('');
-        return cardsHtml;
+      const cardList = [...cards.keys()].sort();
+      const key = JSON.stringify(cardList);
+      const group = ruleSetGroups.get(key) || {
+        cards: new Map(cardList.map(renderedCard => [renderedCard, { renderedCard, conditions: new Map() }])),
+      };
+      cards.forEach((card, renderedCard) => {
+        const groupedCard = group.cards.get(renderedCard);
+        card.conditions.forEach((rules, condition) =>
+          groupedCard.conditions.set(route.tree.name + ':' + route.ruleSet.id + ':' + condition, { route, rules }));
+      });
+      ruleSetGroups.set(key, group);
+    });
+
+    return [...ruleSetGroups.values()].map(({ cards }) => {
+      const cardsHtml = [...cards.values()].map(({ renderedCard, conditions: cardConditions }) => {
+        const triggers = [...cardConditions.values()].map(({ route, rules }) =>
+          '<li>' + routeRuleSetLink(route) + ': ' + rules.map(ruleLink).join(' and ') + '</li>').join('');
+        return '<div class="route"><p>Shown when these rules fail:</p><ul>' + triggers + '</ul>' +
+          renderedCard + '</div>';
       }).join('');
-    }
+      return cardsHtml;
+    }).join('');
+  }
+
+  function outcomeCardsHtml(n) {
+    if (data.statuses[n.id]) return failureCardsHtml(n.id, failureRoutesInto(n.id));
+    const routes = routesInto(n.id);
     const updaterCards = updaterCardsHtml(routes);
     if (updaterCards) return updaterCards;
     const earlier = new Map();
@@ -613,41 +644,62 @@ __STATUS_CARD_PREVIEW__
   // ---------- Simulation ----------
   // Mirrors RuleSetNode.eval / RulesEngine.execute: a RuleSet PASSes only if none of its rules FAIL,
   // then follows the PASS/FAIL edge (via its context updater, if any) until an outcome is reached.
-  // Rule results are keyed by rule class, so a rule shared by several RuleSets has a single result.
+  // Rule results are keyed by rule class, so a rule shared by several RuleSets, including those in subtrees, has a
+  // single result. A subtree call is simulated by evaluating the subtree with the same rule results; the outcome it
+  // reaches selects the caller's branch, as SubtreeNode.eval does.
   const simCheckbox = document.getElementById('simulate');
   const failing = new Set();
   let simMode = false;
   let simTarget = null;
 
-  function simulate() {
-    const byId = new Map(currentTree.nodes.map(n => [n.id, n]));
-    const outEdges = id => currentTree.edges.filter(e => e.from === id);
-    const incoming = new Set(currentTree.edges.map(e => e.to));
-    const root = currentTree.nodes.find(n => !incoming.has(n.id)) || currentTree.nodes[0];
+  const treeByName = name => data.trees.find(t => t.name === name);
+
+  function treeRoot(tree) {
+    const incoming = new Set(tree.edges.map(e => e.to));
+    return tree.nodes.find(n => !incoming.has(n.id)) || tree.nodes[0];
+  }
+
+  // The caller's branch for a subtree outcome node. Outcome node ids are the subtree name followed by the status name.
+  const subtreeBranch = (subtree, outcomeId) =>
+    outcomeId && outcomeId.startsWith(subtree.name + '_') ? outcomeId.substring(subtree.name.length + 1) : null;
+
+  const subtreeOptions = node => currentTree.edges.filter(e => e.from === node.id).map(e => e.branchKey);
+
+  // Follows the tree using the current rule results. A SUBTREE step holds the steps taken inside the subtree and the
+  // branch its outcome selects.
+  function simulateTree(tree, target = null) {
+    const byId = new Map(tree.nodes.map(n => [n.id, n]));
+    const outEdges = id => tree.edges.filter(e => e.from === id);
     const steps = [];
     const pathEdges = [];
-    let id = root.id;
+    let id = treeRoot(tree)?.id;
     let lastUpdater = null;
     let guard = 0;
     while (id && guard++ < 200) {
       const n = byId.get(id);
-      let edge;
+      let branch;
       if (n.kind === 'RULE_SET') {
         const failed = n.rules.filter(r => failing.has(r.className));
-        const status = failed.length ? 'FAIL' : 'PASS';
-        steps.push({ node: n, status: status, failed: failed });
-        if (id === simTarget) break;
-        const updater = status === 'PASS' ? n.onPass : n.onFail;
+        branch = failed.length ? 'FAIL' : 'PASS';
+        steps.push({ node: n, tree: tree, status: branch, failed: failed });
+        if (id === target) break;
+        const updater = branch === 'PASS' ? n.onPass : n.onFail;
         if (updater) lastUpdater = updater;
-        edge = outEdges(id).find(e => e.branchKey === status);
+      } else if (n.kind === 'SUBTREE') {
+        const subtree = treeByName(n.subtree);
+        const nested = subtree ? simulateTree(subtree).steps : [];
+        branch = subtree ? subtreeBranch(subtree, nested[nested.length - 1]?.node.id) : null;
+        steps.push({ node: n, tree: tree, nested: nested, outcome: branch });
+        if (id === target) break;
       } else if (n.kind === 'CONTEXT_UPDATER') {
-        steps.push({ node: n });
-        if (id === simTarget) break;
-        edge = outEdges(id).find(e => e.branchKey === 'CONTINUE');
+        steps.push({ node: n, tree: tree });
+        if (id === target) break;
+        branch = 'CONTINUE';
       } else {
-        steps.push({ node: n });
+        steps.push({ node: n, tree: tree });
         break;
       }
+      const edge = outEdges(id).find(e => e.branchKey === branch);
       if (!edge) break;
       pathEdges.push(edge);
       id = edge.to;
@@ -655,57 +707,78 @@ __STATUS_CARD_PREVIEW__
     return { steps: steps, pathEdges: pathEdges, lastUpdater: lastUpdater };
   }
 
-  function findRuleFailuresForNode(targetId) {
-    const nodes = new Map(currentTree.nodes.map(n => [n.id, n]));
-    const outgoingEdges = new Map();
-    currentTree.edges.forEach(edge => {
-      const edges = outgoingEdges.get(edge.from) || [];
-      edges.push(edge);
-      outgoingEdges.set(edge.from, edges);
-    });
-    const incoming = new Set(currentTree.edges.map(e => e.to));
-    const root = currentTree.nodes.find(n => !incoming.has(n.id)) || currentTree.nodes[0];
+  const simulate = () => simulateTree(currentTree, simTarget);
 
-    function searchPath(nodeId, passedRules, failureConstraints, visitedNodes) {
-      if (visitedNodes.has(nodeId)) return null;
-      if (nodeId === targetId) {
-        const requiredFailures = new Set([...failing].filter(rule => !passedRules.has(rule)));
-        for (const rulesThatCanFail of failureConstraints) {
-          if (!rulesThatCanFail.some(rule => requiredFailures.has(rule))) {
-            requiredFailures.add(rulesThatCanFail.find(rule => !passedRules.has(rule)));
-          }
+  // Every step taken, including those inside subtrees, in evaluation order.
+  const flattenSteps = steps => steps.flatMap(s => [s, ...(s.nested ? flattenSteps(s.nested) : [])]);
+
+  // Finds rule results, close to the current ones, for a consistent path to targetId in the current tree.
+  // A path through a subtree call must reach the subtree outcome for the branch it takes. If branchKey is given,
+  // the path must also leave the target (a subtree call) by that branch.
+  function findRuleFailuresForNode(targetId, branchKey = null) {
+    function finish(state) {
+      const requiredFailures = new Set([...failing].filter(rule => !state.passedRules.has(rule)));
+      for (const rulesThatCanFail of state.failureConstraints) {
+        if (!rulesThatCanFail.some(rule => requiredFailures.has(rule))) {
+          requiredFailures.add(rulesThatCanFail.find(rule => !state.passedRules.has(rule)));
         }
-        return requiredFailures;
       }
-      const node = nodes.get(nodeId);
+      return { failures: requiredFailures };
+    }
+
+    function preferredBranch(node) {
+      if (node.kind === 'SUBTREE') {
+        const subtree = treeByName(node.subtree);
+        const nested = subtree ? simulateTree(subtree).steps : [];
+        return subtree ? subtreeBranch(subtree, nested[nested.length - 1]?.node.id) : null;
+      }
+      return node.rules.some(r => failing.has(r.className)) ? 'FAIL' : 'PASS';
+    }
+
+    function searchPath(tree, nodeId, state, visitedNodes, onOutcome) {
+      const isTarget = tree === currentTree && nodeId === targetId;
+      if (isTarget && !branchKey) return finish(state);
+      if (visitedNodes.has(nodeId)) return null;
+      const node = tree.nodes.find(n => n.id === nodeId);
       if (!node) return null;
+      if (node.kind === 'OUTCOME') return onOutcome(nodeId, state);
       const nextVisitedNodes = new Set(visitedNodes).add(nodeId);
-      const edges = [...(outgoingEdges.get(nodeId) || [])];
-      const preferred = node.rules.some(r => failing.has(r.className)) ? 'FAIL' : 'PASS';
-      edges.sort((a, b) => (a.branchKey === preferred ? -1 : 0) - (b.branchKey === preferred ? -1 : 0));
+      const preferred = preferredBranch(node);
+      const edges = tree.edges.filter(e => e.from === nodeId && (!isTarget || e.branchKey === branchKey))
+        .sort((a, b) => (a.branchKey === preferred ? -1 : 0) - (b.branchKey === preferred ? -1 : 0));
       for (const edge of edges) {
-        let nextPassedRules = passedRules;
-        let nextFailureConstraints = failureConstraints;
-        if (node.kind === 'RULE_SET') {
+        const next = nextState => isTarget ? finish(nextState) :
+          searchPath(tree, edge.to, nextState, nextVisitedNodes, onOutcome);
+        let result = null;
+        if (node.kind === 'SUBTREE') {
+          const subtree = treeByName(node.subtree);
+          if (!subtree) continue;
+          result = searchPath(subtree, treeRoot(subtree).id, state, new Set(),
+            (outcomeId, nextState) => subtreeBranch(subtree, outcomeId) === edge.branchKey ? next(nextState) : null);
+        } else if (node.kind === 'RULE_SET') {
           const rules = node.rules.map(r => r.className);
+          let nextState;
           if (edge.branchKey === 'PASS') {
-            nextPassedRules = new Set([...passedRules, ...rules]);
+            nextState = { ...state, passedRules: new Set([...state.passedRules, ...rules]) };
           } else if (edge.branchKey === 'FAIL' && rules.length) {
-            nextFailureConstraints = [...failureConstraints, rules];
+            nextState = { ...state, failureConstraints: [...state.failureConstraints, rules] };
           } else {
             continue;
           }
-          if (nextFailureConstraints.some(rulesThatCanFail => rulesThatCanFail.every(rule => nextPassedRules.has(rule)))) continue;
-        } else if (node.kind !== 'CONTEXT_UPDATER' || edge.branchKey !== 'CONTINUE') {
-          continue;
+          if (nextState.failureConstraints.some(rulesThatCanFail =>
+            rulesThatCanFail.every(rule => nextState.passedRules.has(rule)))) continue;
+          result = next(nextState);
+        } else if (node.kind === 'CONTEXT_UPDATER' && edge.branchKey === 'CONTINUE') {
+          result = next(state);
         }
-        const result = searchPath(edge.to, nextPassedRules, nextFailureConstraints, nextVisitedNodes);
         if (result) return result;
       }
       return null;
     }
 
-    return root ? searchPath(root.id, new Set(), [], new Set()) : null;
+    const root = treeRoot(currentTree);
+    return root ? searchPath(currentTree, root.id, { passedRules: new Set(), failureConstraints: [] }, new Set(),
+      () => null) : null;
   }
 
   function badge(status) {
@@ -734,7 +807,8 @@ __STATUS_CARD_PREVIEW__
     if (outcomes.length > 1) {
       html;
     }
-    const previousRuleSet = res.steps.filter(s => s.node.kind === 'RULE_SET').pop();
+    // A subtree returns the failure reasons of its last failing rule set, so look inside subtrees too
+    const previousRuleSet = flattenSteps(res.steps).filter(s => s.node.kind === 'RULE_SET').pop();
     const reasons = (previousRuleSet?.failed || []).map(r => r.failureReason).filter(Boolean);
     return html + outcomes.map(o => outcomePreviewHtml(o, reasons, true)).join('') + '</div>';
   }
@@ -744,6 +818,12 @@ __STATUS_CARD_PREVIEW__
   }
 
   function traceStepHtml(step, res) {
+    if (step.node.kind === 'SUBTREE') {
+      const nested = { steps: step.nested };
+      return '<li>Called ' + nodeLink(step.node) + ' ' + badge('SUBTREE') + '<ol class="trace">' +
+        step.nested.filter(s => s.node.kind !== 'OUTCOME').map(s => traceStepHtml(s, nested)).join('') + '</ol>' +
+        (step.outcome ? 'Returned ' + enumHtml(step.outcome) : 'No subtree outcome reached') + '</li>';
+    }
     if (step.node.kind === 'RULE_SET') {
       if (step.failed.length) return step.failed.map(rule =>
         '<li>' + sourceTextLink(failureDescription([rule]), rule.sourcePath) + ' ' + badge('FAIL') + '</li>').join('');
@@ -790,26 +870,51 @@ __STATUS_CARD_PREVIEW__
       '<h3>Rules</h3>' +
       '<p>You can change the selected path by clicking on the &#39;Pass&#39; and &#39;Fail&#39; buttons to the left of the rules.</p>';
 
-    currentTree.nodes.filter(n => n.kind === 'RULE_SET').forEach(n => {
-      const status = statusById.get(n.id);
-      html += '<div class="sim-group ' + (status ? 'visited' : 'skipped') + '" id="sim-' + esc(n.id) + '">' +
-        '<h4><span>' + sourceTextLink(n.title, n.sourcePath) + '</span>' + badge(status) + '</h4>';
-      if (n.rules.length === 0) html += '<div class="muted" style="font-size:12px">(no rules – always PASS)</div>';
-      n.rules.forEach(r => {
-        const fail = failing.has(r.className);
-        html += '<div class="sim-rule"><button class="' + (fail ? 'fail' : 'pass') + '" data-rule="' + esc(r.className) + '">' +
-          (fail ? 'FAIL' : 'PASS') + '</button><span>' +
-          (r.sourcePath ? '<a href="' + esc(r.sourcePath) + '" target="_blank" rel="noopener noreferrer">' +
-            esc(r.description) + '</a>' : esc(r.description)) + '</span></div>';
-      });
-      html += '</div>';
-    });
+    const stepsById = new Map(res.steps.map(s => [s.node.id, s]));
+    html += currentTree.nodes.filter(n => n.kind === 'RULE_SET' || n.kind === 'SUBTREE')
+      .map(n => simGroupHtml(n, '', stepsById.get(n.id))).join('');
     panelContent.innerHTML = html;
     updateUrl();
   }
 
+  // The rules of a rule set, or of the rule sets in a called subtree, with the step that reached it (if any).
+  // Ids of groups inside a subtree are prefixed with the calling node ids, so repeated calls stay distinct.
+  function simGroupHtml(n, idPrefix, step) {
+    let html = '<div class="sim-group ' + (step ? 'visited' : 'skipped') + '" id="sim-' + esc(idPrefix + n.id) + '">';
+    if (n.kind === 'SUBTREE') {
+      const subtree = treeByName(n.subtree);
+      const nestedById = new Map((step?.nested || []).map(s => [s.node.id, s]));
+      html += '<h4><span>' + sourceTextLink(n.title, n.sourcePath) + '</span>' +
+        (step?.outcome ? '<span class="badge subtree">' + esc(step.outcome) + '</span>' : badge()) + '</h4>' +
+        '<div class="muted" style="font-size:12px">Subtree call: the rules below decide which outcome it returns.</div>';
+      if (subtree) {
+        html += subtree.nodes.filter(sn => sn.kind === 'RULE_SET' || sn.kind === 'SUBTREE')
+          .map(sn => simGroupHtml(sn, idPrefix + n.id + '--', nestedById.get(sn.id))).join('');
+      }
+      return html + '</div>';
+    }
+    html += '<h4><span>' + sourceTextLink(n.title, n.sourcePath) + '</span>' + badge(step?.status) + '</h4>';
+    if (n.rules.length === 0) html += '<div class="muted" style="font-size:12px">(no rules – always PASS)</div>';
+    n.rules.forEach(r => {
+      const fail = failing.has(r.className);
+      html += '<div class="sim-rule"><button class="' + (fail ? 'fail' : 'pass') + '" data-rule="' + esc(r.className) + '">' +
+        (fail ? 'FAIL' : 'PASS') + '</button><span>' +
+        (r.sourcePath ? '<a href="' + esc(r.sourcePath) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(r.description) + '</a>' : esc(r.description)) + '</span></div>';
+    });
+    return html + '</div>';
+  }
+
+  // Rule classes in a tree and the subtrees it calls.
+  function treeRuleClasses(tree, seen = new Set()) {
+    if (!tree || seen.has(tree.name)) return [];
+    seen.add(tree.name);
+    return tree.nodes.flatMap(n =>
+      n.kind === 'SUBTREE' ? treeRuleClasses(treeByName(n.subtree), seen) : n.rules.map(r => r.className));
+  }
+
   function allRuleClasses() {
-    return [...new Set(currentTree.nodes.flatMap(n => n.rules.map(r => r.className)))];
+    return [...new Set(treeRuleClasses(currentTree))];
   }
 
   function updateUrl() {
@@ -871,7 +976,20 @@ __STATUS_CARD_PREVIEW__
       const currentPath = simulate().steps.some(step => step.node.id === target);
       const node = nodeById(target);
       if (currentPath) {
-        if (node.rules.length) {
+        if (node.kind === 'SUBTREE') {
+          // Choose rule results that make the subtree return its next outcome
+          const options = subtreeOptions(node);
+          const current = simulate().steps.find(step => step.node.id === target).outcome;
+          const result = options.map((_, i) => options[(options.indexOf(current) + 1 + i) % options.length])
+            .filter(option => option !== current)
+            .map(option => findRuleFailuresForNode(node.id, option)).find(Boolean);
+          if (result) {
+            failing.clear();
+            result.failures.forEach(rule => failing.add(rule));
+          }
+          simTarget = null;
+          renderSim(result ? '' : 'No consistent simulation path gives this subtree another outcome.');
+        } else if (node.rules.length) {
           const allFailing = node.rules.every(rule => failing.has(rule.className));
           node.rules.forEach(rule => {
             if (allFailing) failing.delete(rule.className); else failing.add(rule.className);
@@ -887,7 +1005,7 @@ __STATUS_CARD_PREVIEW__
           return;
         }
         failing.clear();
-        result.forEach(rule => failing.add(rule));
+        result.failures.forEach(rule => failing.add(rule));
         simTarget = null;
         renderSim();
       }
@@ -895,6 +1013,8 @@ __STATUS_CARD_PREVIEW__
       return;
     }
     resetSearch();
+    const tapped = nodeById(evt.target.id());
+    if (tapped.kind === 'SUBTREE') { openTree(tapped.subtree); return; }
     selectNode(evt.target);
   });
   cy.on('tap', evt => {
@@ -926,13 +1046,15 @@ __STATUS_CARD_PREVIEW__
       (name === 'CAS1' || name === 'CAS3') && tree.fullName ? tree.fullName + ' (' + name + ')' :
         name + (tree.fullName ? ' – ' + tree.fullName : '');
     const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER');
+    const hasSubtrees = tree.nodes.some(node => node.kind === 'SUBTREE');
     treeHeading.innerHTML = '<h1>' + esc(heading) + '</h1>' +
       (tree.description ? '<p class="muted">' + esc(tree.description) + '</p>' : '') +
       '<h3>How to read this graph</h3>' +
-      '<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>' +
+      '<p>There are ' + (2 + Number(hasContextUpdaters) + Number(hasSubtrees)) + ' types of nodes:</p>' +
       '<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as well as the previous and next rule sets.</li>' +
       '<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>' +
-      (hasContextUpdaters ? '<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>' : '') + '</ul>' +
+      (hasContextUpdaters ? '<li>Yellow nodes <strong>update the current status</strong> before evaluation continues.</li>' : '') +
+      (hasSubtrees ? '<li>Purple boxes with a double border are calls to a <strong>subtree</strong>. Select one to open the subtree; its outcome decides which way evaluation continues. In <strong>Simulate</strong> mode, its rules are listed with the others, so you can see which rules decide its outcome.</li>' : '') + '</ul>' +
       '<p>When a node is selected, the panel below shows a link to the corresponding rules in GitHub.</p>';
     treeExplanation.innerHTML = tree.explanation ?
       (tree.explanation.scenarioChangeDate ? '<p class="explanation-warning"><strong>This Explanation may be out of date.</strong> ' +
@@ -955,17 +1077,21 @@ __STATUS_CARD_PREVIEW__
     history.replaceState(null, '', location.pathname);
   }
 
-  document.getElementById('tree-cards').innerHTML = orderedTrees.map(t => {
+  const treeCardHtml = t => {
     return '<button class="tree-card" data-tree="' + esc(t.name) + '"><h2>' + esc(t.name) + '</h2>' +
       '<p class="full-name">' + esc(t.fullName) + '</p><p>' + esc(t.description) + '</p>' +
       (t.explanation?.scenarioChangeDate ? '<p class="explanation-warning"><strong>This Explanation may be out of date.</strong></p>' : '') +
       '<p class="muted">' + t.nodes.filter(n => n.kind === 'RULE_SET').length + ' rule sets, ' +
       t.nodes.filter(n => n.kind === 'OUTCOME').length + ' outcomes</p></button>';
-  }).join('');
-  document.getElementById('tree-cards').addEventListener('click', evt => {
+  };
+  const internalTrees = orderedTrees.filter(t => t.internal);
+  document.getElementById('tree-cards').innerHTML = orderedTrees.filter(t => !t.internal).map(treeCardHtml).join('');
+  document.getElementById('internal-tree-cards').innerHTML = internalTrees.map(treeCardHtml).join('');
+  document.getElementById('internal-trees').hidden = internalTrees.length === 0;
+  ['tree-cards', 'internal-tree-cards'].forEach(cardsId => document.getElementById(cardsId).addEventListener('click', evt => {
     const card = evt.target.closest('[data-tree]');
     if (card) openTree(card.getAttribute('data-tree'));
-  });
+  }));
   orderedTrees.forEach(t => treeSelect.add(new Option(t.name + (t.fullName ? ' – ' + t.fullName : ''), t.name)));
   treeSelect.addEventListener('change', evt => openTree(evt.target.value));
 

@@ -7,9 +7,11 @@ fun buildEligibilityTreeInfo(
   fullName: String = "Test tree",
   description: String = "A tree used in tests",
   displayOrder: Int = 1,
+  internal: Boolean = false,
 ) = EligibilityTreeInfo(
   id = id,
   fullName = fullName,
   description = description,
   displayOrder = displayOrder,
+  internal = internal,
 )

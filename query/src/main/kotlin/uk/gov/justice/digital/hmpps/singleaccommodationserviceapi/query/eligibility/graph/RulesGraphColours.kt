@@ -7,6 +7,8 @@ object RulesGraphColours {
   const val UPDATER_BORDER = "#c99a00"
   const val OUTCOME_FILL = "#d9f2d9"
   const val OUTCOME_BORDER = "#2e8b2e"
+  const val SUBTREE_FILL = "#f2e6f9"
+  const val SUBTREE_BORDER = "#8e44ad"
   const val PASS = "#2e8b2e"
   const val FAIL = "#c0392b"
   const val CONTINUE = "#0088ff"

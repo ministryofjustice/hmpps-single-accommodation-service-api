@@ -5,14 +5,14 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Fa
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasCurrentAccommodation
 
 @Component
-class CurrentAccommodationTypeIsCas2Rule : Rule<DomainData> {
+class CurrentAccommodationTypeIsCas2Rule : Rule<HasCurrentAccommodation> {
   override val description = "FAIL if the person is in CAS2"
   override val failureReason = FailureReason.IN_CAS2_ACCOMMODATION
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasCurrentAccommodation): RuleResult {
     val isFail = data.currentAccommodationTypeEntity?.isCas2 == true
     return RuleResult(
       description = description,

@@ -5,15 +5,15 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasCurrentAccommodation
 import java.time.Clock
 import java.time.LocalDate
 
 @Component
-class LeavingOutside12WeeksRule(val clock: Clock) : Rule<DomainData> {
+class LeavingOutside12WeeksRule(val clock: Clock) : Rule<HasCurrentAccommodation> {
   override val description = "FAIL if the leaving date is more than 12 weeks from today"
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasCurrentAccommodation): RuleResult {
     val today = LocalDate.now(clock)
     return RuleResult(
       description = description,

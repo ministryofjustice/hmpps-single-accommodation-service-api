@@ -154,14 +154,14 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
   }
 
   private fun label(node: GraphNode): String = when (node.kind) {
-    GraphNodeKind.RULE_SET -> nodeLabel(node)
+    GraphNodeKind.RULE_SET, GraphNodeKind.SUBTREE -> nodeLabel(node)
     GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER -> boldUiStatuses(nodeLabel(node))
   }
 
   /** Plain-text node label, shared with [RulesGraphHtmlRenderer] so both graphs show the same content. */
   internal fun nodeLabel(node: GraphNode): String = when (node.kind) {
     GraphNodeKind.RULE_SET -> ruleSetLabel(node)
-    GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER -> node.title
+    GraphNodeKind.OUTCOME, GraphNodeKind.CONTEXT_UPDATER, GraphNodeKind.SUBTREE -> node.title
   }
 
   private val edgeStyles =
@@ -177,12 +177,16 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     "updaterNode" to
       "fill:${RulesGraphColours.UPDATER_FILL},stroke:${RulesGraphColours.UPDATER_BORDER}," +
       "color:${RulesGraphColours.TEXT}",
+    "subtreeNode" to
+      "fill:${RulesGraphColours.SUBTREE_FILL},stroke:${RulesGraphColours.SUBTREE_BORDER}," +
+      "color:${RulesGraphColours.TEXT}",
   )
 
   private fun nodeStyleClass(node: GraphNode): String = when (node.kind) {
     GraphNodeKind.RULE_SET -> "ruleSetNode"
     GraphNodeKind.OUTCOME -> "outcomeNode"
     GraphNodeKind.CONTEXT_UPDATER -> "updaterNode"
+    GraphNodeKind.SUBTREE -> "subtreeNode"
   }
 
   // Longest names first so e.g. "Placement Request Not Started" wins over "Not Started"
@@ -200,7 +204,11 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
       if (node.kind == GraphNodeKind.RULE_SET) "<div style='text-align:left'>${label(node)}</div>" else label(node),
     )
     val roundBox = node.kind == GraphNodeKind.RULE_SET
-    return if (roundBox) "(\"$text\")" else "[\"$text\"]"
+    return when {
+      node.kind == GraphNodeKind.SUBTREE -> "[[\"$text\"]]"
+      roundBox -> "(\"$text\")"
+      else -> "[\"$text\"]"
+    }
   }
 
   private fun ruleSetLabel(node: GraphNode): String {
@@ -220,6 +228,7 @@ object RulesGraphMarkdownRenderer : RulesGraphRenderer {
     val kind = when (node.kind) {
       GraphNodeKind.RULE_SET -> "RuleSet"
       GraphNodeKind.OUTCOME -> "Outcome"
+      GraphNodeKind.SUBTREE -> "Subtree"
     }
     val ruleSetClassName = node.ruleSet?.javaClass?.simpleName?.takeIf { it.isNotEmpty() }?.let { " `$it`" } ?: ""
     val title = node.title.replace(Regex("""\s*\n\s*"""), " ")

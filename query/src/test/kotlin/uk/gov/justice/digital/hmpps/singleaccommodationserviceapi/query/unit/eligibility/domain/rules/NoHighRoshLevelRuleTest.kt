@@ -8,6 +8,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Fa
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.RiskLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoHighRoshLevelRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.toCas2EligibilityInput
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
@@ -20,7 +21,7 @@ class NoHighRoshLevelRuleTest {
   fun `person passes when they have a high ROSH level`() {
     val data = buildDomainData(roshLevel = buildRoshLevel(code = RiskLevel.HIGH.code))
 
-    assertThat(rule.evaluate(data))
+    assertThat(rule.evaluate(data.toCas2EligibilityInput()))
       .isEqualTo(RuleResult(description = description, ruleStatus = RuleStatus.PASS))
   }
 
@@ -29,7 +30,7 @@ class NoHighRoshLevelRuleTest {
   fun `person fails when they have a non-high ROSH level`(riskLevel: RiskLevel) {
     val data = buildDomainData(roshLevel = buildRoshLevel(code = riskLevel.code))
 
-    assertThat(rule.evaluate(data)).isEqualTo(
+    assertThat(rule.evaluate(data.toCas2EligibilityInput())).isEqualTo(
       RuleResult(
         description = description,
         ruleStatus = RuleStatus.FAIL,
@@ -42,7 +43,7 @@ class NoHighRoshLevelRuleTest {
   fun `person fails when they have no ROSH level`() {
     val data = buildDomainData(roshLevel = null)
 
-    assertThat(rule.evaluate(data)).isEqualTo(
+    assertThat(rule.evaluate(data.toCas2EligibilityInput())).isEqualTo(
       RuleResult(
         description = description,
         ruleStatus = RuleStatus.FAIL,

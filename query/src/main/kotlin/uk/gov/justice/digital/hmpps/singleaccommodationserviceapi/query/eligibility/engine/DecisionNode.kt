@@ -98,3 +98,34 @@ class RuleSetNode<I, S : EligibilityTreeResultStatus>(
     }
   }
 }
+
+/**
+ * Node that evaluates a subtree and branches based on the status it returns.
+ *
+ * The subtree receives mapped input in a fresh context, without the caller's provisional result.
+ * The selected branch resumes evaluation with the original parent input.
+ *
+ * @param PI Input type of the parent tree.
+ * @param PS Result status type of the parent tree, returned by the selected branch.
+ * @param CI Input type of the subtree, produced by the input mapper from [PI].
+ * @param CS Result status type of the subtree, used to select the parent branch.
+ */
+class SubtreeNode<PI, PS : EligibilityTreeResultStatus, CI, CS : EligibilitySubTreeResultStatus> internal constructor(
+  val provider: EligibilityTreeProvider<CI, CS>,
+  private val inputMapper: (PI) -> CI,
+  val branches: Map<out EligibilitySubTreeResultStatus, DecisionNode<PI, PS>>,
+) : DecisionNode<PI, PS> {
+  internal fun branchFor(status: EligibilitySubTreeResultStatus): DecisionNode<PI, PS> = requireNotNull(branches[status]) {
+    "No branch for status ${status.name} returned by subtree ${provider.treeInfo.id}"
+  }
+
+  override fun eval(context: EvaluationContext<PI, PS>): EligibilityTreeResult<PS> {
+    val result = provider.tree().eval(provider.initialContext(inputMapper(context.data)))
+    val nextContext = if (result.serviceStatus.hasFailureReasons) {
+      context.withFailureReasons(result.failureReasons)
+    } else {
+      context
+    }
+    return branchFor(result.serviceStatus).eval(nextContext)
+  }
+}

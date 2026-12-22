@@ -21,6 +21,7 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(graphs.map { it.treeName }).containsExactly(
               "CAS1",
               "CAS2",
+              "CAS2_ELIGIBILITY",
               "CAS3",
               "CRS",
               "DTR",
@@ -41,7 +42,20 @@ class EligibilityRulesGraphGenerationTest {
               "document.getElementById('return-home').addEventListener('click', goHome)",
               "<h3>How to read this graph</h3>",
               "const hasContextUpdaters = tree.nodes.some(node => node.kind === 'CONTEXT_UPDATER')",
-              "'<p>There are ' + (hasContextUpdaters ? '3' : '2') + ' types of nodes:</p>'",
+              "Purple boxes with a double border are calls to a <strong>subtree</strong>.",
+              "<h2>Internal trees</h2>",
+              "const internalTrees = orderedTrees.filter(t => t.internal)",
+              "if (tapped.kind === 'SUBTREE') { openTree(tapped.subtree); return; }",
+              "In <strong>Simulate</strong> mode, its rules are listed with the others, so you can see which rules " +
+                "decide its outcome.",
+              "const nested = subtree ? simulateTree(subtree).steps : [];",
+              "subtreeBranch(subtree, outcomeId) === edge.branchKey ? next(nextState) : null",
+              "Subtree call: the rules below decide which outcome it returns.",
+              "n.kind === 'SUBTREE' ? treeRuleClasses(treeByName(n.subtree), seen) : n.rules.map(r => r.className)",
+              "if (source.kind === 'SUBTREE') return subtreeFailureRoutes(source, e.branchKey);",
+              "return subtree ? failureRoutesInto(subtree.name + '_' + outcome, subtree) : [];",
+              "if (data.statuses[n.id]) return failureCardsHtml(n.id, failureRoutesInto(n.id));",
+              "const previousRuleSet = flattenSteps(res.steps).filter(s => s.node.kind === 'RULE_SET').pop();",
               "<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as " +
                 "well as the previous and next rule sets.</li>",
               "<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>",
@@ -123,11 +137,17 @@ class EligibilityRulesGraphGenerationTest {
                   "process, from application through assessment, offer and arrival.",
               )
             val cas2Nodes = trees.getValue("CAS2")["nodes"].toList()
-            val currentAccommodation = cas2Nodes.single {
+            val cas2EligibilityNodes = trees.getValue("CAS2_ELIGIBILITY")["nodes"].toList()
+            val currentAccommodation = cas2EligibilityNodes.single {
               it["title"].asText() == "PASS if the person is not in CAS2, CAS3 or the community"
             }
             assertThat(currentAccommodation["rulesAreMutuallyExclusive"].asBoolean()).isTrue()
             assertThat(currentAccommodation["sourcePath"].asText()).endsWith("/trees/Cas2EligibilityTreeProvider.kt")
+            assertThat(trees.getValue("CAS2_ELIGIBILITY")["internal"].asBoolean()).isTrue()
+            assertThat(trees.values.filter { it["internal"].asBoolean() }.map { it["name"].asText() })
+              .containsExactly("CAS2_ELIGIBILITY")
+            assertThat(cas2EligibilityNodes.filter { it["kind"].asText() == "OUTCOME" }.map { it["title"].asText() })
+              .containsExactlyInAnyOrder("ELIGIBLE", "NOT_ELIGIBLE")
             val cas2Titles = cas2Nodes.map { it["title"].asText() }
             assertThat(cas2Titles).contains(
               "Awaiting arrival",
@@ -162,18 +182,25 @@ class EligibilityRulesGraphGenerationTest {
             val cas2PpcNode = cas2Nodes.single {
               it["title"].asText() == "PASS if the PPC outcome does not require enhanced supervision"
             }
-            val cas2FirstEligibilityCheck =
-              cas2Nodes.single { it["title"].asText() == "PASS if the person is eligible" }
+            val subtree = cas2Nodes.single { it["title"].asText() == "CAS2 eligibility checks" }
+            val leavingWithin15Days = cas2Nodes.single {
+              it["title"].asText() == "PASS if the leaving date is missing or within 15 days of today"
+            }
+            assertThat(subtree["kind"].asText()).isEqualTo("SUBTREE")
+            assertThat(subtree["subtree"].asText()).isEqualTo("CAS2_ELIGIBILITY")
+            assertThat(data["statuses"].has("ELIGIBLE")).isFalse()
+            assertThat(data["statuses"].has("NOT_ELIGIBLE")).isFalse()
             val cas2Edges = trees.getValue("CAS2")["edges"].toList().map {
               Triple(it["from"].asText(), it["branchKey"].asText(), it["to"].asText())
             }
             assertThat(cas2Edges).contains(
               Triple(cas2PpcRequired["id"].asText(), "FAIL", "CAS2_NOT_ELIGIBLE"),
-              Triple(cas2PpcRequired["id"].asText(), "PASS", cas2FirstEligibilityCheck["id"].asText()),
               Triple(cas2PpcAnswers["id"].asText(), "PASS", cas2PpcNode["id"].asText()),
               Triple(cas2PpcAnswers["id"].asText(), "FAIL", cas2PpcRequired["id"].asText()),
-              Triple(cas2PpcNode["id"].asText(), "PASS", cas2FirstEligibilityCheck["id"].asText()),
+              Triple(cas2PpcNode["id"].asText(), "PASS", subtree["id"].asText()),
               Triple(cas2PpcNode["id"].asText(), "FAIL", "CAS2_NOT_ELIGIBLE"),
+              Triple(subtree["id"].asText(), "ELIGIBLE", leavingWithin15Days["id"].asText()),
+              Triple(subtree["id"].asText(), "NOT_ELIGIBLE", "CAS2_NOT_ELIGIBLE"),
             )
             assertThat(cas2PpcNode["rules"].single()["failureReason"].asText())
               .isEqualTo("PPC_ENHANCED_SUPERVISION_REQUIRED")

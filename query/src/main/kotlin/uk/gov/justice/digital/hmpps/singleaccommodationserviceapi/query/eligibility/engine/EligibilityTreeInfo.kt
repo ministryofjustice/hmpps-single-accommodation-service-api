@@ -6,4 +6,6 @@ data class EligibilityTreeInfo(
   val fullName: String,
   val description: String,
   val displayOrder: Int,
+  /** Internal trees (e.g. subtrees) are only called by other trees and don't present a service of their own. */
+  val internal: Boolean = false,
 )
