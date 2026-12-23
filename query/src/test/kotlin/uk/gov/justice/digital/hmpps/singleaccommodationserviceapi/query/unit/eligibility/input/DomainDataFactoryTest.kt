@@ -16,7 +16,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factori
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.accommodation.AccommodationSummaryCalculator
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.aggregator.OrchestrationResultDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.commissionedrehabilitativeservices.CrsReferralStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.canonical.CanonicalAddressStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.corepersonrecord.canonical.CanonicalAddressUsage
@@ -30,8 +29,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1CaseSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1PlacementV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2MarkedAsArrived
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2SubmittedApplicationSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3PremisesSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCase
@@ -229,51 +226,7 @@ class DomainDataFactoryTest {
       )
 
       assertThat(result).isEqualTo(expected)
-      verify(exactly = 0) { userService.getStaffNameFromUsername(any()) }
       verify(exactly = 1) { publicProtectionCheckerQueryService.getAnswers(caseEntity) }
-    }
-
-    @Test
-    fun `resolves the name of the staff member who marked the CAS2 application as arrived`() {
-      val crn = "ABC123"
-      val cpr = buildCorePersonRecord()
-      val currentAccommodation = buildAccommodationSummaryDto()
-      val markedAsArrived = buildCas2MarkedAsArrived(arrivedByUsername = "ARRIVED_BY")
-      val cas2Application = buildCas2Application(
-        submittedApplication = buildCas2SubmittedApplicationSummary(
-          latestAssessmentStatus = Cas2AssessmentStatus.AWAITING_ARRIVAL,
-          markedArrived = markedAsArrived,
-        ),
-      )
-      val orchestrationDto = EligibilityOrchestrationDto(
-        crn = crn,
-        cpr = cpr,
-        tier = null,
-        cas1CaseSummary = null,
-        cas2Application = cas2Application,
-        cas3Application = null,
-        commissionedRehabilitativeServices = null,
-        cas3CurrentPremises = null,
-        prisoner = null,
-        sexualOffenceRegistrations = null,
-        case = null,
-      )
-      every {
-        accommodationSummaryCalculator.calculateCurrentAccommodation(crn, cpr.addresses, null, null, null)
-      } returns currentAccommodation
-      every {
-        accommodationSummaryCalculator.calculateNextAccommodations(crn, cpr.addresses, null, null, currentAccommodation)
-      } returns emptyList()
-      every { accommodationTypeRepository.findAll() } returns emptyList()
-      every { userService.getStaffNameFromUsername(markedAsArrived.arrivedByUsername) } returns "Arrived By"
-
-      val result = factory.buildDomainData(crn, orchestrationDto, caseEntity = null)
-
-      assertThat(result.cas2Application).isEqualTo(
-        buildCas2ApplicationDomainData(cas2Application, staffNameMarkedAsArrived = "Arrived By"),
-      )
-      verify(exactly = 1) { userService.getStaffNameFromUsername(markedAsArrived.arrivedByUsername) }
-      verify(exactly = 0) { publicProtectionCheckerQueryService.getAnswers(any()) }
     }
 
     @Test

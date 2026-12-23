@@ -68,8 +68,6 @@ fun buildCas1ApplicationDomainData(
 
 fun buildCas2ApplicationDomainData(
   application: Cas2Application = buildCas2Application(),
-  staffNameMarkedAsArrived: String? = null,
 ) = Cas2ApplicationDomainData(
   application = application,
-  staffNameMarkedAsArrived = staffNameMarkedAsArrived,
 )

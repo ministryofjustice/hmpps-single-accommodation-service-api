@@ -111,8 +111,7 @@ fun expectedGetEligibilityV2Response(
           "latestAssessmentStatus": "CANCELLED",
           "offerDeclinedReason": null,
           "cancelledReason": "cancelled reason",
-          "submittedAt": "2024-01-02T12:00:00Z",
-          "markedAsArrived": null
+          "submittedAt": "2024-01-02T12:00:00Z"
         },
         "cohort": "INTENSIVE_SUPERVISION_COURTS"
       }
@@ -769,7 +768,7 @@ fun expectedGetEligibilityV2NoPrisonerResponse(
         "serviceStatus": "CAS1_NOT_ELIGIBLE",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": ["HAS_NO_ROSH_LEVEL"]
+        "failureReasons": ["NOT_IN_PRISON"]
       },
       "actionPosition": -1,
       "cas1Application": null

@@ -256,10 +256,10 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         tierScore = if (s.isEligible) "A" else "D",
         sex = SexCode.M,
         currentAccommodation = buildAccommodationSummaryDto(
-          type = buildAccommodationTypeDto(code = "A02"),
+          type = buildAccommodationTypeDto(code = "HMP"),
           endDate = s.currentAccommodationEndDate,
         ),
-        currentAccommodationTypeEntity = "A02".toAccommodationTypeEntity(),
+        currentAccommodationTypeEntity = "HMP".toAccommodationTypeEntity(),
         cas1Application = cas1ApplicationDomainData,
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
         publicProtectionChecker = buildPublicProtectionCheckerAnswersDto(
@@ -300,6 +300,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
             ?.uiUrl
             ?: activeApplication?.uiUrl
         }
+
         else -> error("Unexpected CAS1 application URL: ${s.expectedCas1Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)

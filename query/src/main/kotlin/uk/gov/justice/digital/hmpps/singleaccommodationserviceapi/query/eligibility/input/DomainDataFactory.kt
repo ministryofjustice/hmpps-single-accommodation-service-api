@@ -38,11 +38,6 @@ class DomainDataFactory(
       eligibilityOrchestrationDto.cas1CaseSummary,
     )
 
-    val staffNameMarkedAsArrived =
-      eligibilityOrchestrationDto.cas2Application?.submittedApplication?.markedAsArrived?.let {
-        userService.getStaffNameFromUsername(it.arrivedByUsername)
-      }
-
     val currentAccommodationTypeEntity =
       accommodationTypeRepository.findAll().find { it.code == currentAccommodation?.type?.code }
 
@@ -65,7 +60,6 @@ class DomainDataFactory(
     val cas2ApplicationDomainData = eligibilityOrchestrationDto.cas2Application?.let {
       Cas2ApplicationDomainData(
         application = it,
-        staffNameMarkedAsArrived = staffNameMarkedAsArrived,
       )
     }
 

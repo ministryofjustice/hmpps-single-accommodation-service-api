@@ -143,7 +143,7 @@ class EligibilityRulesGraphGenerationTest {
               "PASS if the person is not Male",
               "PASS if the person's tier is A, B or C",
               "PASS if the person's tier is A, B, C or D",
-              "PASS if the person is in prison or CAS1",
+              "PASS if the person is in prison",
               "PASS if the person has a ROSH level",
             )
             assertThat(trees.values.filter { it["internal"].asBoolean() }.map { it["name"].asText() })

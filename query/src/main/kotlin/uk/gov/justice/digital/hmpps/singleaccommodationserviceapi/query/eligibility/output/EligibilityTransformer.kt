@@ -17,7 +17,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Ca
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas2ApplicationDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas2AssessmentStatusDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas2CohortDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas2MarkedAsArrivedDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas2ServiceResultWrapper
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas2StaffDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.Cas2SubmittedApplicationSummaryDto
@@ -49,7 +48,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1RequestForPlacementSummaryV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas1Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2MarkedAsArrived
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2Staff
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingPremises
@@ -398,18 +396,6 @@ object EligibilityTransformer {
       latestAssessmentStatus = toCas2AssessmentStatusDto(it.latestAssessmentStatus),
       offerDeclinedReason = it.offerDeclinedReason,
       cancelledReason = it.cancelledReason,
-      markedAsArrived = toCas2MarkedAsArrivedDto(it.markedAsArrived, cas2Application.staffNameMarkedAsArrived),
-    )
-  }
-
-  private fun toCas2MarkedAsArrivedDto(
-    markedAsArrived: Cas2MarkedAsArrived?,
-    staffNameMarkedAsArrived: String?,
-  ) = markedAsArrived?.let {
-    Cas2MarkedAsArrivedDto(
-      dateTime = it.dateTime,
-      arrivedByUsername = it.arrivedByUsername,
-      arrivedByName = staffNameMarkedAsArrived,
     )
   }
 

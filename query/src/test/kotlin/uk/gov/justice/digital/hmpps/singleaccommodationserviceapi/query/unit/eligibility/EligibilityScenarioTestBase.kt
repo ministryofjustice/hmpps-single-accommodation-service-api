@@ -234,10 +234,11 @@ abstract class EligibilityScenarioTestBase {
 
   protected fun String?.expandCurrentAccommodationType(): List<String?> = when (this) {
     "A10-A11" -> listOf("A10", "A11")
-    "notPrisonCas1OrCas2" -> "notPrisonOrCas1".expandCurrentAccommodationType()
-      .filterNot { it == "A10" || it == "A11" }
+    "notPrisonCas1OrCas2" -> "notPrison".expandCurrentAccommodationType()
+      .filterNot { it == "A10" || it == "A11" || it == "A02" }
 
-    "notPrisonOrCas1" -> listOf(
+    "notPrison" -> listOf(
+      "A02",
       "A16",
       "A10",
       "A11",
