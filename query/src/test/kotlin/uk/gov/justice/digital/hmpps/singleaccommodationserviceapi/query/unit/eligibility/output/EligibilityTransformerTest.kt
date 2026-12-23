@@ -30,7 +30,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factori
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas1RequestForPlacementSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas1StaffDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas2ApplicationDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas2MarkedAsArrivedDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas2StaffDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas2SubmittedApplicationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildCas3ApplicationDto
@@ -51,7 +50,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1RequestForPlacementSummaryV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas1SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2MarkedAsArrived
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2SubmittedApplicationSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3Application
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3ExternalPreviousBooking
@@ -88,7 +86,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factorie
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildPaServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildPpcServiceResultV2
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildServiceResultV2
-import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.util.UUID
@@ -247,46 +244,6 @@ class EligibilityTransformerTest {
 
       assertThat(result).isEqualTo(expectedServiceResultOrder)
     }
-  }
-
-  @Test
-  fun `transforms CAS2 arrival details including the resolved staff name`() {
-    val dateTime = Instant.parse("2026-11-10T12:00:00Z")
-    val arrivedByUsername = "ARRIVED_BY"
-    val arrivedByName = "Arrived By"
-    val cas2Application = buildCas2Application(
-      submittedApplication = buildCas2SubmittedApplicationSummary(
-        latestAssessmentStatus = Cas2AssessmentStatus.AWAITING_ARRIVAL,
-        markedArrived = buildCas2MarkedAsArrived(
-          dateTime = dateTime,
-          arrivedByUsername = arrivedByUsername,
-        ),
-      ),
-    )
-    val data = buildDomainData(
-      cas2Application = buildCas2ApplicationDomainData(cas2Application, staffNameMarkedAsArrived = arrivedByName),
-    )
-
-    val result = toEligibilityDto(
-      crn = "CRN123",
-      cas1 = buildEligibilityTreeResult(),
-      cas2 = buildEligibilityTreeResult(),
-      cas3 = buildEligibilityTreeResult(),
-      dtr = buildEligibilityTreeResult(),
-      crs = buildEligibilityTreeResult(),
-      pa = buildEligibilityTreeResult(),
-      ppc = buildEligibilityTreeResult(),
-      data = data,
-    )
-
-    assertThat(result.cas2.cas2Application?.submittedApplication?.markedAsArrived)
-      .isEqualTo(
-        buildCas2MarkedAsArrivedDto(
-          dateTime = dateTime,
-          arrivedByUsername = arrivedByUsername,
-          arrivedByName = arrivedByName,
-        ),
-      )
   }
 
   @Test

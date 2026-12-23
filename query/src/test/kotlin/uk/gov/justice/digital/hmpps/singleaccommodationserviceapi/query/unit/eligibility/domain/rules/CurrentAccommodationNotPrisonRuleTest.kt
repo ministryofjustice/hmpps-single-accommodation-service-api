@@ -4,34 +4,29 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import org.junit.jupiter.params.provider.ValueSource
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationNotPrisonOrCas1Rule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationNotPrisonRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 
-class CurrentAccommodationNotPrisonOrCas1RuleTest {
-  private val rule = CurrentAccommodationNotPrisonOrCas1Rule()
-  private val description = "FAIL if the person is not in prison or CAS1"
+class CurrentAccommodationNotPrisonRuleTest {
+  private val rule = CurrentAccommodationNotPrisonRule()
+  private val description = "FAIL if the person is not in prison"
 
   @ParameterizedTest
   @CsvSource(
-    "true, false, PASS",
-    "false, true, PASS",
-    "true, true, PASS",
-    "false, false, FAIL",
+    "true, PASS",
+    "false, FAIL",
   )
-  fun `eligibility uses the prison and CAS1 flags`(
+  fun `only prison accommodation passes`(
     isPrison: Boolean,
-    isCas1: Boolean,
     expectedStatus: RuleStatus,
   ) {
     val data = buildDomainData(
       currentAccommodationTypeEntity = buildAccommodationTypeEntity(
         isPrison = isPrison,
-        isCas1 = isCas1,
       ),
     )
 
@@ -40,27 +35,7 @@ class CurrentAccommodationNotPrisonOrCas1RuleTest {
         description = description,
         ruleStatus = expectedStatus,
         failureReason =
-        if (expectedStatus == RuleStatus.FAIL) FailureReason.NOT_IN_PRISON_OR_CAS1_ACCOMMODATION else null,
-      ),
-    )
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = ["A10", "A17"])
-  fun `CAS2 and CAS3 accommodation do not qualify`(code: String) {
-    val data = buildDomainData(
-      currentAccommodationTypeEntity = buildAccommodationTypeEntity(
-        code = code,
-        isCas2 = code == "A10",
-        isCas3 = code == "A17",
-      ),
-    )
-
-    assertThat(rule.evaluate(data)).isEqualTo(
-      RuleResult(
-        description = description,
-        ruleStatus = RuleStatus.FAIL,
-        failureReason = FailureReason.NOT_IN_PRISON_OR_CAS1_ACCOMMODATION,
+        if (expectedStatus == RuleStatus.FAIL) FailureReason.NOT_IN_PRISON else null,
       ),
     )
   }
@@ -73,7 +48,7 @@ class CurrentAccommodationNotPrisonOrCas1RuleTest {
       RuleResult(
         description = description,
         ruleStatus = RuleStatus.FAIL,
-        failureReason = FailureReason.NOT_IN_PRISON_OR_CAS1_ACCOMMODATION,
+        failureReason = FailureReason.NOT_IN_PRISON,
       ),
     )
   }

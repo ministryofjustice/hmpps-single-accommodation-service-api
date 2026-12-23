@@ -8,13 +8,12 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasCurrentAccommodation
 
 @Component
-class CurrentAccommodationNotPrisonOrCas1Rule : Rule<HasCurrentAccommodation> {
-  override val description = "FAIL if the person is not in prison or CAS1"
-  override val failureReason = FailureReason.NOT_IN_PRISON_OR_CAS1_ACCOMMODATION
+class CurrentAccommodationNotPrisonRule : Rule<HasCurrentAccommodation> {
+  override val description = "FAIL if the person is not in prison"
+  override val failureReason = FailureReason.NOT_IN_PRISON
 
   override fun evaluate(data: HasCurrentAccommodation): RuleResult {
-    val isFail = data.currentAccommodationTypeEntity?.isPrison != true &&
-      data.currentAccommodationTypeEntity?.isCas1 != true
+    val isFail = data.currentAccommodationTypeEntity?.isPrison != true
     return RuleResult(
       description = description,
       ruleStatus = if (isFail) RuleStatus.FAIL else RuleStatus.PASS,

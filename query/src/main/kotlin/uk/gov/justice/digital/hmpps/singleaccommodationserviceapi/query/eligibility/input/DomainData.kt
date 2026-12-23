@@ -64,5 +64,4 @@ data class Cas1ApplicationDomainData(
 
 data class Cas2ApplicationDomainData(
   val application: Cas2Application,
-  val staffNameMarkedAsArrived: String?,
 )

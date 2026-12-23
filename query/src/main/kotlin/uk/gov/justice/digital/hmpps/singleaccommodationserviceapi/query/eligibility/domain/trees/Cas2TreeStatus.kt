@@ -83,11 +83,6 @@ enum class Cas2TreeStatus(
     link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
     uiStatusName = "Awaiting arrival",
   ),
-  ARRIVED(
-    apiStatus = ServiceStatusV2.CAS2_ARRIVED,
-    link = Link(text = EligibilityKeys.VIEW_APPLICATION, type = LinkType.CAS2_VIEW_APPLICATION),
-    uiStatusName = "Arrived",
-  ),
   WITHDRAWN(
     apiStatus = ServiceStatusV2.CAS2_WITHDRAWN,
     link = Link(text = EligibilityKeys.START_NEW_APPLICATION, type = LinkType.CAS2_START_APPLICATION),

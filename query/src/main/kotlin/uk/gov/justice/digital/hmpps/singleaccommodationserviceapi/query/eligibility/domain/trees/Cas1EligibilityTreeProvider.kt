@@ -2,7 +2,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationNotPrisonOrCas1Rule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationNotPrisonRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.MaleRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoRoshLevelRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.TierNotAToCRule
@@ -19,7 +19,7 @@ class Cas1EligibilityTreeProvider(
   @param:Qualifier("defaultRulesEngine")
   private val engine: RulesEngine,
   private val noRoshLevel: NoRoshLevelRule,
-  private val currentAccommodationNotPrisonOrCas1: CurrentAccommodationNotPrisonOrCas1Rule,
+  private val currentAccommodationNotPrison: CurrentAccommodationNotPrisonRule,
   private val tierNotAToC: TierNotAToCRule,
   private val tierNotAToD: TierNotAToDRule,
   private val male: MaleRule,
@@ -54,21 +54,21 @@ class Cas1EligibilityTreeProvider(
       .onFail(notEligible)
       .build()
 
-    val inPrisonOrCas1 = builder
-      .ruleSet("PASS if the person is in prison or CAS1", currentAccommodationNotPrisonOrCas1)
+    val inPrison = builder
+      .ruleSet("PASS if the person is in prison", currentAccommodationNotPrison)
       .onPass(hasRoshLevel)
       .onFail(notEligible)
       .build()
 
     val tierAToC = builder
       .ruleSet("PASS if the person's tier is A, B or C", tierNotAToC)
-      .onPass(inPrisonOrCas1)
+      .onPass(inPrison)
       .onFail(notEligible)
       .build()
 
     val tierAToD = builder
       .ruleSet("PASS if the person's tier is A, B, C or D", tierNotAToD)
-      .onPass(inPrisonOrCas1)
+      .onPass(inPrison)
       .onFail(notEligible)
       .build()
 
