@@ -1,16 +1,17 @@
 # How the CAS1 rules graph determines a status
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 ## Purpose
 
-This document explains how the CAS1 (Approved Premises) tree in the eligibility rules engine turns a person's data into one CAS1 status, and why the tree is ordered the way it is. The tree is built in `Cas1TreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
+This document explains how the CAS1 (Approved Premises) tree in the eligibility rules engine turns a person's data into one CAS1 status, and why the tree is ordered the way it is. The tree is built in `Cas1TreeProvider`, and the person eligibility checks are built as a separate subtree in `Cas1EligibilityTreeProvider`; the interactive graph next to this panel is generated from that code, so the graph is always the source of truth for the exact shape.
 
 ## How to read the graph
 
 - A **ruleset** node contains one or more rules. If any rule fails, evaluation follows the **FAIL** edge; otherwise it follows the **PASS** edge.
 - **Naming:** a ruleset is named after what you need to pass it (for example "PASS if the person is not Male"). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `CAS1_ARRIVED`.
+- A **subtree** node runs another tree and follows the branch for the status it returns. The **CAS1 eligibility checks** subtree returns `ELIGIBLE` or `NOT_ELIGIBLE` (`Cas1EligibilityTreeStatus`) to this tree. These are internal outcomes, not API statuses or UI cards.
 - A **context updater** can set a provisional status, such as `CAS1_NOT_STARTED`, and evaluation continues; the provisional status is returned only if every later check passes. The `CAS1_UPCOMING` context updater is terminal and replaces that provisional status.
 - `CAS1_NOT_ELIGIBLE` is returned with the failure reason of the rule that failed.
 
@@ -92,12 +93,12 @@ If the current outcome is usable, the tree looks at the most advanced piece of w
 **Why:**
 
 - **Most advanced work first.** The practitioner's next action depends on the furthest point the case has reached. A departed placement means a new placement request is needed, even though the application is still active. That is why placement is checked before request for placement, and request for placement before the application.
-- **In-flight applications and submitted requests are not re-checked for eligibility.** This includes `STARTED` drafts: the practitioner has already begun the application, so the tree returns `CAS1_NOT_SUBMITTED` with a link to continue, even if the person is ineligible or the release date is more than 28 weeks away (scenarios 9 and 10). Submitted applications and placement requests likewise remain visible; an ineligible person with an `AWAITING_PLACEMENT` application still gets `CAS1_SUBMITTED` (scenario 1120).
+- **In-flight applications and submitted requests are not re-checked for eligibility.** This includes `STARTED` drafts: the practitioner has already begun the application, so the tree returns `CAS1_NOT_SUBMITTED` with a link to continue, even if the person is ineligible (scenario 10) or the release date is more than 28 weeks away (scenario 9). Submitted applications and placement requests likewise remain visible; an ineligible person with an `AWAITING_PLACEMENT` application still gets `CAS1_SUBMITTED` (scenario 1120).
 - **Statuses that continue to Stage 3 mean "start again".** A rejected, inapplicable or withdrawn application, or no active application, means a new application may be needed. That is only correct if the person is eligible and the timing is right.
 
 ### Stage 3: is the person eligible for CAS1?
 
-Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first check routes the case according to whether PPC answers have been submitted. When answers exist, PPC checks run first; when they do not, the person checks run first. The person checks run in the internal `CAS1_ELIGIBILITY` subtree, which starts with “PASS if the person is not Male” and ends with “PASS if the person has a ROSH level”. The subtree returns `ELIGIBLE` or `NOT_ELIGIBLE`; the parent tree maps the latter to `CAS1_NOT_ELIGIBLE` with the failed check's reason.
+Stage 3 is reached only with a provisional status of `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED`. The first check routes the case according to whether PPC answers have been submitted. When answers exist, PPC checks run first; when they do not, only the person checks run. The person checks run in the internal **CAS1 eligibility checks** subtree (`CAS1_ELIGIBILITY`, built in `Cas1EligibilityTreeProvider`), which starts with “PASS if the person is not Male” and ends with “PASS if the person has a ROSH level”. The parent maps `DomainData` to `Cas1EligibilityInput` when it reaches the subtree, and the subtree starts with a fresh context. The subtree returns `ELIGIBLE` or `NOT_ELIGIBLE`; the parent tree maps `NOT_ELIGIBLE` to `CAS1_NOT_ELIGIBLE` with the failed check's reason.
 
 The person checks:
 
@@ -123,8 +124,8 @@ The person checks:
 - **Tier threshold by sex.** CAS1 is targeted at higher-tier cases. The threshold is A–C for male people and A–D for everyone else. Unknown sex uses the wider A–D rule, so a missing record never excludes someone who would otherwise qualify.
 - **Current accommodation.** The tree only offers CAS1 to people currently in prison or in CAS1 accommodation; anyone else fails this check.
 - **ROSH level.** The tree requires a recorded ROSH level before offering CAS1. Without one, the practitioner sees why the person is not eligible rather than being sent into an application that cannot progress.
-- **Order of the checks.** When PPC answers exist, they take priority, so a PPC failure is reported even if a person check would also fail. When they are missing, the person checks still run, so a person who would fail CAS1 anyway gets the real reason rather than `NO_PPC_ANSWERS`. This matters because, in that case, the PPC tree returns `PPC_NOT_ELIGIBLE` (`CAS1_NOT_STARTABLE`), so asking the practitioner to complete the PPC would be a dead end. The graph shows the PPC answers gate twice: the second gate is reached after the person checks and reports `NO_PPC_ANSWERS` only when those checks pass.
-- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` builds the same parent tree without the PPC checks: Stage 3 runs the `CAS1_ELIGIBILITY` subtree, then goes to Stage 4. The PPC tree uses it to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`. CAS2 and CAS3 use the same variant to decide whether missing PPC answers make them `NOT_ELIGIBLE` (`CAS1_STARTABLE`).
+- **Order of the checks.** When PPC answers exist, they take priority, so a PPC failure is reported even if a person check would also fail. When they are missing, the person checks still run, so a person who would fail CAS1 anyway gets the real reason rather than `NO_PPC_ANSWERS`. This matters because, in that case, the PPC tree returns `PPC_NOT_ELIGIBLE` (`CAS1_NOT_STARTABLE`), so asking the practitioner to complete the PPC would be a dead end. The graph shows the PPC answers gate once and the CAS1 eligibility checks subtree twice: after the PPC checks pass, `ELIGIBLE` goes to Stage 4; on the no-answers branch, `ELIGIBLE` goes to `CAS1_NOT_ELIGIBLE`, which reports `NO_PPC_ANSWERS` only because those checks passed.
+- **The PPC tree uses a variant without these PPC checks.** `treeIgnoringPpc()` returns the same parent tree built without the PPC checks (`build(applyPpcChecks = false)`): Stage 3 runs the CAS1 eligibility checks subtree, then goes to Stage 4. It is not exposed for graph generation. The PPC tree uses it, through `Cas1StatusNotUpcomingOrStartableRule`, to prompt the practitioner to complete the PPC when CAS1 would otherwise be `CAS1_NOT_STARTED`, `CAS1_APPLICATION_REJECTED` or `CAS1_UPCOMING`. CAS2 and CAS3 use the same rule, inverted, to decide whether missing PPC answers make them `CAS2_NOT_ELIGIBLE` or `CAS3_NOT_ELIGIBLE` with `CAS1_STARTABLE`.
 
 ### Stage 4: is it too early to act?
 
@@ -171,19 +172,19 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 | Scenario column | `DomainData` field |
 |---|---|
 | `cas1ActiveApplicationStatus` | `cas1Application.activeApplication.status` (blank means no active application) |
-| `isCurrentOutcomeStatusExpired` | `cas1Application.currentOutcomeApplication.status`: `TRUE` means the current outcome belongs to a separate `EXPIRED` application; `FALSE` means it belongs to the active application |
+| `isCurrentOutcomeStatusExpired` | `cas1Application.currentOutcomeApplication.status`: `TRUE` means the current outcome belongs to a separate `EXPIRED` application; `FALSE` means it belongs to the active application, or to another non-expired application when there is no active application. Ignored when there is no current outcome |
 | `cas1RequestForPlacementStatus` | `cas1Application.currentOutcome.requestForPlacement.status` (blank means no current outcome) |
 | `cas1PlacementStatus` | `cas1Application.currentOutcome.placement.status` (blank means none) |
 | `sex` | `sex` (`M` remains `M`; `notM` expands to blank, `F`, `N` and `NS`) |
 | `tierScore` | `tierScore` (`aToC`, `D`, `eToG` and `missingOrNotSupervised` expand to their individual values; any value outside A–C for male people or A–D otherwise fails) |
-| `currentAccommodationType` | `currentAccommodationTypeEntity` (`HMP` is a prison, `A02` is CAS1, `notPrisonOrCas1` is neither) |
+| `currentAccommodationType` | `currentAccommodation` and `currentAccommodationTypeEntity` (`HMP` is a prison, `A02` is CAS1, `notPrisonOrCas1` expands to accommodation types that are neither; blank means no current accommodation) |
 | `RiskLevel` | `roshLevel` (`true` expands to `LOW`, `MEDIUM`, `HIGH` and `VERY_HIGH`; `false` means blank) |
-| `currentAccommodationEndDate` | `currentAccommodation.endDate` |
+| `currentAccommodationEndDate` | `currentAccommodation.endDate` (not used when there is no current accommodation) |
 | `isImminentRisk` | `publicProtectionChecker.isImminentRisk` (all three PPC columns blank means no PPC answers) |
 | `otherMeasuresReduceRisk` | `publicProtectionChecker.otherMeasuresReduceRisk` (blank means unanswered) |
 | `enhancedSupervisionNeeded` | `publicProtectionChecker.enhancedSupervisionNeeded` (blank means unanswered) |
 | `referenceDate` | today, via the injected `Clock` |
-| `isEligible` | Shorthand for a passing (`TRUE`) or failing (`FALSE`) set of Stage 3 inputs |
+| `isEligible` | Shorthand for a passing (`TRUE`) or failing (`FALSE`) set of Stage 3 inputs: a male person in `A02` accommodation with a `LOW` ROSH level and PPC answers that pass, with tier `A` (`TRUE`) or `D` (`FALSE`, which fails with `MALE_NOT_HIGH_RISK_TIER`) |
 
 The table below lists every value the scenarios in `cas1-eligibility-scenarios.csv` and `cas1-application-scenarios.csv` exercise. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
 

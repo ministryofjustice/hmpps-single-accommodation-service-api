@@ -41,7 +41,6 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
     return rows.map { row ->
       PpcScenario(
         testCaseId = row.getValue("testCaseId"),
-        description = row.getValue("description"),
         cas1TreeStatus = Cas1TreeStatus.valueOf(row.getValue("cas1TreeStatus").removePrefix("CAS1_")),
         isImminentRisk = row.getValue("isImminentRisk")?.toBooleanStrict(),
         otherMeasuresReduceRisk = row.getValue("otherMeasuresReduceRisk")?.toBooleanStrict(),
@@ -82,7 +81,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
       assertThat(result.serviceStatus.service).isEqualTo(ServiceType.PPC)
       assertThat(result.actionStartDate).isNull()
       assertThat(result.url).isNull()
-      assertScenarioFailureReasons(result, scenario.expectedFailureReasons, scenario.testCaseId, scenario.description)
+      assertScenarioFailureReasons(result, scenario.expectedFailureReasons, scenario.testCaseId)
       verify(exactly = if (publicProtectionChecker == null) 1 else 0) { cas1Tree.treeIgnoringPpc() }
     }
   }
@@ -106,7 +105,6 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
 
   private data class PpcScenario(
     val testCaseId: String,
-    val description: String?,
     val cas1TreeStatus: Cas1TreeStatus,
     val isImminentRisk: Boolean?,
     val otherMeasuresReduceRisk: Boolean?,

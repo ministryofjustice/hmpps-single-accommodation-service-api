@@ -37,6 +37,18 @@ class InvertedRuleTest {
   }
 
   @Test
+  fun `wrapped rule passing makes the inverted rule fail without a failure reason when none is given`() {
+    val rule = ruleReturning(RuleStatus.PASS).inverted(description)
+
+    assertThat(rule.evaluate(Unit)).isEqualTo(
+      RuleResult(
+        description = description,
+        ruleStatus = RuleStatus.FAIL,
+      ),
+    )
+  }
+
+  @Test
   fun `wrapped rule failing makes the inverted rule pass`() {
     val rule = ruleReturning(RuleStatus.FAIL).inverted(description, FailureReason.CAS1_STARTABLE)
 

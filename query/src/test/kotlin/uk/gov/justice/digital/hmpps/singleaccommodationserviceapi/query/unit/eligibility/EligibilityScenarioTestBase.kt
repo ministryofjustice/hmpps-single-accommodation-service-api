@@ -19,7 +19,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.accommodation.AccommodationSummaryCalculator
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.ApprovedPremisesCachingService
@@ -162,22 +161,15 @@ abstract class EligibilityScenarioTestBase {
     isCas3 = this == "A17" || this == "CAS3",
   )
 
-  protected fun nextAccommodations(hasNextAccommodation: Boolean) = if (hasNextAccommodation) {
-    listOf(buildAccommodationSummaryDto())
-  } else {
-    emptyList()
-  }
-
   protected fun <S : EligibilityTreeResultStatus> assertScenarioStatus(
     result: EligibilityTreeResult<S>,
     expectedStatus: S,
     serviceType: ServiceType,
     testCaseId: String,
-    description: String?,
   ) {
     assertThat(result.serviceStatus)
       .withFailMessage(
-        "$testCaseId - $description, Actual Service Status: ${result.serviceStatus}, Expected Service Status: " +
+        "$testCaseId, Actual Service Status: ${result.serviceStatus}, Expected Service Status: " +
           expectedStatus,
       )
       .isEqualTo(expectedStatus)
@@ -201,11 +193,10 @@ abstract class EligibilityScenarioTestBase {
     result: EligibilityTreeResult<*>,
     expectedFailureReasons: List<FailureReason>,
     testCaseId: String,
-    description: String?,
   ) {
     assertThat(result.failureReasons)
       .withFailMessage(
-        "$testCaseId - $description, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: " +
+        "$testCaseId, Actual Failure reasons: ${result.failureReasons}, Expected Failure reasons: " +
           expectedFailureReasons,
       )
       .containsExactlyInAnyOrderElementsOf(expectedFailureReasons)

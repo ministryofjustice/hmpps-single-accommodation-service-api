@@ -116,7 +116,6 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
     publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
   ) = Cas1EligibilityScenario(
     testCaseId = row["testCaseId"]!!,
-    description = row["description"],
     referenceDate = row["referenceDate"]!!.toLocalDate(),
     riskLevel = riskLevel,
     sex = sexCode,
@@ -135,7 +134,6 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
       try {
         Cas1ApplicationScenario(
           testCaseId = row["testCaseId"]!!,
-          description = row["description"],
           referenceDate = row["referenceDate"]!!.toLocalDate(),
           currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
           isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
@@ -189,7 +187,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
       assertThat(result.serviceStatus)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+          "${s.testCaseId}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
             "Status: ${s.expectedCas1Status}",
         )
         .isEqualTo(s.expectedCas1Status)
@@ -211,7 +209,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
       assertThat(result.failureReasons)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+          "${s.testCaseId}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
             "reasons: ${s.expectedFailureReasons}",
         )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
@@ -275,7 +273,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
       assertThat(result.serviceStatus)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description} (outcome application expired: ${s.isCurrentOutcomeStatusExpired}), " +
+          "${s.testCaseId} (outcome application expired: ${s.isCurrentOutcomeStatusExpired}), " +
             "Actual Service Status: ${result.serviceStatus}, Expected Service " +
             "Status: ${s.expectedCas1Status}",
         )
@@ -305,7 +303,7 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
         else -> error("Unexpected CAS1 application URL: ${s.expectedCas1Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
-      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId)
     }
   }
 
@@ -325,7 +323,6 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
   data class Cas1EligibilityScenario(
     val testCaseId: String,
-    val description: String?,
     val referenceDate: LocalDate,
     val riskLevel: RiskLevel?,
     val sex: SexCode?,
@@ -340,7 +337,6 @@ class EligibilityScenariosCas1Test : EligibilityScenarioTestBase() {
 
   data class Cas1ApplicationScenario(
     val testCaseId: String,
-    val description: String?,
     val referenceDate: LocalDate,
     val currentAccommodationEndDate: LocalDate?,
     val isEligible: Boolean,

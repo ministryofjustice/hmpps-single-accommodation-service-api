@@ -5,13 +5,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleResult
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RuleStatus
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.HasCas1ApplicationDomainData
 
 @Component
-class Cas1ApplicationNotInflightRule : Rule<DomainData> {
+class Cas1ApplicationNotInflightRule : Rule<HasCas1ApplicationDomainData> {
   override val description = "FAIL if the CAS1 application is not in-flight"
 
-  override fun evaluate(data: DomainData): RuleResult {
+  override fun evaluate(data: HasCas1ApplicationDomainData): RuleResult {
     val inflight = listOf(
       Cas1ApplicationStatus.AWAITING_ASSESSMENT,
       Cas1ApplicationStatus.UNALLOCATED_ASSESSMENT,

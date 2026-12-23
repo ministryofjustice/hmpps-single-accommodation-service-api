@@ -2,7 +2,8 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1ApplicationInflightRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1ApplicationNotInflightRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3ApplicationInflightRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoNextAccommodationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
@@ -11,12 +12,13 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.inverted
 
 @Component
 class PaEligibilityTreeProvider(
   @param:Qualifier("defaultRulesEngine")
   private val engine: RulesEngine,
-  private val cas1ApplicationInflight: Cas1ApplicationInflightRule,
+  private val cas1ApplicationNotInflight: Cas1ApplicationNotInflightRule,
   private val cas3ApplicationInflight: Cas3ApplicationInflightRule,
   private val noNextAccommodation: NoNextAccommodationRule,
 ) : EligibilityTreeProvider<PaEligibilityInput, PaEligibilityTreeStatus> {
@@ -51,7 +53,10 @@ class PaEligibilityTreeProvider(
     val noActiveCas1OrCas3ApplicationsRuleSetNode = builder
       .ruleSet(
         "PASS if the CAS1 application is not active and the CAS3 application is not active",
-        cas1ApplicationInflight,
+        cas1ApplicationNotInflight.inverted(
+          description = "FAIL if the CAS1 application is in-flight",
+          failureReason = FailureReason.SUITABLE_CAS1_APPLICATION,
+        ),
         cas3ApplicationInflight,
       )
       .onPass(notStarted)

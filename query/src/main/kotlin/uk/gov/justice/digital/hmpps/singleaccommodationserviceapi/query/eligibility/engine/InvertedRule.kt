@@ -11,7 +11,7 @@ class InvertedRule<in I>(
   /** Describes when the inverted rule fails, e.g. "FAIL if …". */
   override val description: String,
   /** Reported when the inverted rule fails, i.e. when [rule] passes. */
-  override val failureReason: FailureReason,
+  override val failureReason: FailureReason? = null,
 ) : Rule<I> {
   override fun evaluate(data: I): RuleResult {
     val passes = rule.evaluate(data).ruleStatus == RuleStatus.FAIL
@@ -24,4 +24,4 @@ class InvertedRule<in I>(
   }
 }
 
-fun <I> Rule<I>.inverted(description: String, failureReason: FailureReason): Rule<I> = InvertedRule(this, description, failureReason)
+fun <I> Rule<I>.inverted(description: String, failureReason: FailureReason? = null): Rule<I> = InvertedRule(this, description, failureReason)

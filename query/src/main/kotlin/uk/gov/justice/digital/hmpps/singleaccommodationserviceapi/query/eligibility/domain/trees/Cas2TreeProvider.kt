@@ -14,7 +14,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotAwaitingArrivalRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotCancelledRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotInflightRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotMarkedAsArrivedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotMoreInformationRequestedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotOfferAcceptedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotOfferDeclinedRule
@@ -47,7 +46,6 @@ class Cas2TreeProvider(
   private val cas1StatusNotUpcomingOrStartable: Cas1StatusNotUpcomingOrStartableRule,
   private val ppcEnhancedSupervisionRequired: PpcStatusEnhancedSupervisionRequiredRule,
   private val cas2NotAwaitingArrival: Cas2NotAwaitingArrivalRule,
-  private val cas2NotMarkedAsArrived: Cas2NotMarkedAsArrivedRule,
   private val cas2NotPlaceOffered: Cas2NotPlaceOfferedRule,
   private val cas2NotOfferAccepted: Cas2NotOfferAcceptedRule,
   private val cas2NotOnWaitingList: Cas2NotOnWaitingListRule,
@@ -72,7 +70,7 @@ class Cas2TreeProvider(
     fullName = "Short-term accommodation (ISR)",
     description =
     "Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the process, from " +
-      "application through assessment, offer and arrival.",
+      "application through assessment and offer to awaiting arrival.",
     displayOrder = 2,
   )
 
@@ -95,7 +93,6 @@ class Cas2TreeProvider(
     val onWaitingList = builder.outcome(Cas2TreeStatus.ON_WAITING_LIST)
     val moreInformationNeeded = builder.outcome(Cas2TreeStatus.MORE_INFORMATION_NEEDED)
     val awaitingArrival = builder.outcome(Cas2TreeStatus.AWAITING_ARRIVAL)
-    val arrived = builder.outcome(Cas2TreeStatus.ARRIVED)
     val submitted = builder.outcome(Cas2TreeStatus.SUBMITTED)
     val notSubmitted = builder.outcome(Cas2TreeStatus.NOT_SUBMITTED)
     val leavingWithin15DaysRuleSetNode = builder
@@ -167,12 +164,6 @@ class Cas2TreeProvider(
       .onFail(cas2OfferAcceptedRuleSetNode)
       .build()
 
-    val cas2MarkedAsArrivedRuleSetNode = builder
-      .ruleSet("PASS if the CAS2 arrival timestamp is present", cas2NotMarkedAsArrived)
-      .onPass(arrived)
-      .onFail(cas2AwaitingArrivalRuleSetNode)
-      .build()
-
     val cas2CancelledRuleSetNode = builder
       .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.CANCELLED.statusLabel}'", cas2NotCancelled)
       .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2CancelledContextUpdater)
@@ -187,7 +178,7 @@ class Cas2TreeProvider(
 
     val cas2ActiveRuleSetNode = builder
       .ruleSet("PASS if the CAS2 assessment status is in-flight", cas2NotInflight)
-      .onPass(cas2MarkedAsArrivedRuleSetNode)
+      .onPass(cas2AwaitingArrivalRuleSetNode)
       .onFail(cas2OfferDeclinedRuleSetNode)
       .build()
 

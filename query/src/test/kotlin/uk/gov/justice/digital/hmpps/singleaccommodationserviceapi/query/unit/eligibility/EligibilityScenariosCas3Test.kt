@@ -52,7 +52,6 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
         cas1Statuses.map { cas1Status ->
           Cas3ApplicationScenario(
             testCaseId = "$fixtureId-${cas1Status.name}",
-            description = row["description"],
             referenceDate = row["referenceDate"]!!.toLocalDate(),
             currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
             expectedCas3Status = requireNotNull(row.getValue("expectedCas3Status")).let(::cas3StatusOf),
@@ -98,10 +97,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
                 yield(
                   Cas3EligibilityScenario(
                     testCaseId = "$fixtureId-${cas1Status.name}",
-                    description = row["description"],
                     referenceDate = row["referenceDate"]!!.toLocalDate(),
-                    riskLevel = row["RiskLevel"]?.let { RiskLevel.valueOf(it) },
-                    hasNextAccommodation = row["hasNextAccommodation"]!!,
                     currentAccommodationType = accommodationType,
                     currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
                     dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
@@ -180,7 +176,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
 
       val result = eligibilityService.evaluate(cas3Tree, data)
 
-      assertScenarioStatus(result, s.expectedCas3Status, ServiceType.CAS3, s.testCaseId, s.description)
+      assertScenarioStatus(result, s.expectedCas3Status, ServiceType.CAS3, s.testCaseId)
       assertScenarioActionStartDate(result, s.currentAccommodationEndDate)
 
       val expectedUrl = when (s.expectedCas3Url) {
@@ -190,7 +186,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
         else -> error("Unexpected CAS3 application URL: ${s.expectedCas3Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
-      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId)
     }
   }
 
@@ -226,25 +222,23 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
         )
       }
 
-      val nextAccommodations = nextAccommodations(s.hasNextAccommodation.toBoolean())
-
       val data = buildDomainData(
         crn = s.testCaseId,
         tierScore = null,
         sex = s.sexCode,
         currentAccommodation = currentAccommodation,
-        nextAccommodations = nextAccommodations,
+        nextAccommodations = emptyList(),
         cas3Application = null,
         dutyToRefer = dutyToRefer,
         commissionedRehabilitativeServices = commissionedRehabilitativeServices,
         currentAccommodationTypeEntity = currentAccommodationTypeEntity,
-        roshLevel = s.riskLevel?.let { buildRoshLevel(code = it.code) },
+        roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
         publicProtectionChecker = s.publicProtectionChecker,
       )
 
       val result = eligibilityService.evaluate(cas3Tree, data)
 
-      assertScenarioStatus(result, s.expectedCas3Status, ServiceType.CAS3, s.testCaseId, s.description)
+      assertScenarioStatus(result, s.expectedCas3Status, ServiceType.CAS3, s.testCaseId)
       assertScenarioActionStartDate(result, s.currentAccommodationEndDate)
 
       val expectedUrl = when (s.expectedCas3Url) {
@@ -253,7 +247,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
         else -> error("Unexpected CAS3 eligibility URL: ${s.expectedCas3Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
-      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId)
     }
   }
 
@@ -266,10 +260,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
 
   data class Cas3EligibilityScenario(
     val testCaseId: String,
-    val description: String?,
     val referenceDate: LocalDate,
-    val riskLevel: RiskLevel?,
-    val hasNextAccommodation: String,
     val currentAccommodationType: String?,
     val currentAccommodationEndDate: LocalDate?,
     val dtrSubmissionDate: LocalDate?,
@@ -284,7 +275,6 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
 
   data class Cas3ApplicationScenario(
     val testCaseId: String,
-    val description: String?,
     val referenceDate: LocalDate,
     val currentAccommodationEndDate: LocalDate?,
     val isEligible: Boolean,

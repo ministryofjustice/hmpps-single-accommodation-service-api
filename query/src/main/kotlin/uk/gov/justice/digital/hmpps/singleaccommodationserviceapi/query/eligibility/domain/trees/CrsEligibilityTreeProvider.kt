@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.CrsStartContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.CrsUpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CrsNotLiveRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasNextAccommodationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.IsSettledRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.LeavingOutside12WeeksRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
@@ -22,7 +21,6 @@ class CrsEligibilityTreeProvider(
   @param:Qualifier("defaultRulesEngine")
   private val engine: RulesEngine,
   private val isSettled: IsSettledRule,
-  private val hasNextAccommodation: HasNextAccommodationRule,
   private val crsNotLive: CrsNotLiveRule,
   private val crsStartContextUpdater: CrsStartContextUpdater,
   private val leavingOutside12Weeks: LeavingOutside12WeeksRule,
@@ -65,15 +63,9 @@ class CrsEligibilityTreeProvider(
       .onFail(confirmed).applyContextUpdaterOnFailure(crsUpcomingContextUpdater)
       .build()
 
-    val noNextAccommodationRuleSetNode = builder
-      .ruleSet("PASS if the person has no next accommodation", hasNextAccommodation)
-      .onPass(leavingWithin12WeeksRuleSetNode)
-      .onFail(notRequired)
-      .build()
-
     val notSettledRuleSetNode = builder
       .ruleSet("PASS if person is not settled", isSettled)
-      .onPass(noNextAccommodationRuleSetNode)
+      .onPass(leavingWithin12WeeksRuleSetNode)
       .onFail(notRequired)
       .build()
 

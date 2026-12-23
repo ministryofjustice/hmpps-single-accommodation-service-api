@@ -27,10 +27,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CrsNotLiveRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationNotPrisonCas1OrCas2Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrExpiredRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasNextAccommodationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.LeavingOutside15DaysRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.MaleRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoRoshLevelRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcAnswersNotPresentRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcStatusEnhancedSupervisionRequiredRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.statusLabel
@@ -63,12 +61,10 @@ class Cas3EligibilityTreeProvider(
   private val cas3NotProvisionalBooking: Cas3NotProvisionalBookingRule,
   private val cas3NotNotArrivedBooking: Cas3NotNotArrivedBookingRule,
   private val currentAccommodationNotPrisonCas1OrCas2: CurrentAccommodationNotPrisonCas1OrCas2Rule,
-  private val hasNextAccommodation: HasNextAccommodationRule,
   private val dtrExpired: DtrExpiredRule,
   private val crsNotLive: CrsNotLiveRule,
   private val cas3CannotStartNotMaleContextUpdater: Cas3CannotStartNotMaleContextUpdater,
   private val cas3CannotStartMaleContextUpdater: Cas3CannotStartMaleContextUpdater,
-  private val noRoshLevel: NoRoshLevelRule,
   private val cas3DepartedBooking: Cas3DepartedBookingRule,
   private val cas3ClosedBooking: Cas3ClosedBookingRule,
   private val male: MaleRule,
@@ -129,21 +125,9 @@ class Cas3EligibilityTreeProvider(
       .onFail(notMaleRuleSetNode)
       .build()
 
-    val hasRoshLevelRuleSetNode = builder
-      .ruleSet("PASS if the person has a ROSH level", noRoshLevel)
-      .onPass(dtrNotExpiredAndCrsLiveRuleSetNode)
-      .onFail(notEligible)
-      .build()
-
-    val noNextAccommodationRuleSetNode = builder
-      .ruleSet("PASS if the person has no next accommodation", hasNextAccommodation)
-      .onPass(hasRoshLevelRuleSetNode)
-      .onFail(notEligible)
-      .build()
-
     val currentAccommodationPrisonCas1OrCas2RuleSetNode = builder
       .ruleSet("PASS if the person is in CAS1, CAS2 or prison", currentAccommodationNotPrisonCas1OrCas2)
-      .onPass(noNextAccommodationRuleSetNode)
+      .onPass(dtrNotExpiredAndCrsLiveRuleSetNode)
       .onFail(notEligible)
       .build()
 

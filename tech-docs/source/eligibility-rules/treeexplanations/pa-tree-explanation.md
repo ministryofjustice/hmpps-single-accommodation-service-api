@@ -1,6 +1,6 @@
 # How the PA rules graph determines a status
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 ## Purpose
 
@@ -32,7 +32,7 @@ The tree has two stages. Stage 2 only runs if Stage 1 did not produce a status.
 
 ### Stage 2: is a CAS1 or CAS3 application in-flight?
 
-Both rules are evaluated, so both failure reasons can be returned together:
+Both rules sit in the "PASS if the CAS1 application is not active and the CAS3 application is not active" ruleset. The CAS1 check is `Cas1ApplicationNotInflightRule` inverted, so it fails ("FAIL if the CAS1 application is in-flight") when the application is in-flight; the CAS3 check is `Cas3ApplicationInflightRule`. Both rules are evaluated, so both failure reasons can be returned together:
 
 | Check | Data read | Failure reason |
 |---|---|---|
@@ -74,7 +74,7 @@ These are the scenario columns that feed the tree. The test builds `DomainData` 
 | Scenario column | `PaEligibilityInput` field |
 |---|---|
 | `hasNextAccommodation` | `nextAccommodations` (`TRUE` is one accommodation summary, `FALSE` is an empty list) |
-| `isSubmittedCas1` | `cas1Application` (`TRUE` is an application with status `PLACEMENT_ALLOCATED`, `FALSE` is no application) |
+| `isSubmittedCas1` | `cas1Application.activeApplication` (`TRUE` is an application with status `PLACEMENT_ALLOCATED`, `FALSE` is no active application) |
 | `isSubmittedCas3` | `cas3Application` (`TRUE` is an application with status `SUBMITTED`, `FALSE` is no application) |
 
 The table below lists every value the scenarios in `pa-eligibility-scenarios.csv` exercise. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.

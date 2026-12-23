@@ -5,7 +5,6 @@ import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationTypeIsCas2Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationTypeIsCas3Rule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationTypeIsCommunityRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasNextAccommodationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasSexualOffenceRegistrationsRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.InPrisonNoReleaseDateRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.NoHighRoshLevelRule
@@ -29,7 +28,6 @@ class Cas2EligibilityTreeProvider(
   private val currentAccommodationTypeIsCas3: CurrentAccommodationTypeIsCas3Rule,
   private val currentAccommodationTypeIsCas2: CurrentAccommodationTypeIsCas2Rule,
   private val currentAccommodationTypeIsCommunity: CurrentAccommodationTypeIsCommunityRule,
-  private val hasNextAccommodation: HasNextAccommodationRule,
   private val noHighRoshLevel: NoHighRoshLevelRule,
 ) : EligibilityTreeProvider<Cas2EligibilityInput, Cas2EligibilityTreeStatus> {
   override val treeInfo = EligibilityTreeInfo(
@@ -57,12 +55,6 @@ class Cas2EligibilityTreeProvider(
       .onFail(notEligible)
       .build()
 
-    val noNextAccommodationRuleSetNode = builder
-      .ruleSet("PASS if the person has no next accommodation", hasNextAccommodation)
-      .onPass(hasHighRoshLevelRuleSetNode)
-      .onFail(notEligible)
-      .build()
-
     val currentAccommodationNotCas2Cas3OrCommunityRuleSetNode = builder
       .ruleSet(
         "PASS if the person is not in CAS2, CAS3 or the community",
@@ -71,7 +63,7 @@ class Cas2EligibilityTreeProvider(
         currentAccommodationTypeIsCommunity,
         rulesAreMutuallyExclusive = true,
       )
-      .onPass(noNextAccommodationRuleSetNode)
+      .onPass(hasHighRoshLevelRuleSetNode)
       .onFail(notEligible)
       .build()
 
