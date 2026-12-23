@@ -17,7 +17,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1MoreInfoRequestedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoActiveApplicationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoPlacementRequestSubmittedRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoPlacementRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1NoRequestForPlacementRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1PendingPlacementRequestRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1PlacementNotActiveRule
@@ -37,6 +36,7 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.inverted
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
@@ -62,7 +62,6 @@ class Cas1TreeProvider(
   private val noRequestForPlacement: Cas1NoRequestForPlacementRule,
   private val cancelledPlacement: Cas1CancelledPlacementRule,
   private val departedPlacement: Cas1DepartedPlacementRule,
-  private val noPlacement: Cas1NoPlacementRule,
   private val requestForPlacementExpired: Cas1RequestForPlacementExpiredRule,
   private val noActiveApplication: Cas1NoActiveApplicationRule,
   private val placementPresent: Cas1PlacementPresentRule,
@@ -258,7 +257,10 @@ class Cas1TreeProvider(
       .build()
 
     val cas1PlacementRuleSetNode = builder
-      .ruleSet("PASS if there is a CAS1 placement", noPlacement)
+      .ruleSet(
+        "PASS if there is a CAS1 placement",
+        placementPresent.inverted(description = "FAIL if there is no CAS1 placement"),
+      )
       .onPass(cas1NotDepartedPlacementRuleSetNode)
       .onFail(cas1RequestForPlacementRuleSetNode)
       .build()

@@ -1,6 +1,6 @@
 # How the CRS rules graph determines a status
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 ## Purpose
 
@@ -12,7 +12,8 @@ This document explains how the CRS (Commissioned Rehabilitative Services) tree i
 - **Naming:** a ruleset is named after what you need to pass it (for example "PASS if the person is not Male"). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
 - An **outcome** node ends evaluation with a fixed status, such as `CRS_SUBMITTED`.
 - A **context updater** sets a provisional status, such as `CRS_NOT_STARTED_REFERRAL`, and evaluation continues. That provisional status is returned only if every later check passes.
-- `CRS_NOT_REQUIRED` is returned with the failure reason of the rule that failed. This tree never returns a "not eligible" status: a person who does not need a referral is shown as not required.
+- `CRS_UPCOMING_ACCOMMODATION_REFERRAL` and `CRS_UPCOMING_REFERRAL` both come from one context updater that ends evaluation straight away, so the graph shows it as an outcome. It also sets an action start date.
+- `CRS_NOT_REQUIRED` is returned with the failure reason `IS_SETTLED`, the only rule that leads to it. No other CRS status carries a failure reason. This tree never returns a "not eligible" status: a person who does not need a referral is shown as not required.
 
 Evaluation always starts at the top and stops at the first outcome it reaches, so **earlier checks take priority over later ones**.
 
@@ -36,25 +37,23 @@ The provisional status depends on sex:
 
 Both provisional statuses carry the CRS UI URL.
 
-**Why first:** a live referral is existing work, so the practitioner should see it regardless of anything else. The scenarios prove this: a settled person with a live referral still gets `CRS_SUBMITTED` (scenario 30), as does someone with a next accommodation (scenario 12) or an end date more than 12 weeks away (scenario 17). A `COMPLETED` or `WITHDRAWN` referral is treated the same as no referral, so the practitioner is pointed towards a new one.
+**Why first:** a live referral is existing work, so the practitioner should see it regardless of anything else. The scenarios prove this: a settled person with a live referral still gets `CRS_SUBMITTED` (scenario 30), as does someone with an end date more than 12 weeks away (scenario 17). A `COMPLETED` or `WITHDRAWN` referral is treated the same as no referral, so the practitioner is pointed towards a new one.
 
 ### Stage 2: does the person need a referral?
 
-| Order | Check | Data read | Result on failure |
-|---|---|---|---|
-| 1 | Current accommodation is not settled | `currentAccommodationTypeEntity.settledType` | `CRS_NOT_REQUIRED` (`IS_SETTLED`), with the CRS UI URL |
-| 2 | The person has no next accommodation | `nextAccommodations` | `CRS_NOT_REQUIRED` (`HAS_NEXT_ACCOMMODATION`), with the CRS UI URL |
+| Check | Data read | Result on failure |
+|---|---|---|
+| Current accommodation is not settled | `currentAccommodationTypeEntity.settledType` | `CRS_NOT_REQUIRED` (`IS_SETTLED`), with the CRS UI URL |
 
-If both checks pass, evaluation goes to Stage 3.
+If the check passes, evaluation goes to Stage 3.
 
 **Why:**
 
-- **Not required, rather than not eligible.** These checks describe whether a new referral is needed, not whether the person qualifies. A settled person, or someone with somewhere to go next, has no accommodation need for a referral to address.
-- **Only `SETTLED` fails the first check.** A `TRANSIENT` settled type passes, and so does a missing accommodation type (no `currentAccommodationTypeEntity`), so missing data never hides the action.
-- **Any next accommodation fails the second check.** The rule only looks at whether `nextAccommodations` is empty; it does not look at the type or dates of the next accommodation.
-- **Order of the checks.** The first failure wins, so a settled person who also has a next accommodation sees only `IS_SETTLED` (scenario 28).
-- **The not-required result includes the CRS UI URL.** Both checks return the same `CRS_NOT_REQUIRED` result, so the URL is included for both reasons. The UI ignores it when the reason is `HAS_NEXT_ACCOMMODATION`.
-- **After Stage 1.** These checks run only when there is no live referral, so they never hide existing work.
+- **Not required, rather than not eligible.** This check describes whether a new referral is needed, not whether the person qualifies. A settled person has no accommodation need for a referral to address.
+- **Only `SETTLED` fails the check.** A `TRANSIENT` settled type passes, and so does a missing accommodation type (no `currentAccommodationTypeEntity`), so missing data never hides the action.
+- **Settled is checked before timing.** A settled person gets `CRS_NOT_REQUIRED` whatever their end date, including one more than 12 weeks away (scenario 29).
+- **The not-required result includes the CRS UI URL.** `CRS_NOT_REQUIRED` is a fixed outcome built with the CRS UI URL, so the URL is returned alongside `IS_SETTLED`.
+- **After Stage 1.** This check runs only when there is no live referral, so it never hides existing work.
 
 ### Stage 3: is it too early to act?
 
@@ -74,8 +73,8 @@ If both checks pass, evaluation goes to Stage 3.
 | Status | Reached when |
 |---|---|
 | `CRS_SUBMITTED` | CRS referral status is `LIVE` (Stage 1) |
-| `CRS_NOT_REQUIRED` | No live referral, and the person is settled (`IS_SETTLED`) or has a next accommodation (`HAS_NEXT_ACCOMMODATION`); includes the CRS UI URL |
-| `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL` | No live referral, sex `M`, not settled, no next accommodation, within 12 weeks or no end date |
+| `CRS_NOT_REQUIRED` | No live referral and the person is settled (`IS_SETTLED`); includes the CRS UI URL |
+| `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL` | No live referral, sex `M`, not settled, within 12 weeks or no end date |
 | `CRS_NOT_STARTED_REFERRAL` | As above, but sex is not `M` or not recorded |
 | `CRS_UPCOMING_ACCOMMODATION_REFERRAL` | Would be `CRS_NOT_STARTED_ACCOMMODATION_REFERRAL`, but the end date is more than 12 weeks away |
 | `CRS_UPCOMING_REFERRAL` | Would be `CRS_NOT_STARTED_REFERRAL`, but the end date is more than 12 weeks away |
@@ -92,9 +91,9 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 |---|---|
 | `referenceDate` | today, via the injected `Clock` |
 | `sex` | `sex` (only `M` changes the outcome; blank means not recorded) |
-| `hasNextAccommodation` | `nextAccommodations` (`TRUE` gives one next accommodation, `FALSE` an empty list) |
 | `currentAccommodationEndDate` | `currentAccommodation.endDate` (blank means no current accommodation) |
 | `currentAccommodationSettledType` | `currentAccommodationTypeEntity.settledType` (blank means no accommodation type) |
+| `crsSubmissionDate` | `commissionedRehabilitativeServices.sentAt`, at the start of the day in UTC (only used when `crsStatus` is set; it does not change the outcome) |
 | `crsStatus` | `commissionedRehabilitativeServices.status` (blank means no referral) |
 
 The table below lists every value the scenarios in `crs-eligibility-scenarios.csv` exercise. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
@@ -103,7 +102,7 @@ The table below lists every value the scenarios in `crs-eligibility-scenarios.cs
 |---|---|---|
 | `referenceDate` | `crs-eligibility-scenarios.csv` | `01/01/2025` |
 | `sex` | `crs-eligibility-scenarios.csv` | _(blank)_, `M` |
-| `hasNextAccommodation` | `crs-eligibility-scenarios.csv` | `FALSE`, `TRUE` |
 | `currentAccommodationEndDate` | `crs-eligibility-scenarios.csv` | _(blank)_, `01/01/2025`, `01/07/2025` |
 | `currentAccommodationSettledType` | `crs-eligibility-scenarios.csv` | _(blank)_, `SETTLED`, `TRANSIENT` |
+| `crsSubmissionDate` | `crs-eligibility-scenarios.csv` | _(blank)_, `08/10/2024`, `09/10/2024` |
 | `crsStatus` | `crs-eligibility-scenarios.csv` | _(blank)_, `COMPLETED`, `LIVE`, `WITHDRAWN` |

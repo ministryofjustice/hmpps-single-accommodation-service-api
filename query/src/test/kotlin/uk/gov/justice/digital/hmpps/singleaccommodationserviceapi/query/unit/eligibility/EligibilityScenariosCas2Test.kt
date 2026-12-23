@@ -14,7 +14,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factori
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildAccommodationTypeEntity
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2Application
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2MarkedAsArrived
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2SubmittedApplicationSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildSexualOffenceRegistrations
@@ -57,10 +56,8 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
             tierScores.map { tierScore ->
               Cas2EligibilityScenario(
                 testCaseId = caseId,
-                description = row["description"],
                 referenceDate = row["referenceDate"]!!.toLocalDate(),
                 riskLevel = row["RiskLevel"]?.let { RiskLevel.valueOf(it) },
-                hasNextAccommodation = row["hasNextAccommodation"]!!,
                 currentAccommodationType = accommodationType,
                 currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
                 tierScore = tierScore,
@@ -96,7 +93,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         }.mapIndexed { index, (applicationStatus, cas1Status) ->
           Cas2ApplicationScenario(
             testCaseId = "$fixtureId-${index + 1}",
-            description = row["description"],
             referenceDate = row["referenceDate"]!!.toLocalDate(),
             currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
             isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
@@ -106,7 +102,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
             publicProtectionChecker = ppcAnswers,
             expectedCas2Status = requireNotNull(row.getValue("expectedCas2Status")).let(::cas2StatusOf),
             expectedCas2Url = row["expectedCas2Url"]?.takeIf { it.isNotBlank() },
-            markedAsArrived = row["markedAsArrived"]!!.toBoolean(),
             expectedFailureReasons = row.expectedFailureReasons(),
           )
         }
@@ -147,15 +142,13 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         )
       }
 
-      val nextAccommodations = nextAccommodations(s.hasNextAccommodation.toBoolean())
-
       val aged18 = LocalDate.now(clock).minusYears(18)
       val under18 = LocalDate.now(clock).minusYears(18).plusDays(1)
 
       val data = buildDomainData(
         crn = s.testCaseId,
         currentAccommodation = currentAccommodation,
-        nextAccommodations = nextAccommodations,
+        nextAccommodations = emptyList(),
         cas2Application = null,
         currentAccommodationTypeEntity = s.currentAccommodationType?.toAccommodationTypeEntity(),
         dob = if (s.u18 == null) {
@@ -177,7 +170,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
 
       val result = eligibilityService.evaluate(cas2Tree, data)
 
-      assertScenarioStatus(result, s.expectedCas2Status, ServiceType.CAS2, s.testCaseId, s.description)
+      assertScenarioStatus(result, s.expectedCas2Status, ServiceType.CAS2, s.testCaseId)
       assertScenarioActionStartDate(result, s.currentAccommodationEndDate)
       val expectedUrl = when (s.expectedCas2Url) {
         null -> null
@@ -186,7 +179,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
       }
       assertThat(result.url).isEqualTo(expectedUrl)
 
-      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId)
     }
   }
 
@@ -203,14 +196,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         submittedApplication = if (s.submittedAt != null) {
           buildCas2SubmittedApplicationSummary(
             latestAssessmentStatus = s.cas2ApplicationStatus,
-            markedArrived = if (s.markedAsArrived) {
-              buildCas2MarkedAsArrived(
-                dateTime = s.submittedAt.atStartOfDay().toInstant(ZoneOffset.UTC),
-                arrivedByUsername = "testTester@gov.uk",
-              )
-            } else {
-              null
-            },
             submittedAt = s.submittedAt.atStartOfDay().atOffset(ZoneOffset.UTC),
             cancelledReason = if (s.cas2ApplicationStatus == Cas2AssessmentStatus.CANCELLED) {
               "cancelled reason"
@@ -239,11 +224,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         nextAccommodations = emptyList(),
         cas2Application = buildCas2ApplicationDomainData(
           application = cas2Application,
-          staffNameMarkedAsArrived = if (s.markedAsArrived) {
-            "Test Tester"
-          } else {
-            null
-          },
         ),
         currentAccommodationTypeEntity = buildAccommodationTypeEntity(
           code = "A02",
@@ -259,7 +239,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
 
       val result = eligibilityService.evaluate(cas2Tree, data)
 
-      assertScenarioStatus(result, s.expectedCas2Status, ServiceType.CAS2, s.testCaseId, s.description)
+      assertScenarioStatus(result, s.expectedCas2Status, ServiceType.CAS2, s.testCaseId)
       assertScenarioActionStartDate(result, s.currentAccommodationEndDate)
       val expectedUrl = when (s.expectedCas2Url) {
         null -> null
@@ -268,7 +248,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         else -> error("Unexpected CAS2 application URL: ${s.expectedCas2Url}")
       }
       assertThat(result.url).isEqualTo(expectedUrl)
-      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId, s.description)
+      assertScenarioFailureReasons(result, s.expectedFailureReasons, s.testCaseId)
     }
   }
 
@@ -298,8 +278,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
 
   data class Cas2EligibilityScenario(
     val testCaseId: String,
-    val description: String?,
-    val hasNextAccommodation: String,
     val tierScore: String?,
     val referenceDate: LocalDate,
     val riskLevel: RiskLevel?,
@@ -316,7 +294,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
 
   data class Cas2ApplicationScenario(
     val testCaseId: String,
-    val description: String?,
     val referenceDate: LocalDate,
     val currentAccommodationEndDate: LocalDate?,
     val isEligible: Boolean,
@@ -326,7 +303,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
     val expectedCas2Status: Cas2TreeStatus,
     val expectedCas2Url: String?,
-    val markedAsArrived: Boolean,
     val expectedFailureReasons: List<FailureReason>,
   )
 }

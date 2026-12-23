@@ -1,6 +1,6 @@
 # How the CAS3 rules graph determines a status
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 ## Purpose
 
@@ -43,7 +43,7 @@ All booking data comes from `cas3Application.submittedApplication.latestBooking.
 
 **Why first:**
 
-- **A booking is the most advanced piece of work.** If a bedspace has been offered, confirmed, arrived at, missed or cancelled, that booking is what the practitioner needs to see. The booking is checked before the assessment and application statuses, so an `ARRIVED` booking is shown even when the assessment is `CLOSED` (scenario 5).
+- **A booking is the most advanced piece of work.** If a bedspace has been offered, confirmed, arrived at, missed or cancelled, that booking is what the practitioner needs to see. The booking is checked before the assessment and application statuses, so an `ARRIVED` booking is shown even when the assessment is `CLOSED` (application scenario 5).
 - **Active bookings are not re-checked for eligibility.** These outcomes end evaluation immediately. An ineligible person with a `PROVISIONAL` booking still gets `CAS3_BEDSPACE_OFFERED`. A `CANCELLED` booking also ends here, as `CAS3_BOOKING_CANCELLED`.
 - **A finished booking means "start again".** `DEPARTED` and `CLOSED` bookings set `CAS3_NOT_STARTED_NEW`, but only if the person passes the later stages.
 
@@ -64,7 +64,7 @@ A CAS3 application has a submitted application for every status except `IN_PROGR
 **Why:**
 
 - **Closed or rejected referrals are checked before "submitted".** Both mean the existing referral cannot progress, so the practitioner needs to start a new one. Checking them first stops a dead referral from being shown as `CAS3_SUBMITTED`.
-- **Assessment status is always prioritised before application status.** The assessment is the later stage of a referral, so whenever an assessment status exists it decides the outcome and the application status is ignored. The application status is used only when there is no assessment. For example, an application with status `REJECTED` but an `IN_REVIEW` assessment is shown as `CAS3_SUBMITTED` (scenario 12).
+- **Assessment status is always prioritised before application status.** The assessment is the later stage of a referral, so whenever an assessment status exists it decides the outcome and the application status is ignored. The application status is used only when there is no assessment. For example, an application with status `REJECTED` but an `IN_REVIEW` assessment is shown as `CAS3_SUBMITTED` (application scenario 12).
 - **Submitted referrals are not re-checked for eligibility.** `CAS3_SUBMITTED` ends evaluation immediately, so live work is not hidden behind `CAS3_NOT_ELIGIBLE`.
 - **A draft is treated as in-flight work.** An `IN_PROGRESS` application ends evaluation with `CAS3_NOT_SUBMITTED`, so the practitioner is shown a link to finish it. Eligibility, the DTR and CRS checks and timing are not checked (application scenarios 2 and 1377).
 - **Every provisional status means "do something new".** That might be starting or re-referring. Asking someone to do that is only correct if they are eligible, can start, and the timing is right. Stages 3 to 5 decide that.
@@ -76,20 +76,16 @@ Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_N
 | Order | Check | Data read | Result or next step |
 |---|---|---|---|
 | 1a | PPC answers have been submitted | `publicProtectionChecker` | If present (PASS), go to step 2; if missing (FAIL), go to step 1b |
-| 1b | A CAS1 application could not be started: PPC-free CAS1 status is not `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED`. Uses `Cas1StatusNotUpcomingOrStartableRule` wrapped in `InvertedRule` | PPC-free CAS1 tree | If not startable (PASS), go to the current accommodation check (step 3); otherwise `CAS3_NOT_ELIGIBLE` with `CAS1_STARTABLE` |
+| 1b | A CAS1 application could not be started: PPC-free CAS1 status (`Cas1TreeStatus`) is not `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED`. Uses `Cas1StatusNotUpcomingOrStartableRule` wrapped in `InvertedRule` | PPC-free CAS1 tree (`Cas1TreeProvider.treeIgnoringPpc()`) | If not startable (PASS), go to the current accommodation check (step 3); otherwise `CAS3_NOT_ELIGIBLE` with `CAS1_STARTABLE` |
 | 2 | For completed answers, the PPC outcome does not require enhanced supervision | PPC decision tree | On failure, `CAS3_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`; otherwise go to step 3 |
-| 3 | Current accommodation is a prison, CAS1 or CAS2 | `currentAccommodationTypeEntity.isPrison`, `.isCas1`, `.isCas2` | `CAS3_NOT_ELIGIBLE` with `INVALID_CURRENT_ACCOMMODATION_TYPE` |
-| 4 | No next accommodation is recorded | `nextAccommodations` | `CAS3_NOT_ELIGIBLE` with `HAS_NEXT_ACCOMMODATION` |
-| 5 | A ROSH level is recorded | `roshLevel` | `CAS3_NOT_ELIGIBLE` with `HAS_NO_ROSH_LEVEL` |
+| 3 | Current accommodation is a prison, CAS1 or CAS2 | `currentAccommodationTypeEntity.isPrison`, `.isCas1`, `.isCas2` | `CAS3_NOT_ELIGIBLE` with `INVALID_CURRENT_ACCOMMODATION_TYPE`; otherwise go to Stage 4 |
 
 **Why:**
 
 - **PPC is conditional.** A new CAS3 referral is blocked by missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS3 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue. Drafts, submitted referrals and active bookings bypass these checks because they do not need a new referral.
 - **Current accommodation.** The tree only offers CAS3 to people currently in prison, CAS1 or CAS2 accommodation. Anyone else, including someone with no recorded accommodation type or already in CAS3, fails this check.
-- **Next accommodation.** If a next accommodation is already recorded, the tree does not offer CAS3.
-- **ROSH level.** The tree requires a recorded ROSH level before offering CAS3. Any recorded level passes.
-- **Order of the checks.** After PPC, service eligibility starts with current accommodation and stops at the first failed check, returning only its reason.
-- **Eligibility comes before the DTR and CRS checks.** An ineligible person sees "not eligible", rather than being asked to submit a DTR or CRS referral for a service they cannot use (scenario 7231 in the eligibility CSV, with no ROSH level, an expired DTR and a withdrawn CRS referral, returns `HAS_NO_ROSH_LEVEL` only).
+- **Current accommodation is the only service eligibility check.** The tree does not check next accommodation or ROSH level for CAS3.
+- **Eligibility comes before the DTR and CRS checks.** An ineligible person sees "not eligible", rather than being asked to submit a DTR or CRS referral for a service they cannot use (scenario 4936 in the eligibility CSV, with current accommodation that is not a prison, CAS1 or CAS2, an expired DTR and a withdrawn CRS referral, returns `INVALID_CURRENT_ACCOMMODATION_TYPE` only).
 
 ### Stage 4: can a referral be started yet?
 
@@ -111,7 +107,7 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 - **Prerequisites after eligibility.** These checks only matter for someone who is eligible. They tell the practitioner which prerequisite is missing before a CAS3 referral can start.
 - **Both failures are reported together.** Because the DTR and CRS checks run in the same ruleset, the practitioner sees everything that is missing in one go rather than one item at a time.
 - **The status depends on sex.** For male people, the CRS-related statuses are the `_ACCOMMODATION` variants. There is no male-specific variant for a DTR-only failure, so both branches return `CAS3_CANNOT_START_YET_SUBMIT_DTR`. Unknown sex follows the non-male branch.
-- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 7427 in the eligibility CSV).
+- **The "cannot start" status replaces the provisional status.** This applies to every provisional status, including `CAS3_REJECTED`. It also takes priority over the timing check in Stage 5 (scenario 4731 in the eligibility CSV: a male prisoner with no DTR or CRS referral and an end date 16 days away gets `CAS3_CANNOT_START_YET_SUBMIT_DTR_CRS_ACCOMMODATION`, not `CAS3_UPCOMING`).
 
 ### Stage 5: is it too early to act?
 
@@ -146,16 +142,16 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` | A provisional status passed Stage 3 eligibility, but only the CRS check failed and sex is `M` |
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS` | As above, but sex is not `M` or not recorded |
 | `CAS3_CANNOT_START_YET_SUBMIT_DTR` | A provisional status passed Stage 3 eligibility, but only the DTR check failed (any sex) |
-| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, but a Stage 3 eligibility check failed |
+| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, but the enhanced supervision check or the current accommodation check failed (Stage 3) |
 | `CAS3_NOT_ELIGIBLE` | Would be a provisional status, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started (`CAS1_STARTABLE`) |
 
 ## Scenario fixtures
 
-The [CAS3 eligibility fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-eligibility-scenarios.csv) contains 35,100 rows. The [CAS3 application fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-application-scenarios.csv) contains 15,000 rows. Both contain the five valid PPC answer states; combinations with a follow-up answer that the PPC flow would not ask have been removed. Expected status, URL and failure-reason columns are populated and asserted by the tests.
+The [CAS3 eligibility fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-eligibility-scenarios.csv) contains 3,510 rows. The [CAS3 application fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-application-scenarios.csv) contains 15,000 rows. Test case IDs were kept when rows were removed, so the eligibility fixture IDs have gaps. Both contain the five valid PPC answer states; combinations with a follow-up answer that the PPC flow would not ask have been removed. Expected status, URL and failure-reason columns are populated and asserted by the tests.
 
-Each fixture has rows for both `upcomingOrStartable` and `notUpcomingOrStartable`. The first represents `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; the second represents every other CAS1 status, including `CAS1_NOT_ELIGIBLE`. The scenario runners expand these groups, map the PPC answer columns into `publicProtectionChecker`, and exercise the real eligibility tree flows, which consult the PPC tree when a new referral is needed.
+Each fixture has rows for both `upcomingOrStartable` and `notUpcomingOrStartable`. The first represents `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; the second represents every other CAS1 status, including `CAS1_NOT_ELIGIBLE`. The scenario runners expand these groups, map the PPC answer columns into `publicProtectionChecker`, and exercise the real CAS3 tree, which consults the PPC tree when a new referral is needed. The PPC-free CAS1 tree is replaced by a stub that returns each expanded CAS1 status.
 
-Separate tests check that closed or rejected referrals and cases with departed bookings go through the PPC checks, while drafts, submitted referrals and active bookings bypass them.
+The application fixture combines each PPC answer state with each of the 125 application, assessment and booking status combinations it covers (bookings appear only alongside an assessment status). It shows that closed or rejected referrals and departed or closed bookings go through the PPC checks, while drafts, submitted referrals and active bookings bypass them.
 
 ## Inputs that determine the outcome
 
@@ -170,8 +166,6 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 | `isStarted` | `commissionedRehabilitativeServices.status`: `TRUE` is `LIVE`, `FALSE` is `WITHDRAWN` |
 | `currentAccommodationType` | `currentAccommodationTypeEntity` and `currentAccommodation.type` (`HMP` is a prison, `A02` is CAS1, `A10-A11` runs once each for the CAS2 types `A10` and `A11`, `notPrisonCas1OrCas2` runs once for each type that is none of these, blank means no current accommodation) |
 | `currentAccommodationEndDate` | `currentAccommodation.endDate` |
-| `hasNextAccommodation` | `nextAccommodations` (`TRUE` adds one next accommodation, `FALSE` leaves it empty) |
-| `RiskLevel` | `roshLevel` (blank means not recorded) |
 | `dtrSubmissionDate` | `dutyToRefer.submission.submissionDate` (blank means no DTR) |
 | `crsStatus` | `commissionedRehabilitativeServices.status` (blank means no CRS referral) |
 | `sexCode` | `sex` (`notM` runs once each for `N`, `F` and `NS`; blank means not recorded) |
@@ -180,22 +174,22 @@ These are the scenario columns that feed the tree. Each maps to the `DomainData`
 | `enhancedSupervisionNeeded` | `publicProtectionChecker.enhancedSupervisionNeeded` (blank means this follow-up was not asked) |
 | `referenceDate` | today, via the injected `Clock` |
 
+Both runners always pass a `LOW` ROSH level and no next accommodation. The tree does not read either. The application runner also always passes sex `M` and a DTR submitted on the reference date, so in that fixture only the CRS check can fail Stage 4 (`CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION`).
+
 The table below lists the values in `cas3-eligibility-scenarios.csv` and `cas3-application-scenarios.csv`. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
 
 | Input field | Scenario file(s) | Values in the fixtures |
 |---|---|---|
 | `referenceDate` | `cas3-eligibility-scenarios.csv`<br>`cas3-application-scenarios.csv` | `01/01/2025` |
 | `cas1TreeStatus` | `cas3-eligibility-scenarios.csv`<br>`cas3-application-scenarios.csv` | `upcomingOrStartable`, `notUpcomingOrStartable` |
-| `RiskLevel` | `cas3-eligibility-scenarios.csv` | _(blank)_, `HIGH`, `LOW`, `MEDIUM`, `VERY_HIGH` |
-| `hasNextAccommodation` | `cas3-eligibility-scenarios.csv` | `FALSE`, `TRUE` |
 | `currentAccommodationType` | `cas3-eligibility-scenarios.csv` | _(blank)_, `A02`, `A10-A11`, `HMP`, `notPrisonCas1OrCas2` |
 | `currentAccommodationEndDate` | `cas3-eligibility-scenarios.csv`<br>`cas3-application-scenarios.csv` | _(blank)_, `16/01/2025`, `17/01/2025` |
 | `dtrSubmissionDate` | `cas3-eligibility-scenarios.csv` | _(blank)_, `02/07/2024`, `03/07/2024` |
 | `crsStatus` | `cas3-eligibility-scenarios.csv` | _(blank)_, `LIVE`, `WITHDRAWN` |
 | `sexCode` | `cas3-eligibility-scenarios.csv` | _(blank)_, `M`, `notM` |
-| `isImminentRisk` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
-| `otherMeasuresReduceRisk` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
-| `enhancedSupervisionNeeded` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
+| `isImminentRisk` | both fixtures | _(blank)_, `false`, `true` |
+| `otherMeasuresReduceRisk` | both fixtures | _(blank)_, `false`, `true` |
+| `enhancedSupervisionNeeded` | both fixtures | _(blank)_, `false`, `true` |
 | `isEligible` | `cas3-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `isStarted` | `cas3-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `cas3ApplicationStatus` | `cas3-application-scenarios.csv` | _(blank)_, `IN_PROGRESS`, `REJECTED`, `REQUESTED_FURTHER_INFORMATION`, `SUBMITTED` |

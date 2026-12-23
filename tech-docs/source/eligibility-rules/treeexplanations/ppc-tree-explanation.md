@@ -1,6 +1,6 @@
 # How the PPC rules graph determines a status
 
-Date: 2026-12-22
+Date: 2026-12-23
 
 ## Purpose
 
@@ -58,7 +58,7 @@ Reached only when there are no answers. The CAS1-startable ruleset uses `Cas1Sta
 **Why:**
 
 - **The final CAS1 status is used, not the provisional one.** The CAS1 tree sets "not started" and "application rejected" as provisional statuses and then checks eligibility and timing. `CAS1_UPCOMING` also passes the ruleset; `CAS1_NOT_ELIGIBLE` does not.
-- **The CAS1 PPC stage is skipped.** When a path reaches the PPC stage without answers, the full CAS1 tree returns `CAS1_NOT_ELIGIBLE`, masking whether a new CAS1 application could be started. The PPC-free variant is built by the same `Cas1TreeProvider.build()` wiring, with the startable paths going straight to the eligibility and timing checks. It can still return `CAS1_NOT_ELIGIBLE` when a later CAS1 eligibility check fails; that status is not startable, so the rule fails with `CAS1_NOT_STARTABLE` and the tree returns `PPC_NOT_ELIGIBLE`. A person who is otherwise eligible for CAS1 is prompted to complete the PPC (`PPC_NOT_STARTED`) while CAS1 itself shows `CAS1_NOT_ELIGIBLE`.
+- **The CAS1 PPC stage is skipped.** When a path reaches the PPC stage without answers, the full CAS1 tree returns `CAS1_NOT_ELIGIBLE`, masking whether a new CAS1 application could be started. The PPC-free variant is built by the same `Cas1TreeProvider.build(applyPpcChecks)` wiring, with `applyPpcChecks = false`, so the startable paths go straight to the CAS1 eligibility checks subtree (`Cas1EligibilityTreeProvider`) and then the timing check. It can still return `CAS1_NOT_ELIGIBLE` when a check in that subtree fails; that status is not startable, so the rule fails with `CAS1_NOT_STARTABLE` and the tree returns `PPC_NOT_ELIGIBLE`. A person who is otherwise eligible for CAS1 is prompted to complete the PPC (`PPC_NOT_STARTED`) while CAS1 itself shows `CAS1_NOT_ELIGIBLE`.
 - **The variant is not a separate graph.** The graph shows the full CAS1 tree. The shared `Cas1StatusNotUpcomingOrStartableRule` evaluates the PPC-free variant internally.
 - **CAS2 and CAS3 do not trigger the PPC prompt.** Their own new-work paths return `CAS2_NOT_ELIGIBLE` or `CAS3_NOT_ELIGIBLE` with `CAS1_STARTABLE` only when the PPC tree would return `PPC_NOT_STARTED`. They wrap the same rule in `InvertedRule`, so it fails when CAS1 could be started. When the PPC tree returns `PPC_NOT_ELIGIBLE`, they continue their normal eligibility checks without PPC answers.
 - **`CAS1_PLACEMENT_REQUEST_REJECTED` does not count.** That status means the application was accepted but a placement request was rejected; a new application is not needed.
@@ -90,7 +90,7 @@ The fixture crosses each of the five valid PPC answer combinations with every `C
 | `isImminentRisk` | `publicProtectionChecker.isImminentRisk` (all three blank means no PPC answers) |
 | `otherMeasuresReduceRisk` | `publicProtectionChecker.otherMeasuresReduceRisk` |
 | `enhancedSupervisionNeeded` | `publicProtectionChecker.enhancedSupervisionNeeded` |
-| `cas1TreeStatus` | Stubbed result of the CAS1 tree with its PPC stage skipped |
+| `cas1TreeStatus` | Stubbed result of the CAS1 tree with its PPC stage skipped, written as the API status name (the `Cas1TreeStatus` name with a `CAS1_` prefix) |
 
 The table below lists every value the scenarios in `ppc-eligibility-scenarios.csv` exercise. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
 

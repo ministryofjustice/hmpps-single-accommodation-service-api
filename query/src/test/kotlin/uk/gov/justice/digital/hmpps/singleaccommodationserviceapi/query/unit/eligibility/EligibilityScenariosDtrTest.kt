@@ -28,10 +28,8 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
       try {
         DtrScenario(
           testCaseId = row["testCaseId"]!!,
-          description = row["description"],
           referenceDate = row["referenceDate"]!!.toLocalDate(),
           currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-          hasNextAccommodation = row["hasNextAccommodation"]!!,
           dtrStatus = row["dtrStatus"]?.let { DtrStatus.valueOf(it) },
           dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
           expectedDtrStatus = row["expectedDtrStatus"]?.let(::dtrStatusOf),
@@ -69,18 +67,12 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
         )
       }
 
-      val nextAccommodations = if (s.hasNextAccommodation.toBoolean()) {
-        listOf(buildAccommodationSummaryDto())
-      } else {
-        emptyList()
-      }
-
       val data = buildDomainData(
         crn = s.testCaseId,
         tierScore = null,
         sex = null,
         dutyToRefer = dutyToRefer,
-        nextAccommodations = nextAccommodations,
+        nextAccommodations = emptyList(),
         currentAccommodation = currentAccommodation,
         currentAccommodationTypeEntity = currentAccommodationTypeEntity,
       )
@@ -89,7 +81,7 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
 
       assertThat(result.serviceStatus)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+          "${s.testCaseId}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
             "Status: ${s.expectedDtrStatus}",
         )
         .isEqualTo(s.expectedDtrStatus)
@@ -105,7 +97,7 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
       assertThat(result.url).isNull()
       assertThat(result.failureReasons)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+          "${s.testCaseId}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
             "reasons: ${s.expectedFailureReasons}",
         )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
@@ -114,10 +106,8 @@ class EligibilityScenariosDtrTest : EligibilityScenarioTestBase() {
 
   data class DtrScenario(
     val testCaseId: String,
-    val description: String?,
     val referenceDate: LocalDate,
     val currentAccommodationEndDate: LocalDate?,
-    val hasNextAccommodation: String,
     val dtrStatus: DtrStatus?,
     val dtrSubmissionDate: LocalDate?,
     val expectedDtrStatus: DtrEligibilityTreeStatus?,

@@ -30,10 +30,8 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
       try {
         CrsScenario(
           testCaseId = row["testCaseId"]!!,
-          description = row["description"],
           referenceDate = row["referenceDate"]!!.toLocalDate(),
           sex = row["sex"]?.takeIf { it.isNotBlank() }?.let { SexCode.valueOf(it) },
-          hasNextAccommodation = row["hasNextAccommodation"]!!,
           currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
           currentAccommodationSettledType = row[
             "currentAccommodationSettledType",
@@ -68,12 +66,6 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
         )
       }
 
-      val nextAccommodations = if (s.hasNextAccommodation.toBoolean()) {
-        listOf(buildAccommodationSummaryDto())
-      } else {
-        emptyList()
-      }
-
       val currentAccommodationTypeEntity = s.currentAccommodationSettledType?.let {
         buildAccommodationTypeEntity(settledType = it)
       }
@@ -82,7 +74,7 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
         crn = s.testCaseId,
         sex = s.sex,
         currentAccommodation = currentAccommodation,
-        nextAccommodations = nextAccommodations,
+        nextAccommodations = emptyList(),
         commissionedRehabilitativeServices = commissionedRehabilitativeServices,
         currentAccommodationTypeEntity = currentAccommodationTypeEntity,
       )
@@ -91,7 +83,7 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
 
       assertThat(result.serviceStatus)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+          "${s.testCaseId}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
             "Status: ${s.expectedCrsStatus}",
         )
         .isEqualTo(s.expectedCrsStatus)
@@ -108,7 +100,7 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
       assertThat(result.url).isEqualTo(expectedUrl)
       assertThat(result.failureReasons)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+          "${s.testCaseId}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
             "reasons: ${s.expectedFailureReasons}",
         )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
@@ -117,10 +109,8 @@ class EligibilityScenariosCrsTest : EligibilityScenarioTestBase() {
 
   data class CrsScenario(
     val testCaseId: String,
-    val description: String?,
     val referenceDate: LocalDate,
     val sex: SexCode?,
-    val hasNextAccommodation: String,
     val currentAccommodationEndDate: LocalDate?,
     val currentAccommodationSettledType: AccommodationSettledType?,
     val crsSubmissionDate: LocalDate?,

@@ -39,7 +39,6 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
       try {
         PaScenario(
           testCaseId = row["testCaseId"]!!,
-          description = row["description"],
           hasNextAccommodation = row["hasNextAccommodation"]!!,
           isSubmittedCas1 = row["isSubmittedCas1"]!!,
           isSubmittedCas3 = row["isSubmittedCas3"]!!,
@@ -109,7 +108,7 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
 
       assertThat(result.serviceStatus)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
+          "${s.testCaseId}, Actual Service Status: ${result.serviceStatus}, Expected Service " +
             "Status: ${s.expectedPaStatus}",
         )
         .isEqualTo(s.expectedPaStatus)
@@ -120,7 +119,7 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
 
       assertThat(result.failureReasons)
         .withFailMessage(
-          "${s.testCaseId} - ${s.description}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
+          "${s.testCaseId}, Actual Failure reasons: ${result.failureReasons}, Expected Failure " +
             "reasons: ${s.expectedFailureReasons}",
         )
         .containsExactlyInAnyOrderElementsOf(s.expectedFailureReasons)
@@ -129,7 +128,6 @@ class EligibilityScenariosPaTest : EligibilityScenarioTestBase() {
 
   data class PaScenario(
     val testCaseId: String,
-    val description: String?,
     val hasNextAccommodation: String,
     val isSubmittedCas1: String,
     val isSubmittedCas3: String,

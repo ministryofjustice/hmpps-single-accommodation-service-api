@@ -9,7 +9,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrNotNotAcceptedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrNotPresentRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrWithdrawnRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.HasNextAccommodationRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.LeavingOutside8WeeksRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
@@ -30,7 +29,6 @@ class DtrEligibilityTreeProvider(
   private val dtrExpired: DtrExpiredRule,
   private val dtrNotAccepted: DtrNotAcceptedRule,
   private val dtrNotNotAccepted: DtrNotNotAcceptedRule,
-  private val hasNextAccommodation: HasNextAccommodationRule,
 ) : EligibilityTreeProvider<DomainData, DtrEligibilityTreeStatus> {
 
   private val tree: DecisionNode<DomainData, DtrEligibilityTreeStatus> by lazy { build() }
@@ -41,7 +39,7 @@ class DtrEligibilityTreeProvider(
     id = "DTR",
     fullName = "Duty to Refer",
     description =
-    "Works out whether a Duty to Refer to the local authority is needed and tracks whether it has been submitted, " +
+    "Works out when a Duty to Refer to the local authority should start and tracks whether it has been submitted, " +
       "accepted or not accepted.",
     displayOrder = 4,
   )
@@ -57,25 +55,17 @@ class DtrEligibilityTreeProvider(
 
   private fun build(): DecisionNode<DomainData, DtrEligibilityTreeStatus> {
     val confirmed = builder.confirmed()
-    val notRequired = builder.outcome(DtrEligibilityTreeStatus.NOT_REQUIRED)
     val notStarted = builder.outcome(DtrEligibilityTreeStatus.NOT_STARTED)
     val submitted = builder.outcome(DtrEligibilityTreeStatus.SUBMITTED)
     val accepted = builder.outcome(DtrEligibilityTreeStatus.ACCEPTED)
     val notAccepted = builder.outcome(DtrEligibilityTreeStatus.NOT_ACCEPTED)
 
-    // Runs when the person has no next accommodation and no active DTR.
+    // Runs when there is no active DTR.
     val leavingWithin8WeeksRuleSetNode = builder
       .ruleSet("PASS if the leaving date is missing or within 8 weeks of today", leavingOutside8Weeks)
       .applyContextUpdaterOnFailure(dtrUpcomingContextUpdater)
       .onPass(notStarted)
       .onFail(confirmed)
-      .build()
-
-    //  has next accommodation to produce NOT_REQUIRED
-    val noNextAccommodationRuleSetNode = builder
-      .ruleSet("PASS if the person has no next accommodation", hasNextAccommodation)
-      .onPass(leavingWithin8WeeksRuleSetNode)
-      .onFail(notRequired)
       .build()
 
     val dtrNotAcceptedRuleSetNode = builder
@@ -94,7 +84,7 @@ class DtrEligibilityTreeProvider(
     return builder
       .ruleSet("PASS if the DTR is relevant", dtrNotPresent, dtrWithdrawn, dtrExpired)
       .onPass(dtrAcceptedRuleSetNode)
-      .onFail(noNextAccommodationRuleSetNode)
+      .onFail(leavingWithin8WeeksRuleSetNode)
       .build()
   }
 }

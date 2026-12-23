@@ -161,7 +161,7 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(trees.getValue("CAS2")["description"].asText())
               .isEqualTo(
                 "Works out whether the person is eligible for CAS2 (ISR) accommodation and where they are in the " +
-                  "process, from application through assessment, offer and arrival.",
+                  "process, from application through assessment and offer to awaiting arrival.",
               )
             val cas2Nodes = trees.getValue("CAS2")["nodes"].toList()
             val cas2EligibilityNodes = trees.getValue("CAS2_ELIGIBILITY")["nodes"].toList()

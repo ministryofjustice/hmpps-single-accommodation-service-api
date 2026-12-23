@@ -995,10 +995,10 @@ fun expectedGetEligibilityV2ApplicationsNoContentResponse(
     },
     "cas3": {
       "serviceResult": {
-        "serviceStatus": "CAS3_NOT_ELIGIBLE",
+        "serviceStatus": "CAS3_CANNOT_START_YET_SUBMIT_DTR",
         "actionStartDate": null,
         "url": null,
-        "failureReasons": ["HAS_NO_ROSH_LEVEL"]
+        "failureReasons": ["DTR_REFERRAL_EXPIRED"]
       },
       "actionPosition": -1,
       "cas3Application": null

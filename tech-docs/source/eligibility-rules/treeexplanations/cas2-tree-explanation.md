@@ -1,6 +1,6 @@
 # How the CAS2 rules graph determines a status
 
-Date: 2026-12-21
+Date: 2026-12-23
 
 ## Purpose
 
@@ -10,7 +10,7 @@ This document explains how the CAS2 (Short-term accommodation (ISR)) tree in the
 
 - A **ruleset** node contains one or more rules. Every rule in the ruleset is evaluated. If any rule fails, evaluation follows the **FAIL** edge; otherwise it follows the **PASS** edge.
 - **Naming:** a ruleset is named after what you need to pass it (for example "PASS if the person is not Male"). A rule is named after what makes it fail (for example `MaleRule` fails when the person is male). A ruleset and the rule inside it can therefore read as opposites; this is intentional.
-- An **outcome** node ends evaluation with a fixed status, such as `CAS2_ARRIVED`.
+- An **outcome** node ends evaluation with a fixed status, such as `CAS2_AWAITING_ARRIVAL`.
 - The **CAS2 eligibility checks** subtree returns `ELIGIBLE` or `NOT_ELIGIBLE` to the calling tree. These are internal outcomes, not API statuses or UI cards.
 - A **context updater** sets a provisional status, such as `CAS2_NOT_STARTED`, and evaluation continues. That provisional status is returned only if every later check passes. In this tree, context updaters sit on both PASS and FAIL edges.
 - `CAS2_UPCOMING` is drawn as a terminal context updater: it replaces the provisional status, and evaluation then ends with that status.
@@ -46,13 +46,12 @@ First, the tree checks whether the assessor has set a status at all:
 
 | Order | Check | Data read | Result |
 |---|---|---|---|
-| 1 | Person has been marked as arrived | `submittedApplication.markedAsArrived` | `CAS2_ARRIVED` |
-| 2 | Status is `AWAITING_ARRIVAL` | `submittedApplication.latestAssessmentStatus` | `CAS2_AWAITING_ARRIVAL` |
-| 3 | Status is `OFFER_ACCEPTED` | as above | `CAS2_OFFER_ACCEPTED` |
-| 4 | Status is `PLACE_OFFERED` | as above | `CAS2_PLACE_OFFERED` |
-| 5 | Status is `ON_WAITING_LIST` | as above | `CAS2_ON_WAITING_LIST` |
-| 6 | Status is `MORE_INFO_REQUESTED` | as above | `CAS2_MORE_INFORMATION_NEEDED` |
-| 7 | Anything else (in practice `AWAITING_DECISION`) | | `CAS2_AWAITING_DECISION` |
+| 1 | Status is `AWAITING_ARRIVAL` | `submittedApplication.latestAssessmentStatus` | `CAS2_AWAITING_ARRIVAL` |
+| 2 | Status is `OFFER_ACCEPTED` | as above | `CAS2_OFFER_ACCEPTED` |
+| 3 | Status is `PLACE_OFFERED` | as above | `CAS2_PLACE_OFFERED` |
+| 4 | Status is `ON_WAITING_LIST` | as above | `CAS2_ON_WAITING_LIST` |
+| 5 | Status is `MORE_INFO_REQUESTED` | as above | `CAS2_MORE_INFORMATION_NEEDED` |
+| 6 | Anything else (in practice `AWAITING_DECISION`) | | `CAS2_AWAITING_DECISION` |
 
 **Closed assessment:**
 
@@ -65,19 +64,18 @@ First, the tree checks whether the assessor has set a status at all:
 **Why:**
 
 - **Submitted with no assessment status is its own outcome.** The application is with CAS2 but nobody has acted on it yet, so `CAS2_SUBMITTED` is returned straight away.
-- **Arrival is checked before the assessment status.** Once someone is marked as arrived, that is the most advanced point the case can reach, so `CAS2_ARRIVED` wins over any active assessment status. The scenarios prove this: `AWAITING_ARRIVAL` plus a recorded arrival gives `CAS2_ARRIVED` (application fixture row 12, by test case ID). Arrival is only looked at when the assessment status is active; it is not checked for a closed assessment or when there is no status.
-- **The remaining checks follow the progression backwards.** Each active status is a single value, so after the arrival check only one of steps 2–6 can match. The order (arrival, awaiting arrival, offer accepted, place offered, waiting list, more information) reads from the most to the least advanced, with awaiting decision as the fallback.
+- **The active checks follow the progression backwards.** Each active status is a single value, so only one of steps 1–5 can match. The order (awaiting arrival, offer accepted, place offered, waiting list, more information) reads from the most to the least advanced, with awaiting decision as the fallback. The tree does not read whether the person has been marked as arrived: an `AWAITING_ARRIVAL` assessment always gives `CAS2_AWAITING_ARRIVAL` (application fixture row 3, by test case ID), and the tree never returns `CAS2_ARRIVED`. The arrival details are still added to the CAS2 response by `EligibilityTransformer`, but they do not affect the status.
 - **Statuses that end here are not re-checked for eligibility.** These are submitted, in-progress applications. CAS2 already has the case, and showing `CAS2_NOT_ELIGIBLE` would hide live work. The scenarios prove this: an ineligible person with a `PLACE_OFFERED` assessment still gets `CAS2_PLACE_OFFERED` (application fixture row 10, by test case ID).
 - **Statuses that continue to Stage 3 all mean "start again".** A declined, cancelled or withdrawn application cannot progress, so the practitioner would need a new application. That is only correct if the person is eligible and the timing is right.
 
 ### Stage 3: is the person eligible for CAS2?
 
-Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_OFFER_DECLINED_OR_WITHDRAWN`, `CAS2_CANCELLED` or `CAS2_WITHDRAWN`. Missing PPC answers return `CAS2_HIDE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS2 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
+Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_OFFER_DECLINED_OR_WITHDRAWN`, `CAS2_CANCELLED` or `CAS2_WITHDRAWN`. Missing PPC answers return `CAS2_NOT_ELIGIBLE` with `CAS1_STARTABLE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS2 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
 
 | Order | Check | Data read | Result or next step |
 |---|---|---|---|
 | 1a | PPC answers have been submitted | `publicProtectionChecker` | If present (PASS), go to step 2; if missing (FAIL), go to step 1b |
-| 1b | A CAS1 application could be started: PPC-free CAS1 status is `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED` | PPC-free CAS1 tree | `CAS2_HIDE` on PASS; otherwise go to the person eligibility checks (step 3) |
+| 1b | A CAS1 application could not be started: PPC-free CAS1 status (`Cas1TreeStatus`) is not `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED`. Uses `Cas1StatusNotUpcomingOrStartableRule` wrapped in `InvertedRule` | PPC-free CAS1 tree (`Cas1TreeProvider.treeIgnoringPpc()`) | If not startable (PASS), go to the person eligibility checks (step 3); otherwise `CAS2_NOT_ELIGIBLE` with `CAS1_STARTABLE` |
 | 2 | For completed answers, PPC outcome does not require enhanced supervision | Public protection checker tree result | On failure, `CAS2_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`; otherwise go to step 3 |
 | 3 | Person is 18 or over (not recorded passes) | `HasDob.dob`, today | `UNDER_18` |
 | 3 | Tier is B or C (all other tiers and unrecorded tiers fail) | `tierScore` | `INVALID_TIER` |
@@ -86,20 +84,18 @@ Stage 3 is reached only with a provisional status of `CAS2_NOT_STARTED`, `CAS2_O
 | 5 | Not in CAS3 accommodation | `currentAccommodationTypeEntity.isCas3` | `IN_CAS3_ACCOMMODATION` |
 | 5 | Not in CAS2 accommodation | `currentAccommodationTypeEntity.isCas2` | `IN_CAS2_ACCOMMODATION` |
 | 5 | Not in the community: not prison, CAS1, CAS2 or CAS3 (no accommodation type recorded counts as community) | `currentAccommodationTypeEntity` | `IN_COMMUNITY` |
-| 6 | No next accommodation | `nextAccommodations` | `HAS_NEXT_ACCOMMODATION` |
-| 7 | ROSH level is `HIGH` | `roshLevel` | `HAS_NO_HIGH_ROSH_LEVEL` |
+| 6 | ROSH level is `HIGH` | `roshLevel` | `HAS_NO_HIGH_ROSH_LEVEL` |
 
 Checks with the same order number are rules in the same ruleset. All of them are evaluated, and every one that fails adds its reason. For example, an under-18 with a missing tier and a sexual offence registration gets all three reasons. The current accommodation checks are mutually exclusive: a person has one current accommodation type, so the graph previews those failure reasons separately.
 
-Steps 3–7 run in `Cas2EligibilityTreeProvider`. The parent maps `DomainData` to `Cas2EligibilityInput` when it reaches the subtree. The accommodation checks use `HasCurrentAccommodation`, which exposes the accommodation summary and its resolved type. The type can be missing even when the summary is present. The subtree starts with a fresh context, and the parent resumes with its original input. The parent maps `NOT_ELIGIBLE` to `CAS2_NOT_ELIGIBLE` with the original failure reasons. On `ELIGIBLE`, the parent runs Stage 4 to confirm the provisional status or replace it with `CAS2_UPCOMING`.
+Steps 3–6 run in `Cas2EligibilityTreeProvider`. The parent maps `DomainData` to `Cas2EligibilityInput` when it reaches the subtree. The accommodation checks use `HasCurrentAccommodation`, which exposes the accommodation summary and its resolved type. The type can be missing even when the summary is present. The subtree starts with a fresh context, and the parent resumes with its original input. The parent maps `NOT_ELIGIBLE` to `CAS2_NOT_ELIGIBLE` with the original failure reasons. On `ELIGIBLE`, the parent runs Stage 4 to confirm the provisional status or replace it with `CAS2_UPCOMING`.
 
 **Why:**
 
-- **PPC is conditional.** A new CAS2 application is hidden for missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS2 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue.
+- **PPC is conditional.** A new CAS2 application is blocked by missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS2 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue.
 - **Personal eligibility is grouped.** Age, tier and sexual offence registrations are about the person, not their situation, so they are checked and reported together. A missing date of birth passes, so a missing record never excludes someone on age. A missing tier fails, because only tier B or C passes.
 - **Prison without a release date.** Someone in prison with no end date has no known point at which they need accommodation, so the tree reports that rather than offering CAS2. This check runs before the accommodation-type check, so a prison case without a date sees this specific reason.
 - **Current accommodation.** After the prison check, only people in prison or in CAS1 accommodation can pass. CAS2, CAS3 and community accommodation each give their own reason. An unknown accommodation type is treated as community and fails.
-- **Next accommodation.** If a next accommodation is already recorded, CAS2 is not offered.
 - **ROSH level last.** Only `HIGH` qualifies for CAS2; no recorded level, `LOW`, `MEDIUM` and `VERY_HIGH` fail with `HAS_NO_HIGH_ROSH_LEVEL`. Because ROSH is checked last, a person who fails an earlier check sees that reason instead.
 - **One ruleset at a time.** The PPC checks route the case as shown above. Once the service eligibility checks begin, the first failing ruleset stops evaluation and returns its reasons.
 
@@ -120,13 +116,12 @@ Steps 3–7 run in `Cas2EligibilityTreeProvider`. The parent maps `DomainData` t
 
 | Status | Reached when |
 |---|---|
-| `CAS2_ARRIVED` | Submitted, active assessment status, marked as arrived |
-| `CAS2_AWAITING_ARRIVAL` | Submitted, assessment `AWAITING_ARRIVAL`, not marked as arrived |
-| `CAS2_OFFER_ACCEPTED` | Submitted, assessment `OFFER_ACCEPTED`, not marked as arrived |
-| `CAS2_PLACE_OFFERED` | Submitted, assessment `PLACE_OFFERED`, not marked as arrived |
-| `CAS2_ON_WAITING_LIST` | Submitted, assessment `ON_WAITING_LIST`, not marked as arrived |
-| `CAS2_MORE_INFORMATION_NEEDED` | Submitted, assessment `MORE_INFO_REQUESTED`, not marked as arrived |
-| `CAS2_AWAITING_DECISION` | Submitted, assessment `AWAITING_DECISION`, not marked as arrived |
+| `CAS2_AWAITING_ARRIVAL` | Submitted, assessment `AWAITING_ARRIVAL` |
+| `CAS2_OFFER_ACCEPTED` | Submitted, assessment `OFFER_ACCEPTED` |
+| `CAS2_PLACE_OFFERED` | Submitted, assessment `PLACE_OFFERED` |
+| `CAS2_ON_WAITING_LIST` | Submitted, assessment `ON_WAITING_LIST` |
+| `CAS2_MORE_INFORMATION_NEEDED` | Submitted, assessment `MORE_INFO_REQUESTED` |
+| `CAS2_AWAITING_DECISION` | Submitted, assessment `AWAITING_DECISION` |
 | `CAS2_SUBMITTED` | Submitted, no assessment status yet |
 | `CAS2_NOT_SUBMITTED` | Application not yet submitted (draft); eligibility and timing are not checked |
 | `CAS2_OFFER_DECLINED_OR_WITHDRAWN` | Assessment `OFFER_DECLINED`, eligible, within 15 days |
@@ -135,13 +130,13 @@ Steps 3–7 run in `Cas2EligibilityTreeProvider`. The parent maps `DomainData` t
 | `CAS2_NOT_STARTED` | No application, eligible, within 15 days |
 | `CAS2_UPCOMING` | Would be one of the previous four, but the end date is more than 15 days away |
 | `CAS2_NOT_ELIGIBLE` | Would be one of the four provisional statuses above, but the enhanced supervision check or a later Stage 3 check failed |
-| `CAS2_HIDE` | Would need a new application, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started |
+| `CAS2_NOT_ELIGIBLE` | Would be one of the four provisional statuses above, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started (`CAS1_STARTABLE`) |
 
 ## Scenario fixtures
 
-The [CAS2 eligibility fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas2-eligibility-scenarios.csv) contains 19,250 rows. The [CAS2 application fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas2-application-scenarios.csv) contains 560 rows. Both fixtures cover `upcomingOrStartable` and `notUpcomingOrStartable` CAS1 status groups.
+The [CAS2 eligibility fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas2-eligibility-scenarios.csv) contains 9,650 rows. The [CAS2 application fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas2-application-scenarios.csv) contains 560 rows. Test case IDs were kept when rows were removed, so the IDs have gaps. Both fixtures cover `upcomingOrStartable` and `notUpcomingOrStartable` CAS1 status groups.
 
-Both scenario runners read the three PPC answer columns into `publicProtectionChecker`, expand the CAS1 status groups, and exercise the real eligibility tree flows. Those flows consult the PPC tree when a new application is needed. The fixtures contain the five valid PPC answer states; combinations with a follow-up answer that the PPC flow would not ask have been removed. Expected status, URL and failure-reason columns are populated and asserted by the tests.
+Both scenario runners read the three PPC answer columns into `publicProtectionChecker`, expand the CAS1 status groups, and exercise the real CAS2 tree, which consults the PPC tree when a new application is needed. The PPC-free CAS1 tree is replaced by a stub that returns each expanded CAS1 status. The fixtures contain the five valid PPC answer states; combinations with a follow-up answer that the PPC flow would not ask have been removed. Expected status, URL and failure-reason columns are populated and asserted by the tests.
 
 ## Inputs that determine the outcome
 
@@ -151,19 +146,17 @@ These are the scenario columns that feed the tree and how the runner uses them:
 |---|---|
 | `cas2ApplicationStatus` | `cas2Application.application.submittedApplication.latestAssessmentStatus` (blank means no assessment status; `any` expands to every status) |
 | `submittedAt` | `cas2Application.application.submittedApplication.submittedAt` (blank means the application has not been submitted) |
-| `markedAsArrived` | `cas2Application.application.submittedApplication.markedAsArrived` (`TRUE` records an arrival) |
 | `isEligible` | Shorthand for a passing (`TRUE`) or failing (`FALSE`) set of Stage 3 inputs; `FALSE` flags the current accommodation as CAS2 |
 | `u18` | `dob` (`TRUE` is one day short of 18, `FALSE` is exactly 18, blank means not recorded) |
 | `tierScore` | `tierScore` (`B-C` expands to B and C; `NOT-B-OR-C` expands to A, D, E, F, G, `MISSING` and `NOT_SUPERVISED`) |
 | `hasSexualOffenceRegistrations` | `sexualOffenceRegistrations` |
-| `cas1TreeStatus` | Outcome override for the PPC-free CAS1 tree. `upcomingOrStartable` expands to `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; `notUpcomingOrStartable` expands to all other statuses except `CAS1_HIDE`. |
+| `cas1TreeStatus` | Outcome override for the PPC-free CAS1 tree. `upcomingOrStartable` expands to `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; `notUpcomingOrStartable` expands to every other CAS1 status, including `CAS1_NOT_ELIGIBLE`. |
 | `isImminentRisk` | `publicProtectionChecker.isImminentRisk` (blank means PPC answers were not submitted) |
 | `otherMeasuresReduceRisk` | `publicProtectionChecker.otherMeasuresReduceRisk` (blank means this follow-up was not asked) |
 | `enhancedSupervisionNeeded` | `publicProtectionChecker.enhancedSupervisionNeeded` (blank means this follow-up was not asked) |
-| `currentAccommodationType` | `currentAccommodation.type` and `currentAccommodationTypeEntity` (`HMP` is a prison, `A02` is CAS1, `A10`/`A11` are CAS2, `A17` is CAS3, anything else such as `A01A` is community; blank means no current accommodation) |
+| `currentAccommodationType` | `currentAccommodation.type` and `currentAccommodationTypeEntity` (`HMP` is a prison, `A02` is CAS1, `A10-A11` runs once each for the CAS2 types `A10` and `A11`, `A17` is CAS3, anything else such as `A01A` is community; blank means no current accommodation) |
 | `currentAccommodationEndDate` | `currentAccommodation.endDate` |
-| `hasNextAccommodation` | `nextAccommodations` (`TRUE` adds one next accommodation) |
-| `RiskLevel` | `roshLevel` |
+| `RiskLevel` | `roshLevel` (blank means not recorded) |
 | `referenceDate` | today, via the injected `Clock` |
 
 The table below lists the values recorded in `cas2-eligibility-scenarios.csv` and `cas2-application-scenarios.csv`. Update it when you add a scenario with a new value. _(blank)_ means the value is not recorded.
@@ -172,17 +165,15 @@ The table below lists the values recorded in `cas2-eligibility-scenarios.csv` an
 |---|---|---|
 | `referenceDate` | `cas2-eligibility-scenarios.csv`<br>`cas2-application-scenarios.csv` | `01/01/2025` |
 | `RiskLevel` | `cas2-eligibility-scenarios.csv` | _(blank)_, `HIGH`, `LOW`, `MEDIUM`, `VERY_HIGH` |
-| `hasNextAccommodation` | `cas2-eligibility-scenarios.csv` | `FALSE`, `TRUE` |
 | `u18` | `cas2-eligibility-scenarios.csv` | _(blank)_, `FALSE`, `TRUE` |
 | `currentAccommodationType` | `cas2-eligibility-scenarios.csv` | _(blank)_, `A01A`, `A02`, `A10-A11`, `A17`, `HMP` |
 | `currentAccommodationEndDate` | `cas2-eligibility-scenarios.csv`<br>`cas2-application-scenarios.csv` | _(blank)_, `16/01/2025`, `17/01/2025` |
 | `tierScore` | `cas2-eligibility-scenarios.csv` | _(blank)_, `B-C`, `NOT-B-OR-C` |
 | `hasSexualOffenceRegistrations` | `cas2-eligibility-scenarios.csv` | `FALSE`, `TRUE` |
 | `cas1TreeStatus` | `cas2-eligibility-scenarios.csv`<br>`cas2-application-scenarios.csv` | `upcomingOrStartable`, `notUpcomingOrStartable` |
-| `isImminentRisk` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
-| `otherMeasuresReduceRisk` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
-| `enhancedSupervisionNeeded` | both fixtures | _(blank)_, `FALSE`, `TRUE` |
+| `isImminentRisk` | both fixtures | _(blank)_, `false`, `true` |
+| `otherMeasuresReduceRisk` | both fixtures | _(blank)_, `false`, `true` |
+| `enhancedSupervisionNeeded` | both fixtures | _(blank)_, `false`, `true` |
 | `isEligible` | `cas2-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `submittedAt` | `cas2-application-scenarios.csv` | _(blank)_, `01/01/2025` |
-| `markedAsArrived` | `cas2-application-scenarios.csv` | `FALSE`, `TRUE` |
 | `cas2ApplicationStatus` | `cas2-application-scenarios.csv` | _(blank)_, `awaitingArrival`, `awaitingDecision`, `cancelled`, `moreInfoRequested`, `offerAccepted`, `offerDeclined`, `onWaitingList`, `placeOffered`, `withdrawn` |
