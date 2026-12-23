@@ -1,0 +1,142 @@
+---
+title: Address Management
+weight: 5
+---
+
+# Address Management
+
+## The CPR/NDelius Model
+
+The Address model used within FAMA is informed and constrained by Core Person Record (CPR) and the NDelius Models
+
+An Address, as defined by NDelius, can have a status that defines what the address represents. An addresses' status can be mutable (e.g. a 'Proposed' Address can become a 'Main' Address and then a 'Previous' address)
+
+| Code  | Address status            | Description                                    |
+| ----- | ------------------------- | ---------------------------------------------- |
+| `B`   | Bail                      |                                                |
+| `M`   | Main                      | Where the person currently is                  |
+| `MA`  | Postal                    | Address used for correspondance                |
+| `P`   | Previous                  | Where the person previously was                |
+| `PR`  | Proposed                  | A proposed future address                      |
+| `PR1` | Proposed for Resettlement | A proposed future address, when leaving prison |
+| `RT`  | ROTL                      |                                                |
+| `RJ`  | Rejected                  |                                                |
+| `S`   | Secondary                 |                                                |
+
+(these address statuses are replicated in the FAMA `accommodation_status` table)
+
+An Address typically represents a residence (depending on its status) and as such the same physical location could be represented by multiple Address entries with different Statuses and Start/End Dates
+
+Each address has a **type** describing the kind of accommodation, such as
+supported housing or approved premises. The following types and `is_proposed`
+values are held in FAMA's `accommodation_type` reference table. Names can
+differ from those shown in NDelius. The proposed-accommodation reference-data
+query returns active types where `is_proposed` is `true`.
+
+| Code        | Name                                                                | Can Be proposed (`is_proposed`)      |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| `A10`       | CAS2 accommodation of 13 weeks or more                              | true                                       |
+| `A11`       | CAS2 accommodation of less than 13 weeks                            | true                                       |
+| `A07B`      | Living in the home of a friend, family member or partner: settled   | true                                       |
+| `A07A`      | Living in the home of a friend, family member or partner: transient | true                                       |
+| `A14`       | HOIE Section 10: staying in a Home Office specified residence       | true                                       |
+| `A13`       | HOIE Section 4: staying in Home Office accommodation support        | true                                       |
+| `A01A`      | Owner of the property                                               | true                                       |
+| `A15`       | Immigration Detention                                               | true                                       |
+| `A12`       | Living in a care home or nursing home                               | true                                       |
+| `A01C`      | Renting from a private landlord or letting agent                    | true                                       |
+| `A01D`      | Renting from a council or housing association (social housing)      | true                                       |
+| `A04`       | Supported housing (with support services)                           | true                                       |
+| `A03`       | Transient or short-term accommodation                               | true                                       |
+| `A02`       | Approved Premises                                                   | false                                      |
+| `A16`       | Awaiting Assessment                                                 | false                                      |
+| `A17`       | CAS3                                                                | false                                      |
+| `A08A`      | Homeless - Rough Sleeping                                           | false                                      |
+| `A08C`      | Homeless - Shelter/Emergency Hostel/Campsite                        | false                                      |
+| `A08`       | Homeless - Squat                                                    | false                                      |
+| `HMP`       | Prison                                                              | false                                      |
+
+## Proposed Addresses
+
+### Summary
+
+* FAMA owns proposed addresses ('Proposed' and 'Proposed for Resettlement'), and provides a user interface for users to add and update proposed addresses, constrained to types shown in the previous section
+* When a proposal is confirmed, FAMA sets its status to `PR1` if the person's current accommodation type is a Prison `HMP`; otherwise it sets `PR`. FAMA recalculates this when the proposal is created or updated, not automatically when prison status changes.
+* A proposed address created in FAMA will not be sent to CPR/NDelius until it has been confirmed as the person's next address.
+* When a Case/CRN is first added to the FAMA live cache all existing proposed addresses in NDelius are automatically synchronised from NDelius into FAMA, and CPR events used to keep the FAMA record in sync with NDelius (not strictly true, see 'known issues')
+
+**Known issues:**
+
+* Adding a Case to the live cache doesn't actually fetch the proposed addresses. Instead, this happens on the first successful GET /cases/{crn}/proposed-accommodations.
+* The API does not constrain the address type used for proposed addresses to those where `is_proposed` is true in the reference data
+
+### Proposed Address Persistence
+
+Proposed addresses are stored in `proposed_accommodation` ([ProposedAccommodationEntity](<%= github_file_url('infrastructure/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/infrastructure/persistence/entity/ProposedAccommodationEntity.kt') %>)), including records
+imported from CPR (more on this later)
+
+Proposed documentation improvement: it would be helpful to highlight invariants on this table. It would also be helpful to highlight which fields are only ever updated by sync from CPR and limits on values depending on the source of the update (e.g. FAMA can only set status to PR, PR1 or M)
+
+| Column                      | Purpose                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                        | FAMA's UUID for this record.                                                                                                         |
+| `case_id`                   | Identifies the associated FAMA case.                                                                                                 |
+| `cpr_address_id`            | CPR's address identifier, used to correlate this record with CPR; null when no CPR address is linked.                                |
+| `accommodation_type_id`     | References the kind of accommodation in `accommodation_type`.                                                                        |
+| `accommodation_status_id`   | Reference to the accommodation status. FAMA will only ever set to Proposed, Proposed for Resettlement or Main. Due to NDelius syncing (see 'Tracking Addresses After Arrival') other values may be set   |
+| `verification_status`       | Outcome of FAMA's proposed-accommodation checks; separate from `type_verified`. Values are `NOT_CHECKED_YET`, `FAILED` and `PASSED`. |
+| `verification_reason`       | Reason associated with verification.                                                                                                 |
+| `next_accommodation_status` | Whether this is the person's next accommodation: `YES`, `NO`, or `TO_BE_DECIDED`.                                                    |
+| `start_date`                | Start date of the accommodation period, if known.                                                                                    |
+| `end_date`                  | End date of the accommodation period, if known.                                                                                      |
+| `name`                      | Name recorded for the accommodation.                                                                                                 |
+| `postcode`                  | Address postcode.                                                                                                                    |
+| `sub_building_name`         | Name of a sub-building, such as a flat.                                                                                              |
+| `building_name`             | Building name.                                                                                                                       |
+| `building_number`           | Building number.                                                                                                                     |
+| `throughfare_name`          | Street or thoroughfare name; mapped to `thoroughfareName` in the entity.                                                             |
+| `dependent_locality`        | Dependent locality within the address.                                                                                               |
+| `post_town`                 | Postal town.                                                                                                                         |
+| `county`                    | County.                                                                                                                              |
+| `country`                   | Country.                                                                                                                             |
+| `uprn`                      | Unique Property Reference Number for the location.                                                                                   |
+| `accommodation_source`      | Origin of this record: `SAS` or `DELIUS`; CPR updates do not change it.                                                              |
+| `no_fixed_abode`            | Whether the person has no fixed abode.                                                                                               |
+| `type_verified`             | Whether the accommodation type is verified; separate from `verification_status`.                                                     |
+| `deleted`                   | Whether this record has been soft-deleted.                                                                                           |
+| `created_at`                | Time the record was created.                                                                                                         |
+| `last_updated_at`           | Time the record was last updated.                                                                                                    |
+| `created_by_user_id`        | ID of the FAMA user recorded as creating the record.                                                                                 |
+| `last_updated_by_user_id`   | ID of the FAMA user recorded as last updating the record.                                                                            |
+
+### Proposed Address Transitions
+
+The table below explains how activities in FAMA are synced with other systems
+
+| Proposed Address Transition                                 | FAMA action                                                                          | CPR interaction                                                                      | Downstream result                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Create as unconfirmed             | Save it locally without registering it in CPR.                                       | None.                                                                                | No proposed address is created in CPR or NDelius.                             |
+| Create as confirmed                         | Save it and, when there is no CPR address ID, register it and store the returned ID. | **API:** `POST /person/probation/{crn}/address` to CPR.                              | CPR and NDelius hold a copy of the proposed address.                          |
+| Change unconfirmed to confirmed                         | Save it and, when there is no CPR address ID, register it and store the returned ID. | **API:** `POST /person/probation/{crn}/address` to CPR.                              | CPR and NDelius hold a copy of the proposed address.                          |
+| Change a confirmed proposal to unconfirmed | Retain the FAMA record and clear its CPR address ID.                                 | **Message:** `sas.accommodation.deleted` domain event containing the CPR address ID. | The proposed address is removed from CPR and NDelius.                         |
+| Update confirmed    | Save the change; notify when the relevant fields change.                             | **Message:** `sas.accommodation.updated` domain event with a FAMA detail URL.        | CPR and NDelius update their copies.                                          |
+| Record arrival                 | Change the local status to main.                                                     | **Message:** `sas.accommodation.person.arrived` domain event with a FAMA detail URL. | CPR and NDelius make the address main, superseding the previous main address. |
+
+In addition to the table above, changes made in NDelius will be synced back into FAMA (but updates are only applied if FAMA has a `proposed_accommodation` entry with the given CPR ID).
+
+**Known issues:**  
+
+* When syncing changes from NDelius we may potentially break invariants explicitly or implicitly defined by the FAMA UI/API interactions
+* An NDelius-originated proposed address is initially confirmed when created in FAMA, regardless of the NDelius state
+* NOt all changes to a confirmed proposed address trigger a message to CPR (e.g. changing the status from PR to PR1)
+
+### Tracking Addresses After Arrival
+
+* Once a Proposed Address is created in FAMA we will track its state in the `proposed_accommodation` table, even when it's status changes from proposed to 'main'
+* This means the `proposed_accommodation` table name is a bit of a misnomer. It's really 'addresses that originated as proposed' 
+* This allows us to retain any audit logs that we have for addresses that were initially created in FAMA and subsequently became main/arrived. 
+* This does create a slightly awkward synchronisation model, as non-proposed addresses are synced from CPR/NDelius, but only if they initially existed as proposed addresses in FAMA (either created in FAMA or synced from NDelius)
+
+## Non-Proposed Addresses
+
+Addresses with a status other than Proposed or Proposed for Resettlement will appear in the address history. These are pulled from CPR/NDelius as required (with caching). The current prison address will also appear in this list (which is not managed by CPR/NDelius)
