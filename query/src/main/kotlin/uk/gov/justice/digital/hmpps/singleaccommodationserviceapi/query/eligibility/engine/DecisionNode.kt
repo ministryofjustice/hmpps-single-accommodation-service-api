@@ -114,6 +114,8 @@ class SubtreeNode<PI, PS : EligibilityTreeResultStatus, CI, CS : EligibilitySubT
   val provider: EligibilityTreeProvider<CI, CS>,
   private val inputMapper: (PI) -> CI,
   val branches: Map<out EligibilitySubTreeResultStatus, DecisionNode<PI, PS>>,
+  /** Distinguishes calls to the same subtree in the rules graph; `null` for a single call site. */
+  val callSiteKey: String? = null,
 ) : DecisionNode<PI, PS> {
   internal fun branchFor(status: EligibilitySubTreeResultStatus): DecisionNode<PI, PS> = requireNotNull(branches[status]) {
     "No branch for status ${status.name} returned by subtree ${provider.treeInfo.id}"

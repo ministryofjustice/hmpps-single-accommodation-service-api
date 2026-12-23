@@ -11,8 +11,8 @@ import org.springframework.test.context.bean.override.convention.TestBean
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildPublicProtectionCheckerAnswersDto
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
@@ -29,11 +29,11 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
   private lateinit var ppcTree: PpcEligibilityTreeProvider
 
   @TestBean(enforceOverride = true)
-  private lateinit var cas1Tree: Cas1EligibilityTreeProvider
+  private lateinit var cas1Tree: Cas1TreeProvider
 
   companion object {
     @JvmStatic
-    fun cas1Tree(): Cas1EligibilityTreeProvider = mockk()
+    fun cas1Tree(): Cas1TreeProvider = mockk()
   }
 
   private fun loadPpcScenarios(): List<PpcScenario> {
@@ -42,7 +42,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
       PpcScenario(
         testCaseId = row.getValue("testCaseId"),
         description = row.getValue("description"),
-        cas1TreeStatus = Cas1EligibilityTreeStatus.valueOf(row.getValue("cas1TreeStatus").removePrefix("CAS1_")),
+        cas1TreeStatus = Cas1TreeStatus.valueOf(row.getValue("cas1TreeStatus").removePrefix("CAS1_")),
         isImminentRisk = row.getValue("isImminentRisk")?.toBooleanStrict(),
         otherMeasuresReduceRisk = row.getValue("otherMeasuresReduceRisk")?.toBooleanStrict(),
         enhancedSupervisionNeeded = row.getValue("enhancedSupervisionNeeded")?.toBooleanStrict(),
@@ -67,10 +67,10 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
           )
         }
       val data = buildDomainData(crn = scenario.testCaseId, publicProtectionChecker = publicProtectionChecker)
-      val cas1Context = EvaluationContext<DomainData, Cas1EligibilityTreeStatus>(data = data, currentResult = null)
+      val cas1Context = EvaluationContext<DomainData, Cas1TreeStatus>(data = data, currentResult = null)
       clearMocks(cas1Tree)
       every { cas1Tree.initialContext(data) } returns cas1Context
-      val node = mockk<DecisionNode<DomainData, Cas1EligibilityTreeStatus>>()
+      val node = mockk<DecisionNode<DomainData, Cas1TreeStatus>>()
       every { node.eval(any()) } returns EligibilityTreeResult(
         serviceStatus = scenario.cas1TreeStatus,
         actionStartDate = if (scenario.cas1TreeStatus.isUpcoming) LocalDate.of(2026, 1, 1) else null,
@@ -98,7 +98,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
     val actualCombinations = scenarios.map {
       it.cas1TreeStatus to Triple(it.isImminentRisk, it.otherMeasuresReduceRisk, it.enhancedSupervisionNeeded)
     }
-    val expectedCombinations = Cas1EligibilityTreeStatus.entries.flatMap { status ->
+    val expectedCombinations = Cas1TreeStatus.entries.flatMap { status ->
       answerCombinations.map { status to it }
     }
     assertThat(actualCombinations).containsExactlyInAnyOrderElementsOf(expectedCombinations)
@@ -107,7 +107,7 @@ class EligibilityScenariosPpcTest : EligibilityScenarioTestBase() {
   private data class PpcScenario(
     val testCaseId: String,
     val description: String?,
-    val cas1TreeStatus: Cas1EligibilityTreeStatus,
+    val cas1TreeStatus: Cas1TreeStatus,
     val isImminentRisk: Boolean?,
     val otherMeasuresReduceRisk: Boolean?,
     val enhancedSupervisionNeeded: Boolean?,

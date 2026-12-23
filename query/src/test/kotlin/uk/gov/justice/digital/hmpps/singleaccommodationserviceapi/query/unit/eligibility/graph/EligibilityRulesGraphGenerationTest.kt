@@ -20,6 +20,7 @@ class EligibilityRulesGraphGenerationTest {
           renderer = RulesGraphRenderer { graphs ->
             assertThat(graphs.map { it.treeName }).containsExactly(
               "CAS1",
+              "CAS1_ELIGIBILITY",
               "CAS2",
               "CAS2_ELIGIBILITY",
               "CAS3",
@@ -32,6 +33,11 @@ class EligibilityRulesGraphGenerationTest {
               assertThat(graph.nodes).isNotEmpty()
               assertThat(graph.edges).isNotEmpty()
             }
+            assertThat(graphs.single { it.treeName == "CAS1" }.nodes.filter { it.subtree == "CAS1_ELIGIBILITY" })
+              .allSatisfy { node ->
+                assertThat(node.subtreeStatusHasFailureReasons)
+                  .containsExactlyInAnyOrderEntriesOf(mapOf("ELIGIBLE" to false, "NOT_ELIGIBLE" to true))
+              }
             val html = RulesGraphHtmlRenderer.render(graphs)
             assertThat(html).contains(
               "Choose a service to see its tree and explore its rule sets, context updaters and outcomes",
@@ -52,10 +58,9 @@ class EligibilityRulesGraphGenerationTest {
               "subtreeBranch(subtree, outcomeId) === edge.branchKey ? next(nextState) : null",
               "Subtree call: the rules below decide which outcome it returns.",
               "n.kind === 'SUBTREE' ? treeRuleClasses(treeByName(n.subtree), seen) : n.rules.map(r => r.className)",
-              "if (source.kind === 'SUBTREE') return subtreeFailureRoutes(source, e.branchKey);",
               "return subtree ? failureRoutesInto(subtree.name + '_' + outcome, subtree) : [];",
+              "return source.subtreeStatusHasFailureReasons[e.branchKey] === false ?",
               "if (data.statuses[n.id]) return failureCardsHtml(n.id, failureRoutesInto(n.id));",
-              "const previousRuleSet = flattenSteps(res.steps).filter(s => s.node.kind === 'RULE_SET').pop();",
               "<ul><li>Blue nodes are <strong>rule sets</strong>. Select a rule set to see details of its rules, as " +
                 "well as the previous and next rule sets.</li>",
               "<li>Green nodes are <strong>outcomes</strong> for the selected rule sets.</li>",
@@ -122,7 +127,7 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(titles.count { it == "Placement request not started" }).isEqualTo(2)
             val pending = cas1Nodes.single { it["title"].asText().contains("not 'Pending placement request'") }
             assertThat(pending["label"].asText()).isEqualTo(pending["title"].asText())
-            assertThat(pending["sourcePath"].asText()).endsWith("/trees/Cas1EligibilityTreeProvider.kt")
+            assertThat(pending["sourcePath"].asText()).endsWith("/trees/Cas1TreeProvider.kt")
             val updater = cas1Nodes.single { it["title"].asText() == "Set current status to 'Not started'" }
             assertThat(
               cas1Nodes.flatMap { listOf(it["onPass"], it["onFail"]) }
@@ -130,6 +135,28 @@ class EligibilityRulesGraphGenerationTest {
             ).contains(updater["title"].asText())
             assertThat(data["statuses"]["CAS1_NOT_STARTED"]["text"].asText()).isEqualTo("Not started")
             assertThat(data["statuses"]["CAS2_NOT_STARTED"]["text"].asText()).isEqualTo("Not started")
+            val cas1EligibilityNodes = trees.getValue("CAS1_ELIGIBILITY")["nodes"].toList()
+            assertThat(trees.getValue("CAS1_ELIGIBILITY")["internal"].asBoolean()).isTrue()
+            assertThat(cas1EligibilityNodes.filter { it["kind"].asText() == "OUTCOME" }.map { it["title"].asText() })
+              .containsExactlyInAnyOrder("ELIGIBLE", "NOT_ELIGIBLE")
+            assertThat(cas1EligibilityNodes.map { it["title"].asText() }).contains(
+              "PASS if the person is not Male",
+              "PASS if the person's tier is A, B or C",
+              "PASS if the person's tier is A, B, C or D",
+              "PASS if the person is in prison or CAS1",
+              "PASS if the person has a ROSH level",
+            )
+            assertThat(trees.values.filter { it["internal"].asBoolean() }.map { it["name"].asText() })
+              .containsExactly("CAS1_ELIGIBILITY", "CAS2_ELIGIBILITY")
+            val cas1Subtrees = cas1Nodes.filter { it["title"].asText() == "CAS1 eligibility checks" }
+            assertThat(cas1Subtrees.map { it["id"].asText() }).containsExactlyInAnyOrder(
+              "subtree_CAS1_ELIGIBILITY_after_ppc_checks",
+              "subtree_CAS1_ELIGIBILITY_without_ppc_answers",
+            )
+            assertThat(cas1Subtrees.map { it["kind"].asText() }).containsOnly("SUBTREE")
+            assertThat(cas1Subtrees.map { it["subtree"].asText() }).containsOnly("CAS1_ELIGIBILITY")
+            assertThat(data["statuses"].has("ELIGIBLE")).isFalse()
+            assertThat(data["statuses"].has("NOT_ELIGIBLE")).isFalse()
             assertThat(trees.getValue("CAS2")["fullName"].asText()).isEqualTo("Short-term accommodation (ISR)")
             assertThat(trees.getValue("CAS2")["description"].asText())
               .isEqualTo(
@@ -145,7 +172,7 @@ class EligibilityRulesGraphGenerationTest {
             assertThat(currentAccommodation["sourcePath"].asText()).endsWith("/trees/Cas2EligibilityTreeProvider.kt")
             assertThat(trees.getValue("CAS2_ELIGIBILITY")["internal"].asBoolean()).isTrue()
             assertThat(trees.values.filter { it["internal"].asBoolean() }.map { it["name"].asText() })
-              .containsExactly("CAS2_ELIGIBILITY")
+              .containsExactly("CAS1_ELIGIBILITY", "CAS2_ELIGIBILITY")
             assertThat(cas2EligibilityNodes.filter { it["kind"].asText() == "OUTCOME" }.map { it["title"].asText() })
               .containsExactlyInAnyOrder("ELIGIBLE", "NOT_ELIGIBLE")
             val cas2Titles = cas2Nodes.map { it["title"].asText() }

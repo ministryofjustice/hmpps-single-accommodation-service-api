@@ -4,7 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.CrsEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.DtrEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ConfirmedOutcomeNode
@@ -38,7 +38,7 @@ class DecisionTreeBuilderTest {
   fun `inline ruleSet preserves its name and ordered rules`() {
     val firstRule: Rule<DomainData> = mockk()
     val secondRule: Rule<DomainData> = mockk()
-    val outcome = builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE)
+    val outcome = builder.outcome(Cas1TreeStatus.NOT_ELIGIBLE)
 
     val node = builder.ruleSet("PASS if both rules pass", firstRule, secondRule)
       .onPass(outcome)
@@ -69,11 +69,11 @@ class DecisionTreeBuilderTest {
   @Test
   fun `named outcomes expose graph labels`() {
     assertThat(builder.confirmed().name).isEqualTo("Current status")
-    assertThat(builder.outcome(Cas1EligibilityTreeStatus.NOT_ELIGIBLE).name)
+    assertThat(builder.outcome(Cas1TreeStatus.NOT_ELIGIBLE).name)
       .isEqualTo("Not eligible")
     assertThat(builder.outcome(DtrEligibilityTreeStatus.NOT_REQUIRED).name)
       .isEqualTo("Not required")
-    assertThat(builder.outcome(Cas1EligibilityTreeStatus.PLACEMENT_BOOKED).name)
+    assertThat(builder.outcome(Cas1TreeStatus.PLACEMENT_BOOKED).name)
       .isEqualTo("Placement booked")
   }
 

@@ -23,8 +23,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
@@ -38,7 +38,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   private lateinit var cas3Tree: Cas3EligibilityTreeProvider
 
   @MockitoSpyBean
-  private lateinit var cas1Tree: Cas1EligibilityTreeProvider
+  private lateinit var cas1Tree: Cas1TreeProvider
 
   fun loadCas3ApplicationScenarios(): List<Cas3ApplicationScenario> {
     val rows = CsvReader().read("/cas3-application-scenarios.csv")
@@ -259,7 +259,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
 
   private fun stubCas1Outcomes() {
     stubCas1Tree(cas1Tree) { crn ->
-      val status = Cas1EligibilityTreeStatus.valueOf(crn.substringAfterLast('-'))
+      val status = Cas1TreeStatus.valueOf(crn.substringAfterLast('-'))
       status to LocalDate.now(clock)
     }
   }
@@ -279,7 +279,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
     val expectedCas3Url: String?,
     val expectedFailureReasons: List<FailureReason>,
-    val cas1TreeStatus: Cas1EligibilityTreeStatus,
+    val cas1TreeStatus: Cas1TreeStatus,
   )
 
   data class Cas3ApplicationScenario(
@@ -292,7 +292,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     val cas3ApplicationStatus: Cas3ApplicationStatus?,
     val cas3AssessmentStatus: Cas3AssessmentStatus?,
     val cas3BookingStatus: Cas3BookingStatus?,
-    val cas1TreeStatus: Cas1EligibilityTreeStatus,
+    val cas1TreeStatus: Cas1TreeStatus,
     val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
     val expectedCas3Status: Cas3EligibilityTreeStatus,
     val expectedCas3Url: String?,

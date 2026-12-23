@@ -38,8 +38,15 @@ class DecisionTreeBuilder<I, S : EligibilityTreeResultStatus>(
   /** Creates a [ConfirmedOutcomeNode] that returns the current context's ServiceResult. */
   fun confirmed() = ConfirmedOutcomeNode<S>(treeInfo.id)
 
+  /**
+   * Starts a [SubtreeNode] that evaluates [provider]'s tree.
+   *
+   * @param callSiteKey Distinguishes this call site in the rules graph. Required when the same subtree is called from
+   * more than one node with different branches; omit it for a single call site.
+   */
   fun <C, T> subtree(
     provider: EligibilityTreeProvider<C, T>,
     inputMapper: (I) -> C,
-  ): SubtreeNodeBuilder<I, S, C, T> where T : Enum<T>, T : EligibilitySubTreeResultStatus = SubtreeNodeBuilder(provider, inputMapper)
+    callSiteKey: String? = null,
+  ): SubtreeNodeBuilder<I, S, C, T> where T : Enum<T>, T : EligibilitySubTreeResultStatus = SubtreeNodeBuilder(provider, inputMapper, callSiteKey)
 }

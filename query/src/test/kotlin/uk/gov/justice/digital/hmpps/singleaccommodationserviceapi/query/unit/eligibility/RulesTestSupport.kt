@@ -1,7 +1,7 @@
 package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.unit.eligibility
 
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.ContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResultStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
@@ -26,7 +26,7 @@ class StubContextUpdater : ContextUpdater<DomainData, EligibilityTreeResultStatu
   override fun toServiceResult(
     context: EvaluationContext<DomainData, EligibilityTreeResultStatus>,
   ) = context.currentResult!!.copy(
-    serviceStatus = Cas1EligibilityTreeStatus.UPCOMING,
+    serviceStatus = Cas1TreeStatus.UPCOMING,
   )
 }
 

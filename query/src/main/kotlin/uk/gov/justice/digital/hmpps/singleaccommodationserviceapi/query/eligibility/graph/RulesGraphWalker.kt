@@ -81,11 +81,15 @@ class RulesGraphWalker {
   private fun visitSubtree(node: SubtreeNode<*, *, *, *>) {
     val provider = node.provider
     val entry = GraphNode(
-      id = ensureUniqueId("subtree_" + slug(provider.treeInfo.id), node),
+      id = ensureUniqueId(
+        listOfNotNull("subtree", provider.treeInfo.id, node.callSiteKey).joinToString("_") { slug(it) },
+        node,
+      ),
       title = provider.treeInfo.fullName,
       kind = GraphNodeKind.SUBTREE,
       sourcePath = sourceLinkPath(provider::class),
       subtree = provider.treeInfo.id,
+      subtreeStatusHasFailureReasons = node.branches.keys.associate { it.name to it.hasFailureReasons },
     )
     nodes[node] = entry
     node.branches.forEach { (status, next) ->
@@ -173,7 +177,8 @@ class RulesGraphWalker {
   private fun ensureUniqueId(base: String, node: Any): String {
     val existing = usedNodeIds[base]
     require(existing == null || existing === node) {
-      "Duplicate graph node id '$base'. Give RuleSets unique names, and outcomes and context updaters unique keys."
+      "Duplicate graph node id '$base'. Give RuleSets unique names, outcomes and context updaters unique keys, " +
+        "and repeated subtree calls unique call-site keys."
     }
     usedNodeIds[base] = node
     return base
