@@ -11,8 +11,8 @@ echo "ktlintCheck complete."
 echo "Regenerating eligibility rules graph"
 ./gradlew :query:generateEligibilityRulesGraphs --no-daemon
 
-if ! git diff --quiet HEAD -- tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb tech-docs/source/eligibility-rules/interactive-rules-graph.html; then
-    echo "Eligibility rules graphs differ from the committed versions. To regenerate them manually, run ./gradlew :query:generateEligibilityRulesGraphs. Review and commit the changes to tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb and tech-docs/source/eligibility-rules/interactive-rules-graph.html." >&2
+if ! git diff --quiet HEAD -- tech-docs/source/eligibility-rules/interactive-rules-graph.html; then
+    echo "Eligibility rules graphs differ from the committed versions. To regenerate them manually, run ./gradlew :query:generateEligibilityRulesGraphs. Review and commit the changes to tech-docs/source/eligibility-rules/interactive-rules-graph.html." >&2
 fi
 
 # Run prek hooks

@@ -23,9 +23,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphEdge
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.GraphNodeKind
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraph
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphHtmlRenderer
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphMarkdownRenderer
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.RulesGraphWalker
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.TreeExplanation
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.graph.loadScenarioChangeDates
@@ -216,21 +217,24 @@ class RulesGraphTest {
   @Nested
   inner class WalkerTests {
     @Test
-    fun `markdown omits a class name for an inline ruleset`() {
+    fun `walk records an inline ruleset and its rules`() {
       val outcome = builder.confirmed()
       val root = builder.ruleSet("Check eligibility", StubRule("FAIL if example"))
         .onPass(outcome)
         .onFail(outcome)
         .build()
 
-      val markdown = RulesGraphMarkdownRenderer.render(listOf(RulesGraphWalker().walk("EXAMPLE", root)))
+      val graph = RulesGraphWalker().walk("EXAMPLE", root)
+      val node = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
 
-      assertThat(markdown).contains("**Check eligibility** (RuleSet)\n")
-        .doesNotContain("**Check eligibility** (RuleSet) ``")
+      assertThat(node.title).isEqualTo("Check eligibility")
+      assertThat(node.ruleSet).isSameAs(root.ruleSet)
+      assertThat(node.ruleSet?.javaClass?.isAnonymousClass).isTrue()
+      assertThat(node.rules).extracting<String> { it.description }.containsExactly("FAIL if example")
     }
 
     @Test
-    fun `both renderers label an empty ruleset with its name and explain why it passes`() {
+    fun `walk records an empty ruleset with its name`() {
       val ruleSet = StubRuleSet(rules = emptyList(), name = "Check eligibility")
       val root = builder.ruleSet(ruleSet)
         .onPass(builder.confirmed())
@@ -238,10 +242,10 @@ class RulesGraphTest {
         .build()
       val graph = RulesGraphWalker().walk("EXAMPLE", root)
 
-      assertThat(RulesGraphMarkdownRenderer.render(listOf(graph)))
-        .contains("<div style='text-align:left'>Check eligibility\n(no rules - always pass)</div>")
-      assertThat(RulesGraphHtmlRenderer.render(listOf(graph)))
-        .contains(""""label":"Check eligibility\n(no rules - always pass)"""")
+      val node = graph.nodes.single { it.kind == GraphNodeKind.RULE_SET }
+      assertThat(node.title).isEqualTo("Check eligibility")
+      assertThat(node.ruleSet).isSameAs(ruleSet)
+      assertThat(node.rules).isEmpty()
     }
 
     @ParameterizedTest
@@ -275,27 +279,6 @@ class RulesGraphTest {
         .containsExactlyInAnyOrderElementsOf(
           if (sameDestination) listOf("CAS1_confirmed") else listOf("CAS1_confirmed", "CAS1_NOT_ELIGIBLE"),
         )
-
-      val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
-      val continuationIndexes = graph.edges.withIndex().filter { it.value.branchKey == "CONTINUE" }.map { it.index }
-      val linkedIndexes = continuationIndexes.joinToString(",")
-      assertThat(markdown).contains("linkStyle $linkedIndexes stroke:#0088ff,stroke-width:2px")
-      graph.edges.filter { it.branchKey == "CONTINUE" }.forEach { edge ->
-        assertThat(markdown).contains("${edge.from} -->|CONTINUE| ${edge.to}")
-      }
-      val html = RulesGraphHtmlRenderer.render(listOf(graph))
-      assertThat(html).contains("edge[branchKey = \"CONTINUE\"]")
-      assertThat(html).contains("'line-color': '#0088ff', 'target-arrow-color': '#0088ff', 'color': '#0088ff'")
-      assertThat(html)
-        .contains("const currentPath = simulate().steps.some(step => step.node.id === target)")
-        .contains("const allFailing = node.rules.every(rule => failing.has(rule.className))")
-        .contains("const result = findRuleFailuresForNode(target)")
-        .contains("scrollToSimulationRule(target);")
-        .contains(
-          "renderSim('No consistent simulation path reaches this node.');\n" +
-            "          panel.scrollTop = 0;\n          return;",
-        )
-        .doesNotContain("simTarget = target;")
     }
 
     @ParameterizedTest
@@ -331,8 +314,6 @@ class RulesGraphTest {
       val updaterNode = graph.nodes.single { it.title == updater.description }
       assertThat(updaterNode.kind).isEqualTo(GraphNodeKind.OUTCOME)
 
-      val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
-      assertThat(markdown).containsPattern("(?m)^ {2}class (.*,)?${updaterNode.id}(,.*)? outcomeNode$")
       assertThat(graph.nodes.map { it.title }).containsExactlyInAnyOrder(
         "ExampleEligibility",
         "Terminal updater",
@@ -392,21 +373,6 @@ class RulesGraphTest {
       assertThat(ruleSetNode.onFailContextUpdater?.sourcePath).isEqualTo(
         "$RULES_PATH/contextupdaters/Cas1StartContextUpdater.kt",
       )
-
-      val markdown = RulesGraphMarkdownRenderer.render(listOf(graph))
-      assertThat(markdown)
-        .contains(
-          "[`Cas1NoActiveApplicationRule`](<%= github_file_url(" +
-            "'query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/" +
-            "query/eligibility/domain/rules/Cas1NoActiveApplicationRule.kt') %>)",
-          "[`Cas1StartContextUpdater`](<%= github_file_url(" +
-            "'query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/" +
-            "query/eligibility/domain/contextupdaters/Cas1StartContextUpdater.kt') %>)",
-          "[`RulesGraphColours`](<%= github_file_url(" +
-            "'query/src/main/kotlin/uk/gov/justice/digital/hmpps/singleaccommodationserviceapi/" +
-            "query/eligibility/graph/RulesGraphColours.kt') %>)",
-        )
-        .doesNotContain("](../query/src/main/kotlin/")
     }
 
     @Test
@@ -572,6 +538,47 @@ class RulesGraphTest {
           "CONTINUE",
         ),
       )
+    }
+  }
+
+  @Nested
+  inner class HtmlRendererTests {
+    @Test
+    fun `labels an empty ruleset with its name and explains why it passes`() {
+      val graph = RulesGraph(
+        "EXAMPLE",
+        listOf(GraphNode("check", "Check eligibility", GraphNodeKind.RULE_SET)),
+        emptyList(),
+      )
+
+      assertThat(RulesGraphHtmlRenderer.render(listOf(graph)))
+        .contains(""""label":"Check eligibility\n(no rules - always pass)"""")
+    }
+
+    @Test
+    fun `shows continuation edges and simulation controls`() {
+      val graph = RulesGraph(
+        "EXAMPLE",
+        listOf(
+          GraphNode("updater", "Update", GraphNodeKind.CONTEXT_UPDATER),
+          GraphNode("outcome", "Outcome", GraphNodeKind.OUTCOME),
+        ),
+        listOf(GraphEdge("updater", "outcome", "CONTINUE")),
+      )
+
+      val html = RulesGraphHtmlRenderer.render(listOf(graph))
+      assertThat(html)
+        .contains("edge[branchKey = \"CONTINUE\"]")
+        .contains("'line-color': '#0088ff', 'target-arrow-color': '#0088ff', 'color': '#0088ff'")
+        .contains("const currentPath = simulate().steps.some(step => step.node.id === target)")
+        .contains("const allFailing = node.rules.every(rule => failing.has(rule.className))")
+        .contains("const result = findRuleFailuresForNode(target)")
+        .contains("scrollToSimulationRule(target);")
+        .contains(
+          "renderSim('No consistent simulation path reaches this node.');\n" +
+            "          panel.scrollTop = 0;\n          return;",
+        )
+        .doesNotContain("simTarget = target;")
     }
   }
 

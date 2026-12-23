@@ -34,7 +34,6 @@ BRANCH="${1:-main}"
 REPO="ministryofjustice/hmpps-single-accommodation-service-ui"
 PREVIEW="query/src/main/resources/eligibility/status-card-preview.html"
 GRAPH="tech-docs/source/eligibility-rules/interactive-rules-graph.html"
-MARKDOWN="tech-docs/source/eligibility-rules/static-rules-graph.html.md.erb"
 HELPER="scripts/status-card-preview.cjs"
 
 cd "$ROOT_DIR"
@@ -75,7 +74,7 @@ if [ "$CHANGED" = "false" ]; then
   exit 0
 fi
 
-if [ -n "$(git status --porcelain --untracked-files=all -- "$PREVIEW" "$GRAPH" "$MARKDOWN")" ]; then
+if [ -n "$(git status --porcelain --untracked-files=all -- "$PREVIEW" "$GRAPH")" ]; then
   echo "Error: Preview or graph files have local changes. Preserve them before running this command." >&2
   exit 1
 fi
