@@ -10,6 +10,9 @@ plugins {
   alias(libs.plugins.detekt)
 }
 
+// Override Spring Boot's managed version until it includes the fix for CVE-2026-135460.
+extra["httpclient5.version"] = libs.versions.httpclient5.get()
+
 detekt {
   config.setFrom("detekt/detekt.yml")
   buildUponDefaultConfig = true
@@ -188,6 +191,7 @@ tasks.register<Test>("updateSarFixtures") {
 
 val guavaDependency = libs.guava
 val classgraphDependency = libs.classgraph
+val httpClient5Dependency = libs.httpclient5
 
 allprojects {
   pluginManager.withPlugin("java") {
@@ -198,6 +202,9 @@ allprojects {
         }
         add("implementation", classgraphDependency.get()) {
           because("Fix CVE-2026-145564")
+        }
+        add("implementation", httpClient5Dependency.get()) {
+          because("Fix CVE-2026-135460")
         }
       }
     }
