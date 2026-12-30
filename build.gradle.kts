@@ -3,15 +3,25 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
 
+// Patch the separate Gradle plugin classpath (including OWASP Dependency Check)
+// until the HMPPS Gradle plugin brings in the fix for CVE-2026-135460.
+buildscript {
+  configurations.named("classpath") {
+    resolutionStrategy.force(
+      "org.apache.httpcomponents.client5:httpclient5:5.6.6",
+      "org.apache.httpcomponents.client5:httpclient5-cache:5.6.6",
+      "org.apache.httpcomponents.client5:httpclient5-fluent:5.6.6",
+      "org.apache.httpcomponents.client5:httpclient5-observation:5.6.6",
+    )
+  }
+}
+
 plugins {
   alias(libs.plugins.hmpps.spring.boot)
   alias(libs.plugins.kotlin.spring)
   alias(libs.plugins.kotlin.jpa)
   alias(libs.plugins.detekt)
 }
-
-// Override Spring Boot's managed version until it includes the fix for CVE-2026-135460.
-extra["httpclient5.version"] = libs.versions.httpclient5.get()
 
 detekt {
   config.setFrom("detekt/detekt.yml")
@@ -191,7 +201,6 @@ tasks.register<Test>("updateSarFixtures") {
 
 val guavaDependency = libs.guava
 val classgraphDependency = libs.classgraph
-val httpClient5Dependency = libs.httpclient5
 
 allprojects {
   pluginManager.withPlugin("java") {
@@ -202,9 +211,6 @@ allprojects {
         }
         add("implementation", classgraphDependency.get()) {
           because("Fix CVE-2026-145564")
-        }
-        add("implementation", httpClient5Dependency.get()) {
-          because("Fix CVE-2026-135460")
         }
       }
     }
