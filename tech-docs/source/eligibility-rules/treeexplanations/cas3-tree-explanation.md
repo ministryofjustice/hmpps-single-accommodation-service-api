@@ -71,18 +71,19 @@ A CAS3 application has a submitted application for every status except `IN_PROGR
 
 ### Stage 3: is the person eligible for CAS3?
 
-Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW` or `CAS3_REJECTED`. Missing PPC answers return `CAS3_NOT_ELIGIBLE` only when the PPC-free CAS1 tree says a new CAS1 application could be started. If CAS1 would not be startable, CAS3 continues without PPC answers. When answers are present, the enhanced-supervision check runs before the other eligibility checks:
+Stage 3 is reached only with a provisional status of `CAS3_NOT_STARTED`, `CAS3_NOT_STARTED_NEW` or `CAS3_REJECTED`. It starts with one PPC ruleset, "PASS if the PPC is not waiting to be completed and its outcome does not require enhanced supervision". Both rules in it evaluate the PPC tree (see the PPC tree explanation) and fail on one PPC status each:
 
 | Order | Check | Data read | Result or next step |
 |---|---|---|---|
-| 1a | PPC answers have been submitted | `publicProtectionChecker` | If present (PASS), go to step 2; if missing (FAIL), go to step 1b |
-| 1b | A CAS1 application could not be started: PPC-free CAS1 status (`Cas1TreeStatus`) is not `UPCOMING`, `NOT_STARTED` or `APPLICATION_REJECTED`. Uses `Cas1StatusNotUpcomingOrStartableRule` wrapped in `InvertedRule` | PPC-free CAS1 tree (`Cas1TreeProvider.treeIgnoringPpc()`) | If not startable (PASS), go to the current accommodation check (step 3); otherwise `CAS3_NOT_ELIGIBLE` with `CAS1_STARTABLE` |
-| 2 | For completed answers, the PPC outcome does not require enhanced supervision | PPC decision tree | On failure, `CAS3_NOT_ELIGIBLE` with `PPC_ENHANCED_SUPERVISION_REQUIRED`; otherwise go to step 3 |
-| 3 | Current accommodation is a prison, CAS1 or CAS2 | `currentAccommodationTypeEntity.isPrison`, `.isCas1`, `.isCas2` | `CAS3_NOT_ELIGIBLE` with `INVALID_CURRENT_ACCOMMODATION_TYPE`; otherwise go to Stage 4 |
+| 1 | PPC status is not `PPC_NOT_STARTED` (`PpcStatusNotStartedRule`) | PPC tree result | `NO_PPC_ANSWERS` |
+| 1 | PPC status is not `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` (`PpcStatusEnhancedSupervisionRequiredRule`) | PPC tree result | `PPC_ENHANCED_SUPERVISION_REQUIRED` |
+| 2 | Current accommodation is a prison, CAS1 or CAS2 | `currentAccommodationTypeEntity.isPrison`, `.isCas1`, `.isCas2` | `CAS3_NOT_ELIGIBLE` with `INVALID_CURRENT_ACCOMMODATION_TYPE`; otherwise go to Stage 4 |
+
+If either step 1 rule fails, the result is `CAS3_NOT_ELIGIBLE` with that reason. Any other PPC status, including `PPC_NOT_ELIGIBLE`, goes to step 2.
 
 **Why:**
 
-- **PPC is conditional.** A new CAS3 referral is blocked by missing PPC answers only when CAS1 would otherwise allow a new application (`CAS1_UPCOMING`, `CAS1_NOT_STARTED` or `CAS1_APPLICATION_REJECTED` in the PPC-free tree). If CAS1 is not startable, CAS3 skips PPC checks and continues its own eligibility rules. With completed answers, `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` makes the person ineligible; other completed outcomes continue. Drafts, submitted referrals and active bookings bypass these checks because they do not need a new referral.
+- **The PPC tree decides whether PPC blocks CAS3.** CAS3 does not repeat the PPC logic; it acts on the PPC status. `PPC_NOT_STARTED` (in prison, no answers, and the PPC-free CAS1 tree says a CAS1 application could be started) blocks CAS3 with `NO_PPC_ANSWERS`, because the PPC should be completed first. `PPC_COMPLETED_PUBLIC_PROTECTION_REQUIRED_ENHANCED_SUPERVISION` blocks it with `PPC_ENHANCED_SUPERVISION_REQUIRED`. Every other status continues, so missing answers do not block CAS3 when CAS1 is not startable. Because the PPC tree returns `PPC_NOT_ELIGIBLE` for anyone not in prison, this check only blocks people in prison. Drafts, submitted referrals and active bookings bypass these checks because they do not need a new referral.
 - **Current accommodation.** The tree only offers CAS3 to people currently in prison, CAS1 or CAS2 accommodation. Anyone else, including someone with no recorded accommodation type or already in CAS3, fails this check.
 - **Current accommodation is the only service eligibility check.** The tree does not check next accommodation or ROSH level for CAS3.
 - **Eligibility comes before the DTR and CRS checks.** An ineligible person sees "not eligible", rather than being asked to submit a DTR or CRS referral for a service they cannot use (scenario 4936 in the eligibility CSV, with current accommodation that is not a prison, CAS1 or CAS2, an expired DTR and a withdrawn CRS referral, returns `INVALID_CURRENT_ACCOMMODATION_TYPE` only).
@@ -142,14 +143,13 @@ Both checks are in one ruleset, so both are always evaluated. If both pass, go t
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS_ACCOMMODATION` | A provisional status passed Stage 3 eligibility, but only the CRS check failed and sex is `M` |
 | `CAS3_CANNOT_START_YET_SUBMIT_CRS` | As above, but sex is not `M` or not recorded |
 | `CAS3_CANNOT_START_YET_SUBMIT_DTR` | A provisional status passed Stage 3 eligibility, but only the DTR check failed (any sex) |
-| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, but the enhanced supervision check or the current accommodation check failed (Stage 3) |
-| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, PPC answers are missing, and the PPC-free CAS1 tree says CAS1 could be started (`CAS1_STARTABLE`) |
+| `CAS3_NOT_ELIGIBLE` | Would be a provisional status, but the PPC tree returned `PPC_NOT_STARTED` (`NO_PPC_ANSWERS`) or an enhanced supervision outcome (`PPC_ENHANCED_SUPERVISION_REQUIRED`), or the current accommodation check failed (Stage 3) |
 
 ## Scenario fixtures
 
 The [CAS3 eligibility fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-eligibility-scenarios.csv) contains 3,510 rows. The [CAS3 application fixture](https://github.com/ministryofjustice/hmpps-single-accommodation-service-api/blob/main/query/src/test/resources/cas3-application-scenarios.csv) contains 15,000 rows. Test case IDs were kept when rows were removed, so the eligibility fixture IDs have gaps. Both contain the five valid PPC answer states; combinations with a follow-up answer that the PPC flow would not ask have been removed. Expected status, URL and failure-reason columns are populated and asserted by the tests.
 
-Each fixture has rows for both `upcomingOrStartable` and `notUpcomingOrStartable`. The first represents `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; the second represents every other CAS1 status, including `CAS1_NOT_ELIGIBLE`. The scenario runners expand these groups, map the PPC answer columns into `publicProtectionChecker`, and exercise the real CAS3 tree, which consults the PPC tree when a new referral is needed. The PPC-free CAS1 tree is replaced by a stub that returns each expanded CAS1 status.
+Each fixture has rows for both `upcomingOrStartable` and `notUpcomingOrStartable`. The first represents `CAS1_UPCOMING`, `CAS1_NOT_STARTED` and `CAS1_APPLICATION_REJECTED`; the second represents every other CAS1 status, including `CAS1_NOT_ELIGIBLE`. The scenario runners expand these groups, map the PPC answer columns into `publicProtectionChecker`, and exercise the real CAS3 tree, which consults the PPC tree when a new referral is needed. The PPC-free CAS1 tree is replaced by a stub that returns each expanded CAS1 status. The PPC tree only returns `PPC_NOT_STARTED` or a completed outcome for someone in prison, so the PPC and CAS1 status columns only affect rows whose current accommodation is a prison.
 
 The application fixture combines each PPC answer state with each of the 125 application, assessment and booking status combinations it covers (bookings appear only alongside an assessment status). It shows that closed or rejected referrals and departed or closed bookings go through the PPC checks, while drafts, submitted referrals and active bookings bypass them.
 

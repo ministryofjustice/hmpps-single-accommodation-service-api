@@ -35,8 +35,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.config.R
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.dutytorefer.DutyToReferQueryService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.EligibilityService
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.DeeplinkResolver
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeResult
@@ -202,13 +202,13 @@ abstract class EligibilityScenarioTestBase {
       .containsExactlyInAnyOrderElementsOf(expectedFailureReasons)
   }
 
-  protected fun stubCas1Tree(
-    cas1Tree: Cas1TreeProvider,
-    outcomeForCrn: (String) -> Pair<Cas1TreeStatus, LocalDate>,
+  protected fun stubPpcTree(
+    ppcTree: PpcEligibilityTreeProvider,
+    outcomeForCrn: (String) -> Pair<PpcEligibilityTreeStatus, LocalDate>,
   ) {
-    val node = mockk<DecisionNode<DomainData, Cas1TreeStatus>>()
+    val node = mockk<DecisionNode<DomainData, PpcEligibilityTreeStatus>>()
     every { node.eval(any()) } answers {
-      val context = firstArg<EvaluationContext<DomainData, Cas1TreeStatus>>()
+      val context = firstArg<EvaluationContext<DomainData, PpcEligibilityTreeStatus>>()
       val (status, referenceDate) = outcomeForCrn(context.data.crn)
       EligibilityTreeResult(
         serviceStatus = status,
@@ -216,20 +216,7 @@ abstract class EligibilityScenarioTestBase {
       )
     }
     excludeRecords { node.eval(any()) }
-    doReturn(node).`when`(cas1Tree).treeIgnoringPpc()
-  }
-
-  protected fun String.expandCas1TreeStatuses(): List<Cas1TreeStatus> {
-    val startableStatuses = listOf(
-      Cas1TreeStatus.UPCOMING,
-      Cas1TreeStatus.NOT_STARTED,
-      Cas1TreeStatus.APPLICATION_REJECTED,
-    )
-    return when (this) {
-      "upcomingOrStartable" -> startableStatuses
-      "notUpcomingOrStartable" -> Cas1TreeStatus.entries - startableStatuses.toSet()
-      else -> listOf(Cas1TreeStatus.valueOf(removePrefix("CAS1_")))
-    }
+    doReturn(node).`when`(ppcTree).tree()
   }
 
   protected fun String?.expandCurrentAccommodationType(): List<String?> = when (this) {

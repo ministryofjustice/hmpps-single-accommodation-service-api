@@ -2,14 +2,12 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas2AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2CancelledContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2NotStartedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2OfferDeclinedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2UpcomingContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas2WithdrawnContextUpdater
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1StatusNotUpcomingOrStartableRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotAssessedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotAwaitingArrivalRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotCancelledRule
@@ -22,8 +20,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotPresentRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas2NotSubmittedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.LeavingOutside15DaysRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcAnswersNotPresentRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcStatusEnhancedSupervisionRequiredRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcStatusNotStartedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.statusLabel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
@@ -31,7 +29,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.inverted
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
@@ -42,9 +39,8 @@ class Cas2TreeProvider(
   private val cas2UpcomingContextUpdater: Cas2UpcomingContextUpdater,
   private val cas2NotInflight: Cas2NotInflightRule,
   private val cas2EligibilityTreeProvider: Cas2EligibilityTreeProvider,
-  private val ppcAnswersNotPresent: PpcAnswersNotPresentRule,
-  private val cas1StatusNotUpcomingOrStartable: Cas1StatusNotUpcomingOrStartableRule,
   private val ppcEnhancedSupervisionRequired: PpcStatusEnhancedSupervisionRequiredRule,
+  private val ppcNotStarted: PpcStatusNotStartedRule,
   private val cas2NotAwaitingArrival: Cas2NotAwaitingArrivalRule,
   private val cas2NotPlaceOffered: Cas2NotPlaceOfferedRule,
   private val cas2NotOfferAccepted: Cas2NotOfferAcceptedRule,
@@ -107,28 +103,14 @@ class Cas2TreeProvider(
       .on(Cas2EligibilityTreeStatus.NOT_ELIGIBLE, notEligible)
       .build()
 
-    val ppcEnhancedSupervisionNotRequiredRuleSetNode = builder
-      .ruleSet("PASS if the PPC outcome does not require enhanced supervision", ppcEnhancedSupervisionRequired)
-      .onPass(cas2EligibilitySubtree)
-      .onFail(notEligible)
-      .build()
-
-    val cas1NotStartableRuleSetNode = builder
+    val ppcCheckerNode = builder
       .ruleSet(
-        "PASS if the CAS1 application could not be started",
-        cas1StatusNotUpcomingOrStartable.inverted(
-          description = "FAIL if the CAS1 status is upcoming, not started or application rejected",
-          failureReason = FailureReason.CAS1_STARTABLE,
-        ),
+        "PASS if the PPC is not waiting to be completed and its outcome does not require enhanced supervision",
+        ppcEnhancedSupervisionRequired,
+        ppcNotStarted,
       )
       .onPass(cas2EligibilitySubtree)
       .onFail(notEligible)
-      .build()
-
-    val ppcAnswersPresentRuleSetNode = builder
-      .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
-      .onPass(ppcEnhancedSupervisionNotRequiredRuleSetNode)
-      .onFail(cas1NotStartableRuleSetNode)
       .build()
 
     val cas2MoreInformationRequestedRuleSetNode = builder
@@ -166,13 +148,13 @@ class Cas2TreeProvider(
 
     val cas2CancelledRuleSetNode = builder
       .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.CANCELLED.statusLabel}'", cas2NotCancelled)
-      .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2CancelledContextUpdater)
-      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas2WithdrawnContextUpdater)
+      .onPass(ppcCheckerNode).applyContextUpdaterOnPass(cas2CancelledContextUpdater)
+      .onFail(ppcCheckerNode).applyContextUpdaterOnFailure(cas2WithdrawnContextUpdater)
       .build()
 
     val cas2OfferDeclinedRuleSetNode = builder
       .ruleSet("PASS if the CAS2 assessment status is '${Cas2AssessmentStatus.OFFER_DECLINED.statusLabel}'", cas2NotOfferDeclined)
-      .onPass(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnPass(cas2OfferDeclinedContextUpdater)
+      .onPass(ppcCheckerNode).applyContextUpdaterOnPass(cas2OfferDeclinedContextUpdater)
       .onFail(cas2CancelledRuleSetNode)
       .build()
 
@@ -197,7 +179,7 @@ class Cas2TreeProvider(
     return builder
       .ruleSet("PASS if a CAS2 application exists", cas2NotPresent)
       .onPass(cas2SubmittedRuleSetNode)
-      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas2NotStartedContextUpdater)
+      .onFail(ppcCheckerNode).applyContextUpdaterOnFailure(cas2NotStartedContextUpdater)
       .build()
   }
 }

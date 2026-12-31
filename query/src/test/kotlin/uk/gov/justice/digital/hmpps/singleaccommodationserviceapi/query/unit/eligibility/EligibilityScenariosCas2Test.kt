@@ -6,7 +6,6 @@ import org.mockito.Mockito.clearInvocations
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.RiskLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
@@ -17,10 +16,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas2SubmittedApplicationSummary
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildSexualOffenceRegistrations
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2TreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas2TreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildCas2ApplicationDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
@@ -33,7 +32,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
   private lateinit var cas2Tree: Cas2TreeProvider
 
   @MockitoSpyBean
-  private lateinit var cas1Tree: Cas1TreeProvider
+  private lateinit var ppcTree: PpcEligibilityTreeProvider
 
   fun loadCas2EligibilityScenarios(): List<Cas2EligibilityScenario> {
     val rows = CsvReader().read("/cas2-eligibility-scenarios.csv")
@@ -44,32 +43,22 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
       val tierScores = row["tierScore"].expandTierScore()
 
       try {
-        val fixtureId = requireNotNull(row.getValue("testCaseId"))
-        val cas1Statuses = requireNotNull(row.getValue("cas1TreeStatus")).expandCas1TreeStatuses()
-        val ppcAnswers = row.publicProtectionCheckerAnswers()
-        val expectedFailureReasons = row.expectedFailureReasons()
-
-        cas1Statuses.flatMapIndexed { index, cas1Status ->
-          val caseId = "$fixtureId-${index + 1}"
-
-          accommodationTypes.flatMap { accommodationType ->
-            tierScores.map { tierScore ->
-              Cas2EligibilityScenario(
-                testCaseId = caseId,
-                referenceDate = row["referenceDate"]!!.toLocalDate(),
-                riskLevel = row["RiskLevel"]?.let { RiskLevel.valueOf(it) },
-                currentAccommodationType = accommodationType,
-                currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-                tierScore = tierScore,
-                expectedCas2Status = requireNotNull(row.getValue("expectedCas2Status")).let(::cas2StatusOf),
-                expectedCas2Url = row["expectedCas2Url"]?.takeIf { it.isNotBlank() },
-                u18 = row["u18"]?.toBoolean(),
-                hasSexualOffenceRegistrations = row["hasSexualOffenceRegistrations"]!!.lowercase().toBooleanStrict(),
-                expectedFailureReasons = expectedFailureReasons,
-                cas1TreeStatus = cas1Status,
-                publicProtectionChecker = ppcAnswers,
-              )
-            }
+        accommodationTypes.flatMap { accommodationType ->
+          tierScores.map { tierScore ->
+            Cas2EligibilityScenario(
+              testCaseId = requireNotNull(row.getValue("testCaseId")),
+              referenceDate = row["referenceDate"]!!.toLocalDate(),
+              riskLevel = row["RiskLevel"]?.let { RiskLevel.valueOf(it) },
+              currentAccommodationType = accommodationType,
+              currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
+              tierScore = tierScore,
+              expectedCas2Status = requireNotNull(row.getValue("expectedCas2Status")).let(::cas2StatusOf),
+              expectedCas2Url = row["expectedCas2Url"]?.takeIf { it.isNotBlank() },
+              u18 = row["u18"]?.toBoolean(),
+              hasSexualOffenceRegistrations = row["hasSexualOffenceRegistrations"]!!.lowercase().toBooleanStrict(),
+              expectedFailureReasons = row.expectedFailureReasons(),
+              ppcTreeStatus = requireNotNull(row["ppcTreeStatus"]).let { PpcEligibilityTreeStatus.valueOf(it) },
+            )
           }
         }
       } catch (e: Exception) {
@@ -84,13 +73,9 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     return rows.flatMapIndexed { idx, row ->
       try {
         val applicationStatuses = row["cas2ApplicationStatus"].expandCas2ApplicationStatus()
-        val cas1Statuses = requireNotNull(row.getValue("cas1TreeStatus")).expandCas1TreeStatuses()
-        val ppcAnswers = row.publicProtectionCheckerAnswers()
         val fixtureId = requireNotNull(row.getValue("testCaseId"))
 
-        applicationStatuses.flatMap { applicationStatus ->
-          cas1Statuses.map { cas1Status -> applicationStatus to cas1Status }
-        }.mapIndexed { index, (applicationStatus, cas1Status) ->
+        applicationStatuses.mapIndexed { index, applicationStatus ->
           Cas2ApplicationScenario(
             testCaseId = "$fixtureId-${index + 1}",
             referenceDate = row["referenceDate"]!!.toLocalDate(),
@@ -98,8 +83,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
             isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
             submittedAt = row["submittedAt"]?.toLocalDate(),
             cas2ApplicationStatus = applicationStatus,
-            cas1TreeStatus = cas1Status,
-            publicProtectionChecker = ppcAnswers,
+            ppcTreeStatus = requireNotNull(row["ppcTreeStatus"]).let { PpcEligibilityTreeStatus.valueOf(it) },
             expectedCas2Status = requireNotNull(row.getValue("expectedCas2Status")).let(::cas2StatusOf),
             expectedCas2Url = row["expectedCas2Url"]?.takeIf { it.isNotBlank() },
             expectedFailureReasons = row.expectedFailureReasons(),
@@ -126,10 +110,10 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
   @Test
   fun `should calculate eligibility for cas2 for all scenarios`() {
     val scenarios = loadCas2EligibilityScenarios()
-    stubCas1EligibilityOutcomes(scenarios)
+    stubPpcEligibilityTreeOutcomes(scenarios)
 
     runScenarios(scenarios) { s ->
-      clearInvocations(cas1Tree)
+      clearInvocations(ppcTree)
 
       clock.setNow(s.referenceDate)
 
@@ -165,7 +149,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
           null
         },
         roshLevel = s.riskLevel?.let { buildRoshLevel(code = it.code) },
-        publicProtectionChecker = s.publicProtectionChecker,
       )
 
       val result = eligibilityService.evaluate(cas2Tree, data)
@@ -186,9 +169,9 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
   @Test
   fun `should calculate application for cas2 for all scenarios`() {
     val scenarios = loadCas2ApplicationScenarios()
-    stubCas1ApplicationOutcomes(scenarios)
+    stubPpcApplicationTreeOutcomes(scenarios)
     runScenarios(scenarios) { s ->
-      clearInvocations(cas1Tree)
+      clearInvocations(ppcTree)
 
       clock.setNow(s.referenceDate)
 
@@ -234,7 +217,6 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
         tierScore = "B",
         sexualOffenceRegistrations = null,
         roshLevel = buildRoshLevel(code = RiskLevel.HIGH.code),
-        publicProtectionChecker = s.publicProtectionChecker,
       )
 
       val result = eligibilityService.evaluate(cas2Tree, data)
@@ -252,27 +234,21 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     }
   }
 
-  private fun stubCas1ApplicationOutcomes(scenarios: List<Cas2ApplicationScenario>) {
+  private fun stubPpcApplicationTreeOutcomes(scenarios: List<Cas2ApplicationScenario>) {
     val scenariosById = scenarios.associateBy { it.testCaseId }
-    check(scenariosById.size == scenarios.size) { "Expanded CAS2 application scenario IDs must be unique" }
-    stubCas1Tree(cas1Tree) { crn ->
+    check(scenariosById.size == scenarios.size) { "Expanded CAS2 scenario IDs must be unique" }
+    stubPpcTree(ppcTree) { crn ->
       val scenario = scenariosById.getValue(crn)
-      scenario.cas1TreeStatus to scenario.referenceDate
+      scenario.ppcTreeStatus to scenario.referenceDate
     }
   }
 
-  private fun stubCas1EligibilityOutcomes(scenarios: List<Cas2EligibilityScenario>) {
-    val scenariosByCrn = scenarios
-      .groupBy { it.testCaseId }
-      .mapValues { (crn, matchingScenarios) ->
-        val outcomes = matchingScenarios.map { it.cas1TreeStatus to it.referenceDate }.distinct()
-        check(outcomes.size == 1) { "Expanded CAS2 eligibility scenarios for $crn must have one CAS1 outcome" }
-        matchingScenarios.first()
-      }
-
-    stubCas1Tree(cas1Tree) { crn ->
-      val scenario = scenariosByCrn.getValue(crn)
-      scenario.cas1TreeStatus to scenario.referenceDate
+  private fun stubPpcEligibilityTreeOutcomes(scenarios: List<Cas2EligibilityScenario>) {
+    val scenariosById = scenarios.associateBy { it.testCaseId }
+    check(scenariosById.size == scenarios.size) { "Expanded CAS2 scenario IDs must be unique" }
+    stubPpcTree(ppcTree) { crn ->
+      val scenario = scenariosById.getValue(crn)
+      scenario.ppcTreeStatus to scenario.referenceDate
     }
   }
 
@@ -286,8 +262,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val u18: Boolean?,
     val hasSexualOffenceRegistrations: Boolean,
     val expectedFailureReasons: List<FailureReason>,
-    val cas1TreeStatus: Cas1TreeStatus,
-    val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
+    val ppcTreeStatus: PpcEligibilityTreeStatus,
     val expectedCas2Status: Cas2TreeStatus,
     val expectedCas2Url: String?,
   )
@@ -299,8 +274,7 @@ class EligibilityScenariosCas2Test : EligibilityScenarioTestBase() {
     val isEligible: Boolean,
     val submittedAt: LocalDate?,
     val cas2ApplicationStatus: Cas2AssessmentStatus?,
-    val cas1TreeStatus: Cas1TreeStatus,
-    val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
+    val ppcTreeStatus: PpcEligibilityTreeStatus,
     val expectedCas2Status: Cas2TreeStatus,
     val expectedCas2Url: String?,
     val expectedFailureReasons: List<FailureReason>,
