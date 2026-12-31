@@ -23,6 +23,18 @@ plugins {
   alias(libs.plugins.detekt)
 }
 
+// Explicitly override the HMPPS Spring Boot BOM until it includes the fix for CVE-2026-135460.
+dependencyManagement {
+  dependencies {
+    dependencySet("org.apache.httpcomponents.client5:5.6.6") {
+      entry("httpclient5")
+      entry("httpclient5-cache")
+      entry("httpclient5-fluent")
+      entry("httpclient5-observation")
+    }
+  }
+}
+
 detekt {
   config.setFrom("detekt/detekt.yml")
   buildUponDefaultConfig = true
