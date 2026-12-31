@@ -6,7 +6,6 @@ import org.mockito.Mockito.clearInvocations
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.PublicProtectionCheckerAnswersDto
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.RiskLevel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.ServiceType
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.factories.buildAccommodationSummaryDto
@@ -23,10 +22,10 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCas3SubmittedApplication
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildCommissionedRehabilitativeServices
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.factories.buildRoshLevel
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeProvider
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas1TreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.Cas3EligibilityTreeStatus
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeProvider
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.trees.PpcEligibilityTreeStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.factories.buildDomainData
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.utils.CsvReader
 import java.time.LocalDate
@@ -38,34 +37,27 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   private lateinit var cas3Tree: Cas3EligibilityTreeProvider
 
   @MockitoSpyBean
-  private lateinit var cas1Tree: Cas1TreeProvider
+  private lateinit var ppcTree: PpcEligibilityTreeProvider
 
   fun loadCas3ApplicationScenarios(): List<Cas3ApplicationScenario> {
     val rows = CsvReader().read("/cas3-application-scenarios.csv")
 
-    return rows.flatMapIndexed { idx, row ->
+    return rows.mapIndexed { idx, row ->
       try {
-        val fixtureId = row["testCaseId"]!!
-        val cas1Statuses = row.getValue("cas1TreeStatus").expandCas1TreeStatuses()
-        val ppcAnswers = row.publicProtectionCheckerAnswers()
-
-        cas1Statuses.map { cas1Status ->
-          Cas3ApplicationScenario(
-            testCaseId = "$fixtureId-${cas1Status.name}",
-            referenceDate = row["referenceDate"]!!.toLocalDate(),
-            currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-            expectedCas3Status = requireNotNull(row.getValue("expectedCas3Status")).let(::cas3StatusOf),
-            expectedCas3Url = row["expectedCas3Url"]?.takeIf { it.isNotBlank() },
-            isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
-            isStarted = row["isStarted"]!!.lowercase().toBooleanStrict(),
-            cas3ApplicationStatus = row["cas3ApplicationStatus"]?.let { Cas3ApplicationStatus.valueOf(it) },
-            cas3AssessmentStatus = row["cas3AssessmentStatus"]?.let { Cas3AssessmentStatus.valueOf(it) },
-            cas3BookingStatus = row["cas3BookingStatus"]?.let { Cas3BookingStatus.valueOf(it) },
-            cas1TreeStatus = cas1Status,
-            publicProtectionChecker = ppcAnswers,
-            expectedFailureReasons = row.expectedFailureReasons(),
-          )
-        }
+        Cas3ApplicationScenario(
+          testCaseId = row["testCaseId"]!!,
+          referenceDate = row["referenceDate"]!!.toLocalDate(),
+          currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
+          expectedCas3Status = requireNotNull(row.getValue("expectedCas3Status")).let(::cas3StatusOf),
+          expectedCas3Url = row["expectedCas3Url"]?.takeIf { it.isNotBlank() },
+          isEligible = row["isEligible"]!!.lowercase().toBooleanStrict(),
+          isStarted = row["isStarted"]!!.lowercase().toBooleanStrict(),
+          cas3ApplicationStatus = row["cas3ApplicationStatus"]?.let { Cas3ApplicationStatus.valueOf(it) },
+          cas3AssessmentStatus = row["cas3AssessmentStatus"]?.let { Cas3AssessmentStatus.valueOf(it) },
+          cas3BookingStatus = row["cas3BookingStatus"]?.let { Cas3BookingStatus.valueOf(it) },
+          ppcTreeStatus = requireNotNull(row["ppcTreeStatus"]).let { PpcEligibilityTreeStatus.valueOf(it) },
+          expectedFailureReasons = row.expectedFailureReasons(),
+        )
       } catch (e: Exception) {
         throw IllegalStateException("Row $idx failed: $row", e)
       }
@@ -84,33 +76,28 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
             null -> listOf(null)
             else -> listOf(SexCode.valueOf(sexCode))
           }
-          val fixtureId = row["testCaseId"]!!
-          val cas1Statuses = row.getValue("cas1TreeStatus").expandCas1TreeStatuses()
-          val ppcAnswers = row.publicProtectionCheckerAnswers()
           val expectedCas3Status = requireNotNull(row.getValue("expectedCas3Status")).let(::cas3StatusOf)
           val expectedCas3Url = row["expectedCas3Url"]?.takeIf { it.isNotBlank() }
           val expectedFailureReasons = row.expectedFailureReasons()
 
-          cas1Statuses.forEach { cas1Status ->
-            accommodationTypes.forEach { accommodationType ->
-              sexCodes.forEach { sexCode ->
-                yield(
-                  Cas3EligibilityScenario(
-                    testCaseId = "$fixtureId-${cas1Status.name}",
-                    referenceDate = row["referenceDate"]!!.toLocalDate(),
-                    currentAccommodationType = accommodationType,
-                    currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
-                    dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
-                    crsStatus = row["crsStatus"]?.let { CrsReferralStatus.valueOf(it) },
-                    sexCode = sexCode,
-                    publicProtectionChecker = ppcAnswers,
-                    expectedCas3Status = expectedCas3Status,
-                    expectedCas3Url = expectedCas3Url,
-                    expectedFailureReasons = expectedFailureReasons,
-                    cas1TreeStatus = cas1Status,
-                  ),
-                )
-              }
+          accommodationTypes.forEach { accommodationType ->
+            sexCodes.forEach { sexCode ->
+              yield(
+                Cas3EligibilityScenario(
+                  testCaseId = row["testCaseId"]!!,
+                  referenceDate = row["referenceDate"]!!.toLocalDate(),
+                  currentAccommodationType = accommodationType,
+                  currentAccommodationEndDate = row["currentAccommodationEndDate"]?.toLocalDate(),
+                  dtrSubmissionDate = row["dtrSubmissionDate"]?.toLocalDate(),
+                  crsStatus = row["crsStatus"]?.let { CrsReferralStatus.valueOf(it) },
+                  sexCode = sexCode,
+                  expectedCas3Status = expectedCas3Status,
+                  expectedCas3Url = expectedCas3Url,
+                  expectedFailureReasons = expectedFailureReasons,
+                  ppcTreeStatus = requireNotNull(row["ppcTreeStatus"]).let { PpcEligibilityTreeStatus.valueOf(it) },
+
+                ),
+              )
             }
           }
         } catch (e: Exception) {
@@ -123,10 +110,10 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   @Test
   fun `should calculate application for cas3 for all scenarios`() {
     val scenarios = loadCas3ApplicationScenarios()
-    stubCas1Outcomes()
+    stubPpcOutcomes()
 
     runScenarios(scenarios) { s ->
-      clearInvocations(cas1Tree)
+      clearInvocations(ppcTree)
 
       clock.setNow(s.referenceDate)
 
@@ -171,7 +158,6 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
         commissionedRehabilitativeServices = commissionedRehabilitativeServices,
         currentAccommodationTypeEntity = currentAccommodationType.toAccommodationTypeEntity(),
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
-        publicProtectionChecker = s.publicProtectionChecker,
       )
 
       val result = eligibilityService.evaluate(cas3Tree, data)
@@ -193,10 +179,10 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
   @Test
   fun `should calculate eligibility for cas3 for all scenarios`() {
     val scenarios = loadCas3EligibilityScenarios()
-    stubCas1Outcomes()
+    stubPpcOutcomes()
 
     runScenarios(scenarios) { s ->
-      clearInvocations(cas1Tree)
+      clearInvocations(ppcTree)
 
       clock.setNow(s.referenceDate)
 
@@ -233,7 +219,6 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
         commissionedRehabilitativeServices = commissionedRehabilitativeServices,
         currentAccommodationTypeEntity = currentAccommodationTypeEntity,
         roshLevel = buildRoshLevel(code = RiskLevel.LOW.code),
-        publicProtectionChecker = s.publicProtectionChecker,
       )
 
       val result = eligibilityService.evaluate(cas3Tree, data)
@@ -251,9 +236,9 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     }
   }
 
-  private fun stubCas1Outcomes() {
-    stubCas1Tree(cas1Tree) { crn ->
-      val status = Cas1TreeStatus.valueOf(crn.substringAfterLast('-'))
+  private fun stubPpcOutcomes() {
+    stubPpcTree(ppcTree) { crn ->
+      val status = PpcEligibilityTreeStatus.valueOf(crn.substringAfterLast('-'))
       status to LocalDate.now(clock)
     }
   }
@@ -267,10 +252,9 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     val crsStatus: CrsReferralStatus?,
     val expectedCas3Status: Cas3EligibilityTreeStatus,
     val sexCode: SexCode?,
-    val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
+    val ppcTreeStatus: PpcEligibilityTreeStatus,
     val expectedCas3Url: String?,
     val expectedFailureReasons: List<FailureReason>,
-    val cas1TreeStatus: Cas1TreeStatus,
   )
 
   data class Cas3ApplicationScenario(
@@ -282,8 +266,7 @@ class EligibilityScenariosCas3Test : EligibilityScenarioTestBase() {
     val cas3ApplicationStatus: Cas3ApplicationStatus?,
     val cas3AssessmentStatus: Cas3AssessmentStatus?,
     val cas3BookingStatus: Cas3BookingStatus?,
-    val cas1TreeStatus: Cas1TreeStatus,
-    val publicProtectionChecker: PublicProtectionCheckerAnswersDto?,
+    val ppcTreeStatus: PpcEligibilityTreeStatus,
     val expectedCas3Status: Cas3EligibilityTreeStatus,
     val expectedCas3Url: String?,
     val expectedFailureReasons: List<FailureReason>,

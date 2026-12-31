@@ -2,7 +2,6 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.common.dtos.FailureReason
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3AssessmentStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.infrastructure.client.approvedpremises.Cas3BookingStatus
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3CannotStartMaleContextUpdater
@@ -11,7 +10,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3NotStartedNewContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3RejectedContextUpdater
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.contextupdaters.Cas3UpcomingContextUpdater
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1StatusNotUpcomingOrStartableRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3ApplicationRejectedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3AssessmentClosedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas3AssessmentRejectedRule
@@ -29,8 +27,8 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.DtrExpiredRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.LeavingOutside15DaysRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.MaleRule
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcAnswersNotPresentRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcStatusEnhancedSupervisionRequiredRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcStatusNotStartedRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.statusLabel
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionNode
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.DecisionTreeBuilder
@@ -38,7 +36,6 @@ import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibil
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EligibilityTreeProvider
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.EvaluationContext
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.RulesEngine
-import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.engine.inverted
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.input.DomainData
 
 @Component
@@ -68,9 +65,8 @@ class Cas3EligibilityTreeProvider(
   private val cas3DepartedBooking: Cas3DepartedBookingRule,
   private val cas3ClosedBooking: Cas3ClosedBookingRule,
   private val male: MaleRule,
-  private val ppcAnswersNotPresent: PpcAnswersNotPresentRule,
-  private val cas1StatusNotUpcomingOrStartable: Cas1StatusNotUpcomingOrStartableRule,
   private val ppcEnhancedSupervisionRequired: PpcStatusEnhancedSupervisionRequiredRule,
+  private val ppcNotStarted: PpcStatusNotStartedRule,
 ) : EligibilityTreeProvider<DomainData, Cas3EligibilityTreeStatus> {
 
   private val tree: DecisionNode<DomainData, Cas3EligibilityTreeStatus> by lazy { build() }
@@ -131,28 +127,14 @@ class Cas3EligibilityTreeProvider(
       .onFail(notEligible)
       .build()
 
-    val ppcEnhancedSupervisionNotRequiredRuleSetNode = builder
-      .ruleSet("PASS if the PPC outcome does not require enhanced supervision", ppcEnhancedSupervisionRequired)
-      .onPass(currentAccommodationPrisonCas1OrCas2RuleSetNode)
-      .onFail(notEligible)
-      .build()
-
-    val cas1NotStartableRuleSetNode = builder
+    val ppcCheckerNode = builder
       .ruleSet(
-        "PASS if the CAS1 application could not be started",
-        cas1StatusNotUpcomingOrStartable.inverted(
-          description = "FAIL if the CAS1 status is upcoming, not started or application rejected",
-          failureReason = FailureReason.CAS1_STARTABLE,
-        ),
+        "PASS if the PPC is not waiting to be completed and its outcome does not require enhanced supervision",
+        ppcEnhancedSupervisionRequired,
+        ppcNotStarted,
       )
       .onPass(currentAccommodationPrisonCas1OrCas2RuleSetNode)
       .onFail(notEligible)
-      .build()
-
-    val ppcAnswersPresentRuleSetNode = builder
-      .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
-      .onPass(ppcEnhancedSupervisionNotRequiredRuleSetNode)
-      .onFail(cas1NotStartableRuleSetNode)
       .build()
 
     val cas3NotArrivedBookingRuleSetNode = builder
@@ -185,7 +167,7 @@ class Cas3EligibilityTreeProvider(
     val cas3PresentRuleSetNode = builder
       .ruleSet("PASS if a CAS3 application exists", cas3NotPresent)
       .onPass(notSubmitted)
-      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(
+      .onFail(ppcCheckerNode).applyContextUpdaterOnFailure(
         cas3NotStartedContextUpdater,
       )
       .build()
@@ -199,7 +181,7 @@ class Cas3EligibilityTreeProvider(
     val cas3NotRejectedRuleSetNode = builder
       .ruleSet("PASS if the CAS3 referral has not been rejected", cas3AssessmentRejected, cas3ApplicationRejected)
       .onPass(cas3SubmittedRuleSetNode)
-      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(cas3RejectedContextUpdater)
+      .onFail(ppcCheckerNode).applyContextUpdaterOnFailure(cas3RejectedContextUpdater)
       .build()
 
     val cas3AssessmentNotClosedRuleSetNode = builder
@@ -208,7 +190,7 @@ class Cas3EligibilityTreeProvider(
         cas3AssessmentClosed,
       )
       .onPass(cas3NotRejectedRuleSetNode)
-      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(
+      .onFail(ppcCheckerNode).applyContextUpdaterOnFailure(
         cas3NotStartedNewContextUpdater,
       )
       .build()
@@ -221,7 +203,7 @@ class Cas3EligibilityTreeProvider(
         cas3ClosedBooking,
       )
       .onPass(cas3ConfirmedBookingRuleSetNode)
-      .onFail(ppcAnswersPresentRuleSetNode).applyContextUpdaterOnFailure(
+      .onFail(ppcCheckerNode).applyContextUpdaterOnFailure(
         cas3NotStartedNewContextUpdater,
       )
       .build()

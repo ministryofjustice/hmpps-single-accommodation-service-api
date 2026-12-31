@@ -3,6 +3,7 @@ package uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibi
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.stereotype.Component
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.Cas1StatusNotUpcomingOrStartableRule
+import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.CurrentAccommodationNotPrisonRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcAnswersNotPresentRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcEnhancedSupervisionNotNeededRule
 import uk.gov.justice.digital.hmpps.singleaccommodationserviceapi.query.eligibility.domain.rules.PpcNoImminentRiskRule
@@ -24,6 +25,7 @@ class PpcEligibilityTreeProvider(
   private val ppcNoRiskWithOtherMeasures: PpcNoRiskWithOtherMeasuresRule,
   private val ppcEnhancedSupervisionNotNeeded: PpcEnhancedSupervisionNotNeededRule,
   private val cas1StatusNotUpcomingOrStartable: Cas1StatusNotUpcomingOrStartableRule,
+  private val currentAccommodationNotPrison: CurrentAccommodationNotPrisonRule,
 ) : EligibilityTreeProvider<DomainData, PpcEligibilityTreeStatus> {
 
   private val tree: DecisionNode<DomainData, PpcEligibilityTreeStatus> by lazy { build() }
@@ -94,10 +96,16 @@ class PpcEligibilityTreeProvider(
       .onFail(completedPpNotRequired)
       .build()
 
-    return builder
+    val ppcAnswersSubmittedRuleSetNode = builder
       .ruleSet("PASS if PPC answers have been submitted", ppcAnswersNotPresent)
       .onPass(ppcImminentRiskRuleSetNode)
       .onFail(cas1UpcomingOrStartableRuleSetNode)
+      .build()
+
+    return builder
+      .ruleSet("PASS if the person is in prison", currentAccommodationNotPrison)
+      .onPass(ppcAnswersSubmittedRuleSetNode)
+      .onFail(notEligible)
       .build()
   }
 }
